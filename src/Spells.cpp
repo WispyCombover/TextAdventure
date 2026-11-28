@@ -603,7 +603,7 @@ castResult castSpell(
     if (s->special == spellSpecial::RmRf) {
         // --preserve-root: quest-items og spellboken
         auto isDeletable = [](const std::shared_ptr<item>& i) {
-            return !i->isQuestItem && i->type != "spellbook";
+            return !i->isQuestItem && i->type != "spellbook" && i->type != "spellpage";
         };
         if (p.equippedWeapon && isDeletable(p.equippedWeapon)) {
             p.equippedWeapon = nullptr;

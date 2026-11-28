@@ -15,7 +15,7 @@
 #include <limits>
 
 static bool stripPrefix(std::string& s, const std::string& prefix) {
-    if (s.rfind(prefix, 0) != 0) return false;
+    if (s != prefix && s.rfind(prefix + " ", 0) != 0) return false;
     size_t first = s.find_first_not_of(' ', prefix.size());
     s.erase(0, first == std::string::npos ? s.size() : first ) ;
     return true;
@@ -174,11 +174,6 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
     {
         std::cout << "Hva vil du undersøke nærmere?\n";
         return;
-    }
-
-    if (cleanTarget.rfind("på ", 0) == 0)
-    {
-        cleanTarget = cleanTarget.substr(3);
     }
 
     //1. Sjekk om det er et item i sekken
@@ -809,11 +804,7 @@ namespace
 
         std::string cleanTarget = toLowerNorwegian(targetName);
         stripPrefix(cleanTarget, "på");
-        //Fjern fyllord
-        if (cleanTarget.rfind("på", 0) == 0)
-        {
-            cleanTarget = cleanTarget.substr(3);
-        }
+
         //Sjekk items i sekken
         auto invIt = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i) {
             return toLowerNorwegian(i->name) == cleanTarget; });
@@ -951,6 +942,7 @@ bool processCommand(
     std::string verb = lowerInput;
     std::string target = "";
     size_t spacePos = input.find(' ');
+    std::string rest = lowerInput;
     if (spacePos != std::string::npos)
     {
         verb = toLowerNorwegian(input.substr(0, spacePos));
@@ -978,9 +970,9 @@ bool processCommand(
             handleOpen(target, currentRoom);
         }
     }
-    else if (stripPrefix(lowerInput, "lås opp") || verb == "unlock")
+    else if (stripPrefix(rest, "lås opp") || verb == "unlock")
     {
-        if (stripPrefix(lowerInput, "lås opp"))
+        if (verb != "unlock") target = rest;
         {
             target = (input.length() > 8) ? input.substr(8) : "";
         }
@@ -993,14 +985,10 @@ bool processCommand(
             handleUnlock(target, currentRoom, inventory);
         }
     }
-    else if (stripPrefix(lowerInput, "ta på"))
+    else if (stripPrefix(rest, "ta på"))
     {
-        std::string equipTarget = (input.length() > 6) ? input.substr(6) : "";
-        if (equipTarget.empty()) {
-            std::cout << "Hva vil du ta på deg?\n";
-        } else {
-            handleUse(equipTarget, p, currentRoom, inventory);
-        }
+        if (rest.empty()) std::cout << "Hva vil du ta på deg?\n";
+        else handleUse(rest, p, currentRoom, inventory);
     }
     else if (verb == "ta" || verb == "take")
     {

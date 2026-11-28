@@ -40,8 +40,6 @@ int main() {
     std::vector<std::unique_ptr<Room>> allRooms;
     std::vector<std::shared_ptr<item>> inventory;
 
-    Room* currentRoom = buildWorld(allRooms, p);
-
     bool running = true;
 
 //INTROTEKST
@@ -80,6 +78,8 @@ while (true) {
     std::cout << "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'\n";
 }
 std::cout << "\n[MIMIR]: 'Autentisering godkjent. Velkommen, " << p.name << "!'\n";
+
+Room* currentRoom = buildWorld(allRooms, p);
 
 //VENT PÅ 'START'
 while (true) {

@@ -119,6 +119,9 @@ void player::gainXp(int amount) {
         std::cout << "\n🎉 LEVEL UP! Du er nå på level " << playerLvl << "!\n";
         std::cout << "HP økte til " << playerMaxHP << ", og din base damage er nå " << playerBaseDamage << ".\n";
     }
+        if (playerLvl == 3 && spec == Specialization::None) {
+        chooseSpecialization();
+    }
 }
 
 void player::applyLevelUp() {
@@ -132,10 +135,6 @@ void player::applyLevelUp() {
 
     playerMaxMana += 3 + getModifier(intel);
     playerMana = playerMaxMana;
-
-    if (playerLvl == 3) {
-        chooseSpecialization();
-    }
 }
 
 std::string player::getBackgroundName() const {

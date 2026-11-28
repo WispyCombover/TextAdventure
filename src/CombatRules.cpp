@@ -69,7 +69,7 @@ int monsterAttackBonus(const monster& m) {
 int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
     int flatBonus = p.playerBaseDamage 
         + p.getEffectBonus(StatusType::caffeineRush)
-        + p.getModifier(p.str);;
+        + p.getModifier(p.str);
 
     if (p.spec == Specialization::Sysadmin) {
         flatBonus += 2;
@@ -84,7 +84,7 @@ int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
     int totalDamage = applyDamageModifiers(primaryDmg, w.damageType, m);
 
     if (w.extraDiceCount > 0) {
-        if (toLowerNorwegian(w.name) != "kaffekopp" || w.isFilled) {
+        if (!w.isContainer || w.isFilled) {
             int extraDmg = rollDiceSum(w.extraDiceCount, w.extraDiceSides, crit);
             totalDamage += applyDamageModifiers(extraDmg, w.extraDamageType, m);
         }

@@ -9,22 +9,26 @@ std::unique_ptr<NPC> createPraktikant(const player& p) {
     intern->name = "Praktikanten (siden 2009)";
     intern->description = "En blek, tynn ung mann i en falmet «Velkommen til teamet!»-t-skjorte. Det ligger støv på skuldrene hans, og han blinker sjeldnere enn det er trygt.";
     intern->isMerchant = true;
+    intern->startNodeForState = {0, 8};   // ikke ansatt / ansatt
 
     std::string playerName = p.name.empty() ? "du" : p.name;
 
     // Node 0
-    intern->dialogueTree.push_back({
+    intern->dialogueTree.push_back(dialogueNode{
         "*Praktikanten ser opp fra en skjerm som viser en e-post.* Er du fra HR? ... Nei? ... Åh. Det er greit. Jeg har ventet så lenge at jeg har begynt å like det.",
         {
             {.playerText = "Hvem er du?", .nextNodeIndex = 1},
             {.playerText = "Hva venter du på?", .nextNodeIndex = 2},
             {.playerText = "Kjøper du noe av det jeg finner her nede?", .nextNodeIndex = 3, .opensShop = true},
+            {.playerText = "Jeg har et brev til deg fra Odd.", .nextNodeIndex = 7,
+             .giveItemName = "utbetalingsbilag",
+             .requiresItem = "anbefalingsbrev", .takesItem = "anbefalingsbrev", .setsState = 1},
             {.playerText = "Jeg må videre. (Avslutt samtalen)", .nextNodeIndex = -1}
         }
     });
 
     // Node 1
-    intern->dialogueTree.push_back({
+    intern->dialogueTree.push_back(dialogueNode{
         "Jeg er praktikanten. Jeg heter egentlig Sindre, men alle har glemt det, inkludert meg. Jeg kom ned i 2009 for å hente én mappe. Så fikk jeg en e-post fra HR: «Vent her, vi kommer tilbake til deg.»",
         {
             {.playerText = "Og så?", .nextNodeIndex = 2},
@@ -33,7 +37,7 @@ std::unique_ptr<NPC> createPraktikant(const player& p) {
     });
 
     // Node 2
-    intern->dialogueTree.push_back({
+    intern->dialogueTree.push_back(dialogueNode{
         "Svar på søknaden min om fast stilling. Jeg sendte den 14. mars 2009. På portalen står det fortsatt «Under behandling». Jeg har begynt å tro at det er en prosess, ikke et utfall.",
         {
             {.playerText = "Jeg kan nevne det for noen hvis jeg ser dem.", .nextNodeIndex = 4, .giveItemName = "veteranens nødtermos"},
@@ -43,27 +47,59 @@ std::unique_ptr<NPC> createPraktikant(const player& p) {
     });
 
     // Node 3: butikk
-    intern->dialogueTree.push_back({
+    intern->dialogueTree.push_back(dialogueNode{
         "Papir, mapper, alt som lukter arkiv? Jeg betaler i det jeg har. Det vil si kaffe, og litt tid.",
         {{.playerText = "(Avslutt samtale)", .nextNodeIndex = -1}}
     });
 
     // Node 4: termosen
-    intern->dialogueTree.push_back({
-        "*Han blir stille, så trekker han en militærgrønn termos frem fra under pulten.* Den tilhører Odd, ham med genseren. Han glemte den her i 2011. Ta den, " + playerName + ". Og si fra til ham at jeg lever. Eller at jeg i alle fall er her.",
-        {{.playerText = "Det skal jeg gjøre. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    intern->dialogueTree.push_back(dialogueNode{
+        "*Han blir stille, så trekker han en militærgrønn termos frem fra under pulten.* Den tilhører Odd, ham med genseren. Han glemte den her i 2011. Ta den, " + playerName + ". ... Du, du kjenner ham? Kan du ta med søknaden min opp til ham? Jeg gav den til ham i 2009. Han lovet å ta seg av den.",
+        {
+            {.playerText = "Gi meg søknaden, så skal jeg levere den.", .nextNodeIndex = 6, .giveItemName = "sindres søknad"},
+            {.playerText = "Det skal jeg si fra om. (Avslutt samtalen)", .nextNodeIndex = -1}
+        }
     });
 
     // Node 5: ikke gi opp
-    intern->dialogueTree.push_back({
+    intern->dialogueTree.push_back(dialogueNode{
         "Gi opp? Og hva skal jeg si til mamma? At jeg ikke fikk fast stilling fordi jeg sluttet å vente? Nei. Jeg har kommet så langt at jeg nå er best på å vente.",
         {{.playerText = "Det er faktisk ganske imponerende. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    });
+
+    // Node 6: søknaden
+    intern->dialogueTree.push_back(dialogueNode{
+        "*Han trekker en gulnet utskrift ut av skuffen. Den er brettet i fire og strøket flat så mange ganger at den har fått hull i brettene.* Ta den. Han vil kjenne den igjen. Alle som noen gang har glemt en søknad kjenner den igjen.",
+        {{.playerText = "Jeg skal levere den. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    });
+
+    // Node 7: brevet fra Odd
+    intern->dialogueTree.push_back(dialogueNode{
+        "*Han leser brevet to ganger. Så en tredje. Hendene hans skjelver.* «Anbefales på det sterkeste.» Odd ... Odd har skrevet det med sin egen hånd. Fast stilling? Jeg må ringe mamma. Men jeg har ikke telefon. Jeg har ikke hatt telefon siden Nokia 3310. Her, ta denne. HR sendte den i fjor, i tilfelle jeg noen gang fikk stilling. De var så sikre. Jeg tror det var en feil, men den ser offisiell ut.",
+        {{.playerText = "Gratulerer, Sindre. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    });
+
+    // Node 8: ansatt
+    intern->dialogueTree.push_back(dialogueNode{
+        "*Sindre har fått et splitter nytt navneskilt: «Sindre – Junior Arkivar (fast!)». Han sitter ved den samme pulten, men nå med rett rygg.* Hva kan Arkivets nyeste ansatte gjøre for deg?",
+        {
+            {.playerText = "Kjøper du noe av det jeg finner her nede?", .nextNodeIndex = 3, .opensShop = true},
+            {.playerText = "Hvordan går det?", .nextNodeIndex = 9},
+            {.playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1}
+        }
+    });
+
+    // Node 9
+    intern->dialogueTree.push_back(dialogueNode{
+        "Fantastisk! Jeg fikk en e-post fra HR i går: «Velkommen om bord. Vi kommer tilbake til deg angående onboarding.» Jeg regner med at jeg blir her en stund til. Men nå med lønn.",
+        {{.playerText = "Det høres ut som en god plan. (Avslutt samtalen)", .nextNodeIndex = -1}}
     });
 
     intern->shopInventory.push_back(getItem("lunken kaffe fra i går"));
     intern->shopInventory.push_back(getItem("halvspist energibar"));
     intern->shopInventory.push_back(getItem("taktisk cargobukse"));
     intern->shopInventory.push_back(getItem("løs side (grep)"));
+
 
     return intern;
 }
@@ -88,6 +124,8 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
             {.playerText = "Jeg fant tilfeldigvis dette nede i arkivet ... (gi ham The Mythical Man-Month)", .nextNodeIndex = 7,
             .giveItemName = "løs side (chroot)",
             .requiresItem = "the mythical man-month", .takesItem = "the mythical man-month", .setsState = 2, .xpReward = 25},
+            {.playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.", .nextNodeIndex = 12,
+             .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
             {.playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1}
         }
     });
@@ -138,6 +176,8 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
              .giveItemName = "løs side (chroot)",
              .requiresItem = "the mythical man-month", .takesItem = "the mythical man-month", .setsState = 2, .xpReward = 25},
             {.playerText = "Kan du gjenta tipset om labyrinten?", .nextNodeIndex = 6},
+            {.playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.", .nextNodeIndex = 12,
+             .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
             {.playerText = "Ikke ennå. (Avslutt samtalen)", .nextNodeIndex = -1}
         }
     });
@@ -163,6 +203,8 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
         {
             {.playerText = "Hvordan slår jeg Deadlinemonsteret™?", .nextNodeIndex = 9},
             {.playerText = "Hva visste du egentlig om Mimir?", .nextNodeIndex = 11},
+            {.playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.", .nextNodeIndex = 12,
+             .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
             {.playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1}
         }
     });
@@ -186,6 +228,27 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
     vet->dialogueTree.push_back(dialogueNode{
         "Vi la inn en kommentar i v0.1: «TODO: fjern debug-bakdør før produksjon.» Det er 27 år siden. Ingen fjernet den. Og spør deg selv hvorfor et system som kan rulle tilbake hele produksjonsmiljøet trenger en tilfeldig ansatt til å gjøre jobben.",
         {{.playerText = "Hm. Det skal jeg huske. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    });
+
+    // Node 12: Odd får søknaden
+    vet->dialogueTree.push_back(dialogueNode{
+        "*Odd tar imot arket. Det blir helt stille. Selv Nokiaen på pulten virker å holde pusten.* Sindre ... Er han fortsatt der nede? *Han setter seg tungt ned på den midlertidige stolen.* Han kom opp til meg med denne i 2009. Jeg skulle videresende den til HR. Jeg la den i «utkast» fordi jeg ville ha den helt riktig. Så ... gikk det noen år. Og noen til.",
+        {
+            {.playerText = "Du kan fikse det nå.", .nextNodeIndex = 13, .giveItemName = "anbefalingsbrev"},
+            {.playerText = "Det var ikke pent gjort.", .nextNodeIndex = 14}
+        }
+    });
+
+    // Node 13: anbefalingsbrevet
+    vet->dialogueTree.push_back(dialogueNode{
+        "*Odd river et ark ut av en blokk og skriver med to fingre og stor alvor.* «Anbefales på det sterkeste. Har ventet lenger enn de fleste har jobbet her.» Ta det med ned. Si at han kan slutte å vente. Og si ... si at jeg beklager.",
+        {{.playerText = "Det skal jeg si. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    });
+
+    // Node 14: skyld
+    vet->dialogueTree.push_back(dialogueNode{
+        "Jeg vet det. Jeg har levd med det. Det og sikkerhetskopien fra 2009 jeg heller aldri tok. *Han stirrer inn i den grønne skjermen.* Hva kan jeg gjøre?",
+        {{.playerText = "Skriv et anbefalingsbrev til ham.", .nextNodeIndex = 13, .giveItemName = "anbefalingsbrev"}}
     });
 
     return vet;

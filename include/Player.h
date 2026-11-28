@@ -51,7 +51,7 @@ struct player {
     int playerMaxHP = 20;
     long long dataBalanceKB = 1024;  //Spilleren starter med 1MB (om det er for lite/mye kan vi justere)
     int playerBaseDamage = 2;
-    int xpToNextLevel = kXpToLevelUp[0];
+    int xpToNextLevel = 35;
     int playerAC = 10;
 
     int playerMana = 10;

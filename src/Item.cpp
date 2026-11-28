@@ -494,6 +494,29 @@ namespace {
             .type = "quest",
             .isQuestItem = true
         },
+        {
+            .name = "sindres søknad",
+            .description = "En gulnet utskrift av en søknad om fast stilling, datert 14. mars 2009. Øverst står det «HASTER!» i rød tusj. Nederst, med en annen penn: «Under behandling.»",
+            .value = 0, 
+            .currency = "kB", 
+            .type = "quest", 
+            .isQuestItem = true
+        },
+        {
+            .name = "anbefalingsbrev",
+            .description = "Et ark revet ut av en blokk, skrevet med to fingre og stor alvor: «Anbefales på det sterkeste. Har ventet lenger enn de fleste har jobbet her. – O.»",
+            .value = 0, 
+            .currency = "kB", 
+            .type = "quest", 
+            .isQuestItem = true
+        },
+        {
+            .name = "utbetalingsbilag",
+            .description = "Et offisielt utseende bilag for en signeringsbonus. Stempelet er ekte. Signaturen er det ikke, men ingen har sjekket det på lenge.",
+            .value = 3, 
+            .currency = "MB", 
+            .type = "junk"
+        },
 
         // ====== SPELLBOOK PAGES ======
 
