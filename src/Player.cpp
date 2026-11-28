@@ -137,6 +137,40 @@ void player::applyLevelUp() {
     playerMana = playerMaxMana;
 }
 
+void player::rest(bool isSafeZone) {
+    if (!isSafeZone && restCooldown > 0) {
+        std::cout << "[MIMIR]: 'Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent "
+                  << restCooldown << " trekk til (eller finn en trygg hvilesone).'\n";
+        return;
+    }
+
+    int hpGain = (playerMaxHP / 2) + std::max(0, getModifier(con));
+    int manaGain = (playerMaxMana / 2) + std::max(0, getModifier(intel));
+
+    int oldHp = playerHP;
+    int oldMana = playerMana;
+
+    playerHP = std::min(playerMaxHP, playerHP + hpGain);
+    playerMana = std::min(playerMaxMana, playerMana + manaGain);
+
+    for (auto it = activeEffects.begin(); it != activeEffects.end(); ) {
+        if (it->type == StatusType::sugarCrash) {
+            it = activeEffects.erase(it);
+            std::cout << "[Status] Hvilen kurerte ditt [Sukkerkrasj]!\n";
+        } else {
+            ++it;
+        }
+    }
+
+    std::cout << "\nDu lener deg tilbake og tar en velfortjent pust i bakken...\n";
+    std::cout << "Du gjenvinner " << (playerHP - oldHp) << " HP (" << playerHP << "/" << playerMaxHP << ") "
+              << "og " << (playerMana - oldMana) << " Mana (" << playerMana << "/" << playerMaxMana << ").\n";
+
+    if (!isSafeZone) {
+        restCooldown = 4;
+    }
+}
+
 std::string player::getBackgroundName() const {
     switch (background) {
         case Background::SelfTaught: return "Selvlært koder";

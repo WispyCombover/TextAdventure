@@ -694,6 +694,109 @@ namespace
         }
         std::cout << "Den gjenstanden finnes ikke her.\n";
     }
+    bool handlePrinterPuzzle(player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory, const std::string &lowerInput)
+    {
+        if (toLowerNorwegian(currentRoom->name) != "kopirommet")
+        {
+            return false;
+        }
+
+        // Ikke fang opp 'undersøk printer' eller 'se printer' – la dem vise beskrivelsen først
+        if (lowerInput.rfind("undersøk", 0) == 0 || lowerInput.rfind("inspiser", 0) == 0 || lowerInput.rfind("se", 0) == 0)
+        {
+            return false;
+        }
+
+        bool wantsToFix = (lowerInput.find("printer") != std::string::npos ||
+                           lowerInput.find("skriver") != std::string::npos ||
+                           lowerInput.find("kopimaskin") != std::string::npos ||
+                           lowerInput.find("kopipapir") != std::string::npos ||
+                           lowerInput == "fiks" ||
+                           lowerInput == "reparer");
+
+        if (!wantsToFix)
+        {
+            return false;
+        }
+
+        if (p.printerFixed)
+        {
+            std::cout << "Multifunksjonsskriveren maler fornøyd i standby-modus. 'PC LOAD LETTER'-feilen er borte.\n";
+            return true;
+        }
+
+        // Sjekk om spilleren har kopipapir i inventory (shared_ptr!)
+        int paperIndex = -1;
+        for (size_t i = 0; i < inventory.size(); ++i)
+        {
+            if (toLowerNorwegian(inventory[i]->name) == "kopipapir")
+            {
+                paperIndex = static_cast<int>(i);
+                break;
+            }
+        }
+
+        bool isHitting = (lowerInput.find("slå") != std::string::npos ||
+                          lowerInput.find("spark") != std::string::npos ||
+                          lowerInput.find("deng") != std::string::npos);
+
+        bool solved = false;
+
+        if (paperIndex != -1 && !isHitting)
+        {
+            std::cout << "\nDu river opp pakken med kopipapir og mater de 500 ferske A4-arkene inn i skuff 2.\n";
+            std::cout << "Skriveren klikker, klakker og godtar papiret motvillig!\n";
+            inventory.erase(inventory.begin() + paperIndex);
+            solved = true;
+        }
+        else if (isHitting)
+        {
+            int roll = rollDice(20) + p.getModifier(p.str);
+            std::cout << "\nDu gir den gigantiske skriveren et velrettet slag i siden (STR-sjekk: " << roll << " vs 14)...\n";
+            if (roll >= 14)
+            {
+                std::cout << "KLONK! En fastkjørt papirsensor spretter tilbake på plass!\n";
+                solved = true;
+            }
+            else
+            {
+                std::cout << "AU! Du slår deg på det harde plastdekselet (-2 HP). Skriveren piper hånlig: 'PC LOAD LETTER'.\n";
+                p.playerHP = std::max(1, p.playerHP - 2);
+                return true;
+            }
+        }
+        else
+        {
+            int roll = rollDice(20) + p.getModifier(p.intel);
+            std::cout << "\nDu dykker ned i de kryptiske servicemenyene på det lille LCD-displayet for å tvinge den over på A4 (INT-sjekk: " << roll << " vs 13)...\n";
+            if (roll >= 13)
+            {
+                std::cout << "Du finner en skjult dip-switch i menyen og overstyrer regionkoden!\n";
+                solved = true;
+            }
+            else
+            {
+                std::cout << "Menyen krasjer med 'ERR 0x4C4554544552'. Kanskje du burde hente ekte kopipapir fra Rekvisita, eller bruke litt rå makt?\n";
+                return true;
+            }
+        }
+
+        if (solved)
+        {
+            p.printerFixed = true;
+            currentRoom->scenery["skriver"] = "Skriveren står rolig i hvilemodus etter at du fikset 'PC LOAD LETTER'-feilen.";
+            currentRoom->scenery["printer"] = currentRoom->scenery["skriver"];
+            currentRoom->scenery["kopimaskin"] = currentRoom->scenery["skriver"];
+
+            std::cout << "Skriveren varmer opp trommelen og spytter ut ett enkelt, gulnet ark fra innvollene sine!\n";
+            currentRoom->items.push_back(getItem("løs side (rubber duck debugging)"));
+            std::cout << "[GÅTE LØST] En 'løs side (rubber duck debugging)' landet i utskuffen! Du fikk 30 XP!\n";
+            p.gainXp(30);
+        }
+
+        return true;
+    }
+
     void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
     {
         std::string cleanInput = toLowerNorwegian(itemName);
@@ -933,7 +1036,14 @@ bool processCommand(
     const std::vector<std::unique_ptr<Room>> &allRooms,
     std::vector<std::shared_ptr<item>> &inventory)
 {
+    if (p.restCooldown > 0) {
+        p.restCooldown--;
+    }
     std::string lowerInput = toLowerNorwegian(input);
+    if (handlePrinterPuzzle(p, currentRoom, inventory, lowerInput))
+    {
+        return true;
+    }
     if (lowerInput == "avslutt" || lowerInput == "quit")
     {
         std::cout << "Takk for spillet!\n";
@@ -1123,6 +1233,27 @@ bool processCommand(
             }
         }
     }
+    else if (lowerInput == "hvil" || lowerInput == "rest" || lowerInput == "pause")
+    {
+        if (currentRoom->occupant != nullptr && currentRoom->occupant->hp > 0)
+        {
+            std::cout << "Du kan ikke ta pause mens " << currentRoom->occupant->name << " stirrer på deg!\n";
+            return true;
+        }
+
+        std::string roomLower = toLowerNorwegian(currentRoom->name);
+        bool isSafeZone = (roomLower == "kjøkkenet" || roomLower == "toalettet" || roomLower == "møterommet");
+
+        if (!isSafeZone && rollDice(100) <= 25)
+        {
+            std::cout << "\n[AVBRUTT!] Du rekker akkurat å lukke øynene før en kollega stikker hodet inn: 'Har du to minutter til et kjapt spørsmål?'\n";
+            std::cout << "Pausen ble ødelagt, og du fikk bare hentet deg inn halvveis!\n";
+            p.playerHP = std::min(p.playerMaxHP, p.playerHP + 4);
+            p.restCooldown = 3;
+        } else {
+            p.rest(isSafeZone);
+        }
+    }
     else if (lowerInput == "hjelp" || lowerInput == "help" || lowerInput == "?")
     {
         std::cout << "<TITTEL PÅ SPILL HER> er et humoristisk teksteventyr bygget på lesten av klassisk fantasy og med 'lette' D&D-regler.\n";
@@ -1135,6 +1266,7 @@ bool processCommand(
         std::cout << "Inventory/inventory/inventar/inv/i/se sekk - åpner inventaret og lister ut innhold\n";
         std::cout << "Saldo/lommebok - viser hvor mye båndbredde (kB/MB/GB/TB) du har\n";
         std::cout << "Avslutt/quit/avslutt - avslutter spillet.\n";
+        std::cout << "Hvil/pause - Tar en velfortjent hvilepause som gjenvinner litt mana og HP.\n";
         std::cout << "Save/save/lagre - Lagrer spillet der du står.\n";
         std::cout << "Load/load/last - Laster inn tidligere lagret spill.\n";
         std::cout << "Status/stats/utstyr/gear - Viser din nåværende status.\n";

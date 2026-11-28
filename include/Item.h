@@ -16,7 +16,9 @@ enum class itemEffect {
     healHp,             //Gjenoppretter HP med rollDice
     restoreMana,        //Gjenoppretter Mana med rollDice
     caffeineRush,       //Midlertidig buff (haste? bonus på hit-dice, dmg og AC?)
-    sugarCrash          //Skader spilleren litt (gammel smultring / utgått brus / etc)
+    sugarCrash,         //Skader spilleren litt (gammel smultring / utgått brus / etc)
+    focusBoost,         //Gir statusType::focused (+2 spell i 3 runder)
+    firewallBoost       //Gir statusType::firewalled (+2AC i 3 runder)
 };
 
 struct Recipe {

@@ -313,6 +313,39 @@ namespace {
             .effectFlatBonus = 4,
             .consumeText = "Du skrur av lokket. Dampen smaker av 1994, brent bønne og ren sta. Hodet klarner som om noen har tatt en full backup av hjernen din."
         },
+        {
+            .name = "Ritalin-resept",
+            .description = "En krøllete blå resept utskrevet av en overarbeidet bedriftslege. Gir sylskarpt fokus.",
+            .value = 1200,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::focusBoost,
+            .effectDiceSides = 4,
+            .effectDiceCount = 1,
+            .effectFlatBonus = 2,
+            .consumeText = "Du løser inn resepten i nærmeste medisinautomat. Verden rundt deg går i sakte film mens kodelinjene lyser opp i hodet!"
+        },
+        {
+            .name = "VPN-dongle",
+            .description = "En kryptert USB-nøkkel som ruter trafikk gjennom tre kontinenter. Gjør deg vanskeligere å treffe.",
+            .value = 1500,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::firewallBoost,
+            .consumeText = "Du plugger inn VPN-donglen. IP-adressen din hopper mellom Sveits, Island og Panama!"
+        },
+        {
+            .name = "Dobbel espresso",
+            .description = "Konsentrert rakettdrivstoff fra IT-avdelingens hemmelige kaffemaskin.",
+            .value = 900,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::caffeineRush,
+            .effectDiceSides = 6,
+            .effectDiceCount = 1,
+            .effectFlatBonus = 4,
+            .consumeText = "Du styrter espressoen på én slurk. Pulsen skyter opp i 180!"
+        },
 
         // ====== ARMOUR / SHIELDS ======
         // Light armour

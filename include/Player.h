@@ -71,6 +71,10 @@ struct player {
     Background background = Background::None;
     Specialization spec = Specialization::None;
 
+    int restCooldown = 0;
+    bool printerFixed = false;
+
+    void rest(bool isSafeZone);
     void chooseBackground();
     void chooseSpecialization();
 

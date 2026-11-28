@@ -45,6 +45,19 @@ void useConsumable(player& p, const item& it) {
             break;
         }
 
+        case itemEffect::focusBoost: {
+            p.playerMana = std::min(p.playerMaxMana, p.playerMana + amount);
+            p.addEffect(StatusType::focused, "Hyperfokus", 3, 2);
+            std::cout << "Du gjenvinner " << amount << " Mana og får [Hyperfokus] (+2 på magi) i 3 runder!\n";
+            break;
+        }
+
+        case itemEffect::firewallBoost: {
+            p.addEffect(StatusType::firewalled, "Brannmur-skjold", 3, 2);
+            std::cout << "Du aktiverer en midlertidig sikkerhetspatch og får [Brannmur-skjold] (+2 AC) i 3 runder!\n";
+            break;
+        }
+
         case itemEffect::none:
         default:
             std::cout << "Det skjer egentlig ingenting.\n";
@@ -75,9 +88,20 @@ bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const s
             return false;
         }
 
-        p.playerHP = std::min(p.playerMaxHP, p.playerHP + kCoffeCupHeal);
+        int healAmount = kCoffeCupHeal + std::max(0, p.getModifier(p.con));
+        if (p.spec == Specialization::Sysadmin) {
+            healAmount += 3;
+        }
+
+        p.playerHP = std::min(p.playerMaxHP, p.playerHP + healAmount);
         emptyContainer(*selected);
         std::cout << "Du tar en slurk rykende varm kaffe. Du får tilbake " << kCoffeCupHeal << " HP! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")\n";
+        return true;
+
+        if (p.spec == Specialization::Backend) {
+            p.playerMana = std::min(p.playerMaxMana, p.playerMana + 3);
+            std::cout << "[Backend-bonus] Koffeinet setter fart på spørringene dine (+3 Mana)!\n";
+        }
         return true;
     }
 
