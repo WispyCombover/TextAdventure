@@ -2,6 +2,84 @@
 #include "Item.h"
 #include "Utils.h"
 
+// ====== POST-PER ======
+
+std::unique_ptr<NPC> createMailroomClerk(const player& p) {
+    auto per = std::make_unique<NPC>();
+    per->name = "Post-Per";
+    per->isMerchant = false;
+    per->questState = 0;
+    per->startNodeForState = { 0, 3, 5 };
+
+    per->dialogueTree = {
+        // Node 0: Første møte (questState = 0)
+        {
+            .npcText = "Stempel, signatur, gjenpart... Åh, hei! Ikke tråkk på den bunken med uavhentede hentelapper! "
+                       "Har du sett noe til en stor, rekommandert pakke fra Varemottaket? En eller annen digital gremlin "
+                       "stakk av med den rett foran nesa mi, og den inneholder nøkkelen ned til U3!",
+            .options = {
+                { .playerText = "Hva slags pakke er det snakk om?", .nextNodeIndex = 1 },
+                { .playerText = "Jeg kan hente den for deg. Hvor så du den sist?", .nextNodeIndex = 2, .setsState = 1 },
+                { .playerText = "Jeg fant denne pakken ute på lasterampen! (gi ham rekommandert pakke)",
+                  .nextNodeIndex = 4, .giveItemName = "ståldørnøkkel",
+                  .requiresItem = "rekommandert pakke", .takesItem = "rekommandert pakke",
+                  .setsState = 2, .xpReward = 30 },
+                { .playerText = "Jeg har ikke tid til postsortering akkurat nå.", .nextNodeIndex = -1 }
+            }
+        },
+        // Node 1: Forklaring om U3 og pakken
+        {
+            .npcText = "Den er adressert til driftsgjengen nede i U3 – The Legacy Basement. Det ligger en tung "
+                       "ståldørnøkkel oppi der. Uten den kommer ingen seg ned til hovedserveren under bygget, "
+                       "og nå tør jeg ikke å gå ut på lasterampen selv!",
+            .options = {
+                { .playerText = "Greit, jeg tar en tur ut på varemottaket og ordner opp.", .nextNodeIndex = 2, .setsState = 1 },
+                { .playerText = "Høres ut som et HMS-avvik. Lykke til med det.", .nextNodeIndex = -1 }
+            }
+        },
+        // Node 2: Oppdrag startet
+        {
+            .npcText = "Tusen takk! Gå østover ut til Varemottaket og Lasterampen. Pass deg for udyret som "
+                       "helt sikkert sitter og ruger på esken mellom europallene!",
+            .options = {
+                { .playerText = "Jeg er på saken.", .nextNodeIndex = -1 }
+            }
+        },
+        // Node 3: Oppdrag pågår (questState = 1)
+        {
+            .npcText = "Har du funnet den rekommanderte pakken på lasterampen ennå? Den er merket 'HASTER: U3'!",
+            .options = {
+                { .playerText = "Ja, her er den! (gi ham rekommandert pakke)",
+                  .nextNodeIndex = 4, .giveItemName = "ståldørnøkkel",
+                  .requiresItem = "rekommandert pakke", .takesItem = "rekommandert pakke",
+                  .setsState = 2, .xpReward = 30 },
+                { .playerText = "Ikke ennå, jeg skal ut og lete nå.", .nextNodeIndex = -1 }
+            }
+        },
+        // Node 4: Leverer pakken
+        {
+            .npcText = "Endelig! *KLASK!* Sånn, der var den stemplet og kvittert ut i tre eksemplarer. "
+                       "Som takk kan du ta selve ståldørnøkkelen som lå oppi – driftsgjengen nede i U3 "
+                       "har visst ikke vært oppe til lunsj siden 2019 uansett.",
+            .options = {
+                { .playerText = "Takk! Da tar jeg turen nedover.", .nextNodeIndex = -1 }
+            }
+        },
+        // Node 5: Oppdrag fullført (questState = 2)
+        {
+            .npcText = "Alt er under kontroll her i postmottaket nå! Husk å bruke ståldørnøkkelen hvis du skal "
+                       "helt ned til U3 – The Legacy Basement i trappegangen.",
+            .options = {
+                { .playerText = "Den er grei. Vi snakkes!", .nextNodeIndex = -1 }
+            }
+        }
+    };
+
+    return per;
+}
+
+
+
 // ====== PRAKTIKANTEN ======
 
 std::unique_ptr<NPC> createPraktikant(const player& p) {

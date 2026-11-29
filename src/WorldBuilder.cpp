@@ -43,7 +43,12 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
     std::vector<RoomBlueprint> allBlueprints;
 
     //Etaseje U2 - papirarkivet
-    appendAll(allBlueprints, getFloor_2Rooms());
+    //appendAll(allDoors, getFloorU2Doors());
+    appendAll(allBlueprints, getFloorU2Rooms());
+
+    //Etasje U1 - Postmottaket
+    appendAll(allDoors, getFloorU1Doors());
+    appendAll(allBlueprints, getFloorU1Rooms());
 
     //Etasje 1 - IT
     appendAll(allDoors, getFloor1Doors());

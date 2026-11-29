@@ -159,6 +159,24 @@ namespace {
                         { getItem("stiftemaskin"), 30 },
                         { getItem("lunken kaffe fra i går"), 35 }
                     }
+                },
+                {
+                    .name = "Packet Loss Gremlin",
+                    .description = "En liten hyperaktiv gremlin som stjeler datapakker og pappesker.",
+                    .level = 2,
+                    .hp = 20,
+                    .maxHp = 20,
+                    .attackDamage = 1,
+                    .damageDiceCount = 1,
+                    .damageDiceSides = 6,
+                    .xpReward = 20,
+                    .monsterAC = 14,
+                    .attackMessage = "",
+                    .minDataReward = 800,
+                    .maxDataReward = 2000,
+                    .lootTable = {
+                        { getItem("mango loco"), 60}
+                    }
                 }
             }},
 

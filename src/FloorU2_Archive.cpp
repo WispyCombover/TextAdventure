@@ -94,22 +94,29 @@ namespace {
     }
 }
 
-const std::vector<RoomBlueprint>& getFloor_2Rooms() {
+const std::vector<RoomBlueprint>& getFloorU2Rooms() {
     static const std::vector<RoomBlueprint> rooms = [] {
         std::vector<RoomBlueprint> v;
+
+        // Trappegangen i U2
+        RoomBlueprint stairs;
+        stairs.id = "stairwell_u2";
+        stairs.name = "Trappegangen - U2";
+        stairs.description = "Du befinner deg to etasjer under bakken. Betongveggene er kalde, og luften lukter tørt av gammelt papir og støv. En tung ståldør med skiltet 'PAPIRARKIVET' leder INN til arkivet. Skriv 'trapp' eller 'etasje' for å gå til en annen etasje.";
+        stairs.discoveryXP = 5;
+        stairs.exits.push_back({ "inn", "archive_gate", "", "Døren inn til Papirarkivet." });
+        stairs.scenery.push_back({ {"skilt", "ståldør"}, "På ståldøren henger et falmet skilt: 'PAPIRARKIVET – Ingen adgang uten skriftlig rekvisisjon'." });
+        v.push_back(stairs);
 
         // Inngangen = steg 0 (riktig utgang: "bak")
         RoomBlueprint gate;
         gate.id = "archive_gate";
         gate.name = "Papirarkivet - inngangen";
-        gate.description = "Trappen ender i et betongrom med lav himling og en dør som står permanent åpen. Foran deg strekker et arkiv seg inn i mørket: rekke på rekke av grå stålhyller, fylt med mapper ingen har åpnet siden forrige revisjon. På veggen henger et skilt: 'ARKIVET – kun for autorisert personell. Alle henvendelser må leveres skriftlig i tre eksemplarer.' Bak en liten pult ved inngangen sitter det en ung mann. Seks ganger fører videre: BAK, OLD, TMP, FINAL, FINAL2 og FINAL_ENDELIG. Trappen går tilbake OPP.";
+        gate.description = "Du står i et lavloftet betongrom rett innenfor trappegangen. Foran deg strekker et arkiv seg inn i mørket: rekke på rekke av grå stålhyller, fylt med mapper ingen har åpnet siden forrige revisjon. På veggen henger et skilt: 'ARKIVET – kun for autorisert personell. Alle henvendelser må leveres skriftlig i tre eksemplarer.' Bak en liten pult ved inngangen sitter det en ung mann. Seks ganger fører videre: BAK, OLD, TMP, FINAL, FINAL2 og FINAL_ENDELIG. Døren UT leder tilbake til trappegangen.";
         gate.discoveryXP = 10;
         addAisles(gate, 0, "archive_1");
-        gate.exits.push_back({ "opp", "stairwell_f1", "", "Trappen tilbake opp til første etasje." });
-        gate.scenery.push_back({ {"skilt"}, "Skiltet er laminert og har en uleselig underskrift. Under er det klistret en gul lapp: 'Takk for din tålmodighet.'" });
-        gate.scenery.push_back({ {"pult"}, "En liten pult med en kalender som har stått på mars 2009. På skjermen blinker en e-post fra HR: «Vi kommer tilbake til deg.»" });
-        gate.npcFactories.push_back(createPraktikant);
-        v.push_back(gate);
+        gate.exits.push_back({ "ut", "stairwell_u2", "", "Døren tilbake til trappegangen i U2." });
+
 
         // Gang 1-5
         const auto& defs = junctions();

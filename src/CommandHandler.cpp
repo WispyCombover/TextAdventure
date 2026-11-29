@@ -678,6 +678,146 @@ namespace
         }
     }
 
+        bool handleStairwell(
+        player &p,
+        Room *&currentRoom,
+        const std::vector<std::unique_ptr<Room>> &allRooms,
+        const std::vector<std::shared_ptr<item>> &inventory,
+        const std::string &lowerInput)
+    {
+        // Sjekk om spilleren er i et rom med tilgang til hovedtrappen
+        bool isStairRoom = (currentRoom->id == "stairwell_f1" ||
+                            currentRoom->id == "stairwell_f2" ||
+                            currentRoom->id == "stairwell_f3" ||
+                            currentRoom->id == "stairwell_u1" ||
+                            currentRoom->id == "stairwell_u2" ||
+                            currentRoom->id == "stairwell_u3");
+
+        if (!isStairRoom)
+        {
+            return false;
+        }
+
+        bool wantsStairs = (lowerInput == "trapp" || lowerInput == "trappen" ||
+                            lowerInput == "etasje" || lowerInput == "etasjer" ||
+                            lowerInput == "gå opp" || lowerInput == "gå ned" ||
+                            lowerInput == "opp" || lowerInput == "ned");
+
+        if (!wantsStairs)
+        {
+            return false;
+        }
+
+        struct FloorOption {
+            std::string label;
+            std::string targetRoomId;
+            std::string requiredItem; // Tom = åpen
+            std::string lockReason;
+        };
+
+        const std::vector<FloorOption> floors = {
+            { "3. etasje - Ledelsen & HR",       "stairwell_f3", "root-adgangskort", "LÅST: Krever Root-adgangskort" },
+            { "2. etasje - Kantina & Møterom",   "stairwell_f2", "",                 "" },
+            { "1. etasje - IT-avdelingen",       "stairwell_f1", "",                 "" },
+            { "U1 - Postmottaket",               "stairwell_u1", "",                 "" },
+            { "U2 - Papirarkivet",               "stairwell_u2", "",                 "" },
+            { "U3 - The Legacy Basement",        "stairwell_u3", "ståldørnøkkel",    "LÅST: Krever Ståldørnøkkel" }
+        };
+
+        auto findRoomById = [&allRooms](const std::string &id) -> Room* {
+            for (const auto &r : allRooms) {
+                if (r->id == id) return r.get();
+            }
+            return nullptr;
+        };
+
+        auto hasItem = [&inventory](const std::string &wanted) -> bool {
+            if (wanted.empty()) return true;
+            std::string w = toLowerNorwegian(wanted);
+            for (const auto &it : inventory) {
+                if (toLowerNorwegian(it->name).find(w) != std::string::npos) return true;
+            }
+            return false;
+        };
+
+        std::cout << "\n=== HOVEDTRAPPEN ===\n";
+        std::cout << "Hvilken etasje vil du gå til?\n";
+
+        for (size_t i = 0; i < floors.size(); ++i)
+        {
+            Room *dest = findRoomById(floors[i].targetRoomId);
+            std::cout << "  " << (i + 1) << ". " << floors[i].label;
+
+            if (dest == currentRoom) {
+                std::cout << " [Du er her]";
+            } else if (!dest) {
+                std::cout << " [Under ombygging]";
+            } else if (!hasItem(floors[i].requiredItem)) {
+                std::cout << " [" << floors[i].lockReason << "]";
+            }
+            std::cout << "\n";
+        }
+        std::cout << "  0. Avbryt\n";
+        std::cout << "Velg etasje (tall): > ";
+
+        int choice;
+        if (!(std::cin >> choice))
+        {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Ugyldig valg.\n";
+            return true;
+        }
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        if (choice == 0)
+        {
+            std::cout << "Du blir stående i trappegangen.\n";
+            return true;
+        }
+
+        if (choice < 1 || static_cast<size_t>(choice) > floors.size())
+        {
+            std::cout << "Ugyldig etasjevalg.\n";
+            return true;
+        }
+
+        const auto &selected = floors[choice - 1];
+        Room *destRoom = findRoomById(selected.targetRoomId);
+
+        if (!destRoom)
+        {
+            std::cout << "Etasjen er stengt av med sperrebånd ('Under utvikling').\n";
+            return true;
+        }
+        if (destRoom == currentRoom)
+        {
+            std::cout << "Du er allerede i denne etasjen!\n";
+            return true;
+        }
+        if (!hasItem(selected.requiredItem))
+        {
+            std::cout << "Døren inn til " << selected.label << " er låst (" << selected.lockReason << ").\n";
+            return true;
+        }
+
+        p.lastRoom = currentRoom;
+        currentRoom = destRoom;
+        printRoomDescription(currentRoom);
+
+        if (!currentRoom->visited)
+        {
+            currentRoom->visited = true;
+            if (currentRoom->discoveryXP > 0)
+            {
+                std::cout << "\n[UTFORSKET] Du oppdaget " << currentRoom->name << "! (+" << currentRoom->discoveryXP << " XP)\n";
+                p.gainXp(currentRoom->discoveryXP);
+            }
+        }
+
+        return true;
+    }
+
     void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
     {
         std::string cleanInput = toLowerNorwegian(itemName);
@@ -940,6 +1080,10 @@ bool processCommand(
     }
     std::string lowerInput = toLowerNorwegian(input);
     if (tryInteract(p, *currentRoom, inventory, lowerInput))
+    {
+        return true;
+    }
+    if ( handleStairwell(p, currentRoom, allRooms, inventory, lowerInput))
     {
         return true;
     }

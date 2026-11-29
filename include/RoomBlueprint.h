@@ -59,5 +59,7 @@ struct RoomBlueprint {
 
 const std::vector<DoorBlueprint>& getFloor1Doors();
 const std::vector<RoomBlueprint>& getFloor1Rooms();
-const std::vector<DoorBlueprint>& getFloor_2Doors();
-const std::vector<RoomBlueprint>& getFloor_2Rooms();
+const std::vector<DoorBlueprint>& getFloorU1Doors();
+const std::vector<RoomBlueprint>& getFloorU1Rooms();
+//const std::vector<DoorBlueprint>& getFloorU2Doors();
+const std::vector<RoomBlueprint>& getFloorU2Rooms();

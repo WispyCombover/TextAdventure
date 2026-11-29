@@ -48,3 +48,4 @@ std::unique_ptr<NPC> createLockedInSecopsVoice(const player& p);
 std::unique_ptr<NPC> createFreedSecops(const player& p);
 std::unique_ptr<NPC> createOldWiseVeteran(const player& p);
 std::unique_ptr<NPC> createPraktikant(const player& p);
+std::unique_ptr<NPC> createMailroomClerk(const player& p);

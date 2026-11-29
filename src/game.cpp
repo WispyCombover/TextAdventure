@@ -24,7 +24,10 @@
 #include "Spells.h"
 
 //TO-DO AND WISHLIST:
-// -Sub-quests og quest-givers. 
+// -Sub-quests og quest-givers.
+// -Flere etasjer U1 - the legacy basement? Eller bør denne enda dypere?
+//                2  - Kjøkkenet?
+//                3  - 
 // -Interactables (som kaffemaskinen, datamaskiner, etc...)
 // -Hvor skal jeg gjemme spellbooken?
 // -Puzzles! Klart vi må ha puzzles!

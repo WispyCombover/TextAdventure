@@ -27,7 +27,38 @@ namespace {
             .ingredient2 = "usb-minnepinne merket 'ikke rør'",
             .resultItem = "overklokket usb-killer",
             .craftText = "Du lodder ledningene fra strømforsyningen rett inn på USB-pinnen med ren viljestyrke. Den lukter svidd ozon!"
+        },
+                {
+            .ingredient1 = "gaffateip",
+            .ingredient2 = "hvitbok fra eu",
+            .resultItem = "laminert gdpr-skjold",
+            .craftText = "Du surrer tre lag med sølvgrå gaffateip rundt den blytunge lovsamlingen og lager et håndtak på baksiden. Byråkratiet beskytter deg!"
+        },
+        {
+            .ingredient1 = "isopropanol-rens",
+            .ingredient2 = "post-it-blokk",
+            .resultItem = "molotov-dokumentasjon",
+            .craftText = "Du dynker de neongule post-it-lappene i rensevæske og stapper dem ned i flasken. Endelig gjør dokumentasjonen nytte for seg!"
+        },
+        {
+            .ingredient1 = "kaffegrut fra bunnen",
+            .ingredient2 = "dobbel espresso",
+            .resultItem = "svart hull-brygg",
+            .craftText = "Du rører den tjæreaktige gruten ut i espressoen. Væsken er så tett at den bøyer lyset i rommet!"
+        },
+        {
+            .ingredient1 = "knekt kosteskaft",
+            .ingredient2 = "liten gummiand",
+            .resultItem = "debug-septeret",
+            .craftText = "Du kiler gummianden fast på toppen av skaftet. Den stirrer dømmende utover rommet – klar til å slå feil ut av koden!"
+        },
+        {
+            .ingredient1 = "bobleplast",
+            .ingredient2 = "utslitt eventhettegenser",
+            .resultItem = "bobleplast-forsterket hettegenser",
+            .craftText = "Du teiper lag på lag med bobleplast på innsiden av hettegenseren. Du ser ut som en Michelin-mann, men det demper slagene overraskende godt!"
         }
+
     };
 
     // ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS
@@ -179,6 +210,34 @@ namespace {
             .throwAcReductionText = "Fienden er midlertidig blendet av frosttåke!",
             .destroyOnThrow = true
         },
+        {
+            .name = "molotov-dokumentasjon",
+            .description = "En brennende flaske isopropanol med en hale av gule post-it-lapper. Gjør 2d6 brannskade og sprer kaos.",
+            .value = 4,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 6,
+            .damageDiceCount = 2,
+            .damageType = "Fire",
+            .throwable = true,
+            .throwHitText = "KNUS! Flasken eksploderer i et flammehav av brennende arkitektur-notater!",
+            .throwAcReduction = 2,
+            .throwAcReductionText = "Fienden er opptatt med å slukke flammene på seg selv!",
+            .destroyOnThrow = true
+        },
+        {
+            .name = "debug-septeret",
+            .description = "Et improvisert septer kronet med en dømmende gummiand. Gjør 1d8 bludgeoning + 1d4 psychic-skade.",
+            .value = 6,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 8,
+            .damageDiceCount = 1,
+            .damageType = "Bludgeoning",
+            .extraDiceSides = 4,
+            .extraDiceCount = 1,
+            .extraDamageType = "Psychic"
+        },
 
         // ====== CONSUMABLES ======
         {
@@ -192,6 +251,18 @@ namespace {
             .effectDiceCount = 1,
             .effectFlatBonus = 2,
             .consumeText = "Du spretter den lunkne boksen. Den smaker som flytende sukkerspinn blandet med overtid, og gir deg akkurat nok viljestyrke til å overleve ett sprintmøte til."
+        },
+        {
+            .name = "svart hull-brygg",
+            .description = "En tjæretykk espresso-reduksjon som får øynene dine til å vibrere. Gjenoppretter 3d6 + 4 Mana og gir [Hyperfokus].",
+            .value = 3,
+            .currency = "MB",
+            .type = "consumable",
+            .effect = itemEffect::focusBoost,
+            .effectDiceSides = 6,
+            .effectDiceCount = 3,
+            .effectFlatBonus = 4,
+            .consumeText = "Du tygger deg gjennom det svarteste brygget du noen gang har smakt. Tiden står stille og hele koden åpenbarer seg!"
         },
         {
             .name = "grønn monster",
@@ -423,6 +494,15 @@ namespace {
             .acBonus = 2,
             .equipSlot = 5
         },
+        {
+            .name = "bobleplast-forsterket hettegenser",
+            .description = "Din trofaste eventhettegenser foret med tre lag bobleplast. Gir +3 AC og lager en tilfredsstillende *POP*-lyd hver gang du blir truffet.",
+            .value = 8,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 3,
+            .equipSlot = 2
+        },
 
         // Heavy armour
         {
@@ -482,6 +562,55 @@ namespace {
             .currency = "MB",
             .type = "crafting",
             .isQuestItem = false
+        },
+        {
+            .name = "gaffateip",
+            .description = "Sølvgrå industriteip. Kan fikse alt fra serverrack til ødelagte ekteskap.",
+            .value = 300,
+            .currency = "kB",
+            .type = "crafting"
+        },
+        {
+            .name = "hvitbok fra eu",
+            .description = "En 600-siders murstein av en utredning om personvern og dataportabilitet.",
+            .value = 200,
+            .currency = "kB",
+            .type = "crafting"
+        },
+        {
+            .name = "isopropanol-rens",
+            .description = "99,9 % ren alkohol til rensing av skrivehoder og kjølepasta. Svært brannfarlig.",
+            .value = 400,
+            .currency = "kB",
+            .type = "crafting"
+        },
+        {
+            .name = "post-it-blokk",
+            .description = "En tykk blokk med knallgule lapper. Absorberer væske overraskende godt.",
+            .value = 50,
+            .currency = "kB",
+            .type = "crafting"
+        },
+        {
+            .name = "kaffegrut fra bunnen",
+            .description = "Svart, oljete slam skrapt ut av filterholderen. Inneholder mer koffein enn lovlig.",
+            .value = 50,
+            .currency = "kB",
+            .type = "crafting"
+        },
+        {
+            .name = "knekt kosteskaft",
+            .description = "Halvdelen av en gammel gulvkost fra varemottaket. Solid treverk.",
+            .value = 100,
+            .currency = "kB",
+            .type = "crafting"
+        },
+        {
+            .name = "bobleplast",
+            .description = "En stor rull med store luftbobler. Fristende å smelle, men enda bedre som polstring.",
+            .value = 250,
+            .currency = "kB",
+            .type = "crafting"
         },
 
 
@@ -550,6 +679,23 @@ namespace {
             .currency = "MB", 
             .type = "junk"
         },
+        {
+            .name = "Rekommandert pakke",
+            .description = "En tung pappeske forseglet med armert teip og merket 'HASTER: U3 - THE LEGACY BASEMENT'.",
+            .value = 0,
+            .currency = "kB",
+            .type = "quest",
+            .isQuestItem = true
+        },
+        {
+            .name = "Ståldørnøkkel",
+            .description = "En massiv, kald nøkkel i børstet stål med en gul lapp merket 'U3 - HOVEDSERVER'. Låser opp adgangen til The Legacy Basement i trappegangen.",
+            .value = 0,
+            .currency = "kB",
+            .type = "key",
+            .isQuestItem = true
+        },
+
 
         // ====== SPELLBOOK PAGES ======
 

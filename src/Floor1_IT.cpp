@@ -116,7 +116,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .items = { "kopipapir" },
             .scenery = {
                 { {"kabler"}, "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'." },
-                { {"post-it"}, "Tårn på tårn med gule og rosa lapper. Den ultimate formen for agil prosjektstyring." }
+                { {"post-it"}, "Tårn på tårn med gule og rosa lapper. Den ultimate formen for agil prosjektstyring. Med litt rensevæske kunne disse blitt skikkelig brannfarlige." },
+                { {"gaffateip"}, ""}
             }
         },
         {
@@ -275,12 +276,14 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
         },
         {
             .id = "stairwell_f1",
-            .name = "Trappegangen",
-            .description = "En betongtrapp med gjenklang og et ekkelt, kaldt trekk. På veggen henger et falmet branninstruks-skilt og en plakat som oppfordrer til å ta trappene for helsens skyld. Ingen tar trappene.",
+            .name = "Trappegangen - 1. etasje",
+            .description = "En betongtrapp med gjenklang og et ekkelt, kaldt trekk. På veggen henger en oversikt over byggets etasjer (3. etasje ned til U3) og en plakat som oppfordrer til å ta trappene for helsens skyld. Ingen tar trappene. Skriv 'trapp' eller 'etasje' for å velge hvor du vil gå.",
             .discoveryXP = 5,
             .exits = {
-            { "nord", "open_office_four", "stairs" },
-            { "ned", "archive_gate", "", "Trappen fortsetter nedover i mørket. Et håndskrevet skilt: 'ARKIVET – kun for autorisert personell'."}
+                { "nord", "open_office_four", "stairs" }
+            },
+            .scenery = {
+                { {"oversikt", "skilt", "etasjer"}, "Etasjeoversikt:\n  3. etasje: Ledelsen & HR (Adgangskort nivå 5)\n  2. etasje: Kantina & Møterommene\n  1. etasje: IT-avdelingen\n  U1: Postmottaket\n  U2: Papirarkivet\n  U3: The Legacy Basement (Ståldør-nøkkel)" }
             }
         },
         {
