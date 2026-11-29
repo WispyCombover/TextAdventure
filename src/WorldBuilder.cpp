@@ -110,15 +110,12 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
         allRooms.push_back(std::move(room));
     }
 
-        //Kobler rommene sammen og legger minneadresse
+    //Kobler rommene sammen og legger minneadresse
     for (const auto& bp : allBlueprints) {
         Room* current = roomLookup.at(bp.id);
 
         for (const auto& sc : bp.scenery) {
             if (!sc.addressTargetId.empty()) {
-                if (roomLookup.find(sc.addressTargetId) == roomLookup.end()) {
-                    throw std::runtime_error("Mangler addressTargetId '" + sc.addressTargetId + "' i rom '" + bp.id + "'");
-                }
                 Room* addrRoom = roomLookup.at(sc.addressTargetId);
                 std::string resolvedText = injectAddress(sc.description, addrRoom);
                 for (const auto& alias : sc.aliases) {
@@ -128,13 +125,6 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
         }
 
         for (const auto& ex : bp.exits) {
-            if (roomLookup.find(ex.targetRoomId) == roomLookup.end()) {
-                throw std::runtime_error("Utgang fra '" + bp.id + "' peker til ukjent rom: '" + ex.targetRoomId + "'");
-            }
-            if (!ex.doorId.empty() && doorLookup.find(ex.doorId) == doorLookup.end()) {
-                throw std::runtime_error("Utgang fra '" + bp.id + "' bruker ukjent dør: '" + ex.doorId + "'");
-            }
-
             Room* dest = roomLookup.at(ex.targetRoomId);
             std::shared_ptr<Room::Door> door = ex.doorId.empty() ? nullptr : doorLookup.at(ex.doorId);
 
@@ -147,10 +137,6 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
 
             current->exits[ex.direction] = { dest, door, desc };
         }
-    }
-
-    if (roomLookup.find("spawn") == roomLookup.end()) {
-        throw std::runtime_error("Fant ikke startrommet 'spawn'!");
     }
     return roomLookup.at("spawn");
     
