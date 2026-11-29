@@ -72,7 +72,7 @@ std::cout << "\n[MIMIR]: 'Før jeg gir deg tilgang til produksjonsmiljøet, må 
 std::cout << "loggføre hvem som er på vakt.'\n";
 
 while (true) {
-    std::cout << "Oppgi brukernavn / navn: > ";
+    std::cout << "\nOppgi brukernavn / navn: > ";
     std::string rawName;
     std::getline(std::cin, rawName);
 
@@ -86,7 +86,15 @@ while (true) {
 }
 std::cout << "\n[MIMIR]: 'Autentisering godkjent. Velkommen, " << p.name << "!'\n";
 
-Room* currentRoom = buildWorld(allRooms, p);
+//Room* currentRoom = buildWorld(allRooms, p);
+
+Room* currentRoom = nullptr;
+try {
+    currentRoom = buildWorld(allRooms, p);
+} catch (const std::exception& e) {
+    std::cerr << "\n[KRASJ I BUILDWORLD]: " << e.what() << "\n";
+    return 1;
+}
 
 //VENT PÅ 'START'
 while (true) {
