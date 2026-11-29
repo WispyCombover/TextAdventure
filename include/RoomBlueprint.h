@@ -7,6 +7,7 @@
 #include "Room.h"
 #include "Player.h"
 #include "NPC.h"
+#include "Interactable.h"
 
 struct ExitBlueprint {
     std::string direction;              //nord, sør, sala segfault
@@ -48,6 +49,12 @@ struct RoomBlueprint {
 
     int monsterChancePercent = 100;
     std::vector<std::pair<int, std::string>> monsterPool;
+
+    // NB: Nye felt legges bakerst, siden designated initializers må følge rekkefølgen her
+    std::vector<Interactable> interactables;
+    bool safeZone = false;
+    std::string liquidSource = "";      //"kaffe" / "vann"
+    std::string fillText = "";          //{item} byttes ut med gjenstandens navn
 };
 
 const std::vector<DoorBlueprint>& getFloor1Doors();

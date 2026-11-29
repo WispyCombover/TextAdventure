@@ -2,6 +2,7 @@
 #include "Utils.h"
 #include <iostream>
 #include <algorithm>
+#include <set>
 
 constexpr int kKillNineMaxHpPercent = 35;
 
@@ -438,7 +439,9 @@ castResult castSpell(
                         foundAny = true;
                     }
                 }
+                std::set<std::string> seenHidden;   //Flere alias kan skjule samme gjenstand
                 for (const auto& [key, itemName] : currentRoom->hiddenItems) {
+                    if (!seenHidden.insert(itemName).second) continue;
                     std::cout << " [skjult tjeneste] Noe lytter bak '" << key << "'.\n";
                     foundAny = true;
                 }

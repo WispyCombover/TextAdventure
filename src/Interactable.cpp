@@ -1,0 +1,135 @@
+#include "Interactable.h"
+#include "Room.h"
+#include "Player.h"
+#include "Item.h"
+#include "Utils.h"
+#include <algorithm>
+#include <iostream>
+
+namespace {
+    bool containsAny(const std::string& text, const std::vector<std::string>& words) {
+        return std::any_of(words.begin(), words.end(), [&text](const std::string& w) {
+            return !w.empty() && text.find(toLowerNorwegian(w)) != std::string::npos;
+        });
+    }
+
+    bool equalsAny(const std::string& text, const std::vector<std::string>& words) {
+        return std::any_of(words.begin(), words.end(), [&text](const std::string& w) {
+            return toLowerNorwegian(w) == text;
+        });
+    }
+
+    bool isLookVerb(const std::string& word) {
+        return word == "undersøk" || word == "inspiser" || word == "se" ||
+               word == "look" || word == "examine" || word == "inspect";
+    }
+
+    int statModifier(const player& p, const std::string& stat) {
+        const std::string s = toLowerNorwegian(stat);
+        if (s == "str") return p.getModifier(p.str);
+        if (s == "dex") return p.getModifier(p.dex);
+        if (s == "con") return p.getModifier(p.con);
+        if (s == "int" || s == "intel") return p.getModifier(p.intel);
+        return 0;
+    }
+
+    void replaceAll(std::string& text, const std::string& from, const std::string& to) {
+        size_t pos = 0;
+        while ((pos = text.find(from, pos)) != std::string::npos) {
+            text.replace(pos, from.size(), to);
+            pos += to.size();
+        }
+    }
+
+    std::string fillTokens(std::string text, int roll, int dc) {
+        replaceAll(text, "{roll}", std::to_string(roll));
+        replaceAll(text, "{dc}", std::to_string(dc));
+        return text;
+    }
+
+    std::vector<std::shared_ptr<item>>::iterator findInInventory(std::vector<std::shared_ptr<item>>& inventory, const std::string& name) {
+        const std::string wanted = toLowerNorwegian(name);
+        return std::find_if(inventory.begin(), inventory.end(), [&wanted](const std::shared_ptr<item>& i) {
+            return toLowerNorwegian(i->name) == wanted;
+        });
+    }
+
+    const InteractSolution* pickSolution(const Interactable& it, const std::string& lowerInput, std::vector<std::shared_ptr<item>>& inventory) {
+        for (const auto& s : it.solutions) {
+            if (!s.verbs.empty() && !containsAny(lowerInput, s.verbs)) continue;
+            if (!s.requiresItem.empty() && findInInventory(inventory, s.requiresItem) == inventory.end()) continue;
+            return &s;
+        }
+        return nullptr;
+    }
+
+    void markSolved(player& p, Room& room, const Interactable& it) {
+        p.setFlag(it.solvedFlagName());
+        for (const auto& f : it.setsFlags) p.setFlag(f);
+        applySolvedState(room, p);
+
+        if (!it.solvedText.empty()) std::cout << "\n" << it.solvedText << "\n";
+        for (const auto& name : it.rewardItems) room.items.push_back(getItem(name));
+        if (!it.rewardText.empty()) std::cout << it.rewardText << "\n";
+        if (it.rewardXp > 0) p.gainXp(it.rewardXp);
+    }
+
+    void runInteractable(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
+        if (p.hasFlag(it.solvedFlagName())) {
+            std::cout << (it.alreadySolvedText.empty() ? "Det er ikke mer å gjøre her.\n" : it.alreadySolvedText + "\n");
+            return;
+        }
+
+        const InteractSolution* sol = pickSolution(it, lowerInput, inventory);
+        if (!sol) {
+            std::cout << (it.noSolutionText.empty() ? "Du vet ikke helt hvordan du skal gripe dette an.\n" : it.noSolutionText + "\n");
+            return;
+        }
+
+        const bool hasCheck = !sol->stat.empty() && sol->dc > 0;
+        int roll = 0;
+        if (hasCheck) roll = rollDice(20) + statModifier(p, sol->stat);
+
+        if (!sol->startText.empty()) std::cout << "\n" << fillTokens(sol->startText, roll, sol->dc) << "\n";
+
+        if (hasCheck && roll < sol->dc) {
+            if (!sol->failText.empty()) std::cout << fillTokens(sol->failText, roll, sol->dc) << "\n";
+            if (sol->failDamage > 0) p.playerHP = std::max(1, p.playerHP - sol->failDamage);
+            return;
+        }
+
+        if (sol->consumesItem) {
+            auto itemIt = findInInventory(inventory, sol->requiresItem);
+            if (itemIt != inventory.end()) inventory.erase(itemIt);
+        }
+        if (!sol->successText.empty()) std::cout << sol->successText << "\n";
+
+        markSolved(p, room, it);
+    }
+}
+
+void applySolvedState(Room& room, const player& p) {
+    for (const auto& it : room.interactables) {
+        if (!p.hasFlag(it.solvedFlagName())) continue;
+        for (const auto& change : it.sceneryAfter) {
+            for (const auto& alias : change.aliases) room.scenery[alias] = change.text;
+        }
+    }
+}
+
+bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
+    if (room.interactables.empty()) return false;
+
+    // "undersøk skriver" og "se skriver" skal vise vanlig scenery-tekst
+    const std::string firstWord = lowerInput.substr(0, lowerInput.find(' '));
+    if (isLookVerb(firstWord)) return false;
+
+    for (const auto& it : room.interactables) {
+        if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag)) continue;
+        if (!containsAny(lowerInput, it.nouns) && !equalsAny(lowerInput, it.commands)) continue;
+
+        runInteractable(p, room, it, inventory, lowerInput);
+        return true;
+    }
+    return false;
+}

@@ -4,7 +4,9 @@
 #include <map>
 #include <memory>
 #include <algorithm>
+#ifdef _WIN32
 #include <windows.h>
+#endif
 #include <random>
 #include <initializer_list>
 #include <fstream>
@@ -33,8 +35,10 @@
 //....
 
 int main() {
-    SetConsoleOutputCP(CP_UTF8); // Sørger for å støtte norske tegn
-    SetConsoleCP(CP_UTF8);       // Sørger for å støtte norske tegn
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8); // Sørger for å støtte norske tegn (macOS/Linux-terminaler bruker UTF-8 som standard)
+    SetConsoleCP(CP_UTF8);
+#endif
 
     player p;
     std::vector<std::unique_ptr<Room>> allRooms;

@@ -67,6 +67,11 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
         auto room = std::make_unique<Room>(bp.name, bp.description);
         room->discoveryXP = bp.discoveryXP;
         room->visited = bp.startsVisited;
+        room->id = bp.id;
+        room->safeZone = bp.safeZone;
+        room->liquidSource = bp.liquidSource;
+        room->fillText = bp.fillText;
+        room->interactables = bp.interactables;
 
         for (const auto& itemName : bp.items) {
             room->items.push_back(getItem(itemName));

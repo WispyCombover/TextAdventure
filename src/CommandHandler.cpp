@@ -9,8 +9,11 @@
 #include "Item.h"
 #include "Consumables.h"
 #include "Spells.h"
+#include "Interactable.h"
 #include <iostream>
 #include <algorithm>
+#include <cctype>
+#include <iterator>
 #include <string>
 #include <limits>
 
@@ -210,7 +213,10 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
                 item foundItem = getItem(hiddenIt->second);
                 std::cout << "Du roter litt rundt og finner: [" << foundItem.name << "]! (Lagt til i sekken)\n";
                 inventory.push_back(std::make_shared<item>(foundItem));
-                currentRoom->hiddenItems.erase(hiddenIt);   //Fjern itemet
+
+                //Flere alias kan skjule samme gjenstand (f.eks. 'bunker' og 'mapper'). Fjern alle, ellers kan den hentes flere ganger
+                const std::string foundName = hiddenIt->second;
+                std::erase_if(currentRoom->hiddenItems, [&foundName](const auto& entry) { return entry.second == foundName; });
             }
             return;
         }
@@ -519,7 +525,7 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
     {
         cleanTarget = cleanTarget.substr(4);
     }
-    if ((cleanTarget == "dør" || cleanTarget == "kopirom") && toLowerNorwegian(currentRoom->name) == "korridoren mot øst") {
+    if ((cleanTarget == "dør" || cleanTarget == "kopirom") && currentRoom->id == "corridor_east") {
         cleanTarget = "stemme";
     }
 
@@ -694,109 +700,6 @@ namespace
         }
         std::cout << "Den gjenstanden finnes ikke her.\n";
     }
-    bool handlePrinterPuzzle(player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory, const std::string &lowerInput)
-    {
-        if (toLowerNorwegian(currentRoom->name) != "kopirommet")
-        {
-            return false;
-        }
-
-        // Ikke fang opp 'undersøk printer' eller 'se printer' – la dem vise beskrivelsen først
-        if (lowerInput.rfind("undersøk", 0) == 0 || lowerInput.rfind("inspiser", 0) == 0 || lowerInput.rfind("se", 0) == 0)
-        {
-            return false;
-        }
-
-        bool wantsToFix = (lowerInput.find("printer") != std::string::npos ||
-                           lowerInput.find("skriver") != std::string::npos ||
-                           lowerInput.find("kopimaskin") != std::string::npos ||
-                           lowerInput.find("kopipapir") != std::string::npos ||
-                           lowerInput == "fiks" ||
-                           lowerInput == "reparer");
-
-        if (!wantsToFix)
-        {
-            return false;
-        }
-
-        if (p.printerFixed)
-        {
-            std::cout << "Multifunksjonsskriveren maler fornøyd i standby-modus. 'PC LOAD LETTER'-feilen er borte.\n";
-            return true;
-        }
-
-        // Sjekk om spilleren har kopipapir i inventory (shared_ptr!)
-        int paperIndex = -1;
-        for (size_t i = 0; i < inventory.size(); ++i)
-        {
-            if (toLowerNorwegian(inventory[i]->name) == "kopipapir")
-            {
-                paperIndex = static_cast<int>(i);
-                break;
-            }
-        }
-
-        bool isHitting = (lowerInput.find("slå") != std::string::npos ||
-                          lowerInput.find("spark") != std::string::npos ||
-                          lowerInput.find("deng") != std::string::npos);
-
-        bool solved = false;
-
-        if (paperIndex != -1 && !isHitting)
-        {
-            std::cout << "\nDu river opp pakken med kopipapir og mater de 500 ferske A4-arkene inn i skuff 2.\n";
-            std::cout << "Skriveren klikker, klakker og godtar papiret motvillig!\n";
-            inventory.erase(inventory.begin() + paperIndex);
-            solved = true;
-        }
-        else if (isHitting)
-        {
-            int roll = rollDice(20) + p.getModifier(p.str);
-            std::cout << "\nDu gir den gigantiske skriveren et velrettet slag i siden (STR-sjekk: " << roll << " vs 14)...\n";
-            if (roll >= 14)
-            {
-                std::cout << "KLONK! En fastkjørt papirsensor spretter tilbake på plass!\n";
-                solved = true;
-            }
-            else
-            {
-                std::cout << "AU! Du slår deg på det harde plastdekselet (-2 HP). Skriveren piper hånlig: 'PC LOAD LETTER'.\n";
-                p.playerHP = std::max(1, p.playerHP - 2);
-                return true;
-            }
-        }
-        else
-        {
-            int roll = rollDice(20) + p.getModifier(p.intel);
-            std::cout << "\nDu dykker ned i de kryptiske servicemenyene på det lille LCD-displayet for å tvinge den over på A4 (INT-sjekk: " << roll << " vs 13)...\n";
-            if (roll >= 13)
-            {
-                std::cout << "Du finner en skjult dip-switch i menyen og overstyrer regionkoden!\n";
-                solved = true;
-            }
-            else
-            {
-                std::cout << "Menyen krasjer med 'ERR 0x4C4554544552'. Kanskje du burde hente ekte kopipapir fra Rekvisita, eller bruke litt rå makt?\n";
-                return true;
-            }
-        }
-
-        if (solved)
-        {
-            p.printerFixed = true;
-            currentRoom->scenery["skriver"] = "Skriveren står rolig i hvilemodus etter at du fikset 'PC LOAD LETTER'-feilen.";
-            currentRoom->scenery["printer"] = currentRoom->scenery["skriver"];
-            currentRoom->scenery["kopimaskin"] = currentRoom->scenery["skriver"];
-
-            std::cout << "Skriveren varmer opp trommelen og spytter ut ett enkelt, gulnet ark fra innvollene sine!\n";
-            currentRoom->items.push_back(getItem("løs side (rubber duck debugging)"));
-            std::cout << "[GÅTE LØST] En 'løs side (rubber duck debugging)' landet i utskuffen! Du fikk 30 XP!\n";
-            p.gainXp(30);
-        }
-
-        return true;
-    }
-
     void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
     {
         std::string cleanInput = toLowerNorwegian(itemName);
@@ -871,21 +774,17 @@ namespace
             std::cout << container->name << " er allerede full!\n";
             return;
         }
-        std::string roomLower = toLowerNorwegian(currentRoom->name);
-        if (roomLower == "korridoren mot øst")
-        {
-            fillContainer(*container, "kaffe");
-            std::cout << "BRRrrrzzzzt Du fyller " << container->name << " med beksvart, rykende varm kontorkaffe! Den lukter etsende, men også oppfriskende.\n";
-        }
-        else if (roomLower == "toalettet" || roomLower == "kjøkkenet")
-        {
-            fillContainer(*container, "vann");
-            std::cout << "Du fyller " << container->name << " med friskt vann fra springen.\n";
-        }
-        else
+        if (currentRoom->liquidSource.empty())
         {
             std::cout << "Det er ingenting å fylle " << container->name << " med her.\n";
+            return;
         }
+        fillContainer(*container, currentRoom->liquidSource);
+
+        std::string msg = currentRoom->fillText.empty() ? "Du fyller {item}." : currentRoom->fillText;
+        const size_t tokenPos = msg.find("{item}");
+        if (tokenPos != std::string::npos) msg.replace(tokenPos, 6, container->name);
+        std::cout << msg << "\n";
     }
     void printItemDetails(const item &it)
     {
@@ -1040,7 +939,7 @@ bool processCommand(
         p.restCooldown--;
     }
     std::string lowerInput = toLowerNorwegian(input);
-    if (handlePrinterPuzzle(p, currentRoom, inventory, lowerInput))
+    if (tryInteract(p, *currentRoom, inventory, lowerInput))
     {
         return true;
     }
@@ -1082,10 +981,9 @@ bool processCommand(
     }
     else if (stripPrefix(rest, "lås opp") || verb == "unlock")
     {
-        if (verb != "unlock") target = rest;
-        {
-            target = (input.length() > 8) ? input.substr(8) : "";
-        }
+        //'lås opp <x>': stripPrefix har allerede fjernet prefikset fra 'rest'. 'unlock <x>': target er alt etter første mellomrom
+        if (verb == "unlock") target = toLowerNorwegian(target);
+        else target = rest;
 
         if (target.empty())
         {
@@ -1241,8 +1139,7 @@ bool processCommand(
             return true;
         }
 
-        std::string roomLower = toLowerNorwegian(currentRoom->name);
-        bool isSafeZone = (roomLower == "kjøkkenet" || roomLower == "toalettet" || roomLower == "møterommet");
+        bool isSafeZone = currentRoom->safeZone;
 
         if (!isSafeZone && rollDice(100) <= 25)
         {

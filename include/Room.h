@@ -7,6 +7,7 @@
 #include "Item.h"
 #include "Monster.h"
 #include "NPC.h"
+#include "Interactable.h"
 
 class Room {
 public:
@@ -31,6 +32,7 @@ public:
         int charges = 3;
     };
     
+    std::string id;             //Stabil id fra RoomBlueprint. Brukes av lagring og logikk i stedet for visningsnavnet
     std::string name;
     std::string description;
     std::map<std::string, Exit> exits;  //Peker til tilstøtende rom
@@ -42,6 +44,10 @@ public:
     std::map<std::string, std::string> hiddenItems;  //key = scenery-navn (feks 'sofa'), value = item-navn (feks "inntørket vestlandslefse")
     int discoveryXP = 5;        //Standard XP for å oppdage et rom
     bool visited = false;       //Settes til true ved første besøk
+    bool safeZone = false;      //Trygg hvilesone (ingen avbrytelser, ingen cooldown)
+    std::string liquidSource = "";  //"kaffe", "vann" eller tom. Kan fylle beholdere her
+    std::string fillText = "";      //Melding ved fylling. {item} byttes ut med gjenstandens navn
+    std::vector<Interactable> interactables;
 
     Room(std::string n, std::string d);
 

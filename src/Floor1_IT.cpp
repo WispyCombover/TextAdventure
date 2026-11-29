@@ -35,7 +35,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"lerret"}, "Et nedtrekkbart lerret med en svak kaffeflekk nederst i hjørnet. Akkurat nå vises bare en tom, hvit flate." },
                 { {"whiteboard", "tavle"}, "Tavlen er full av kaotiske piler, bokser merket 'MICROSERVICES?' og et utvisket forsøk på å tegne en katt." },
                 { {"bord"}, "Et langt konferansebord i falsk eikefiner. Det er klissete på ett sted." }
-            }
+            },
+            .safeZone = true
         },
         {
             .id = "corridor",
@@ -174,7 +175,10 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             },
             .scenery = {
                 { {"vask", "skap"}, "Et lite speilskap over vasken. Inni ligger en uåpnet pakke med oransje ørepropper – trolig lagt igjen av noen som trengte en pause fra åpent landskap.", "ørepropper i skum" }
-            }
+            },
+            .safeZone = true,
+            .liquidSource = "vann",
+            .fillText = "Du fyller {item} med friskt vann fra springen."
         },
         {
             .id = "northern_corridor_mid",
@@ -301,7 +305,9 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"fjær"}, "Du pirker borti den løse stålfjæren under puten og kjenner noe metallisk som har kilt seg fast!", "løs stålfjær" }
             },
             .randomMonsterLevel = 1,
-            .npcFactories = { createLockedInSecopsVoice }
+            .npcFactories = { createLockedInSecopsVoice },
+            .liquidSource = "kaffe",
+            .fillText = "BRRrrrzzzzt Du fyller {item} med beksvart, rykende varm kontorkaffe! Den lukter etsende, men også oppfriskende."
         },
         {
             .id = "copy_room_one",
@@ -315,7 +321,44 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"skriver", "printer", "kopimaskin"}, "En gigant av en kontorprinter. Den lager en lav, truende brummelyd, og det sitter et fastkjørt ark dypt inne i innvollene dens." },
                 { {"hyller", "a4-ark"}, "Stabler med kopipapir og en makuleringsmaskin som ser ut til å ha tygget i seg noe som definitivt ikke var papir." }
             },
-            .npcFactories = { createFreedSecops }
+            .npcFactories = { createFreedSecops },
+            .interactables = {
+                {
+                    .id = "printer",
+                    .nouns = { "printer", "skriver", "kopimaskin", "kopipapir" },
+                    .commands = { "fiks", "reparer" },
+                    .solutions = {
+                        // 1) Rå makt
+                        {
+                            .verbs = { "slå", "spark", "deng" },
+                            .stat = "str", .dc = 14, .failDamage = 2,
+                            .startText = "Du velger å benytte godt, gammeldags perkussivt vedlikehold og gir den gigantiske skriveren et velrettet slag i siden (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KLONK! En fastkjørt papirsensor spretter tilbake på plass!",
+                            .failText = "AU! Du slår deg på det harde plastdekselet (-2 HP). Skriveren piper hånlig: 'PC LOAD LETTER'."
+                        },
+                        // 2) Riktig papir (fra Rekvisita)
+                        {
+                            .requiresItem = "kopipapir", .consumesItem = true,
+                            .successText = "\nDu river opp pakken med kopipapir og mater de 500 ferske A4-arkene inn i skuff 2.\nSkriveren klikker, klakker og godtar papiret motvillig!"
+                        },
+                        // 3) Servicemenyen
+                        {
+                            .stat = "int", .dc = 13,
+                            .startText = "Du dykker ned i de kryptiske servicemenyene på det lille LCD-displayet for å tvinge den over på A4 (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Du finner en skjult dip-switch i menyen og overstyrer regionkoden!",
+                            .failText = "Menyen krasjer med 'ERR 0x4C4554544552'. Kanskje du burde hente ekte kopipapir fra Rekvisita, eller bruke litt rå makt?"
+                        }
+                    },
+                    .alreadySolvedText = "Multifunksjonsskriveren maler fornøyd i standby-modus. 'PC LOAD LETTER'-feilen er borte.",
+                    .solvedText = "Skriveren varmer opp trommelen og spytter ut ett enkelt, gulnet ark fra innvollene sine!",
+                    .rewardItems = { "løs side (rubber duck debugging)" },
+                    .rewardText = "[GÅTE LØST] En 'løs side (rubber duck debugging)' landet i utskuffen!",
+                    .rewardXp = 30,
+                    .sceneryAfter = {
+                        { { "skriver", "printer", "kopimaskin" }, "Skriveren står rolig i hvilemodus etter at du fikset 'PC LOAD LETTER'-feilen." }
+                    }
+                }
+            }
         },
         {
             .id = "the_bikeshed",

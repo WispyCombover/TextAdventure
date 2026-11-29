@@ -316,7 +316,7 @@ namespace {
                     .lootTable = {
                         { getItem("hvit monster"), 70 },
                         { getItem("boks med trykkluft"), 40 },
-                        { getItem("løs side (kill -9)"), 20 }
+                        { getItem("løs side (kill -9)"), 100 }
                     }
                 },
                 {
@@ -377,6 +377,7 @@ namespace {
                     .damageDiceSides = 6,
                     .xpReward = 225,
                     .monsterAC = 18,
+                    .weaknesses = {"acid"},
                     .attackMessage = "Kaster 'ASAP-panikk' over deg, spiser opp nattesøvnen din, og tvinger deg til å rulle ut uferdig kode i produksjon!",
                     .isUniqueBoss = true,
                     .lootTable = {

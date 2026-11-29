@@ -2,6 +2,7 @@
 #include "Monster.h"
 #include "NPC.h"
 #include "Spells.h"
+#include "Interactable.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -14,7 +15,7 @@ namespace {
 
 constexpr const char* kSaveFile  = "savefile.txt";
 constexpr const char* kSaveMagic = "MIMIRSAVE";
-constexpr int kSaveVersion = 6;     // Versjonering
+constexpr int kSaveVersion = 8;     // Versjonering
 constexpr int kArmourSlots = 5;     // slot 1..5 - se ArmourSlot i Item.h
 
 // ===================== LAGRINGSFIL DATA  =====================
@@ -38,7 +39,7 @@ struct DoorSave {
 };
 
 struct RoomSave {
-    std::string name;
+    std::string id;                 // Room::id (ikke visningsnavnet)
     bool visited = false;
     bool hasMonster = false;
     std::string monsterName;
@@ -75,6 +76,9 @@ struct SaveData {
     int intel = 10;
     int background = 0;
     int spec = 0;
+
+    std::vector<std::string> flags;         // Player::flags
+    int restCooldown = 0;
 };
 
 // ===================== LASTING =====================
@@ -152,10 +156,14 @@ bool readSave(std::istream& in, SaveData& d) {
     d.intel      = static_cast<int>(r.num());
     d.background = static_cast<int>(r.num());
     d.spec       = static_cast<int>(r.num());
+    d.restCooldown = static_cast<int>(r.num());
     d.room       = r.line();
     
     size_t spellCount = r.count();
     for (size_t i = 0; i < spellCount && r.ok(); ++i) d.spells.push_back(r.line());
+
+    size_t flagCount = r.count();
+    for (size_t i = 0; i < flagCount && r.ok(); ++i) d.flags.push_back(r.line());
 
     size_t invCount = r.count();
     for (size_t i = 0; i < invCount && r.ok(); ++i) d.inventory.push_back(readItem(r));
@@ -175,7 +183,7 @@ bool readSave(std::istream& in, SaveData& d) {
     size_t roomCount = r.count();
     for (size_t i = 0; i < roomCount && r.ok(); ++i) {
         RoomSave rs;
-        rs.name = r.line();
+        rs.id = r.line();
         rs.visited = (r.num() != 0);
 
         rs.hasMonster = (r.num() != 0);
@@ -218,9 +226,9 @@ int findItemIndex(const std::vector<std::shared_ptr<item>>& inventory, const std
     return -1;
 }
 
-Room* findRoom(const std::vector<std::unique_ptr<Room>>& allRooms, const std::string& name) {
+Room* findRoom(const std::vector<std::unique_ptr<Room>>& allRooms, const std::string& id) {
     for (const auto& room : allRooms) {
-        if (room->name == name) return room.get();
+        if (room->id == id) return room.get();
     }
     return nullptr;
 }
@@ -300,9 +308,13 @@ void writeSave(std::ostream& out,
     out << p.intel << "\n";
     out << static_cast<int>(p.background) << "\n";
     out << static_cast<int>(p.spec) << "\n";
-    out << currentRoom->name << "\n";
+    out << p.restCooldown << "\n";
+    out << currentRoom->id << "\n";
     out << p.knownSpells.size() << "\n";
     for (const auto& s : p.knownSpells) out << s << "\n";
+
+    out << p.flags.size() << "\n";
+    for (const auto& f : p.flags) out << f << "\n";
 
     out << inventory.size() << "\n";
     for (const auto& itemPtr : inventory) writeItem(out, *itemPtr);
@@ -321,7 +333,7 @@ void writeSave(std::ostream& out,
 
     out << allRooms.size() << "\n";
     for (const auto& room : allRooms) {
-        out << room->name << "\n";
+        out << room->id << "\n";
         out << (room->visited ? 1 : 0) << "\n";
 
         if (room->occupant) {
@@ -429,8 +441,11 @@ bool loadGame(player& p,
     p.intel          = d.intel;
     p.background     = static_cast<Background>(d.background);
     p.spec           = static_cast<Specialization>(d.spec);
+    p.restCooldown   = d.restCooldown;
     p.knownSpells.clear();
     for (const auto& s : d.spells) if (findSpell(s)) p.knownSpells.insert(s);
+    p.flags.clear();
+    for (const auto& f : d.flags) p.flags.insert(f);
 
     // Midlertidig tilstand lagres ikke
     p.activeEffects.clear();
@@ -465,7 +480,7 @@ bool loadGame(player& p,
     // Rom: monstre, gjenstander, skjulte ting, NPCer
     monsterManual manual;
     for (const auto& rs : d.rooms) {
-        Room* room = findRoom(allRooms, rs.name);
+        Room* room = findRoom(allRooms, rs.id);
         if (!room) continue;
 
         room->visited = rs.visited;
@@ -505,6 +520,9 @@ bool loadGame(player& p,
             }
         }
     }
+
+    // Scenery som puzzles har endret må gjenskapes etter lasting
+    for (const auto& room : allRooms) applySolvedState(*room, p);
 
     savedRoom->visited = true;
     currentRoom = savedRoom;
