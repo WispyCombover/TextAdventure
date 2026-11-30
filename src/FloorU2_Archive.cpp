@@ -117,6 +117,7 @@ const std::vector<RoomBlueprint>& getFloorU2Rooms() {
         addAisles(gate, 0, "archive_1");
         gate.exits.push_back({ "ut", "stairwell_u2", "", "Døren tilbake til trappegangen i U2." });
         v.push_back(gate);
+        gate.npcFactories = { createPraktikant };
 
         // Gang 1-5
         const auto& defs = junctions();

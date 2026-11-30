@@ -8,6 +8,9 @@ long long rollRange(long long min, long long max);
 long long convertToKB(long long amount, const std::string& unit);
 std::string formatDataCurrency(long long kb);
 
+std::string wordWrap(const std::string& text, size_t width = 78, const std::string& indent = "");
+void printWrapped(const std::string& text, size_t width = 78, const std::string& indent = "");
+
 inline std::string toLowerNorwegian(std::string text) {
     //Standard ASCII A-Z
     for (char& c : text) {
@@ -54,4 +57,21 @@ inline std::string toUpperNorwegian(std::string text) {
         }
     }
     return text;
+}
+
+namespace ui {
+    inline constexpr const char* RESET       = "\033[0m";
+    inline constexpr const char* BOLD        = "\033[1m";
+    inline constexpr const char* DIM         = "\033[2m";
+
+    inline constexpr const char* CYAN        = "\033[36m"; // Romnavn og overskrifter
+    inline constexpr const char* YELLOW      = "\033[33m"; // Gjenstander og loot
+    inline constexpr const char* GREEN       = "\033[32m"; // NPC-er og suksess
+    inline constexpr const char* RED         = "\033[31m"; // Fiender, fare og feil/fumbles/etc
+    inline constexpr const char* MAGENTA     = "\033[35m"; // Magi, mana og effekter
+    inline constexpr const char* GRAY        = "\033[90m"; // Skillelinjer og utganger
+
+    void printDivider(char ch = '-', size_t width = 78);
+    void printSectionHeader(const std::string& title);
+    void printPrompt(const player& p, const Room* room);
 }

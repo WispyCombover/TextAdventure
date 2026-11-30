@@ -16,6 +16,7 @@
 #include <iterator>
 #include <string>
 #include <limits>
+#include <filesystem>
 
 static bool stripPrefix(std::string& s, const std::string& prefix) {
     if (s != prefix && s.rfind(prefix + " ", 0) != 0) return false;
@@ -159,7 +160,8 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
     item crafted = getItem(recipe->resultItem);
     inventory.push_back(std::make_shared<item>(crafted));
 
-    std::cout << "\n" << recipe->craftText << "\n";
+    //std::cout << "\n" << recipe->craftText << "\n";
+    std::cout << "\n"; printWrapped(recipe->craftText);
     std::cout << "[Legt til i sekken: " << crafted.name << "]\n";
 }
 
@@ -204,7 +206,8 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
     {
         if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
         {
-            std::cout << desc << "\n";
+            //std::cout << desc << "\n";
+            printWrapped(desc);
 
             //Sjekk om scenery objektet har et skjult item
             auto hiddenIt = currentRoom->hiddenItems.find(key);
@@ -483,7 +486,8 @@ void printRoomDescription(const Room *room)
 {
     std::cout << "\n------------------------------------------\n";
     std::cout << "[" << room->name << "]\n";
-    std::cout << room->description << "\n";
+    //std::cout << room->description << "\n";
+    printWrapped(room->description);
 
     if (!room->items.empty())
     {
@@ -567,7 +571,10 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
     while (currentNode != -1 && static_cast<size_t>(currentNode) < foundNPC->dialogueTree.size())
     {
         auto &node = foundNPC->dialogueTree[currentNode];
-        std::cout << "\n[" << foundNPC->name << "]: \"" << node.npcText << "\"\n";
+        //std::cout << "\n[" << foundNPC->name << "]: \"" << node.npcText << "\"\n";
+        std::cout << "\n";
+        printWrapped("[" + foundNPC->name + "]: \"" + node.npcText + "\"");
+        std::cout << "\n";
 
         std::vector<dialogueOption *> visible;
         for (auto &opt : node.options)
@@ -579,8 +586,10 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
         if (visible.empty()) break;
 
         for (size_t i = 0; i < visible.size(); ++i)
+        {
             std::cout << (i + 1) << ". " << visible[i]->playerText << "\n";
-        std::cout << "Ditt svar (tall): > ";
+        }
+        std::cout << "\nDitt svar (tall): > ";
 
         int choice;
         if (!(std::cin >> choice))
@@ -638,7 +647,30 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
 
 namespace
 {
-    void handleMove(const std::string &direction, player &p, Room *&currentRoom)
+        //Sikre at spilleren alltid har tilgang på en kaffekopp
+    void handleRoomRespawns(Room* room, const std::vector<std::shared_ptr<item>>& inventory) {
+        if (room == nullptr || room->id != "spawn") {
+            return;
+        }
+    
+        //Sjekk om det allerede er en kopp i rommet
+        bool cupInRoom = std::any_of(room->items.begin(), room->items.end(), [](const item& it) {
+            return toLowerNorwegian(it.name) == "kaffekopp";
+        });
+        
+        //Sjekk om spilleren allerede har en kaffekopp (hmm, bør det være mulig å slenge en bråte kopper i sekken så lenge de er isFilled = false?)
+        bool cupInInventory = std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& it) {
+            return toLowerNorwegian(it->name) == "kaffekopp";
+        });
+
+        //Hvis det ikke er en kopp i rommet eller i sekken, spawn en ny
+        if (!cupInRoom && !cupInInventory) {
+            room->items.push_back(getItem("kaffekopp"));
+        }
+
+    }
+
+    void handleMove(const std::string &direction, player &p, Room *&currentRoom, const std::vector<std::shared_ptr<item>>& inventory)
     {
         std::string cleanDir = toLowerNorwegian(direction);
 
@@ -661,6 +693,10 @@ namespace
             
             p.lastRoom = currentRoom;
             currentRoom = exit.destination;
+            
+            //Håndterer respawns for items - og kanskje monstre dersom jeg vil introdusere muligheten for farming
+            handleRoomRespawns(currentRoom, inventory);
+
             printRoomDescription(currentRoom);
 
             //Exploration XP - kun første gang rommet oppdages/besøkes
@@ -678,7 +714,7 @@ namespace
         }
     }
 
-        bool handleStairwell(
+    bool handleStairwell(
         player &p,
         Room *&currentRoom,
         const std::vector<std::unique_ptr<Room>> &allRooms,
@@ -803,6 +839,7 @@ namespace
 
         p.lastRoom = currentRoom;
         currentRoom = destRoom;
+        handleRoomRespawns(currentRoom, inventory);
         printRoomDescription(currentRoom);
 
         if (!currentRoom->visited)
@@ -978,7 +1015,8 @@ namespace
             const Room::Exit &exit = currentRoom->exits[cleanTarget];
             if (!exit.description.empty())
             {
-                std::cout << exit.description << " ";
+                //std::cout << exit.description << " ";
+                printWrapped(exit.description);
             }
             if (exit.door)
             {
@@ -995,7 +1033,8 @@ namespace
         {
             if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
             {
-                std::cout << desc << "\n";
+                //std::cout << desc << "\n";
+                printWrapped(desc);
                 return;
             }
         }
@@ -1109,7 +1148,7 @@ bool processCommand(
         }
         else
         {
-            handleMove(target, p, currentRoom);
+            handleMove(target, p, currentRoom, inventory);
         }
     }
     else if (verb == "åpne" || verb == "open")
@@ -1252,6 +1291,29 @@ bool processCommand(
     }
     else if (verb == "tast" || verb == "kode") {
         handleCode(target, currentRoom);
+    }
+
+    else if (lowerInput == "logg inn" || lowerInput == "sjekk pc") {
+        if (currentRoom->id == "open_office_four") {
+            namespace fs = std::filesystem;
+            std::error_code ec;
+            fs::path home = std::getenv("USERPROFILE") ? std::getenv("USERPROFILE") : (std::getenv("HOME") ? std::getenv("HOME") : ".");
+            fs::path docs = home / "Documents";
+
+            if (fs::exists(docs, ec) && fs::is_directory(docs, ec)) {
+                std::cout << "\n[TERMINAL - LOKAL DISK C:/Users/" << p.name << "/Documents]\n";
+                int count = 0;
+                for (const auto& entry : fs::directory_iterator(docs, ec)) {
+                    if (count++ >= 5) break;
+                    std::cout << "  - " << entry.path().filename().string() << "  [STATUS: Ubehandlet Jira-ticket]\n";
+                }
+            } else {
+                std::cout << "\n[TERMINAL - LOKAL DISK]\n";
+                std::cout << "  Ingen lokale filer funnet. Alt ligger trygt i skyen (sannsynligvis).\n";
+            }
+        } else {
+            std::cout << "Du ser ingen PC å logge inn på her.\n";
+        }
     }
 
     else if (lowerInput == "bok" || lowerInput == "spellbook" || lowerInput == "trylleformler" || lowerInput == "spells") {

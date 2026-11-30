@@ -7,9 +7,6 @@ class Room;
 struct player;
 struct item;
 
-// En måte å løse en Interactable på. Løsningene prøves i rekkefølge, og den første
-// som passer (verb + påkrevd gjenstand) brukes.
-//
 // Feltrekkefølgen MÅ følges i designated initializers: verbs, requiresItem, ...
 struct InteractSolution {
     std::vector<std::string> verbs;     // Treffer dersom input inneholder ett av ordene. Tom = passer alltid

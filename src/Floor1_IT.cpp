@@ -23,7 +23,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
         {
             .id = "spawn",
             .name = "Møterommet",
-            .description = "Møterommet er som møterom flest. Du ser et bord med åtte stoler rundt. I taket henger en prosjektor, og på veggen henger et lerret.\n På bordet står det en tom og godt brukt kaffekopp som noen har glemt igjen, og det ligger en gammel bic penn ved siden av.\n  I et hjørne står en gammel whiteboard-tavle med nesten uleselige skriblerier, og det kommer et svakt lyst gjennom de frostede glassveggene på hver side av døren som leder ut.",
+            .description = "Møterommet er som møterom flest. Du ser et bord med åtte stoler rundt. I taket henger en prosjektor, og på veggen henger et lerret.\n På bordet står det en tom og godt brukt kaffekopp som noen har glemt igjen, og det virker egentlig som om det alltid står igjen en tom og godt brukt kaffekopp i dette møterommet. I tillegg det en gammel bic-penn ved siden av.\n  I et hjørne står en gammel whiteboard-tavle med nesten uleselige skriblerier, og det kommer et svakt lys gjennom de frostede glassveggene på hver side av døren som leder ut.",
             .discoveryXP = 0,
             .startsVisited = true,
             .exits = {
@@ -264,14 +264,17 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
         {
             .id = "open_office_four",
             .name = "Kontorlandskapet - gruppe 4",
-            .description = "Det innerste hjørnet av kontorlandskapet, preget av tomme pizzabokser og mekaniske tastaturer med altfor høy klikkelyd. Luften vibrerer svakt av koffein og eksistensiell tvil rundt teknisk gjeld. Du kan gå mot NORD til gruppe 3, eller mot SØR mot trappegangen.",
+            .description = "Det innerste hjørnet av kontorlandskapet, preget av tomme pizzabokser og mekaniske tastaturer med altfor høy klikkelyd. Luften vibrerer svakt av koffein og eksistensiell tvil rundt teknisk gjeld. Her finner du også ditt eget skrivebord. Du kan gå mot NORD til gruppe 3, eller mot SØR mot trappegangen.",
             .discoveryXP = 5,
             .exits = {
                 { "nord", "open_office_three" },
                 { "sør", "stairwell_f1", "stairs" }
             },
             .scenery = {
-                { {"tastatur"}, "Et støvete, mekanisk tastatur som ligger slengt oppå en tom pizzaboks. Det er tungt nok til å brukes som slagvåpen.", "mekanisk tastatur" }
+                { {"tastatur"}, "Et støvete, mekanisk tastatur som ligger slengt oppå en tom pizzaboks. Det er tungt nok til å brukes som slagvåpen.", "mekanisk tastatur" },
+                { {"skrivebord", "pult", "arbeidsstasjon"}, ""},
+                { {"PC", "min PC", "datamaskin"}, "På skjermen lyser 'Logg inn' mot deg ... flavourtext flavourtext" },
+                //Så, minigame her? Login-sekvens, filoversikt? Hva mer har spilleren på sitt skriveboerd som kan gi atmosfære og personlighet? Gjerne basert på hvilken bakgrunn spilleren valgte opprinnelig.
             }
         },
         {

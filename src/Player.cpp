@@ -10,7 +10,7 @@ static std::string getSlotName(int slot) {
         case SlotBody: return "Kropp";
         case SlotArms: return "Armer";
         case SlotLegs: return "Ben";
-        case SlotOffHandShield: return "Shield";
+        case SlotOffHandShield: return "Skjold";
         default:       return "Ukjent";
     }
 }
@@ -40,33 +40,33 @@ int xpNeededForLevel(int currentLvl) {
 }
 
 void player::chooseBackground() {
-    std::cout << "\n[MIMIR]: 'Loggfører kompetanseprofil før sesjonsstart. Velg din bakgrunn:'\n";
+    std::cout << "\n[MIMIR]: 'Loggfører kompetanseprofil før sesjonsstart. Velg din bakgrunn:'\n\n";
     std::cout << "  [1] Selvlært koder     (INT 14, DEX 12, CON 10, STR 8)  - Kjapp i hodet, skarp på tastaturet.\n";
     std::cout << "  [2] Drift og support   (STR 14, CON 12, DEX 10, INT 8)  - Vant til tunge servere og sinte brukere.\n";
     std::cout << "  [3] Informatikkstudent (CON 12, INT 12, DEX 10, STR 10) - Herdet av lange netter på lesesalen.\n";
 
     while (true) {
-        std::cout << "Velg bakgrunn (1-3): > ";
+        std::cout << "\nVelg bakgrunn (1-3): > ";
         std::string choice;
         std::getline(std::cin, choice);
 
         if (choice == "1") {
             background = Background::SelfTaught;
             intel = 14; dex = 12; con = 10; str = 8;
-            std::cout << "[MIMIR]: 'Profil satt: Selvlært koder.'\n";
+            std::cout << "\n[MIMIR]: 'Profil satt: Selvlært koder.'\n";
             break;
         } else if (choice == "2") {
             background = Background::Support;
             str = 14; con = 12; dex = 10; intel = 8;
-            std::cout << "[MIMIR]: 'Profil satt: Drift og support.'\n";
+            std::cout << "\n[MIMIR]: 'Profil satt: Drift og support.'\n";
             break;
         } else if (choice == "3") {
             background = Background::Student;
             con = 12; intel = 12; dex = 10; str = 10;
-            std::cout << "[MIMIR]: 'Profil satt: Informatikkstudent.'\n";
+            std::cout << "\n[MIMIR]: 'Profil satt: Informatikkstudent.'\n";
             break;
         }
-        std::cout << "[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
+        std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
     //Oppdaterer start-HP og start-Mana basert på stats
     playerMaxHP += getModifier(con) * 2;
@@ -84,27 +84,27 @@ void player::chooseSpecialization() {
     std::cout << "  [3] Sysadmin / DevOps  (+2 STR, +1 CON) | +2 ekstra skade i nærkamp.\n";
 
     while (true) {
-        std::cout << "Velg spesialisering (1-3): > ";
+        std::cout << "\nVelg spesialisering (1-3): > ";
         std::string choice;
         std::getline(std::cin, choice);
 
         if (choice == "1") {
             spec = Specialization::Backend;
             intel += 2; con += 1;
-            std::cout << "[MIMIR]: 'Tilgang oppgradert: Backend-utvikler!'\n";
+            std::cout << "\n[MIMIR]: 'Tilgang oppgradert: Backend-utvikler!'\n";
             break;
         } else if (choice == "2") {
             spec = Specialization::Frontend;
             dex += 2; intel += 1;
-            std::cout << "[MIMIR]: 'Tilgang oppgradert: Frontend-utvikler!'\n";
+            std::cout << "\n[MIMIR]: 'Tilgang oppgradert: Frontend-utvikler!'\n";
             break;
         } else if (choice == "3") {
             spec = Specialization::Sysadmin;
             str += 2; con += 1;
-            std::cout << "[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'\n";
+            std::cout << "\n[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'\n";
             break;
         }
-        std::cout << "[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
+        std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
 }
 

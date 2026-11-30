@@ -25,10 +25,15 @@
 
 //TO-DO AND WISHLIST:
 // -Sub-quests og quest-givers.
-// -Flere etasjer U1 - the legacy basement? Eller bør denne enda dypere?
-//                2  - Kjøkkenet?
+// -Flere etasjer U3 - the legacy basement? Eller bør denne enda dypere?
+//                U1 - Postmottak / varemottak
+//                2  - Kjøkken/kantine/møteromsjungel
 //                3  - 
 // -Interactables (som kaffemaskinen, datamaskiner, etc...)
+// -Fikse flavourtekst slik at den vises pent og leselig uten å brytes på ulogiske steder.
+// -Fikse input slik at det alltid er luft til teksten over
+// -Fikse generell formatering på tekst for spiller
+// -Game Over skjerm mer enn bare hardt brudd ved spillerdød
 // -Hvor skal jeg gjemme spellbooken?
 // -Puzzles! Klart vi må ha puzzles!
 // -Datamaskiner som står på, på skjermen vises en oversikt over de faktiske filene under /user/.../documents på spillerens PC (kommer sikkerhet til å få hetta av denne?)
@@ -86,15 +91,7 @@ while (true) {
 }
 std::cout << "\n[MIMIR]: 'Autentisering godkjent. Velkommen, " << p.name << "!'\n";
 
-//Room* currentRoom = buildWorld(allRooms, p);
-
-Room* currentRoom = nullptr;
-try {
-    currentRoom = buildWorld(allRooms, p);
-} catch (const std::exception& e) {
-    std::cerr << "\n[KRASJ I BUILDWORLD]: " << e.what() << "\n";
-    return 1;
-}
+Room* currentRoom = buildWorld(allRooms, p);
 
 //VENT PÅ 'START'
 while (true) {

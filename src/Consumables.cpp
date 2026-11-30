@@ -95,8 +95,7 @@ bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const s
 
         p.playerHP = std::min(p.playerMaxHP, p.playerHP + healAmount);
         emptyContainer(*selected);
-        std::cout << "Du tar en slurk rykende varm kaffe. Du får tilbake " << kCoffeCupHeal << " HP! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")\n";
-        return true;
+        std::cout << "Du tar en slurk rykende varm kaffe. Du får tilbake " << healAmount << " HP! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")\n";
 
         if (p.spec == Specialization::Backend) {
             p.playerMana = std::min(p.playerMaxMana, p.playerMana + 3);
