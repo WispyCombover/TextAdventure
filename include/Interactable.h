@@ -50,6 +50,9 @@ struct Interactable {
     std::vector<SceneryChange> sceneryAfter;    // Scenery som endres ved løsning (også etter lasting)
 
     std::string solvedFlagName() const { return "solved:" + id; }
+
+    bool rewardsToInventory = false;
+    std::vector<std::string> teachesSpells;
 };
 
 // Prøver å tolke input som en handling mot en Interactable i rommet.

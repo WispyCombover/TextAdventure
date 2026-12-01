@@ -41,6 +41,29 @@ std::string getSlotName(int slot) {
     }
 }
 
+void printPlayerDeskDescription(const player& p) {
+    std::string desc = "Din egen arbeidsstasjon. Den bærer tydelig preg av lange dager og altfor mange hastesaker.\n\n";
+
+    switch (p.background) {
+        case Background::SelfTaught:
+            desc += "På pulten ligger en hjemmelaget ... ett eller annet ... drevet av en Raspberry Pi og en skog av kabler og blinkende lysdioder, et mekanisk tastatur uten bokstaver på tastene, og en kaffekopp dekket av klistremerker fra obskure Linux-distroer.";
+            break;
+        case Background::Support:
+            desc += "Arbeidsstasjonen din er utstyrt med en Dymo label-maker, buntbånd i tre størrelser, et krus med teksten 'Har du prøvd å skru den av og på?' og en pent stablet haug med patchekabler.";
+            break;
+        case Background::Student:
+            desc += "Halve pulten er dekket av tunge pensumbøker i algoritmer og datastrukturer, en kopp med hurtignudler og en utskrift av en øving med rød tusj i margen.";
+            break;
+        default:
+            desc += "Pulten er dekket av kabler, halvtomme kaffekopper og uåpnede Jira-tickets.";
+            break;
+    }
+
+    desc += "\n\nUnder skjermen henger en gul post-it-lapp, og en skuff under bordplaten er låst med en RFID-leser.";
+    printWrapped(desc);
+}
+
+
 bool isItemEquipped(const player& p, const std::shared_ptr<item>& it) {
     if (p.equippedWeapon == it) return true;
     for (const auto& [slot, armourPiece] : p.equippedArmour) {
@@ -165,7 +188,7 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
     std::cout << "[Legt til i sekken: " << crafted.name << "]\n";
 }
 
-void handleExamine(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
+void handleExamine(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory, const player& p)
 {
     if (targetName.empty())
     {
@@ -181,7 +204,7 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
         return;
     }
 
-    //1. Sjekk om det er et item i sekken
+    //Sjekk om det er et item i sekken
     auto invIt = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i) {
         return toLowerNorwegian(i->name) == cleanTarget;
     });
@@ -191,7 +214,7 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
         return;
     }
 
-    //2. Shekk om det er et synlig item i rommet
+    //Shekk om det er et synlig item i rommet
     auto roomIt = std::find_if(currentRoom->items.begin(), currentRoom->items.end(), [&cleanTarget](const item &i) {
         return toLowerNorwegian(i.name) == cleanTarget;
     });
@@ -201,7 +224,15 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
         return;
     }
 
-    //3. sjhek om det er et scenery objekt i rommet (og om det skjuler et item)
+    //Er det spillerens eget skrivebordf?
+    if (currentRoom->id == "open_office_four" &&
+        (cleanTarget == "skrivebord" || cleanTarget == "pult" || cleanTarget == "arbeidsstasjon"))
+    {
+        printPlayerDeskDescription(p);
+        return;
+    }
+
+    //4. sjhek om det er et scenery objekt i rommet (og om det skjuler et item)
     for (const auto &[key, desc] : currentRoom->scenery)
     {
         if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
@@ -980,7 +1011,7 @@ namespace
         }
         std::cout << "\n";
     }
-    void handleLook(const std::string &targetName, Room *currentRoom, const std::vector<std::shared_ptr<item>> & inventory)
+    void handleLook(const std::string &targetName, Room *currentRoom, const std::vector<std::shared_ptr<item>> & inventory, const player& p)
     {
         if (targetName.empty())
         {
@@ -1033,6 +1064,11 @@ namespace
             {
                 std::cout << "Veien ligger åpen mot " << exit.destination->name << ".\n";
             }
+            return;
+        }
+        if (currentRoom->id == "open_office_four" && (cleanTarget == "skrivebord" || cleanTarget == "pult" || cleanTarget == "arbeidsstasjon"))
+        {
+            printPlayerDeskDescription(p);
             return;
         }
         //Sjekk scenery-objekter
@@ -1264,7 +1300,7 @@ bool processCommand(
     }
     else if (verb == "undersøk" || verb == "inspiser" || verb == "examine" || verb == "inspect")
     {
-        handleExamine(target, currentRoom, inventory);
+        handleExamine(target, currentRoom, inventory, p);
     }
 
     else if (lowerInput == "status" || lowerInput == "stats" || lowerInput == "utstyr" || lowerInput == "gear" || lowerInput == "profil")
@@ -1305,7 +1341,7 @@ bool processCommand(
         }
         else
         {
-            handleLook(target, currentRoom, inventory);
+            handleLook(target, currentRoom, inventory, p);
         }
     }
     else if (verb == "kombiner" || verb == "craft" || verb == "lag" || verb == "mekk")
@@ -1363,29 +1399,62 @@ bool processCommand(
         handleCode(target, currentRoom);
     }
 
-    else if (lowerInput == "logg inn" || lowerInput == "sjekk pc") {
-        if (currentRoom->id == "open_office_four") {
-            namespace fs = std::filesystem;
-            std::error_code ec;
-            fs::path home = std::getenv("USERPROFILE") ? std::getenv("USERPROFILE") : (std::getenv("HOME") ? std::getenv("HOME") : ".");
-            fs::path docs = home / "Documents";
+    else if (lowerInput == "logg inn" || lowerInput == "sjekk pc" || lowerInput.rfind("logg inn ", 0) == 0) {
+        if (currentRoom->id != "open_office_four") {
+            std::cout << "Du ser ingen PC å logge inn på her.\n";
+            return true;
+        }
 
-            if (fs::exists(docs, ec) && fs::is_directory(docs, ec)) {
-                std::cout << "\n[TERMINAL - LOKAL DISK C:/Users/" << p.name << "/Documents]\n";
-                int count = 0;
-                for (const auto& entry : fs::directory_iterator(docs, ec)) {
-                    if (count++ >= 5) break;
-                    std::cout << "  - " << entry.path().filename().string() << "  [STATUS: Ubehandlet Jira-ticket]\n";
-                }
-            } else {
-                std::cout << "\n[TERMINAL - LOKAL DISK]\n";
-                std::cout << "  Ingen lokale filer funnet. Alt ligger trygt i skyen (sannsynligvis).\n";
+        std::string enteredPass;
+        if (lowerInput.rfind("logg inn ", 0) == 0) {
+            enteredPass = input.substr(9);
+        } else {
+            std::cout << ui::CYAN << "[MIMIR-OS LOGIN // Bruker: " << p.name << "]" << ui::RESET << "\n";
+            std::cout << "Passord: > ";
+            std::getline(std::cin, enteredPass);
+        }
+        //Trim mellomrom
+        size_t pStart = enteredPass.find_first_not_of(" \t\r\n");
+        size_t pEnd = enteredPass.find_last_not_of(" \t\r\n");
+        enteredPass = (pStart == std::string::npos) ? "" : enteredPass.substr(pStart, pEnd - pStart +1);
+
+        std::string expectedPass = toLowerNorwegian(p.name) + "123!";
+        if (toLowerNorwegian(enteredPass) != expectedPass) {
+            std::cout << ui::RED << "[ACCESS DENIED] Feil passord! " << ui::GRAY
+                      << "(Hint: Kanskje du skrev det ned på en lapp ved skjermen? Stikk i strid med anmodningene fra OpSec...)" << ui::RESET << "\n";
+            return true;
+        }
+
+        
+         // 1. Lås opp PC-en
+        std::cout << "\n" << ui::GREEN << "[ACCESS GRANTED] Velkommen tilbake, " << p.name << "!" << ui::RESET << "\n";
+        if (p.flags.find("pc_unlocked") == p.flags.end()) {
+            p.flags.insert("pc_unlocked");
+        }
+
+        // 2. Vis brukerens ekte Documents-mappe
+        namespace fs = std::filesystem;
+        std::error_code ec;
+        fs::path home = std::getenv("USERPROFILE") ? std::getenv("USERPROFILE") : (std::getenv("HOME") ? std::getenv("HOME") : ".");
+        fs::path docs = home / "Documents";
+
+        if (fs::exists(docs, ec) && fs::is_directory(docs, ec)) {
+            std::cout << "\n" << ui::CYAN << "[TERMINAL - LOKAL DISK C:/Users/" << p.name << "/Documents]" << ui::RESET << "\n";
+            int count = 0;
+            for (const auto& entry : fs::directory_iterator(docs, ec)) {
+                if (count++ >= 5) break;
+                std::cout << "  - " << entry.path().filename().string()
+                        << ui::RED << "  [STATUS: Ubehandlet Jira-ticket]" << ui::RESET << "\n"; 
+            }
+            if (count == 0) {
+                std::cout << "  Mappen er helt tom. Imponerende ryddig!\n";
             }
         } else {
-            std::cout << "Du ser ingen PC å logge inn på her.\n";
+            std::cout << "\n" << ui::CYAN << "[TERMINAL - LOKAL DISK]" << ui::RESET << "\n";
+            std::cout << "  Ingen lokale filer funnet. Alt ligger trygt i skyen (sannsynligvis).\n";
         }
+        std::cout << "\n";
     }
-
     else if (lowerInput == "bok" || lowerInput == "spellbook" || lowerInput == "trylleformler" || lowerInput == "spells") {
         listSpells(p, inventory);
     }

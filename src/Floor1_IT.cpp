@@ -254,11 +254,13 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .discoveryXP = 5,
             .exits = {
                 { "nord", "northern_corridor_two" },
-                { "sør", "open_office_four" }
+                { "sør", "open_office_four" },
+                { "vest", "it_support", "", "En grå dør uten skilt, ved siden av alteret til Steve Jobs. På døren har noen teipet fast et ark der det står skrevet med sprittusj: 'IT-SUPPORT (Stengt for uplanlagte PEBKAC-hendelser. Opprett en Jira-ticket og ta med sjokolade).'" }
             },
             .scenery = {
                 { {"alter", "steve jobs"}, "En pidestall i børstet aluminium, belyst av én enkelt spot med eksakt 4000K fargetemperatur. Oppå ligger en svart pologenser, et halvt oppspist eple og en AirPods-eske uten ladestatus. Et messingskilt i San Francisco-font sier: 'Du holder den feil."},
-                { {"skuff"}, "En minimalistisk hvit skuffeseksjon under en pult. Den står på gløtt.", "blålysbriller" }
+                { {"skuff"}, "En minimalistisk hvit skuffeseksjon under en pult. Den står på gløtt.", "blålysbriller" },
+                { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \033[9msjelløs\\033[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"}
             }
         },
         {
@@ -272,9 +274,66 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             },
             .scenery = {
                 { {"tastatur"}, "Et støvete, mekanisk tastatur som ligger slengt oppå en tom pizzaboks. Det er tungt nok til å brukes som slagvåpen.", "mekanisk tastatur" },
-                { {"skrivebord", "pult", "arbeidsstasjon"}, ""},
-                { {"PC", "min PC", "datamaskin"}, "På skjermen lyser 'Logg inn' mot deg ... flavourtext flavourtext" },
-                //Så, minigame her? Login-sekvens, filoversikt? Hva mer har spilleren på sitt skriveboerd som kan gi atmosfære og personlighet? Gjerne basert på hvilken bakgrunn spilleren valgte opprinnelig.
+                { {"skrivebord", "pult", "arbeidsstasjon"}, "" },
+                { {"post-it", "lapp", "gul lapp"}, "På den gule lappen under skjermen står det med slurvete skrift: 'Ny passordpolicy fra SecOps: brukernavnet ditt etterfulgt av 123! (Ikke la lappen henge fremme...)'" },
+                { {"skuff", "elektronisk lås", "lås"}, "En solid skuff under bordplaten med en liten elektronisk lås. Den styres direkte fra arbeidsstasjonen din." },
+                { {"PC", "min PC", "datamaskin", "skjerm"}, "På skjermen lyser en innloggingsboks mot deg: 'BRUKER: LOKAL_ARBEIDSSTASJON // OPPGI PASSORD'. Skriv 'logg inn' for å taste inn passordet." }
+            }
+        },
+        {
+            .id = "it_support",
+            .name = "IT-support",
+            .description = "Et vindusløst bakrom som lukter av varm elektronikk, nerdesvette og oppgitthet. Over en forlatt skranke henger en pappskive: «ÅPNINGSTID: 10–11 (ikke fredag)». En køskjerm på veggen viser «Din plass i køen: 1337». Hyllene langs veggene er fulle av kabler, slitte mus og skjermer uten fot. I hjørnet står et grått ASSET-SKAP med kodelås, og på døren står det «ALLE HENVENDELSER MÅ REGISTRERES I JIRA». Døren tilbake til kontorlandskapet står mot ØST.",
+            .discoveryXP = 10,
+            .exits = {
+                { "øst", "open_office_three", "", "Døren tilbake til kontorlandskapet." }
+            },
+            .scenery = {
+                { {"køskjerm", "kø-skjerm", "kø", "skjerm"}, "Skjermen viser «Din plass i køen: 1337». Tallet har ikke endret seg på åtte år. Med liten skrift under står det: «Har du prøvd å skru den av og på?»" },
+                { {"skranke", "pappskive", "skilt"}, "Åpningstiden er 10–11, ikke fredag. Noen har føyd til med tusj: «Unntatt dager det er behov for oss.»" },
+                { {"hylle", "hyller", "kabler", "mus"}, "Kabler i alle farger, to USB-mus fra 2006 og et headset som fortsatt lukter stress. Alt er pent merket «DEFEKT». Ingenting er pent merket «OK»." },
+                { {"skap", "asset-skap", "assetskap", "kodelås", "kodelas"}, "Et grått metallskap med kodelås og etiketten «ASSET-SKAP – IKKE BRUK SOM LAGRING». Det er brukt som lagring. Gjennom ventilasjonsspaltene skimter du kanten av noe tykt og innbundet. Kodelåsen er av typen «minimal innsats»." }
+            },
+            .interactables = {
+                {
+                    .id = "asset_cabinet",
+                    .nouns = { "skap", "asset-skap", "assetskap", "kodelås", "kodelas", "kode" },
+                    .solutions = {
+                        //RÅ MAKT
+                        {
+                            .verbs = { "bryt", "spark", "slå", "tving", "riv" },
+                            .stat = "str",
+                            .dc = 14,
+                            .failDamage = 2,
+                            .startText = "Du setter fingrene bak dørkanten på asset-skapet og drar alt du har (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KRAK! Skapdøren gir etter med en lyd som en døende NAS-disk.",
+                            .failText = "Skapdøren rikker seg ikke. Fingrene dine gjør vondt (-2HP)."
+                        },
+                        //PASSORDET FRA KØ-SKJERMEN
+                        {
+                            .verbs = { "1337" },
+                            .successText = "Du taster inn 1337 på det slitte talltastaturet. Låsen klikker fornøyd og spretter opp. LEET indeed!"
+                        },
+                        //GJETTING ... JEG MENER, HACKING
+                        {
+                            .stat = "int",
+                            .dc = 13,
+                            .startText = "Du studerer kodelåsen og tenker som en som aldri har byttet standardpassord (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "0000. Selvfølgelig.",
+                            .failText = "Låsen blinker rødt og skriver 'ACCESS DENIED'. Det var den eneste koden du kunne tenke deg."
+                        }
+                    },
+                    .alreadySolvedText = "Asset-skapet står åpent. Bortsett fra et diplom for «Årets IT-support 2011» er det tomt.",
+                    .solvedText = "Døren glir opp. Mellom en uåpnet pakke batterier og et diplom for «Årets IT-support 2011» ligger en tykk, skinnbundet bok.",
+                    .rewardItems = { "necronomicon manualis" },
+                    .rewardText = "[FUNNET] Du tar med deg «necronomicon manualis».\n[MIMIR]: 'Nytt vedlegg oppdaget. Jeg har ikke leserettigheter. Jeg har aldri hatt det.'\nI margen på første side står det: «Start her.» Skriv 'bok' for å bla i formlene.",
+                    .rewardXp = 40,
+                    .sceneryAfter = {
+                        { { "skap", "asset-skap", "assetskap", "kodelås", "kodelas" }, "Asset-skapet står åpent og tomt, bortsett fra et diplom for «Årets IT-support 2011»." }
+                    },
+                    .rewardsToInventory = true,
+                    .teachesSpells = { "ls -la" }
+                }
             }
         },
         {
@@ -334,7 +393,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                     .nouns = { "printer", "skriver", "kopimaskin", "kopipapir" },
                     .commands = { "fiks", "reparer" },
                     .solutions = {
-                        // 1) Rå makt
+                        // 1- PErkussivt vedlikehold
                         {
                             .verbs = { "slå", "spark", "deng" },
                             .stat = "str", .dc = 14, .failDamage = 2,
@@ -342,12 +401,12 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                             .successText = "KLONK! En fastkjørt papirsensor spretter tilbake på plass!",
                             .failText = "AU! Du slår deg på det harde plastdekselet (-2 HP). Skriveren piper hånlig: 'PC LOAD LETTER'."
                         },
-                        // 2) Riktig papir (fra Rekvisita)
+                        // 2- Bytt papir
                         {
                             .requiresItem = "kopipapir", .consumesItem = true,
                             .successText = "\nDu river opp pakken med kopipapir og mater de 500 ferske A4-arkene inn i skuff 2.\nSkriveren klikker, klakker og godtar papiret motvillig!"
                         },
-                        // 3) Servicemenyen
+                        // 3- Servicemenyen
                         {
                             .stat = "int", .dc = 13,
                             .startText = "Du dykker ned i de kryptiske servicemenyene på det lille LCD-displayet for å tvinge den over på A4 (INT-sjekk: {roll} vs {dc})...",

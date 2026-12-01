@@ -63,16 +63,23 @@ namespace {
         return nullptr;
     }
 
-    void markSolved(player& p, Room& room, const Interactable& it) {
+    void markSolved(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory) {
         p.setFlag(it.solvedFlagName());
         for (const auto& f : it.setsFlags) p.setFlag(f);
         applySolvedState(room, p);
 
         if (!it.solvedText.empty()) std::cout << "\n" << it.solvedText << "\n";
-        for (const auto& name : it.rewardItems) room.items.push_back(getItem(name));
+        for (const auto& name : it.rewardItems) {
+            if (it.rewardsToInventory) {
+                inventory.push_back(std::make_shared<item>(getItem(name)));
+            } else {
+                room.items.push_back(getItem(name));
+            }
+        }
         if (!it.rewardText.empty()) std::cout << it.rewardText << "\n";
         if (it.rewardXp > 0) p.gainXp(it.rewardXp);
     }
+
 
     void runInteractable(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
         if (p.hasFlag(it.solvedFlagName())) {
@@ -104,7 +111,7 @@ namespace {
         }
         if (!sol->successText.empty()) std::cout << sol->successText << "\n";
 
-        markSolved(p, room, it);
+        markSolved(p, room, it, inventory);
     }
 }
 
