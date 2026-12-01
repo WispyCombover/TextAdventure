@@ -1113,6 +1113,69 @@ namespace
             std::cout << "Du mangler riktig nøkkel eller adgangskort for å låse opp denne.\n";
         }
     }
+
+    // ==== EASTEREGGS =====
+    struct EasterEggDef {
+        std::string id;
+        std::string title;
+        std::string hint;
+        int xp;
+    };
+
+    const std::vector<EasterEggDef> kEasterEggs = {
+        { "panikk",        "Don't Panic!",              "Hva gjør man når alt går galt på kontoret?", 10 },
+        { "xyzzy",         "Colossal Cave-veteran",     "Et berømt magisk ord fra 1976.", 20 },
+        { "42",            "Svaret på alt",             "Selv om ingen husker selve spørsmålet.", 15 },
+        { "all_your_base", "Zero Wing (1991)",          "Hvem tilhører alle basene dine?", 15 },
+        { "sudo",          "Uautorisert eskalering",    "Prøv å tvinge gjennom en kommando som admin.", 15 },
+        { "rm_rf",         "Fredags-cowboy",            "Den farligste Linux-kommandoen som finnes.", 20 },
+        { "vim",           "Fanget i Vim",              "Hvordan avslutter man egentlig denne editoren?", 15 },
+        { "git_blame",     "Speil, speil på veggen",    "Finn ut hvem som skrev den ødelagte koden.", 15 },
+        { "iddqd",         "Doom-nostalgi",             "En klassisk juksekode for udødelighet.", 20 },
+        { "konami",        "30 ekstra liv",             "Opp, opp, ned, ned...", 20 },
+        { "dans",          "Fredagsstemning",           "Slå ut håret ved kaffemaskinen.", 10 }
+    };
+
+    void triggerEasterEgg(player& p, const std::string& id) {
+        for (const auto& egg : kEasterEggs) {
+            if (egg.id == id) {
+                std::string flagKey = "egg_" + egg.id;
+                if (p.flags.find(flagKey) == p.flags.end()) {
+                    p.flags.insert(flagKey);
+                    std::cout << "\n" << ui::MAGENTA << ui::BOLD
+                            << "[EASTER EGG OPPDAGET: " << egg.title << "] "
+                            << ui::YELLOW << "+" << egg.xp << " XP!" << ui::RESET << "\n";
+                    p.gainXp(egg.xp);
+                }
+                return;
+            }
+        }
+    }
+
+    void printEasterEggLog(const player& p) {
+        ui::printSectionHeader("HEMMELIGHETER & EASTER EGGS");
+
+        size_t foundCount = 0;
+        for (const auto& egg : kEasterEggs) {
+            if (p.flags.count("egg_" + egg.id)) {
+                foundCount++;
+            }
+        }
+
+        std::cout << ui::GRAY << "Oppdagede hemmeligheter: " << ui::YELLOW << foundCount
+                << "/" << kEasterEggs.size() << ui::RESET << "\n\n";
+
+        for (const auto& egg : kEasterEggs) {
+            bool found = p.flags.count("egg_" + egg.id) > 0;
+            if (found) {
+                std::cout << "  " << ui::GREEN << "[X] " << ui::BOLD << egg.title << ui::RESET
+                        << ui::YELLOW << " (+" << egg.xp << " XP)" << ui::RESET << "\n";
+            } else {
+                std::cout << "  " << ui::GRAY << "[ ] ???  (Hint: " << egg.hint << ")" << ui::RESET << "\n";
+            }
+        }
+        std::cout << "\n";
+    }
 }
 bool processCommand(
     const std::string &input,
@@ -1342,7 +1405,7 @@ bool processCommand(
                 currentRoom = p.lastRoom;
                 printRoomDescription(currentRoom);
             } else if (r == castResult::PlayerDied) {
-                std::cout << "\n=== GAME OVER ===\nDu døde av din egen trylleformel.\n";
+                //std::cout << "\n=== GAME OVER ===\nDu døde av din egen trylleformel.\n";
                 p.playerHP = 0;
                 return false;
             }
@@ -1408,24 +1471,66 @@ bool processCommand(
         printCmd("avslutt",           "Avslutt spillet.");
         std::cout << "\n";
     }
-    else if (lowerInput == "panikk" || lowerInput == "panic")   //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
+        else if (lowerInput == "eggs" || lowerInput == "eastereggs" || lowerInput == "hemmeligheter" || lowerInput == "egg")
     {
-        std::cout << "Du trosser omslaget på din trofaste kopi av The Hitchhiker's Guide to the Galaxy, og lar panikken velte over deg!\n";
-        std::cout << "De neste femten minuttene tilbringer du hulkende i nærmeste hjørne.\n";
-        std::cout << "Tårevåt og en smule snørrete bestemmer du deg deretter for å stramme deg opp, og for å gi det et nytt forsøk.\n";
+        printEasterEggLog(p);
     }
-    else if (lowerInput == "xyzzy" || lowerInput == "plurgh")   //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
+    else if (lowerInput == "panikk" || lowerInput == "panic")
     {
-        std::cout << "Ingenting skjer.\n";  
+        printWrapped("Du trosser omslaget på din trofaste kopi av The Hitchhiker's Guide to the Galaxy, og lar panikken velte over deg! "
+                     "De neste femten minuttene tilbringer du hulkende i nærmeste hjørne. "
+                     "Tårevåt og en smule snørrete bestemmer du deg deretter for å stramme deg opp, og for å gi det et nytt forsøk.");
+        triggerEasterEgg(p, "panikk");
     }
-    else if (lowerInput == "42")    //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
+    else if (lowerInput == "xyzzy" || lowerInput == "plurgh" || lowerInput == "plugh")
+    {
+        std::cout << "Ingenting skjer.\n";
+        triggerEasterEgg(p, "xyzzy");
+    }
+    else if (lowerInput == "42")
     {
         std::cout << "The answer to life, the universe and everything. And also 'what is six by nine?'\n";
+        triggerEasterEgg(p, "42");
     }
-
-    else if (lowerInput == "all your base" || lowerInput == "all your base are belong to us")   //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
+    else if (lowerInput == "all your base" || lowerInput == "all your base are belong to us")
     {
         std::cout << "They set up us the bomb!\n";
+        triggerEasterEgg(p, "all_your_base");
+    }
+    else if (lowerInput == "sudo" || lowerInput.rfind("sudo ", 0) == 0)
+    {
+        printWrapped("[MIMIR]: 'Brukeren " + p.name + " er ikke i sudoers-filen. Denne hendelsen vil bli rapportert til HR og ledergruppen.'");
+        triggerEasterEgg(p, "sudo");
+    }
+    else if (lowerInput == "rm -rf /" || lowerInput == "rm -rf *" || lowerInput == "rm -rf")
+    {
+        printWrapped("[MIMIR]: 'Tilgang nektet. Produksjonsmiljøet er skrivebeskyttet mot fredags-cowboyer.'");
+        triggerEasterEgg(p, "rm_rf");
+    }
+    else if (lowerInput == ":q" || lowerInput == ":q!" || lowerInput == ":wq" || lowerInput == "vim")
+    {
+        printWrapped("Du sitter fast i Vim. Du kommer aldri ut herfra. (Bruk 'avslutt' hvis du faktisk vil lukke spillet.)");
+        triggerEasterEgg(p, "vim");
+    }
+    else if (lowerInput == "git blame")
+    {
+        printWrapped("Du kjører git blame på hele kontorbygget. Alle feilene peker tilbake på deg selv fra forrige fredag kl. 15:59.");
+        triggerEasterEgg(p, "git_blame");
+    }
+    else if (lowerInput == "iddqd" || lowerInput == "idkfa")
+    {
+        printWrapped("God-mode aktivert! ...Neida. IT-budsjettet dekker dessverre ikke udødelighet i år.");
+        triggerEasterEgg(p, "iddqd");
+    }
+    else if (lowerInput == "opp opp ned ned venstre høyre venstre høyre b a" || lowerInput == "up up down down left right left right b a")
+    {
+        printWrapped("En retro 8-bits fanfare lyder svakt fra PC-høyttaleren! Dessverre har du fremdeles bare ett liv.");
+        triggerEasterEgg(p, "konami");
+    }
+    else if (lowerInput == "dans" || lowerInput == "syng")
+    {
+        printWrapped("Du tar en liten seiersdans midt på gulvet. En ensom takplate løsner og drysser litt støv over skuldrene dine.");
+        triggerEasterEgg(p, "dans");
     }
     else
     {
