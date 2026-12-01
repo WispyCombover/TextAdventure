@@ -1330,6 +1330,9 @@ bool processCommand(
         if (target.empty()) std::cout << "Hva vil du lese?\n";
         else readSpellPage(p, inventory, target);
     }
+    else if (verb == "logbook" || verb == "loggbok" || verb == "bestiary" || verb == "monstre") {
+        printBestiary(p);
+    }
     else if (lowerInput == "cast" || lowerInput.rfind("cast ", 0) == 0) {
         if (lowerInput == "cast") {
             listSpells(p, inventory);

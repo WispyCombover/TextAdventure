@@ -55,7 +55,7 @@ inline std::string toUpperNorwegian(std::string text) {
     for (const auto& [lower, upper] : norwegianChars) {
         size_t pos = 0;
         while ((pos = text.find(lower, pos)) != std::string::npos) {
-            text.replace(pos, lower.length(), lower);
+            text.replace(pos, lower.length(), upper);
             pos += upper.length();
         }
     }
@@ -85,5 +85,5 @@ namespace ui {
         Quit
     };
 
-    GameOverChoice showGameOverScree(const std::string& causeOfDeath);
+    GameOverChoice showGameOverScreen(const std::string& causeOfDeath);
 }

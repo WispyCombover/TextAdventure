@@ -590,16 +590,17 @@ std::unique_ptr<monster> monsterManual::getRandomMonster(int level)
     return std::make_unique<monster>(*pool[dist(rng)]);
 }
 
-void printBestiary(const player& p, const std::string& filter) {
+void printBestiary(const player& p) {
     ui::printSectionHeader("FELTHÅNDBOK // ANOMALI-LOGG");
 
     const auto& db = getMonsterDatabase();
-    std::vector<const monster*> allMonsters;
-    int seenCount = 0;
 
+    // Tell opp totalt antall monstre og hvor mange spilleren har sett
+    size_t totalMonsters = 0;
+    size_t seenCount = 0;
     for (const auto& [lvl, list] : db) {
+        totalMonsters += list.size();
         for (const auto& m : list) {
-            allMonsters.push_back(&m);
             if (p.seenMonsters.count(m.name)) {
                 seenCount++;
             }
@@ -607,78 +608,75 @@ void printBestiary(const player& p, const std::string& filter) {
     }
 
     std::cout << ui::GRAY << "Dokumenterte anomalier: " << ui::YELLOW << seenCount
-              << "/" << allMonsters.size() << ui::RESET << "\n";
-    printWrapped("Feltnotater fra IT-avdelingens bestiarium. Beseire en anomali for å låse opp svakheter og feltnotat.");
+              << "/" << totalMonsters << ui::RESET << "\n";
+    printWrapped("Feltnotater fra IT-avdelingens bestiarium. Møt anomalier i kamp for å tegne dem inn, "
+                 "og beseire dem for å låse opp svakheter og feltanalyse.");
     std::cout << "\n";
 
-    // Detaljvisning hvis spilleren søkte på et navn (f.eks. 'logbook wizard')
-    if (!filter.empty()) {
-        std::string cleanFilter = toLowerNorwegian(filter);
-        for (const auto* m : allMonsters) {
-            if (toLowerNorwegian(m->name).find(cleanFilter) != std::string::npos) {
-                if (!p.seenMonsters.count(m->name)) {
-                    std::cout << ui::RED << "[KLASSIFISERT] Du har ikke observert denne anomalien ennå." << ui::RESET << "\n";
-                    return;
-                }
-
-                bool defeated = p.defeatedMonsters.count(m->name) > 0;
-                ui::printDivider('=');
-                std::cout << ui::RED << ui::BOLD << " " << m->name << ui::RESET
-                          << ui::GRAY << " (Nivå " << m->level << ")" << ui::RESET << "\n";
-                ui::printDivider('-');
-
-                if (!m->asciiArt.empty()) {
-                    std::cout << ui::CYAN << m->asciiArt << ui::RESET << "\n";
-                }
-
-                printWrapped(m->description);
-                std::cout << "\n" << ui::YELLOW << "Stats: " << ui::RESET
-                          << "HP " << m->maxHp << " | AC " << m->monsterAC
-                          << " | Skade " << damageText(*m) << "\n";
-
-                if (defeated) {
-                    if (!m->weaknesses.empty()) {
-                        std::cout << ui::GREEN << "Svakheter: " << ui::RESET;
-                        for (size_t i = 0; i < m->weaknesses.size(); ++i)
-                            std::cout << m->weaknesses[i] << (i + 1 < m->weaknesses.size() ? ", " : "\n");
-                    }
-                    if (!m->resistances.empty()) {
-                        std::cout << ui::RED << "Motstand: " << ui::RESET;
-                        for (size_t i = 0; i < m->resistances.size(); ++i)
-                            std::cout << m->resistances[i] << (i + 1 < m->resistances.size() ? ", " : "\n");
-                    }
-                    if (!m->fieldNote.empty()) {
-                        std::cout << "\n" << ui::MAGENTA << "Feltnotat:" << ui::RESET << "\n";
-                        printWrapped(m->fieldNote, 76, "  ");
-                    }
-                } else {
-                    std::cout << ui::GRAY << "\n[Beseire denne anomalien for å låse opp svakheter og feltnotat]\n" << ui::RESET;
-                }
-                std::cout << "\n";
-                return;
-            }
-        }
-        std::cout << "Ingen oppføring i logboken matcher '" << filter << "'.\n";
+    if (seenCount == 0) {
+        std::cout << ui::GRAY << "Logboken er foreløpig helt blank. Gå ut i kontorlandskapet og finn noen anomalier!\n" << ui::RESET;
         return;
     }
 
-    // Oversiktsliste
-    for (size_t i = 0; i < allMonsters.size(); ++i) {
-        const auto* m = allMonsters[i];
-        bool seen = p.seenMonsters.count(m->name) > 0;
-        bool defeated = p.defeatedMonsters.count(m->name) > 0;
+    // Gå gjennom nivå for nivå (std::map sorterer automatisk på level 1, 2, 3...)
+    for (const auto& [lvl, list] : db) {
+        std::cout << ui::CYAN << ui::BOLD << "=== NIVÅ " << lvl << " ===" << ui::RESET << "\n";
 
-        std::cout << "  " << ui::GRAY << "#" << (i + 1) << " " << ui::RESET;
-        if (!seen) {
-            std::cout << ui::GRAY << "??? [Uoppdaget anomali]" << ui::RESET << "\n";
-        } else {
-            std::cout << ui::RED << m->name << ui::RESET
-                      << ui::GRAY << " (Nivå " << m->level << ") " << ui::RESET
+        for (const auto& m : list) {
+            bool seen = p.seenMonsters.count(m.name) > 0;
+            bool defeated = p.defeatedMonsters.count(m.name) > 0;
+
+            if (!seen) {
+                std::cout << "  " << ui::GRAY << "[ ??? - Uoppdaget anomali ]" << ui::RESET << "\n\n";
+                continue;
+            }
+
+            ui::printDivider('-', 76);
+            std::cout << "  " << ui::RED << ui::BOLD << m.name << ui::RESET << "  "
                       << (defeated ? std::string(ui::GREEN) + "[ANALYSERT]" : std::string(ui::YELLOW) + "[OBSERVERT]")
                       << ui::RESET << "\n";
+
+            // ASCII-skisse (hvis den finnes)
+            if (!m.asciiArt.empty()) {
+                std::cout << ui::CYAN << m.asciiArt << ui::RESET << "\n";
+            }
+
+            // Stats på én kompakt linje
+            std::cout << "  " << ui::YELLOW << "Stats: " << ui::RESET
+                      << "HP " << m.maxHp << " | AC " << m.monsterAC
+                      << " | Skade " << damageText(m)
+                      << " | XP " << m.xpReward << "\n";
+
+            // Flavourtext / beskrivelse
+            std::cout << "\n";
+            printWrapped(m.description, 76, "  ");
+
+            // Svakheter, motstand og feltnotat (låses opp når monsteret er beseiret)
+            if (defeated) {
+                if (!m.weaknesses.empty() || !m.resistances.empty()) {
+                    std::cout << "\n";
+                    if (!m.weaknesses.empty()) {
+                        std::cout << "  " << ui::GREEN << "Svakheter: " << ui::RESET;
+                        for (size_t i = 0; i < m.weaknesses.size(); ++i)
+                            std::cout << m.weaknesses[i] << (i + 1 < m.weaknesses.size() ? ", " : "\n");
+                    }
+                    if (!m.resistances.empty()) {
+                        std::cout << "  " << ui::RED << "Motstand:  " << ui::RESET;
+                        for (size_t i = 0; i < m.resistances.size(); ++i)
+                            std::cout << m.resistances[i] << (i + 1 < m.resistances.size() ? ", " : "\n");
+                    }
+                }
+
+                if (!m.fieldNote.empty()) {
+                    std::cout << "\n  " << ui::MAGENTA << "Feltnotat:" << ui::RESET << "\n";
+                    printWrapped(m.fieldNote, 76, "    ");
+                }
+            } else {
+                std::cout << "\n  " << ui::GRAY << "[Beseire denne anomalien for å låse opp svakheter og feltnotat]" << ui::RESET << "\n";
+            }
+
+            std::cout << "\n";
         }
     }
-
-    std::cout << "\n" << ui::GRAY << "Tips: Skriv " << ui::YELLOW << "logbook <navn>" << ui::GRAY
-              << " for å lese en spesifikk side med skisse og feltnotater." << ui::RESET << "\n";
 }
+

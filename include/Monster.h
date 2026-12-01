@@ -63,4 +63,4 @@ class monsterManual {
         const std::map<int, std::vector<monster>>& blueprints() const { return blueprintDatabase; }
 };
 
-void printBestiary(const player& p, const std::string& filter);
+void printBestiary(const player& p);
