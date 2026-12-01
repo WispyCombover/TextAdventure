@@ -6,6 +6,8 @@
 #include <random>
 #include "Item.h"
 
+struct player;
+
 struct lootEntry {
     item dropItem;
     int dropChancePercent;  // 1 - 100
@@ -30,6 +32,8 @@ struct monster {
     //LOOT
     long long minDataReward = 0;  // I ant kB
     long long maxDataReward = 0;  // I ant kB
+    std::string asciiArt;      // Liten 4-6 linjers ASCII-skisse
+    std::string fieldNote;     // Morsom "tidbit" til logboken
     std::vector<lootEntry> lootTable;
 };
 
@@ -58,3 +62,5 @@ class monsterManual {
         std::unique_ptr<monster> getRandomMonster(int level);
         const std::map<int, std::vector<monster>>& blueprints() const { return blueprintDatabase; }
 };
+
+void printBestiary(const player& p, const std::string& filter);

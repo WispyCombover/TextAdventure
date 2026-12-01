@@ -49,6 +49,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     std::cout << "Du møter på en " <<m->name <<"!\n";
     std::cout << m->description <<" (HP: " << m->hp << "/" << m->maxHp << ")\n";
     std::cout << "---------------------------------------\n";
+    p.seenMonsters.insert(m->name);
 
     while (m->hp > 0 && p.playerHP > 0) {
         std::string prompt = "Hva gjør du? [angrip / flykt / kast <gjenstand> ";
@@ -154,6 +155,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
 
             if (m->hp <= 0) {
+                p.defeatedMonsters.insert(m->name);
                 std::cout << "Du beseiret " << m->name << " med et velrettet kast! Veien videre er klar.\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
@@ -188,6 +190,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 return false;
             }
             if (m->hp <= 0) {
+                p.defeatedMonsters.insert(m->name);
                 std::cout << "Du beseiret " << m->name << " med magi! Veien videre er klar.\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
@@ -217,6 +220,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     std::cout << "Du traff! Du gjorde " << damageDealt << " skade på " << m->name << ".\n";
                 }
                 if (m->hp <= 0) {
+                    p.defeatedMonsters.insert(m->name);
                     std::cout << "Du beseiret " << m->name << "! Veien videre er klar.\n";
                     onMonsterDefeated(m, p, currentRoom);
                     return true;
@@ -274,6 +278,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             //Hvis monsteret døde av å tråkke på caltrops
             if (m->hp <=0) {
+                p.defeatedMonsters.insert(m->name);
                 std::cout << m->name << " kollapser etter å ha tråkket på fellene på gulvet! Veien videre er klar.\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;

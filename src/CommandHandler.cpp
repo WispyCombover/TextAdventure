@@ -1340,6 +1340,7 @@ bool processCommand(
                 printRoomDescription(currentRoom);
             } else if (r == castResult::PlayerDied) {
                 std::cout << "\n=== GAME OVER ===\nDu døde av din egen trylleformel.\n";
+                p.playerHP = 0;
                 return false;
             }
         }

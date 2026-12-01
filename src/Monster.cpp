@@ -1,6 +1,8 @@
 #include "Monster.h"
 #include "Item.h"
 #include "Utils.h"
+#include "Player.h"
+#include <iostream>
 #include <map>
 
 namespace {
@@ -23,6 +25,13 @@ namespace {
                     .attackMessage = "Kaster en 'Git Push Force' som korrumperer filene dine!",
                     .minDataReward = 250,
                     .maxDataReward = 800,
+                    .asciiArt = R"(
+                       /\
+                      /  \   <<<<<<< HEAD
+                     ( o_o)  =======
+                     /|__|\  >>>>>>> prod
+                    )",
+                    .fieldNote = "Observert første gang under en fredagsdeploy kl. 15:58. Reagerer aggressivt på 'git push --force'. Reagerer aggressivt på setningen 'bare en liten hotfix'.",
                     .lootTable = {
                         { getItem("rød monster"), 60 },
                         { getItem("gammel smultring"), 40 },
@@ -45,6 +54,14 @@ namespace {
                     .attackMessage = "Spammer deg med 'Godta alle'-knapper til du mister oversikten!",
                     .minDataReward = 250,
                     .maxDataReward = 800,
+                    .asciiArt = R"(
+                     +------------------------+
+                     | VI BRUKER INFORMASJONS |
+                     | KAPSLER! [GODTA ALLE]  |
+                     +------------------------+
+                    )",
+                    .fieldNote = "Blokkerer 85 % av synsfeltet. Knappen for 'Avvis alle' er gjemt i en undermeny på 47 sider.",
+
                     .lootTable = {
                         { getItem("mango loco"), 55 },
                         { getItem("kald filterkaffe"), 40 },
@@ -66,6 +83,14 @@ namespace {
                     .attackMessage = "Angriper i mørket, får deg til å snuble og kaster en 'Compilation Error' rett i ansiktet ditt!",
                     .minDataReward = 250,
                     .maxDataReward = 800,
+                    .asciiArt = R"(
+                         _
+                        (_)
+                         ;  <-- linje 402
+                        /
+                    )",
+                    .fieldNote = "En mikroskopisk parasitt som får kompilatoren til å skylde på 94 helt uskyldige linjer lenger ned.",
+
                     .lootTable = {
                         { getItem("hvit monster"), 60 },
                         { getItem("boks med trykkluft"), 25 },
@@ -90,6 +115,15 @@ namespace {
                     .attackMessage = "Holder en endeløs monolog og påfører deg 'Feature Creep'-skade over tid!",
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                       .-.
+                      (o o)  "Bare én kjapp ting..."
+                      |   |
+                      | O |  [Klokken er 09:47]
+                       ~~~
+                    )",
+                    .fieldNote = "Skulle opprinnelig bare vare i 15 minutter. Har holdt utvalgte utviklere fanget siden tirsdag.",
+
                     .lootTable = {
                         { getItem("hvit monster"), 65 },
                         { getItem("støydempende headsett"), 15 },
@@ -111,6 +145,14 @@ namespace {
                     .attackMessage = "Oppretter tre nye sub-tasks som du MÅ løse med én gang!",
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      [JIRA-9942]
+                        ( >_< )  Status: Reopened
+                        /[===]\  Priority: Blocker
+                         |   |
+                         |   |
+                    )",
+                    .fieldNote = "For hvert hode du kapper av, oppretter den tre nye sub-tasks og tagger hele ledergruppen.",
                     .lootTable = {
                         { getItem("mango loco"), 60 },
                         { getItem("deodorant og lighter"), 30 },
@@ -133,6 +175,12 @@ namespace {
                     .isUniqueBoss = true, // Kun i Sala Segfault
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      0x00000000
+                         \
+                          *--> [ ??? ] (SEGFAULT)
+                    )",
+                    .fieldNote = "Peker rett ut i ingenting. Støter du borti den uten jording, krasjer hele virkeligheten.",
                     .lootTable = {
                         { getItem("anti-statisk armlenke"), 100 },
                         { getItem("hvit monster"), 75 }
@@ -154,6 +202,14 @@ namespace {
                     .isUniqueBoss = true, // holdes utenfor tilfeldig-poolen
                     .minDataReward = 800, 
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      _________
+                     |         |
+                     | [ERROR] |~ ~ ~
+                     |  PC LOAD|~ ~ ~ (A4)
+                     |_________|
+                    )",
+                    .fieldNote = "Livnærer seg på hastverk og viktige kontrakter som skulle vært signert for fem minutter siden.",
                     .lootTable = {
                         { getItem("makuleringspose"), 50 },
                         { getItem("stiftemaskin"), 30 },
@@ -174,6 +230,12 @@ namespace {
                     .attackMessage = "",
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      (\_/)
+                      (x.x)  [SYN] -> ... -> [   ]
+                      (> <)  "Hæ? Hører du meg?"
+                    )",
+                    .fieldNote = "Stjeler annenhver stavelse i viktige Teams-møter og gjemmer pappesker i postmottaket.",
                     .lootTable = {
                         { getItem("mango loco"), 60}
                     }
@@ -196,6 +258,13 @@ namespace {
                     .attackMessage = "Endrer IP-adressen din i skjul, så angrepene dine treffer deg selv i stedet!",
                     .minDataReward = 2048,
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                       ,   ,
+                      ( @-@ )  127.0.0.1 != prod
+                      /|===|\
+                       d   b
+                    )",
+                    .fieldNote = "Det er aldri DNS. Bortsett fra de gangene det faktisk er DNS.",
                     .lootTable = {
                         { getItem("defekt strømforsyning"), 35 },
                         { getItem("løs side (nmap)"), 30 },
@@ -217,6 +286,12 @@ namespace {
                     .attackMessage = "Brøler et uforståelig feilsøkings-dump fra 1983 og lammer deg med nostalgi!",
                     .minDataReward = 2048,
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                      [01001010]  IDENTIFICATION DIVISION.
+                       < (O_O) >   PROGRAM-ID. UTRYDDELSE.
+                      [11010011]
+                    )",
+                    .fieldNote = "Har kjørt uavbrutt siden 1983. Den eneste som visste hvordan den slås av, gikk av med pensjon i 2011.",
                     .lootTable = {
                         { getItem("usb-minnepinne merket 'ikke rør'"), 30 },
                         { getItem("kevlar-forsterket laptopsekk"), 20 },
@@ -239,6 +314,13 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 2048, 
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                      (O)=======(O)
+                       |         |
+                       |  1998   | ~~~~
+                       +---------+     ~~~~
+                    )",
+                    .fieldNote = "Sies å inneholde en fungerende sikkerhetskopi, men ingen har funnet en spiller som virker.",
                     .lootTable = {
                         { getItem("sikkerhetskopi"), 60 },
                         { getItem("vhs-kassett"), 30 },
@@ -261,6 +343,14 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 2048, 
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                      +-------------+
+                      |             |
+                      | .docx (v4)  |
+                      | Spor endr.  |
+                      +-------------+
+                    )",
+                    .fieldNote = "Mutert tekstfil som nekter å la seg konvertere til PDF uten å ødelegge alle margene.",
                     .lootTable = {
                         { getItem("gummistempel"), 40 },
                         { getItem("dokumentmappe"), 50 },
@@ -287,6 +377,13 @@ namespace {
                     .isUniqueBoss = true, // Boss i papirarkivet
                     .minDataReward = 4096,
                     .maxDataReward = 6144,
+                    .asciiArt = R"(
+                       \   /
+                      ( O_O )  [ARKIVLOVEN §14]
+                      /|###|\  "MÅ OPPBEVARES I 10 ÅR"
+                       /   \
+                    )",
+                    .fieldNote = "Vokter over millioner av gulnede bilag ingen har lest siden finanskrisen.",
                     .lootTable = {
                         { getItem("the mythical man-month"), 100 },
                         { getItem("løs side (locate)"), 100 }
@@ -308,6 +405,12 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 4000,
                     .maxDataReward = 6000,
+                    .asciiArt = R"(
+                       ( -_-)
+                      --|--|--  [ '; DROP TABLE Monsters;-- ]
+                        / \
+                    )",
+                    .fieldNote = "Hans sanne navn er Robert'); DROP TABLE Students;--. Foreldrene angret aldri.",
                     .lootTable = {
                         { getItem("løs side (ctrl+z)"), 100 },
                         { getItem("brannmur-kappe (enterprise firewall)"), 35 }
@@ -331,6 +434,12 @@ namespace {
                     .attackMessage = "Sluker 99% av kapasiteten din og tvinger deg til å bevege deg i sirup!",
                     .minDataReward = 2500,
                     .maxDataReward = 5000,
+                    .asciiArt = R"(
+                      (o_o) (o_o) (o_o)
+                        \     |     /
+                        [ 64 GB RAM ] (99.9% FULL)
+                    )",
+                    .fieldNote = "Kutter du av ett hode uten å kjøre delete[], dukker det opp to nye på neste tick.",
                     .lootTable = {
                         { getItem("hvit monster"), 70 },
                         { getItem("boks med trykkluft"), 40 },
@@ -352,6 +461,13 @@ namespace {
                     .attackMessage = "Kjører samme angrep om og om og om igjen uten noen utgangsbetingelse!",
                     .minDataReward = 2200,
                     .maxDataReward = 4800,
+                    .asciiArt = R"(
+                       --> ( * ) -->
+                      |             |
+                      |             |
+                       <-- ( * ) <--  while(true)
+                    )",
+                    .fieldNote = "Svermen mangler utgangsbetingelse og har varmet opp hele tredje etasje siden i fjor.",
                     .lootTable = {
                         { getItem("mango loco"), 65 },
                         { getItem("kald filterkaffe"), 50 },
@@ -375,6 +491,15 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 4000,
                     .maxDataReward = 8000,
+                    .asciiArt = R"(
+                      +---------------+
+                      |               |
+                      |  DO NOT TOUCH |
+                      |  EST. 2004    |
+                      |  500k LOC     |
+                      +---------------+
+                    )",
+                    .fieldNote = "En enkelt fil på 500 000 linjer. Fjerner du en kommentar på linje 12, slutter kaffemaskinen å virke.",
                     .lootTable = {
                         { getItem("brannmur-kappe (enterprise firewall)"), 100 },
                         { getItem("kevlar-forsterket laptopsekk"), 50 },
@@ -398,6 +523,12 @@ namespace {
                     .weaknesses = {"acid"},
                     .attackMessage = "Kaster 'ASAP-panikk' over deg, spiser opp nattesøvnen din, og tvinger deg til å rulle ut uferdig kode i produksjon!",
                     .isUniqueBoss = true,
+                    .asciiArt = R"(
+                        \  |  /
+                      -- (X_X) --  [T-MINUS 00:01]
+                        /  |  \    "ER VI LIVE SNART?!"
+                    )",
+                    .fieldNote = "Byggets apex-predator. Livnærer seg på koffein, overtid og knuste drømmer.",
                     .lootTable = {
                         { getItem("produksjonsnøklene"), 100 },
                         { getItem("gammel smultring"), 5 }
@@ -413,6 +544,7 @@ monsterManual::monsterManual()
 {
     std::random_device rd;
     rng = std::mt19937(rd());
+    blueprintDatabase = getMonsterDatabase();
 }
 
 std::unique_ptr<monster> monsterManual::getMonsterBlueprint(int level, const std::string &name)
@@ -456,4 +588,97 @@ std::unique_ptr<monster> monsterManual::getRandomMonster(int level)
     }
     std::uniform_int_distribution<size_t> dist(0, pool.size() - 1);
     return std::make_unique<monster>(*pool[dist(rng)]);
+}
+
+void printBestiary(const player& p, const std::string& filter) {
+    ui::printSectionHeader("FELTHÅNDBOK // ANOMALI-LOGG");
+
+    const auto& db = getMonsterDatabase();
+    std::vector<const monster*> allMonsters;
+    int seenCount = 0;
+
+    for (const auto& [lvl, list] : db) {
+        for (const auto& m : list) {
+            allMonsters.push_back(&m);
+            if (p.seenMonsters.count(m.name)) {
+                seenCount++;
+            }
+        }
+    }
+
+    std::cout << ui::GRAY << "Dokumenterte anomalier: " << ui::YELLOW << seenCount
+              << "/" << allMonsters.size() << ui::RESET << "\n";
+    printWrapped("Feltnotater fra IT-avdelingens bestiarium. Beseire en anomali for å låse opp svakheter og feltnotat.");
+    std::cout << "\n";
+
+    // Detaljvisning hvis spilleren søkte på et navn (f.eks. 'logbook wizard')
+    if (!filter.empty()) {
+        std::string cleanFilter = toLowerNorwegian(filter);
+        for (const auto* m : allMonsters) {
+            if (toLowerNorwegian(m->name).find(cleanFilter) != std::string::npos) {
+                if (!p.seenMonsters.count(m->name)) {
+                    std::cout << ui::RED << "[KLASSIFISERT] Du har ikke observert denne anomalien ennå." << ui::RESET << "\n";
+                    return;
+                }
+
+                bool defeated = p.defeatedMonsters.count(m->name) > 0;
+                ui::printDivider('=');
+                std::cout << ui::RED << ui::BOLD << " " << m->name << ui::RESET
+                          << ui::GRAY << " (Nivå " << m->level << ")" << ui::RESET << "\n";
+                ui::printDivider('-');
+
+                if (!m->asciiArt.empty()) {
+                    std::cout << ui::CYAN << m->asciiArt << ui::RESET << "\n";
+                }
+
+                printWrapped(m->description);
+                std::cout << "\n" << ui::YELLOW << "Stats: " << ui::RESET
+                          << "HP " << m->maxHp << " | AC " << m->monsterAC
+                          << " | Skade " << damageText(*m) << "\n";
+
+                if (defeated) {
+                    if (!m->weaknesses.empty()) {
+                        std::cout << ui::GREEN << "Svakheter: " << ui::RESET;
+                        for (size_t i = 0; i < m->weaknesses.size(); ++i)
+                            std::cout << m->weaknesses[i] << (i + 1 < m->weaknesses.size() ? ", " : "\n");
+                    }
+                    if (!m->resistances.empty()) {
+                        std::cout << ui::RED << "Motstand: " << ui::RESET;
+                        for (size_t i = 0; i < m->resistances.size(); ++i)
+                            std::cout << m->resistances[i] << (i + 1 < m->resistances.size() ? ", " : "\n");
+                    }
+                    if (!m->fieldNote.empty()) {
+                        std::cout << "\n" << ui::MAGENTA << "Feltnotat:" << ui::RESET << "\n";
+                        printWrapped(m->fieldNote, 76, "  ");
+                    }
+                } else {
+                    std::cout << ui::GRAY << "\n[Beseire denne anomalien for å låse opp svakheter og feltnotat]\n" << ui::RESET;
+                }
+                std::cout << "\n";
+                return;
+            }
+        }
+        std::cout << "Ingen oppføring i logboken matcher '" << filter << "'.\n";
+        return;
+    }
+
+    // Oversiktsliste
+    for (size_t i = 0; i < allMonsters.size(); ++i) {
+        const auto* m = allMonsters[i];
+        bool seen = p.seenMonsters.count(m->name) > 0;
+        bool defeated = p.defeatedMonsters.count(m->name) > 0;
+
+        std::cout << "  " << ui::GRAY << "#" << (i + 1) << " " << ui::RESET;
+        if (!seen) {
+            std::cout << ui::GRAY << "??? [Uoppdaget anomali]" << ui::RESET << "\n";
+        } else {
+            std::cout << ui::RED << m->name << ui::RESET
+                      << ui::GRAY << " (Nivå " << m->level << ") " << ui::RESET
+                      << (defeated ? std::string(ui::GREEN) + "[ANALYSERT]" : std::string(ui::YELLOW) + "[OBSERVERT]")
+                      << ui::RESET << "\n";
+        }
+    }
+
+    std::cout << "\n" << ui::GRAY << "Tips: Skriv " << ui::YELLOW << "logbook <navn>" << ui::GRAY
+              << " for å lese en spesifikk side med skisse og feltnotater." << ui::RESET << "\n";
 }

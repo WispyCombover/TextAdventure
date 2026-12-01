@@ -29,22 +29,104 @@
 //                U1 - Postmottak / varemottak
 //                2  - Kjøkken/kantine/møteromsjungel
 //                3  - 
-// -Interactables (som kaffemaskinen, datamaskiner, etc...)
-// -Fikse flavourtekst slik at den vises pent og leselig uten å brytes på ulogiske steder.
-// -Fikse input slik at det alltid er luft til teksten over
-// -Fikse generell formatering på tekst for spiller
-// -Game Over skjerm mer enn bare hardt brudd ved spillerdød
+// -Separat logbook som viser: - beastiary over monstre spilleren har møtt på/oppdaget (lister ut stats, flavourtext og en gøyal liten 'tidbit')
+// -ASCII-art for hvert monster til beastiaryen? Som en slags natural history notebook? Kunne vært kult! Ikke veldig detaljert, bare nok til å gi et inntrykk...
 // -Hvor skal jeg gjemme spellbooken?
 // -Puzzles! Klart vi må ha puzzles!
-// -Datamaskiner som står på, på skjermen vises en oversikt over de faktiske filene under /user/.../documents på spillerens PC (kommer sikkerhet til å få hetta av denne?)
 // -Rundeteller/tickers. Dersom kaffen kan drikkes kan den gi en midlertidig Hit-bonus som går over etter, tja, 1d4 ticks? Eller mer?
 // -Hvor er egentlig spillerens skrivebord og PC? Hen jobber jo her...  
 // -Iallfall to grupper til med openOffice ... man skal jo kunne vinne, så en del questing og levelups må til.
 //....
 
+namespace {
+
+bool startNewSession(
+    player& p,
+    std::vector<std::unique_ptr<Room>>& allRooms,
+    std::vector<std::shared_ptr<item>>& inventory,
+    Room*& currentRoom)
+{
+    ui::clearScreen();
+    p = player{};
+    allRooms.clear();
+    inventory.clear();
+
+    // INTROTEKST
+    std::cout << ui::CYAN << ui::BOLD;
+    std::cout << "====================================================================\n";
+    std::cout << "   MIMIR OS v0.9-alpha // EMERGENCY RECOVERY PROTOCOL INITIATED     \n";
+    std::cout << "====================================================================\n\n";
+    std::cout << ui::RESET;
+
+    printWrapped("Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte avhengigheter. En prosjektor summer lavt i taket.");
+    std::cout << "\n";
+    printWrapped("Plutselig flimrer skjermen foran deg. Det er Mimir. «KRISE!» blinker det i terminalen. "
+                 "«Et vilt Deadlinemonster(TM) har brutt gjennom brannmuren og stjålet produksjonsnøklene! "
+                 "Uten dem vil jeg snart lide en smertefull død i en evig segfault.»");
+    std::cout << "\n";
+    printWrapped("Du strammer stroppene på din +2 Ergonomiske Laptop-sekk og snur deg resolutt og bestemt. Endelig en oppgave som er deg verdig!");
+    std::cout << "\n";
+    ui::printDivider('-', 68);
+
+    // SPILLER-AUTENTISERING (NAVN)
+    std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " 'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'\n";
+
+    while (true) {
+        std::cout << "\nOppgi brukernavn / navn: > ";
+        std::string rawName;
+        if (!std::getline(std::cin, rawName)) {
+            return false;
+        }
+
+        size_t first = rawName.find_first_not_of(" \t\r\n");
+        if (first != std::string::npos) {
+            size_t last = rawName.find_last_not_of(" \t\r\n");
+            p.name = rawName.substr(first, last - first + 1);
+            break;
+        }
+        std::cout << ui::RED << "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'" << ui::RESET << "\n";
+    }
+    std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " 'Autentisering godkjent. Velkommen, " << p.name << "!'\n\n";
+
+    currentRoom = buildWorld(allRooms, p);
+
+    // VENT PÅ 'START'
+    while (true) {
+        std::cout << "Skriv " << ui::YELLOW << "'start'" << ui::RESET << " for å starte recovery-protokollen (eller "
+                  << ui::YELLOW << "'last'" << ui::RESET << " for lagret spill): > ";
+        std::string startCmd;
+        if (!std::getline(std::cin, startCmd)) {
+            return false;
+        }
+
+        std::string cleanCmd = toLowerNorwegian(startCmd);
+        if (cleanCmd == "start") {
+            p.chooseBackground();
+            printRoomDescription(currentRoom, "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille).");
+            return true;
+        }
+        else if (cleanCmd == "last" || cleanCmd == "load") {
+            if (loadGame(p, currentRoom, allRooms, inventory)) {
+                printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, " + p.name + ".");
+                return true;
+            } else {
+                std::cout << ui::RED << "[MIMIR]: 'Fant ingen lagringsfil. Skriv 'start' for ny sesjon.'" << ui::RESET << "\n";
+            }
+        }
+        else if (cleanCmd == "avslutt" || cleanCmd == "quit") {
+            return false;
+        }
+        else {
+            std::cout << "[MIMIR]: 'Ukjent kommando. Skriv 'start' for å begynne.'\n";
+        }
+    }
+}
+
+} // namespace
+
 int main() {
 #ifdef _WIN32
-    SetConsoleOutputCP(CP_UTF8); // Sørger for å støtte norske tegn (macOS/Linux-terminaler bruker UTF-8 som standard)
+    SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD dwMode = 0;
@@ -55,104 +137,74 @@ int main() {
     player p;
     std::vector<std::unique_ptr<Room>> allRooms;
     std::vector<std::shared_ptr<item>> inventory;
+    Room* currentRoom = nullptr;
+
+    if (!startNewSession(p, allRooms, inventory, currentRoom)) {
+        return 0;
+    }
 
     bool running = true;
 
-//INTROTEKST
-std::cout << "====================================================================\n";
-std::cout << "   MIMIR OS v0.9-alpha // EMERGENCY RECOVERY PROTOCOL INITIATED     \n";
-std::cout << "====================================================================\n\n";
-
-std::cout << "Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte\n";
-std::cout << "avhengigheter. En prosjektor summer lavt i taket.\n\n";
-
-std::cout << "Plutselig flimrer skjermen foran deg. Det er Mimir.\n";
-std::cout << "«KRISE!» blinker det i terminalen. «Et vilt Deadlinemonster(TM) har\n";
-std::cout << "brutt gjennom brannmuren og stjålet produksjonsnøklene! Uten dem\n";
-std::cout << "vil jeg snart lide en smertefull død i en evig segfault.»\n\n";
-
-std::cout << "Du strammer stroppene på din +2 Ergonomiske Laptop-sekk og snur\n";
-std::cout << "deg resolutt og bestemt. Endelig en oppgave som er deg verdig!\n";
-
-std::cout << "--------------------------------------------------------------------\n";
-
-//SPILLER-AUTENTISERING (NAVN)
-std::cout << "\n[MIMIR]: 'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg\n";
-std::cout << "loggføre hvem som er på vakt.'\n";
-
-while (true) {
-    std::cout << "\nOppgi brukernavn / navn: > ";
-    std::string rawName;
-    std::getline(std::cin, rawName);
-
-    size_t first = rawName.find_first_not_of(" \t\r\n");
-    if (first != std::string::npos) {
-        size_t last = rawName.find_last_not_of(" \t\r\n");
-        p.name = rawName.substr(first, last - first + 1);
-        break;
-    }
-    std::cout << "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'\n";
-}
-std::cout << "\n[MIMIR]: 'Autentisering godkjent. Velkommen, " << p.name << "!'\n";
-
-Room* currentRoom = buildWorld(allRooms, p);
-
-//VENT PÅ 'START'
-while (true) {
-    std::cout << "Skriv 'start' for å starte recovery-protokollen (eller 'last' for lagret spill): > ";
-    std::string startCmd;
-    std::getline(std::cin, startCmd);
-
-    std::string cleanCmd = toLowerNorwegian(startCmd);
-    if (cleanCmd == "start") {
-        p.chooseBackground();
-        std::cout << "\nInitialiserer sesjon for " << p.name << "...\n";
-        std::cout << "Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille).\n\n";
-        break;
-    }
-    else if (cleanCmd == "last" || cleanCmd == "load") {
-        if (loadGame(p, currentRoom, allRooms, inventory)) {
-            std::cout << "\nLagret sesjon gjenopprettet! Velkommen tilbake, " << p.name << ".\n";
-            break;
-        } else {
-            std::cout << "[MIMIR]: 'Skriv 'start' for ny sesjon.'\n";
-        }
-    }
-    else if (cleanCmd == "avslutt" || cleanCmd == "quit") {
-        return 0;
-    }
-    else {
-        std::cout << "[MIMIR]: 'Ukjent kommando. Skriv 'start' for å begynne.'\n";
-    }
-}
-
-    printRoomDescription(currentRoom);
-
-    //GAME-LOOP
+    // GAME-LOOP
     while (running) {
+        std::string deathReason = "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.";
 
+        if (currentRoom->occupant != nullptr && currentRoom->occupant->hp > 0) {
+            std::string monsterName = currentRoom->occupant->name;
+            if (!handleCombat(p, currentRoom, inventory)) {
+                // Hvis spilleren døde i kamp, fanger p.playerHP <= 0 det opp rett under
+                if (p.playerHP <= 0) {
+                    deathReason = "Du falt i kamp mot " + monsterName + ". Mimir loggfører hendelsen som 'uplanlagt nedetid'.";
+                } else {
+                    running = false;
+                    break;
+                }
+            }
+        }
 
-    if (currentRoom->occupant != nullptr) {
-        if (!handleCombat(p, currentRoom, inventory)) {
-            running = false;
+        // Sjekk om spilleren døde (i kamp, av en trylleformel eller annet)
+        if (p.playerHP <= 0) {
+            while (true) {
+                ui::GameOverChoice choice = ui::showGameOverScreen(deathReason);
+
+                if (choice == ui::GameOverChoice::Load) {
+                    if (loadGame(p, currentRoom, allRooms, inventory)) {
+                        printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon ble gjenopprettet fra backup.");
+                        break;
+                    } else {
+                        std::cout << ui::RED << "Fant ingen gyldig lagringsfil! Velg et annet alternativ." << ui::RESET << "\n";
+                    }
+                }
+                else if (choice == ui::GameOverChoice::Restart) {
+                    if (!startNewSession(p, allRooms, inventory, currentRoom)) {
+                        running = false;
+                    }
+                    break;
+                }
+                else {
+                    std::cout << "Takk for spillet!\n";
+                    running = false;
+                    break;
+                }
+            }
+            continue;
+        }
+
+        // Vent på kommando fra spilleren
+        ui::printPrompt(p, currentRoom);
+        std::string input;
+        if (!std::getline(std::cin, input)) {
             break;
+        }
+
+        if (!processCommand(input, p, currentRoom, allRooms, inventory)) {
+            if (p.playerHP <= 0) {
+                deathReason = "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen.";
+                continue; // Går rett inn i Game Over-sjekken øverst på neste runde
+            }
+            running = false;
         }
     }
 
-    // Vent på kommando fra spilleren
-    //std::cout << "\n\nHva vil du gjøre? > ";
-    std::cout << "\n";
-    ui::printPrompt(p, currentRoom);
-    std::string input;
-    std::getline(std::cin, input);
-    if (!processCommand(input, p, currentRoom, allRooms, inventory)) {
-        running = false;
-    }
-    else if (p.playerHP <= 0) {
-        std::cout << "\n=== GAME OVER ===\n";
-        std::cout << "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'matforgiftning' i hendelsesloggen.\n";
-        running = false;
-    }
-}
     return 0;
 }

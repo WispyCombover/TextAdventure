@@ -61,6 +61,8 @@ struct player {
     std::shared_ptr<item> equippedWeapon = nullptr;
     std::set<std::string> knownSpells;      //Selvforklarende - kjente spells
     std::vector<StatusEffect> activeEffects;
+    std::set<std::string> seenMonsters;     //Møtt i kamp (Låser opp oppførng i logboken + ASCII)
+    std::set<std::string> defeatedMonsters;  //Beseiret (Låser opp feltnotat og svakheter)
 
     // === STATS ===
     int str = 10;

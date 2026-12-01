@@ -15,7 +15,7 @@ namespace {
 
 constexpr const char* kSaveFile  = "savefile.txt";
 constexpr const char* kSaveMagic = "MIMIRSAVE";
-constexpr int kSaveVersion = 8;     // Versjonering
+constexpr int kSaveVersion = 9;     // Versjonering
 constexpr int kArmourSlots = 5;     // slot 1..5 - se ArmourSlot i Item.h
 
 // ===================== LAGRINGSFIL DATA  =====================
@@ -79,6 +79,9 @@ struct SaveData {
 
     std::vector<std::string> flags;         // Player::flags
     int restCooldown = 0;
+
+    std::vector<std::string> seenMonsters;
+    std::vector<std::string> defeatedMonsters;
 };
 
 // ===================== LASTING =====================
@@ -164,6 +167,12 @@ bool readSave(std::istream& in, SaveData& d) {
 
     size_t flagCount = r.count();
     for (size_t i = 0; i < flagCount && r.ok(); ++i) d.flags.push_back(r.line());
+
+    size_t seenCount = r.count();
+    for (size_t i = 0; i < seenCount && r.ok(); ++i) d.seenMonsters.push_back(r.line());
+
+    size_t defeatedCount = r.count();
+    for (size_t i = 0; i < defeatedCount && r.ok(); ++i) d.defeatedMonsters.push_back(r.line());
 
     size_t invCount = r.count();
     for (size_t i = 0; i < invCount && r.ok(); ++i) d.inventory.push_back(readItem(r));
@@ -316,6 +325,12 @@ void writeSave(std::ostream& out,
     out << p.flags.size() << "\n";
     for (const auto& f : p.flags) out << f << "\n";
 
+    out << p.seenMonsters.size() << "\n";
+    for (const auto& m : p.seenMonsters) out << m << "\n";
+
+    out << p.defeatedMonsters.size() << "\n";
+    for (const auto& m : p.defeatedMonsters) out << m << "\n";
+
     out << inventory.size() << "\n";
     for (const auto& itemPtr : inventory) writeItem(out, *itemPtr);
 
@@ -442,10 +457,19 @@ bool loadGame(player& p,
     p.background     = static_cast<Background>(d.background);
     p.spec           = static_cast<Specialization>(d.spec);
     p.restCooldown   = d.restCooldown;
+    
     p.knownSpells.clear();
     for (const auto& s : d.spells) if (findSpell(s)) p.knownSpells.insert(s);
+    
     p.flags.clear();
     for (const auto& f : d.flags) p.flags.insert(f);
+    
+    p.seenMonsters.clear();
+    for (const auto& m : d.seenMonsters) p.seenMonsters.insert(m);
+
+    p.defeatedMonsters.clear();
+    for (const auto& m : d.defeatedMonsters) p.defeatedMonsters.insert(m);
+
 
     // Midlertidig tilstand lagres ikke
     p.activeEffects.clear();
