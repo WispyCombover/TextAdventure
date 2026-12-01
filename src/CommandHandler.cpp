@@ -155,6 +155,34 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
         std::cout << "Du heller den kalde filterkaffen oppi kaffekoppen. Væsken ryker svakt – nå gjør koppen ekstra syreskade!\n";
         return;
     }
+            // Special - fyll kaffekoppen med dobbel espresso
+    if ((itemA == "kaffekopp" && itemB == "dobbel espresso") || (itemA == "dobbel espresso" && itemB == "kaffekopp"))
+    {
+        auto cupIt = (itemA == "kaffekopp") ? itA : itB;
+        auto espressoIt = (itemA == "dobbel espresso") ? itA : itB;
+
+        if ((*cupIt)->isFilled)
+        {
+            std::cout << "Kaffekoppen er allerede fylt med " << (*cupIt)->contents << "! Du må drikke eller tømme den først.\n";
+            return;
+        }
+
+        fillContainer(**cupIt, "dobbel espresso");
+        inventory.erase(espressoIt);
+
+        if ((*cupIt)->isExplosiveCup)
+        {
+            std::cout << "Du heller den doble espressoen ned i trykkbeholder-koppen og skrur igjen lokket...\n";
+            std::cout << "*KLIKK-PSSSSHT!* Koppen begynner å dure illevarslende i hånden din! Den er nå ladet og ekstremt eksplosiv ved kast!\n";
+        }
+        else
+        {
+            std::cout << "Du heller den doble espressoen oppi kaffekoppen. Væsken damper intenst!\n";
+        }
+        return;
+    }
+
+
 
     //Sjekk i oppskriftsdatabasen (recipeDatabase)
     const Recipe *recipe = findRecipe((*itA)->name, (*itB)->name);
@@ -901,6 +929,9 @@ namespace
         if (it != currentRoom->items.end())
         {
             inventory.push_back(std::make_shared<item>(*it));
+            if (toLowerNorwegian(it->name) == "kaffekopp" && (it->bonusHeal > 0 || it->bonusMana > 0 || it->damageDiceSides > 2)) {
+                std::cout << "[SJELDEN KOPP] Denne kaffekoppen virker å være av uvanlig god kvalitet! Skriv 'inspiser kaffekopp' for detaljer.\n";
+            }
             std::cout << "Du plukket opp: " << it->name << "\n";
             currentRoom->items.erase(it);
             return;

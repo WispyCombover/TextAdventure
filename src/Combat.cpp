@@ -123,6 +123,13 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             } else {
                 std::cout << "Du bommet grovt! " << thrownItem->name << " seilte forbi monsteret.\n";
+
+                // Hvis den eksplosive trykkbeholderen er fylt med dobbel espresso, smeller den i veggen bak monsteret!
+                if (thrownItem->isExplosiveCup && thrownItem->isFilled && thrownItem->contents == "dobbel espresso") {
+                    int splashDmg = std::max(1, rollPlayerThrowDamage(p, *thrownItem, *m, false) / 2);
+                    m->hp -= splashDmg;
+                    std::cout << "KABOOM!! Koppen treffer veggen rett bak " << m->name << " og detonerer likevel! Trykkbølgen gjør " << splashDmg << " skade!\n";
+                }
             }
 
             //Blir gjenstanden ødelagt eller tømt etter kastet?

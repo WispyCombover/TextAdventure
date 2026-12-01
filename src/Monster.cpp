@@ -31,12 +31,12 @@ namespace {
                      ( o_o)  =======
                      /|__|\  >>>>>>> prod
                     )",
-                    .fieldNote = "Observert første gang under en fredagsdeploy kl. 15:58. Reagerer aggressivt på 'git push --force'. Reagerer aggressivt på setningen 'bare en liten hotfix'.",
+                    .fieldNote = "Observert første gang under en fredagsdeploy kl. 15:58. Reagerer aggressivt på setningen 'Bare en liten hotfix'.",
                     .lootTable = {
                         { getItem("rød monster"), 60 },
                         { getItem("gammel smultring"), 40 },
                         { getItem("utslitt eventhettegenser"), 15 },
-                        { getItem("løs side (git stash)"), 8 }
+                        { getItem("løs side (git stash)"), 20 }
                     }
                 },
                 {
@@ -295,7 +295,7 @@ namespace {
                     .lootTable = {
                         { getItem("usb-minnepinne merket 'ikke rør'"), 30 },
                         { getItem("kevlar-forsterket laptopsekk"), 20 },
-                        { getItem("løs side (git revert)"), 12 }
+                        { getItem("løs side (git revert)"), 30 }
                     }
                 },
                 {
@@ -413,7 +413,7 @@ namespace {
                     .fieldNote = "Hans sanne navn er Robert'); DROP TABLE Students;--. Foreldrene angret aldri.",
                     .lootTable = {
                         { getItem("løs side (ctrl+z)"), 100 },
-                        { getItem("brannmur-kappe (enterprise firewall)"), 35 }
+                        { getItem("brannmur-kappe (enterprise firewall)"), 100 }
                     }
                 }
             }},

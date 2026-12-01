@@ -3,6 +3,66 @@
 #include <iostream>
 
 namespace {
+
+    struct CoffeeCupVariant {
+        int weight;
+        std::string description;
+        int bonusHeal = 0;
+        int bonusMana = 0;
+        int extraDamageDiceSides = 0;       //Valgfri ekstra skade ved kast
+        int valueOverride = 0;              //Valgfri høyere salgsverdi i kB
+        bool isExplosiveCup = false;
+    };
+
+    void applyRandomCoffeeCupVariant(item& cup) {
+        static const std::vector<CoffeeCupVariant> variants = {
+            // --- VANLIGE (75 % sjanse totalt) ---
+            { 15, "En mye brukt kaffekopp som noen har glemt igjen. Innsiden er misfarget av gammel kaffe. På utsiden står teksten 'There are 10 types of people in the world. Those who can read binary, and those who cannot.'" },
+            { 14, "En hvit porselenskopp med et lite skår i kanten. På siden står det med falmet skrift: 'World's Okayest Developer'." },
+            { 13, "En reklamekopp fra en IT-konferanse i 2017. Den har en permanent brun ring i bunnen som har overlevd hundre runder i oppvaskmaskinen." },
+            { 12, "En svart kopp med teksten 'I turn coffee into spaghetti code'. Hanken føles mistenkelig løs." },
+            { 11, "En velbrukt kopp med en tegning av en gummiand og teksten 'Talk to the duck'. Det lukter svakt av gammel filterkaffe." },
+            { 10, "En slitt krus-klassiker med teksten '/* TODO: Fyll på mer koffein */'. Den har sett flere sene kvelder enn de fleste seniorutviklerne." },
+
+            // --- UVANLIGE (19 % sjanse totalt) ---
+            { 7,  "En ekstra stor porselenskopp merket 'SENIOR DEVELOPER – DO NOT INTERRUPT'. Den holder på varmen overraskende godt. (+2 HP ved kaffe)", 2, 0, 0, 15 },
+            { 6,  "En kopp med et utvisket diagram av en binærtre-struktur. Hver slurk føles som en liten kodegjennomgang. (+2 Mana ved kaffe)", 0, 2, 0, 15 },
+            { 6,  "En tykkvegget kantinekopp fra 90-tallet. Den er så tung at den gjør ekstra vondt å kaste på fiender. (1d4 bludgeoning)", 0, 0, 4, 20 },
+
+            // --- SJELDNE / ULTRASJELDNE (6 % sjanse totalt) ---
+            { 3,  "En matt svart termokopp med graveringen 'ROOT ACCESS'. Kaffen i denne føles som ren systemadministrasjon. (+4 HP, +2 Mana ved kaffe)", 4, 2, 0, 100 },
+            { 2,  "En mystisk kopp som skifter farge når den blir varm og avslører en hemmelig regex-formel. (+5 Mana ved kaffe)", 0, 5, 0, 150 },
+            { 1,  "LEGENDARISK: 'Den Gyldne Kaffekoppen fra 1999'. Den har aldri blitt vasket, og det sies at den inneholder ur-koffeinet som kompilerte den første kjernen. (+6 HP, +4 Mana ved kaffe)", 6, 4, 0, 500 },
+            { 1,  "MYTISK: En blytung, varmebestandig keramikkkopp merket med et radioaktivt kaffesymbol og teksten 'TRYKKBEHOLDER – KUN FOR GODKJENT DRIFTSPERSONELL'. Den vibrerer svakt når den kommer i nærheten av konsentrert koffein.", 0, 0, 0, 1000, true }
+        };
+
+        int totalWeight = 0;
+        for (const auto& v : variants) {
+            totalWeight += v.weight;
+        }
+
+        int roll = rollRange(1, totalWeight);
+        int cumulative = 0;
+
+        for (const auto& v : variants) {
+            cumulative += v.weight;
+            if (roll <= cumulative) {
+                cup.description = v.description;
+                cup.emptyDescription = v.description;
+                cup.bonusHeal = v.bonusHeal;
+                cup.bonusMana = v.bonusMana;
+                cup.isExplosiveCup = v.isExplosiveCup;
+                if (v.extraDamageDiceSides > 0) {
+                    cup.damageDiceSides = v.extraDamageDiceSides;
+                }
+                if (v.valueOverride > 0) {
+                    cup.value = v.valueOverride;
+                }
+                return;
+            }
+        }
+    }
+
     const std::vector<Recipe> recipeDatabase = {
         {
             .ingredient1 = "løs stålfjær",
@@ -998,7 +1058,11 @@ item getItem(const std::string& name) {
     std::string wanted = toLowerNorwegian(name);
     for (const auto& it : itemDatabase) {
         if (toLowerNorwegian(it.name) == wanted) {
-            return it;
+            item result = it;
+            if (wanted == "kaffekopp") {
+                applyRandomCoffeeCupVariant(result);
+            }
+            return result;
         }
     }
 
@@ -1066,6 +1130,21 @@ void inspectItem(const item& it) {
         if (it.throwable) {
             std::cout << "  * Egenskap:     Kastbar (engangs i kamp)\n";
         }
+        // Viser kaffekoppens tilstand og eventuelle sjeldne bonuser
+        if (toLowerNorwegian(it.name) == "kaffekopp") {
+            std::cout << "\n[Kopp-egenskaper]\n";
+            std::cout << "  * Status:        " << (it.isFilled ? "Fylt med " + it.contents : "Tom") << "\n";
+            std::cout << "  * Base-effekt:   10 HP + CON-bonus (når fylt med kaffe)\n";
+            if (it.bonusHeal > 0) {
+                std::cout << "  * Kopp-bonus:    +" << it.bonusHeal << " HP ekstra ved kaffe\n";
+            }
+            if (it.bonusMana > 0) {
+                std::cout << "  * Kopp-bonus:    +" << it.bonusMana << " Mana ved kaffe\n";
+            }
+            if (it.isExplosiveCup) {
+                std::cout << "  * Spesial:       Trykkbeholder! Ekstremt eksplosiv dersom den fylles med dobbel espresso.\n";
+            }
+        }
     }
     // Verdi og quest-status nederst
     if (it.isQuestItem) {
@@ -1093,33 +1172,69 @@ const Recipe* findRecipe(const std::string& itemA, const std::string& itemB) {
 
 bool fillContainer(item& it, const std::string& liquid) {
     if (!it.isContainer) return false;
+    if (it.emptyDescription.empty()) {
+        it.emptyDescription = it.description;
+    }
+
+    if (liquid == "dobbel espresso") {
+        it.isFilled = true;
+        it.contents = "dobbel espresso";
+
+        if (it.isExplosiveCup) {
+            it.description = it.emptyDescription + "\n[ADVARSEL] Den er breddfull av overtrykksatt dobbel espresso! Væsken koker uten varme og utgjør en akutt eksplosjonsfare (1d2 bludgeoning + 3d8 Fire/Force-skade ved kast).";
+            it.extraDiceCount = 3;
+            it.extraDiceSides = 8;
+            it.extraDamageType = "Fire"; // Eller "Force" / "Explosive" hvis skadesystemet ditt støtter det
+            it.throwFilledText = "KABOOM!! Den trykksatte doble espressoen detonerer i en sky av glovarm kaffedamp og porselenssplinter!";
+            it.throwAcReduction = 3;
+            it.throwAcReductionText = "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!";
+            it.destroyOnThrow = true;
+            it.breakChancePercent = 100;
+        } else {
+            it.description = it.emptyDescription + "\nDen er fylt med kruttsterk dobbel espresso! (1d" + std::to_string(it.damageDiceSides) + " bludgeoning + 1d6 acid).";
+            it.extraDiceCount = 1;
+            it.extraDiceSides = 6;
+            it.extraDamageType = "Acid";
+            it.throwFilledText = "SPLÆSJ! Glovarm dobbel espresso treffer rett i fjeset!";
+        }
+        return true;
+    }
+
     if (liquid == "kaffe") {
         it.isFilled = true;
         it.contents = "kaffe";
-        it.description = "Fylt med lett svidd, glovarm, beksvart og etsende trakterkaffe! (1d2 bludgeoning + 1d4 acid).";
-        it.extraDiceSides = 4,
+        it.description = it.emptyDescription + "\nDen er fylt med lett svidd, glovarm, beksvart og etsende trakterkaffe! (1d" + std::to_string(it.damageDiceSides) + " bludgeoning + 1d4 acid).";
+        it.extraDiceSides = 4;
         it.extraDiceCount = 1;
         it.extraDamageType = "Acid";
+        it.throwFilledText = "PLASK! Koppen var full av glovarm kontorkaffe!";
+        it.throwAcReduction = 2;
+        it.throwAcReductionText = "Gulvet blir såpeglatt av kaffesølet!";
         return true;
     }
+
     if (liquid == "vann") {
         it.isFilled = true;
         it.contents = "vann";
-        it.description = "Fylt med lunkent springvann.";
+        it.description = it.emptyDescription + "\nDen er fylt med lunkent springvann.";
         it.extraDiceSides = 0;
-        it.extraDiceCount = 0,
+        it.extraDiceCount = 0;
         it.extraDamageType = "";
         return true;
     }
     return false;
 }
 
+
 void emptyContainer(item& it) {
     const item base = getItem(it.name);
     it.isFilled = false;
     it.contents = base.contents;
-    it.description = base.description;
+    it.description = it.emptyDescription.empty() ? base.description : it.emptyDescription;
     it.extraDiceSides = base.extraDiceSides;
     it.extraDiceCount = base.extraDiceCount;
     it.extraDamageType = base.extraDamageType;
+    it.throwFilledText = base.throwFilledText;
+    it.throwAcReduction = base.throwAcReduction;
+    it.throwAcReductionText = base.throwAcReductionText;
 }
