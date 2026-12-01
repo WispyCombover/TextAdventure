@@ -1,4 +1,6 @@
 #include "Utils.h"
+#include "Player.h"
+#include "Room.h"
 #include <random>
 #include <iomanip>
 #include <sstream>
@@ -121,4 +123,77 @@ std::string wordWrap(const std::string& text, size_t width, const std::string& i
 
 void printWrapped(const std::string& text, size_t width, const std::string& indent) {
     std::cout << wordWrap(text, width, indent) << "\n";
+}
+
+namespace ui {
+    void printDivider(char ch, size_t width) {
+        std::cout << GRAY << std::string(width, ch) << RESET << "\n";
+    }
+
+    void printSectionHeader(const std::string& title) {
+        std::cout << "\n";
+        printDivider('=');
+        std::cout << BOLD << CYAN << " " << title << RESET << "\n";
+        printDivider('=');
+    }
+
+    void printPrompt(const player& p, const Room* room) {
+        std::cout << "\n";
+        printDivider('-');
+        std::cout << GRAY << "[" << CYAN << ( room ? room->name : "Ukjent") << GRAY << "] "
+                  << GREEN << "HP: " << p.playerHP << "/" << p.playerMaxHP << GRAY << " | "
+                  << MAGENTA << "MP: " << p.playerMana << "/" << p.playerMaxMana << GRAY << " | "
+                  << YELLOW << "BW: " << formatDataCurrency(p.dataBalanceKB) << RESET << "\n";
+        std::cout << BOLD << "Hva vil du gjøre? > " << RESET;
+    }
+
+    void clearScreen() {
+        // \033[2J clears the visible screen, 
+        // \033[3J clears the scrollback buffer, 
+        // \033[H moves cursor to top-left
+    std::cout << "\033[2J\033[3J\033[H" << std::flush;
+    }
+
+    GameOverChoice showGameOverScreen(const std::string& causeOfDeath) {
+        std::cout << "\n";
+        std::cout << RED << BOLD;
+        std::cout << "==============================================================================\n";
+        std::cout << "  SYSTEM CRASH  //  KERNEL PANIC  //  GAME OVER\n";
+        std::cout << "==============================================================================\n";
+        std::cout << RESET << "\n";
+
+        printWrapped(causeOfDeath);
+        std::cout << "\n";
+        printDivider('-');
+
+        std::cout << "  " << YELLOW << "1." << RESET << " Last inn lagret sesjon\n";
+        std::cout << "  " << YELLOW << "2." << RESET << " Start ny arbeidsdag (fra begynnelsen)\n";
+        std::cout << "  " << YELLOW << "3." << RESET << " Avslutt spillet\n\n";
+
+        while (true) {
+            std::cout << BOLD << "Ditt valg (1-3): > " << RESET;
+            std::string input;
+            if (!std::getline(std::cin, input)) {
+                return GameOverChoice::Quit;
+            }
+
+            // Trim mellomrom
+            size_t start = input.find_first_not_of(" \t\r\n");
+            size_t end = input.find_last_not_of(" \t\r\n");
+            std::string clean = (start == std::string::npos) ? "" : toLowerNorwegian(input.substr(start, end - start + 1));
+
+            if (clean == "1" || clean == "last" || clean == "load") {
+                return GameOverChoice::Load;
+            }
+            if (clean == "2" || clean == "start" || clean == "ny" || clean == "restart") {
+                return GameOverChoice::Restart;
+            }
+            if (clean == "3" || clean == "avslutt" || clean == "quit") {
+                return GameOverChoice::Quit;
+            }
+
+            std::cout << RED << "Ugyldig valg. Tast 1, 2 eller 3." << RESET << "\n";
+        }
+    }
+
 }

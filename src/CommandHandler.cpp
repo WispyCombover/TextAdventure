@@ -482,11 +482,18 @@ void handleShop(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &invento
     }
 }
 
-void printRoomDescription(const Room *room)
+void printRoomDescription(const Room *room, const std::string& bannerMsg)
 {
-    std::cout << "\n------------------------------------------\n";
-    std::cout << "[" << room->name << "]\n";
+    ui::clearScreen();
+    ui::printSectionHeader(room->name);
+    //std::cout << "\n------------------------------------------\n";
+    //std::cout << "[" << room->name << "]\n";
     //std::cout << room->description << "\n";
+
+    if (!bannerMsg.empty()) {
+        std::cout << ui::GREEN << bannerMsg << ui::RESET << "\n";
+    }
+
     printWrapped(room->description);
 
     if (!room->items.empty())
@@ -494,14 +501,14 @@ void printRoomDescription(const Room *room)
         std::cout << "\nDu ser følgende gjenstander her:\n";
         for (const auto &item : room->items)
         {
-            std::cout << "- " << item.name << "\n";
+            std::cout << ui::YELLOW << "- " << item.name << ui::RESET << "\n";
         }
     }
     //Sjekker hazards i rommet
     if (!room->hazards.empty()) {
         std::cout << "På gulvet ligger det strødd: ";
         for (size_t i = 0; i < room->hazards.size(); ++i) {
-            std::cout << room->hazards[i].name << (i + 1 < room->hazards.size() ? ", " : ".\n");
+            std::cout << ui::YELLOW << room->hazards[i].name << ui::RESET << (i + 1 < room->hazards.size() ? ", " : ".\n");
         }
     }
     if (!room->npcs.empty())
@@ -509,7 +516,7 @@ void printRoomDescription(const Room *room)
         std::cout << "\nDu ser følgende skikkelser her:\n";
         for (const auto &npc : room->npcs)
         {
-            std::cout << "- " << npc->name << "\n";
+            std::cout << ui::GREEN << "- " << npc->name << ui::RESET << "\n";
         }
     }
 }
@@ -1274,8 +1281,8 @@ bool processCommand(
     {
         if (loadGame(p, currentRoom, allRooms, inventory))
         {
-            std::cout << "Spillet ble lastet inn.\n";
-            printRoomDescription(currentRoom);
+            //std::cout << "Spillet ble lastet inn.\n";
+            printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon ble lastet inn.");
         }
     }
     else if (verb == "snakk" || verb == "talk" || verb == "prat")
@@ -1359,48 +1366,66 @@ bool processCommand(
     }
     else if (lowerInput == "hjelp" || lowerInput == "help" || lowerInput == "?")
     {
-        std::cout << "<TITTEL PÅ SPILL HER> er et humoristisk teksteventyr bygget på lesten av klassisk fantasy og med 'lette' D&D-regler.\n";
-        std::cout << "Det fungerer slik at etter hvert som du navigerer rundt i spillverdenen får du opp en beskrivelse av hva du ser.\n";
-        std::cout << "Det vil også stå hvor du potensielt kan bevege deg videre.\n";
-        std::cout << "---------------------------------------------------------------------------------------------------------------- \n";
-        std::cout << "Måten du interagerer med spillverdenen på er via tekstkommandoer av typen:   \n";
-        std::cout << "For eksempel: ta kopp\n\n";
-        std::cout << "I tillegg har du noen faste kommandoer som kan hjelpe:\n\n";
-        std::cout << "Inventory/inventory/inventar/inv/i/se sekk - åpner inventaret og lister ut innhold\n";
-        std::cout << "Saldo/lommebok - viser hvor mye båndbredde (kB/MB/GB/TB) du har\n";
-        std::cout << "Avslutt/quit/avslutt - avslutter spillet.\n";
-        std::cout << "Hvil/pause - Tar en velfortjent hvilepause som gjenvinner litt mana og HP.\n";
-        std::cout << "Save/save/lagre - Lagrer spillet der du står.\n";
-        std::cout << "Load/load/last - Laster inn tidligere lagret spill.\n";
-        std::cout << "Status/stats/utstyr/gear - Viser din nåværende status.\n";
-        std::cout << "Bok/spellbook - åpner trylleformelboken og viser deg hvilke spells du har lært.\n";
-        std::cout << "Les <side> - setter en funnet side inn i boken.\n";
-        std::cout << "Cast - bruker magi! Men du trenger en spellbook først.\n";
-        std::cout << "Kombiner <ting 1> med <ting2> - Lar deg sette ting sammen til nye ting-\n";
-        std::cout << "Undersøk <ting> - lar deg undersøke noe nærmere. Kanskje er det noe gjemt der?\n";
+        ui::printSectionHeader("HJELP & KOMMANDOER");
+        printWrapped("Et humoristisk teksteventyr bygget på klassisk fantasy og lette D&D-regler. "
+                     "Utforsk bygget, løs gåter og overlev arbeidsdagen med tekstkommandoer.");
+        std::cout << "\n";
+
+        auto printCmd = [](const std::string& cmd, const std::string& desc) {
+            std::cout << "  " << ui::YELLOW << cmd << ui::RESET << " - " << desc << "\n";
+        };
+
+        std::cout << ui::CYAN << ui::BOLD << "Bevegelse & Utforskning:" << ui::RESET << "\n";
+        printCmd("gå <retning>",      "Beveg deg (f.eks. 'gå nord', 'gå øst').");
+        printCmd("se [mål]",          "Se deg rundt i rommet, eller se nærmere på noe.");
+        printCmd("undersøk <ting>",   "Sjekk gjenstander og omgivelser nøye for ledetråder eller loot.");
+        printCmd("åpne / lås opp",    "Åpne eller lås opp en dør (f.eks. 'lås opp nord').");
+        printCmd("tast <kode>",       "Tast inn en kode på et kodepanel.");
+        printCmd("trapp",             "Velg etasje når du står i hovedtrappen.");
+
+        std::cout << "\n" << ui::CYAN << ui::BOLD << "Gjenstander & Utstyr:" << ui::RESET << "\n";
+        printCmd("ta <ting>",         "Plukk opp en gjenstand fra rommet.");
+        printCmd("bruk / utstyr",     "Ta på rustning, utstyr våpen eller bruk en gjenstand.");
+        printCmd("fyll / drikk",      "Fyll en beholder (f.eks. 'fyll kaffekopp') eller drikk innholdet.");
+        printCmd("kombiner <a> med <b>", "Sett sammen to gjenstander til noe nytt.");
+        printCmd("sekk (eller 'i')",   "Vis hva du bærer på.");
+
+        std::cout << "\n" << ui::CYAN << ui::BOLD << "Sosialt & Magi:" << ui::RESET << "\n";
+        printCmd("snakk <person>",    "Start en samtale eller handel med noen i rommet.");
+        printCmd("bok / spells",      "Åpne trylleformelboken og se kjente formler.");
+        printCmd("les <side>",        "Lær en ny trylleformel fra en løs side.");
+        printCmd("cast <formel>",     "Kast en trylleformel (krever spellbook og mana).");
+
+        std::cout << "\n" << ui::CYAN << ui::BOLD << "Karakter & System:" << ui::RESET << "\n";
+        printCmd("status / stats",    "Vis HP, mana, attributes, nivå og utstyrt gear.");
+        printCmd("saldo",             "Sjekk tilgjengelig båndbredde (kB/MB/GB).");
+        printCmd("hvil / pause",      "Ta en pause for å gjenvinne litt HP og mana.");
+        printCmd("lagre / last",      "Lagre eller last inn spillet.");
+        printCmd("avslutt",           "Avslutt spillet.");
+        std::cout << "\n";
     }
-    else if (lowerInput == "panikk" || lowerInput == "panic")
+    else if (lowerInput == "panikk" || lowerInput == "panic")   //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
     {
         std::cout << "Du trosser omslaget på din trofaste kopi av The Hitchhiker's Guide to the Galaxy, og lar panikken velte over deg!\n";
         std::cout << "De neste femten minuttene tilbringer du hulkende i nærmeste hjørne.\n";
         std::cout << "Tårevåt og en smule snørrete bestemmer du deg deretter for å stramme deg opp, og for å gi det et nytt forsøk.\n";
     }
-    else if (lowerInput == "xyzzy" || lowerInput == "plurgh")
+    else if (lowerInput == "xyzzy" || lowerInput == "plurgh")   //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
     {
-        std::cout << "Ingenting skjer.\n";
+        std::cout << "Ingenting skjer.\n";  
     }
-    else if (lowerInput == "42")
+    else if (lowerInput == "42")    //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
     {
         std::cout << "The answer to life, the universe and everything. And also 'what is six by nine?'\n";
     }
 
-    else if (lowerInput == "all your base" || lowerInput == "all your base are belong to us")
+    else if (lowerInput == "all your base" || lowerInput == "all your base are belong to us")   //XP-belønninger for å finne eastereggs må inn! Samt flere eastereggs :)
     {
         std::cout << "They set up us the bomb!\n";
     }
     else
     {
-        std::cout << "Ukjent kommando. Prøv 'gå [retning]', 'ta [gjenstand]', 'inventory', eller 'avslutt'.\n";
+        std::cout << "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.\n";
     }
     return true;
 }

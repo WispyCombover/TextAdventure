@@ -46,6 +46,10 @@ int main() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8); // Sørger for å støtte norske tegn (macOS/Linux-terminaler bruker UTF-8 som standard)
     SetConsoleCP(CP_UTF8);
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD dwMode = 0;
+    GetConsoleMode(hOut, &dwMode);
+    SetConsoleMode(hOut, dwMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
 #endif
 
     player p;
@@ -136,7 +140,9 @@ while (true) {
     }
 
     // Vent på kommando fra spilleren
-    std::cout << "\n\nHva vil du gjøre? > ";
+    //std::cout << "\n\nHva vil du gjøre? > ";
+    std::cout << "\n";
+    ui::printPrompt(p, currentRoom);
     std::string input;
     std::getline(std::cin, input);
     if (!processCommand(input, p, currentRoom, allRooms, inventory)) {

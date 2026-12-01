@@ -2,6 +2,9 @@
 #include <string>
 #include <utility>
 
+struct player;
+struct Room;
+
 int rollDice(int sides);
 
 long long rollRange(long long min, long long max);
@@ -74,4 +77,13 @@ namespace ui {
     void printDivider(char ch = '-', size_t width = 78);
     void printSectionHeader(const std::string& title);
     void printPrompt(const player& p, const Room* room);
+    void clearScreen();
+
+    enum class GameOverChoice {
+        Restart,
+        Load,
+        Quit
+    };
+
+    GameOverChoice showGameOverScree(const std::string& causeOfDeath);
 }

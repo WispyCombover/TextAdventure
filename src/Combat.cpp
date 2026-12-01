@@ -231,9 +231,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         }
         else if (combatInput == "flykt" || combatInput == "løp" || combatInput == "røm") {
             if (p.lastRoom != nullptr) {
-                std::cout << "Du får panikk, snur på hælen og løper tilbake til start!\n"; // Trenger lastRoom logikk. Lasroom-logikk er inne!
+                //std::cout << "Du får panikk, snur på hælen og løper tilbake til start!\n"; // Trenger lastRoom logikk. Lasroom-logikk er inne!
                 currentRoom = p.lastRoom;
-                printRoomDescription(currentRoom);
+                printRoomDescription(currentRoom, "Du får panikk, snur på hælen og løper tilbake!");
                 return true;
             } else {
                 std::cout << "Det er ingen steder å flykte! Du må kjempe!\n";
@@ -292,10 +292,11 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     int totalMonsterDamage = rollMonsterDamage(*m, b.crit);
                     //Monsteret treffer
                     p.playerHP -= totalMonsterDamage;
+                    std::cout << ui::RED;
                     if (b.crit) {
-                        std::cout << "CRITICAL HIT! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << "\n";
+                        std::cout << "CRITICAL HIT! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
                     } else {
-                        std::cout << "AU! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << "\n";
+                        std::cout << "AU! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
                     }
                     if (p.playerHP <= 0) {
                         std::cout << "\n=== GAME OVER ===\n";
