@@ -24,8 +24,11 @@
 #include "Spells.h"
 
 //TO-DO AND WISHLIST:
+// -Jeg skriver at heisen går i loop mellom 2 og 3, men man kan gå inn i heisen i 1. Fiks det!
 // -Må få inn en 'SYNERGI-KULT'! Det kan bli en ganske solid sub-quest ... tror jeg
 // -Sub-quests og quest-givers.
+// -Balanser på nytt ... og støtte for oddetall i stats?
+// -Har nå tre RNG-er. Trenger vel bare én...må jeg skrive om rubbel og bit som bruker dem? Eh...det funker!
 // -Må gjøre det å flykte fra kamp risikabelt
 // -Bør monstre få regenerere dersom man flykter fra dem?
 // -Recipe-book, i samme stil som bestiary og spellbook.
@@ -35,9 +38,12 @@
 // -Hva inneholder den låste skrivebordskuffen til spilleren? Bør variere basert på background...kanskje?
 // -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
 // -Flere etasjer U3 - the legacy basement? Eller bør denne enda dypere?
+//                U2 - Papirarkivet - må tweakes - TOO EASY!
 //                U1 - Postmottak / varemottak
+//                1  - IT - frontend, backend, support, 
 //                2  - Kjøkken/kantine/møteromsjungel
 //                3  - 
+//                4  - 
 // -Puzzles! Klart vi må ha puzzles!
 // -Consumables må ha effekt utenfor combat også
 // -Iallfall to grupper til med openOffice ... man skal jo kunne vinne, så en del questing og levelups må til.

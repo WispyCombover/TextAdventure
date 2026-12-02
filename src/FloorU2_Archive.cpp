@@ -4,6 +4,12 @@
 #include <utility>
 #include <vector>
 
+//The Archive puzzle is too easy. Every room lists the six names in the same order as the correct path (bak, old, tmp, final, final2, final_endelig). Players will figure that out after two rooms. Some options:
+
+//Scramble the hint order per room, and let the real order be deducible from in-world clues, such as the final_v2_NY_ENDELIG folder, the org chart, or the praktikant's cryptic advice.
+//Give wrong aisles distinct flavor text ("du går i ring i en time og havner ved porten igjen") and maybe a monster chance or a small XP/HP cost, so brute-forcing isn't free.
+//Decide what the boss room gives you. At the moment it only has an "ut" exit back to the gate. A reward, a shortcut to the stairwell, or a progression key (the zip-disk?) would close the loop.
+
 namespace {
     const std::vector<std::string> kSteps = { "bak", "old", "tmp", "final", "final2", "final_endelig" };
 

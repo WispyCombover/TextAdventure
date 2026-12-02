@@ -299,6 +299,38 @@ namespace {
                     }
                 },
                 {
+                    .name = "The Meeting That Could Have Been An E-mail",
+                    .description = "En kvelende sky av kalenderinvitasjoner, tomme buzzwords og en PowerPoint-presentasjon på 84 lysbilder uten agenda. Den tapper livsviljen ut av rommet minutt for minutt.",
+                    .level = 3,
+                    .hp = 38,
+                    .maxHp = 38,
+                    .attackDamage = 2,
+                    .damageDiceCount = 1,
+                    .damageDiceSides = 8,
+                    .xpReward = 25,
+                    .monsterAC = 15,
+                    .weaknesses = {"fire", "sonic"},
+                    .resistances = {"bludgeoning"},
+                    .attackMessage = "Deler skjerm med feil fane oppe og bruker 20 minutter på å spørre: 'Ser alle skjermen min nå?!'",
+                    .minDataReward = 2048,
+                    .maxDataReward = 4500,
+                    .asciiArt = R"(
+                    +-----------------------+
+                    | [CALENDAR INVITE]     |
+                    | Tid: Fredag 15:30     |
+                    | Agenda: Synergi & Div |
+                    | [Godta]   [Kanskje]   |
+                    +-----------------------+
+                    )",
+                    .fieldNote = "Ingen vet hvem som kalte inn til det, og ingen tør å være den første som legger på. Overlever du i 60 minutter, opprettes det automatisk et oppfølgingsmøte.",
+                    .lootTable = {
+                        { getItem("lunken kaffe fra i går"), 65 },
+                        { getItem("inntørket vestlandslefse"), 45 },
+                        { getItem("boks med trykkluft"), 30 },
+                        { getItem("løs side (ping)"), 25 }
+                    }
+                },
+                {
                     .name = "Stale Backup Tape",
                     .description = "Meterlange magnetbånd har viklet seg rundt en bandstasjon fra 1998 og nekter å spole tilbake.",
                     .level = 3, 
