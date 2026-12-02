@@ -3,6 +3,7 @@
 #include "NPC.h"
 #include "Spells.h"
 #include "Interactable.h"
+#include "Utils.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -15,14 +16,20 @@ namespace {
 
 constexpr const char* kSaveFile  = "savefile.txt";
 constexpr const char* kSaveMagic = "MIMIRSAVE";
-constexpr int kSaveVersion = 9;     // Versjonering
+constexpr int kSaveVersion = 10;     // Versjonering
 constexpr int kArmourSlots = 5;     // slot 1..5 - se ArmourSlot i Item.h
 
 // ===================== LAGRINGSFIL DATA  =====================
 
 struct ItemSave {
     std::string name;
-    std::string contents;           
+    std::string contents;
+    std::string emptyDescription;
+    int bonusHeal = 0;
+    int bonusMana = 0;
+    int damageDiceSides = 0;
+    int value = 0;
+    bool isExplosiveCup = false;         
 };
 
 struct NpcSave {
@@ -133,6 +140,13 @@ ItemSave readItem(Reader& r) {
     ItemSave s;
     s.name = r.line();
     s.contents = r.line();
+    s.emptyDescription = r.line();
+    std::replace(s.emptyDescription.begin(), s.emptyDescription.end(), '|', '\n');
+    s.bonusHeal = static_cast<int>(r.num());
+    s.bonusMana = static_cast<int>(r.num());
+    s.damageDiceSides = static_cast<int>(r.num());
+    s.value = static_cast<int>(r.num());
+    s.isExplosiveCup = (r.num() !=0);
     return s;
 }
 
@@ -257,13 +271,40 @@ std::map<std::string, Room::Door*> collectDoors(const std::vector<std::unique_pt
 
 item makeItem(const ItemSave& s) {
     item it = getItem(s.name);
-    if (!s.contents.empty()) fillContainer(it, s.contents);
+
+    // Gjenopprett unik variant for kaffekopp (eller andre gjenstander med tilpassede verdier)
+    if (toLowerNorwegian(it.name) == "kaffekopp") {
+        if (!s.emptyDescription.empty()) {
+            it.description = s.emptyDescription;
+            it.emptyDescription = s.emptyDescription;
+        }
+        it.bonusHeal = s.bonusHeal;
+        it.bonusMana = s.bonusMana;
+        if (s.damageDiceSides > 0) it.damageDiceSides = s.damageDiceSides;
+        if (s.value > 0) it.value = s.value;
+        it.isExplosiveCup = s.isExplosiveCup;
+    }
+
+    if (!s.contents.empty()) {
+        fillContainer(it, s.contents);
+    }
     return it;
 }
 
 void writeItem(std::ostream& out, const item& it) {
-    out << it.name << "\n" << it.contents << "\n";
+    std::string safeDesc = it.emptyDescription.empty() ? it.description : it.emptyDescription;
+    std::replace(safeDesc.begin(), safeDesc.end(), '\n', '|');
+
+    out << it.name << "\n"
+        << it.contents << "\n"
+        << safeDesc << "\n"
+        << it.bonusHeal << "\n"
+        << it.bonusMana << "\n"
+        << it.damageDiceSides << "\n"
+        << it.value << "\n"
+        << (it.isExplosiveCup ? 1 : 0) << "\n";
 }
+
 
 std::string givenFlags(const NPC& npc) {
     std::string s;

@@ -138,6 +138,23 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
             current->exits[ex.direction] = { dest, door, desc };
         }
     }
+
+    //Gir en prosentvis sjanse for at et skrivebord har en gjenglemt kaffekopp
+    for (auto& room: allRooms) {
+        if (room->id == "spawn" || room->id == "corridor_east") {
+            continue;   //Disse får allerde en kopp
+        }
+
+        //Se etter skrivebord eller pulter
+        bool hasDesk = (room->scenery.count("skrivebord") > 0 ||
+                         room->scenery.count("pult") > 0 ||
+                         room->scenery.count("puter") > 0 ||
+                         toLowerNorwegian(room->description).find("pult") != std::string::npos ||
+                         toLowerNorwegian(room->description).find("skrivebord") != std::string::npos);
+        if (hasDesk && rollRange(1, 100) <= 40) {   //40% sjanse for gjenlgemt kaffekopp
+            room->items.push_back(getItem("kaffekopp"));
+        }
+    }
     return roomLookup.at("spawn");
     
 }

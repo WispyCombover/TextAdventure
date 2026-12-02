@@ -24,17 +24,22 @@
 #include "Spells.h"
 
 //TO-DO AND WISHLIST:
+// -Må få inn en 'SYNERGI-KULT'! Det kan bli en ganske solid sub-quest ... tror jeg
 // -Sub-quests og quest-givers.
+// -Må gjøre det å flykte fra kamp risikabelt
+// -Bør monstre få regenerere dersom man flykter fra dem?
+// -Recipe-book, i samme stil som bestiary og spellbook.
+// -Randomiserte item drops på utvalgte steder. Faste items utplasseres manuelt
+// -Respawning monsters...bortsett fra bossene
+// -Hvor ligger RFID-brikken til den låste skrivebordskuffen til spilleren?
+// -Hva inneholder den låste skrivebordskuffen til spilleren? Bør variere basert på background...kanskje?
+// -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
 // -Flere etasjer U3 - the legacy basement? Eller bør denne enda dypere?
 //                U1 - Postmottak / varemottak
 //                2  - Kjøkken/kantine/møteromsjungel
 //                3  - 
-// -Separat logbook som viser: - beastiary over monstre spilleren har møtt på/oppdaget (lister ut stats, flavourtext og en gøyal liten 'tidbit')
-// -ASCII-art for hvert monster til beastiaryen? Som en slags natural history notebook? Kunne vært kult! Ikke veldig detaljert, bare nok til å gi et inntrykk...
-// -Hvor skal jeg gjemme spellbooken?
 // -Puzzles! Klart vi må ha puzzles!
-// -Rundeteller/tickers. Dersom kaffen kan drikkes kan den gi en midlertidig Hit-bonus som går over etter, tja, 1d4 ticks? Eller mer?
-// -Hvor er egentlig spillerens skrivebord og PC? Hen jobber jo her...  
+// -Consumables må ha effekt utenfor combat også
 // -Iallfall to grupper til med openOffice ... man skal jo kunne vinne, så en del questing og levelups må til.
 //....
 

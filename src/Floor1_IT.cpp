@@ -359,6 +359,9 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "kopirom", "copy_room_one", "copy" },
                 { "the bikeshed", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne.", true }
             },
+            .items = {
+                { "kaffekopp" }
+            },
             .scenery = {
                 { {"kaffemaskin"}, "En industriell trakter som har sett bedre dager. Den putrer illevarslende, og kannen er full av beksvart væske." },
                 { {"dør", "kopirom"}, "På døren henger et skilt der det står 'KOPIROM'. Ved siden av døren ser du en kortleser." },

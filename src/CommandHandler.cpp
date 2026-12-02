@@ -42,7 +42,12 @@ std::string getSlotName(int slot) {
 }
 
 void printPlayerDeskDescription(const player& p) {
-    std::string desc = "Din egen arbeidsstasjon. Den bærer tydelig preg av lange dager og altfor mange hastesaker.\n\n";
+    std::string desc;
+    if (p.background == Background::NepotismHire) {
+        std::string desc = "Din egen arbeidsstasjon. Den ser nesten helt urørt ut, som om den aldri har opplevd en eneste hastesak.\n\n";
+    } else {
+           std::string desc = "Din egen arbeidsstasjon. Den bærer tydelig preg av lange dager og altfor mange hastesaker.\n\n";
+    }
 
     switch (p.background) {
         case Background::SelfTaught:
@@ -53,6 +58,12 @@ void printPlayerDeskDescription(const player& p) {
             break;
         case Background::Student:
             desc += "Halve pulten er dekket av tunge pensumbøker i algoritmer og datastrukturer, en kopp med hurtignudler og en utskrift av en øving med rød tusj i margen.";
+            break;
+        case Background::NepotismHire:
+            desc += "Pulten er mistenkelig strøken. Tastaturet ser ut til å være helt ubrukt, ved siden av ligger et innrammet bilde av styrelederen på golftur, og en gullforgylt kaffekopp med teksten 'Verdens beste nevø' står midt på skriveunderlaget.";
+            break;
+        case Background::VibeCoder:
+            desc += "På skrivebordet ligger tre ark med utskrevne prompt-maler, på tastaturet er Ctrl-, C- og V-tastene slitt helt ned til plastikken, og ved siden av ligger en notatblokk der det bare står 'Be KI-en fikse det' med store bokstaver.";
             break;
         default:
             desc += "Pulten er dekket av kabler, halvtomme kaffekopper og uåpnede Jira-tickets.";
@@ -929,9 +940,12 @@ namespace
         if (it != currentRoom->items.end())
         {
             inventory.push_back(std::make_shared<item>(*it));
-            if (toLowerNorwegian(it->name) == "kaffekopp" && (it->bonusHeal > 0 || it->bonusMana > 0 || it->damageDiceSides > 2)) {
+            if (toLowerNorwegian(it->name) == "kaffekopp" &&
+                (it->bonusHeal > 0 || it->bonusMana > 0 || it->damageDiceSides > 2 || it->isExplosiveCup)) {
                 std::cout << "[SJELDEN KOPP] Denne kaffekoppen virker å være av uvanlig god kvalitet! Skriv 'inspiser kaffekopp' for detaljer.\n";
             }
+
+            
             std::cout << "Du plukket opp: " << it->name << "\n";
             currentRoom->items.erase(it);
             return;

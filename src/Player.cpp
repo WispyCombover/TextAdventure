@@ -3,6 +3,7 @@
 #include <iostream>
 #include <cmath>
 #include <iterator>
+#include <limits>
 
 static std::string getSlotName(int slot) {
     switch (slot) {
@@ -45,10 +46,19 @@ void player::chooseBackground() {
     std::cout << "  [2] Drift og support   (STR 14, CON 12, DEX 10, INT 8)  - Vant til tunge servere og sinte brukere.\n";
     std::cout << "  [3] Informatikkstudent (CON 12, INT 12, DEX 10, STR 10) - Herdet av lange netter på lesesalen.\n";
 
+    int invalidTries = 0;
+
     while (true) {
         std::cout << "\nVelg bakgrunn (1-3): > ";
         std::string choice;
-        std::getline(std::cin, choice);
+
+        if (!std::getline(std::cin, choice)) {
+            std::cin.clear();
+            background = Background::VibeCoder;
+            str = 8; dex = 11; con = 9; intel = 8;
+            std::cout << "\n[MIMIR]: 'Input-strøm avbrutt. HR antar du ba en KI fylle ut skjemaet. Profil satt: Vibe-koder.'\n";
+            break;
+        }
 
         if (choice == "1") {
             background = Background::SelfTaught;
@@ -66,6 +76,15 @@ void player::chooseBackground() {
             std::cout << "\n[MIMIR]: 'Profil satt: Informatikkstudent.'\n";
             break;
         }
+
+        invalidTries++;
+        if (invalidTries >= 3) {
+            background = Background::NepotismHire;
+            str = 9; dex = 9; con = 10; intel = 8;
+            std::cout << "\n[MIMIR]: 'Tre ugyldige forsøk. Du må være nevøen til styrelederen. Profil satt: Sjefens nevø.'\n";
+            break;
+        }
+
         std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
     //Oppdaterer start-HP og start-Mana basert på stats
@@ -76,6 +95,10 @@ void player::chooseBackground() {
 }
 
 void player::chooseSpecialization() {
+    //Tøm buffer dersom det allerede ligger tegn på vent
+    if (std::cin.rdbuf()->in_avail() > 0) {
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
     std::cout << "\n====================================================================\n";
     std::cout << "   DU HAR NÅDD LEVEL 3! TID FOR Å VELGE FAGRETNING\n";
     std::cout << "====================================================================\n";
@@ -83,10 +106,21 @@ void player::chooseSpecialization() {
     std::cout << "  [2] Frontend-utvikler  (+2 DEX, +1 INT) | +1 ekstra AC og +2 på kastevåpen.\n";
     std::cout << "  [3] Sysadmin / DevOps  (+2 STR, +1 CON) | +2 ekstra skade i nærkamp.\n";
 
+    int invalidTries = 0;
+
     while (true) {
         std::cout << "\nVelg spesialisering (1-3): > ";
         std::string choice;
-        std::getline(std::cin, choice);
+
+        //Sjekk om std::getline feiler
+        if (!std::getline(std::cin, choice)) {
+            std::cin.clear();   //Nullstill falgg for feil
+            spec = Specialization::PRConsultant;
+            dex += 1;
+            intel = std::max(1, intel - 1);
+            std::cout << "\n[MIMIR]: 'Input-strøm brutt. Du er tvangsoverført til PR- og kommunikasjonsavdelingen (+1 DEX, -1 INT). Lykke til med pressemeldingen.'\n";
+            break;
+        }
 
         if (choice == "1") {
             spec = Specialization::Backend;
@@ -104,6 +138,14 @@ void player::chooseSpecialization() {
             std::cout << "\n[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'\n";
             break;
         }
+
+        invalidTries++;
+        if (invalidTries >= 3) {
+            spec = Specialization::AgileCoach;
+            con += 1;
+            std::cout << "\n[MIMIR]: 'Beslutningsvegring registrert etter 3 forsøk. HR har utnevnt deg til Sertifisert Agile Coach (+1 CON, null teknisk innflytelse)!'\n";
+            break;
+        }
         std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
 }
@@ -119,7 +161,7 @@ void player::gainXp(int amount) {
         std::cout << "\n🎉 LEVEL UP! Du er nå på level " << playerLvl << "!\n";
         std::cout << "HP økte til " << playerMaxHP << ", og din base damage er nå " << playerBaseDamage << ".\n";
     }
-        if (playerLvl == 3 && spec == Specialization::None) {
+        if (playerLvl >= 3 && spec == Specialization::None) {
         chooseSpecialization();
     }
 }
@@ -176,6 +218,8 @@ std::string player::getBackgroundName() const {
         case Background::SelfTaught: return "Selvlært koder";
         case Background::Support:    return "Drift og support";
         case Background::Student:    return "Informatikkstudent";
+        case Background::NepotismHire: return "Sjefens nevø";
+        case Background::VibeCoder:    return "Vibe-koder";
         default:                     return "Ingen";
     }
 }
@@ -185,6 +229,8 @@ std::string player::getSpecializationName() const {
         case Specialization::Backend:  return "Backend-utvikler";
         case Specialization::Frontend: return "Frontend-utvikler";
         case Specialization::Sysadmin: return "Sysadmin / DevOps";
+        case Specialization::AgileCoach:   return "Agile Coach (HR-straff)";
+        case Specialization::PRConsultant: return "PR-rådgiver (Tvangsoverført)";
         default:                       return "Ingen (Låses opp på lvl 3)";
     }
 }

@@ -26,21 +26,25 @@ struct StatusEffect {
     int magnitude;          // Styrke på effekt (+2 f.eks)
 };
 
-inline constexpr int kXpToLevelUp[] = {25, 60, 110, 170};
+//inline constexpr int kXpToLevelUp[] = {25, 60, 110, 170};
 int xpNeededForLevel(int level);
 
 enum class Background {
     None,
     SelfTaught,         //Selvlært koder ( INT / DEX )
     Support,            //Drift og support ( STR / CON )
-    Student             //Informatikkstudent ( CON / INT)
+    Student  ,           //Informatikkstudent ( CON / INT)
+    NepotismHire,
+    VibeCoder
 };
 
 enum class Specialization {
     None,
     Backend,
     Frontend,
-    Sysadmin
+    Sysadmin,
+    AgileCoach,
+    PRConsultant
 };
 
 struct player {

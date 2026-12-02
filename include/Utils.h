@@ -42,7 +42,7 @@ inline std::string toUpperNorwegian(std::string text) {
     //Standard ASCII A-Z
     for (char& c : text) {
         if (c >= 'A' && c <= 'Z') {
-            c = static_cast<char>(c + ('a' - 'A'));
+            c = static_cast<char>(c - ('a' - 'A'));
         }
     }
     //Erstatter ÆØÅ med æøå

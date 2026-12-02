@@ -29,11 +29,11 @@ namespace {
             { 6,  "En kopp med et utvisket diagram av en binærtre-struktur. Hver slurk føles som en liten kodegjennomgang. (+2 Mana ved kaffe)", 0, 2, 0, 15 },
             { 6,  "En tykkvegget kantinekopp fra 90-tallet. Den er så tung at den gjør ekstra vondt å kaste på fiender. (1d4 bludgeoning)", 0, 0, 4, 20 },
 
-            // --- SJELDNE / ULTRASJELDNE (6 % sjanse totalt) ---
+            // --- SJELDNE / ULTRASJELDNE (7 % sjanse totalt) ---
             { 3,  "En matt svart termokopp med graveringen 'ROOT ACCESS'. Kaffen i denne føles som ren systemadministrasjon. (+4 HP, +2 Mana ved kaffe)", 4, 2, 0, 100 },
             { 2,  "En mystisk kopp som skifter farge når den blir varm og avslører en hemmelig regex-formel. (+5 Mana ved kaffe)", 0, 5, 0, 150 },
             { 1,  "LEGENDARISK: 'Den Gyldne Kaffekoppen fra 1999'. Den har aldri blitt vasket, og det sies at den inneholder ur-koffeinet som kompilerte den første kjernen. (+6 HP, +4 Mana ved kaffe)", 6, 4, 0, 500 },
-            { 1,  "MYTISK: En blytung, varmebestandig keramikkkopp merket med et radioaktivt kaffesymbol og teksten 'TRYKKBEHOLDER – KUN FOR GODKJENT DRIFTSPERSONELL'. Den vibrerer svakt når den kommer i nærheten av konsentrert koffein.", 0, 0, 0, 1000, true }
+            { 1,  "MYTISK: En blytung, varmebestandig keramikkopp merket med et radioaktivt kaffesymbol og teksten 'TRYKKBEHOLDER – KUN FOR GODKJENT DRIFTSPERSONELL'. Den vibrerer svakt når den kommer i nærheten av konsentrert koffein.", 0, 0, 0, 1000, true }
         };
 
         int totalWeight = 0;
@@ -128,7 +128,7 @@ namespace {
         {
             .name = "kaffekopp",
             .description = "En mye brukt kaffekopp som noen har glemt igjen. Innsiden er misfarget av gammel kaffe. På utsiden står teksten 'There are 10 types of people in the world. Those who can read binary, and those who cannot.'",
-            .value = 2,
+            .value = 500,
             .currency = "kB",
             .type = "weapon",
             .damageDiceSides = 2,
@@ -254,7 +254,7 @@ namespace {
             .type = "weapon",
             .damageDiceSides = 6,
             .damageDiceCount = 2,
-            .damageType = "Fire",
+            .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde?
             .throwable = false
         },
         {
@@ -278,7 +278,7 @@ namespace {
             .type = "weapon",
             .damageDiceSides = 6,
             .damageDiceCount = 2,
-            .damageType = "Fire",
+            .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde?
             .throwable = true,
             .throwHitText = "KNUS! Flasken eksploderer i et flammehav av brennende arkitektur-notater!",
             .throwAcReduction = 2,
@@ -467,7 +467,7 @@ namespace {
         },
         {
             .name = "Dobbel espresso",
-            .description = "Konsentrert rakettdrivstoff fra IT-avdelingens hemmelige kaffemaskin.",
+            .description = "Konsentrert rakettdrivstoff fra IT-avdelingens hemmelige kaffemaskin.",     //Hmm, hvor er denne "hemmelige kaffemaskinen"? IT-support kanskje?
             .value = 900,
             .currency = "kB",
             .type = "consumable",
@@ -1184,10 +1184,10 @@ bool fillContainer(item& it, const std::string& liquid) {
             it.description = it.emptyDescription + "\n[ADVARSEL] Den er breddfull av overtrykksatt dobbel espresso! Væsken koker uten varme og utgjør en akutt eksplosjonsfare (1d2 bludgeoning + 3d8 Fire/Force-skade ved kast).";
             it.extraDiceCount = 3;
             it.extraDiceSides = 8;
-            it.extraDamageType = "Fire"; // Eller "Force" / "Explosive" hvis skadesystemet ditt støtter det
+            it.extraDamageType = "Fire"; //Kan jeg bygge ut med 'FORCE' eller 'EXPLOSIVE'?
             it.throwFilledText = "KABOOM!! Den trykksatte doble espressoen detonerer i en sky av glovarm kaffedamp og porselenssplinter!";
             it.throwAcReduction = 3;
-            it.throwAcReductionText = "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!";
+            it.throwAcReductionText = "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!";    //Dette virker som damage over time - basically napalm
             it.destroyOnThrow = true;
             it.breakChancePercent = 100;
         } else {
