@@ -54,9 +54,9 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
     appendAll(allDoors, getFloor1Doors());
     appendAll(allBlueprints, getFloor1Rooms());
 
-    //Etasje 2
-    //appendAll(allDoors, getFloor2Doors());
-    //appendAll(allBlueprints, getFloor2Rooms());
+    //Etasje 2 - Kantine og møteromjungel
+    appendAll(allDoors, getFloor2Doors());
+    appendAll(allBlueprints, getFloor2Rooms());
 
     //Dører
     for (const auto& db : allDoors) {

@@ -476,7 +476,7 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
         "Hvem der? Jeg holder på å patche en zero-day i kaffetrakteren. Hva vil du?",
         {
             {"Jeg er " + playerName + ". Jeg jakter på Deadlinemonsteret™. Har du sett det?", 1, false},
-            {"Har du noe utstyr til salgs?", 2, true},
+            {"Har du noe utstyr til salgs?", 3, true},
             {"Beklager forstyrrelsen. (Avslutt samtalen)", -1, false}
         }
     });
@@ -485,12 +485,22 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
     guru->dialogueTree.push_back({
         "Det beistet stjal produksjonsnøklene og løp mot øst! Men du trenger bedre gear enn det der for å bekjempe noe sånt, unge eventyrer!",
         {
-            {"Hva har du å selge?", 2, true},
+            {"Vet du noe om hva som skjer oppe i 2. etasje?", 2, false},
+            {"Hva har du å selge?", 3, true},
             {"Takk for tipset! (Avslutt samtalen)", -1, false}
         }
     });
 
-    // Node 2: Butikk
+    // Node 2: Ryktebørs
+    guru->dialogueTree.push_back({
+        "Hold deg unna den vestre møteromsfløyen. Noen mellomledere og eksterne konsulenter gikk inn for en 'kort idémyldring' før systemkrasjet og kom aldri ut. Ryktene sier at de tok med seg **Adgangskort nivå 5** til 3. etasje, og at de ikke slipper inn noen uten det riktige 'mindsettet'.",
+        {
+            {"Har du noe utstyr til salgs?", 3, true},
+            {"(Avslutt samtale)", -1, false}
+        }
+    });
+
+    // Node 3: Butikk
     guru->dialogueTree.push_back({
         "Ta en titt på det jeg har liggende. Alt betales i ren båndbredde!",
         {
