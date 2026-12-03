@@ -63,6 +63,15 @@ namespace {
         return nullptr;
     }
 
+    bool hasExplicitSolution(const Interactable& it, const std::string& lowerInput, std::vector<std::shared_ptr<item>>& inventory) {
+        for (const auto& s : it.solutions) {
+            if (s.verbs.empty() || !containsAny(lowerInput, s.verbs)) continue;
+            if (!s.requiresItem.empty() && findInInventory(inventory, s.requiresItem) == inventory.end()) continue;
+            return true;
+        }
+        return false;
+    }
+
     void markSolved(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory) {
         p.setFlag(it.solvedFlagName());
         for (const auto& f : it.setsFlags) p.setFlag(f);
@@ -124,7 +133,7 @@ void applySolvedState(Room& room, const player& p) {
     }
 }
 
-bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
+bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput, InteractMode mode) {
     if (room.interactables.empty()) return false;
 
     // "undersøk skriver" og "se skriver" skal vise vanlig scenery-tekst
@@ -134,6 +143,7 @@ bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inve
     for (const auto& it : room.interactables) {
         if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag)) continue;
         if (!containsAny(lowerInput, it.nouns) && !equalsAny(lowerInput, it.commands)) continue;
+        if (mode == InteractMode::ExplicitVerbsOnly && !hasExplicitSolution(it, lowerInput, inventory)) continue;
 
         runInteractable(p, room, it, inventory, lowerInput);
         return true;

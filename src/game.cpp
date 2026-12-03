@@ -176,6 +176,7 @@ int main() {
         // Sjekk om spilleren døde (i kamp, av en trylleformel eller annet)
         if (p.playerHP <= 0) {
             while (true) {
+                mimir::react(mimir::Event::Death, p);
                 ui::GameOverChoice choice = ui::showGameOverScreen(deathReason);
 
                 if (choice == ui::GameOverChoice::Load) {

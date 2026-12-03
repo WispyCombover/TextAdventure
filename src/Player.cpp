@@ -163,6 +163,7 @@ void player::gainXp(int amount) {
     }
         if (playerLvl >= 3 && spec == Specialization::None) {
         chooseSpecialization();
+        if (leveledUp) mimir::react(mimir::Event::LevelUp, *this);
     }
 }
 

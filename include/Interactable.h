@@ -28,9 +28,7 @@ struct SceneryChange {
     std::string text;
 };
 
-// Et puzzle, en maskin eller en dings som spilleren kan fikle med i et rom.
-// Defineres i RoomBlueprint::interactables, og trenger ingen egen kode.
-//
+
 // Feltrekkefølgen MÅ følges i designated initializers.
 struct Interactable {
     std::string id;                             // Unik, brukes i lagringsfilen (flagget "solved:<id>")
@@ -55,10 +53,14 @@ struct Interactable {
     std::vector<std::string> teachesSpells;
 };
 
-// Prøver å tolke input som en handling mot en Interactable i rommet.
-// Returnerer true dersom kommandoen ble håndtert.
-bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput);
+enum class InteractMode {
+    Any,                // Alle løsninger kan treffe (også de uten verbs)
+    ExplicitVerbsOnly   // Kun løsninger med eksplisitte verbs. Brukes FØR innebygde kommandoer
+};
 
-// Setter scenery til "etter løsning"-tekstene for alt spilleren har løst i dette rommet.
-// Kalles ved lasting av spill.
+
+bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput,
+                 InteractMode mode = InteractMode::Any);
+
+
 void applySolvedState(Room& room, const player& p);

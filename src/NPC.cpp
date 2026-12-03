@@ -262,7 +262,7 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
 
     // Node 6: hint om labyrinten
     vet->dialogueTree.push_back(dialogueNode{
-        "Ta denne kabelen. Bind den fast ved inngangen og rull den ut mens du går, som en moderne Ariadne. Arkivet er sortert etter filnavn, og ingen har noen gang skjønt systemet. Jeg tror det er: bak, old, tmp, final, final2, final_endelig. Alltid i den rekkefølgen. Alltid.",
+        "Ta denne kabelen. Bind den fast ved inngangen og rull den ut mens du går, som en moderne Ariadne. Arkivet er sortert etter filnavn, og ingen har noen gang skjønt systemet. Jeg tror det er: tmp, old, bak, final, final2, final_endelig. Alltid i den rekkefølgen. Alltid.",
         {{.playerText = "Takk. (Avslutt samtalen)", .nextNodeIndex = -1}}
     });
 
