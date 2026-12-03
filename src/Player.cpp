@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Utils.h"
+#include "Mimir.h"
 #include <iostream>
 #include <cmath>
 #include <iterator>
@@ -154,6 +155,8 @@ void player::gainXp(int amount) {
     playerXP += amount;
     std::cout << "\n[XP] Du fikk " << amount << " XP!\n";
 
+    bool leveledUp = false;
+
     while (playerXP >= xpToNextLevel) {
         playerXP -= xpToNextLevel;
         applyLevelUp();
@@ -163,7 +166,9 @@ void player::gainXp(int amount) {
     }
         if (playerLvl >= 3 && spec == Specialization::None) {
         chooseSpecialization();
-        if (leveledUp) mimir::react(mimir::Event::LevelUp, *this);
+    }
+    if (leveledUp) {
+        mimir::react(mimir::Event::LevelUp, *this);
     }
 }
 

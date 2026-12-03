@@ -22,6 +22,7 @@
 #include "WorldBuilder.h"
 #include "NPC.h"
 #include "Spells.h"
+#include "Mimir.h"
 
 //TO-DO AND WISHLIST:
 // -Jeg skriver at heisen går i loop mellom 2 og 3, men man kan gå inn i heisen i 1. Fiks det!
