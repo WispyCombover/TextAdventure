@@ -3,15 +3,8 @@
 
 // TO-DO:
 // --------------------
-// Area 1:
-// - Kjøkken
-// - Kantineområde med buffet og spisesoner
-// - ...
-// Area 2:
-// - Møteromjungel (en liten klynge forskjellige møterom - 6 stykker? 8?)
-//   Satt opp og fungerer på samme måte som i Floor1_IT.cpp
-// -
-// - Trappegangen og heissjakten plasseres logisk...
+// Innredning, items, monsters, flavour...
+
 
 const std::vector<DoorBlueprint>& getFloor2Doors() {
     static const std::vector<DoorBlueprint> doors = {
@@ -50,7 +43,9 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .scenery = {
                 { {"oversikt", "skilt", "etasjer"},
                   "Etasjeoversikt:\n"
-                  "  3. etasje: Ledelsen & HR (Adgangskort nivå 5)\n"
+                  "  5. etasje: Ledelse\n"
+                  "  4. etasje: HR og bedriftshelse\n"
+                  "  3. etasje: Datasenter (Adgangskort nivå 5)\n"       //Denne er jeg usikker på. Føles prematurt.
                   "  2. etasje: Kantina & Møterommene (Du er her)\n"
                   "  1. etasje: IT-avdelingen\n"
                   "  U1: Postmottaket\n"
@@ -105,38 +100,26 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
         {
             .id = "canteen_main",
             .name = "Kantina - Spisesonen",
-            .description =
-                "Et stort, lyst lokale med langbord i bjørkefiner og akustikkplater i taket "
-                "som gjør et tappert forsøk på å dempe støyen. Buffeten står halvtom etter "
-                "lunsjrushet, og en enslig mikrobølgeovn står i hjørnet med ubestemmelige "
-                "sprutmerker på innsiden. Mot ØST ligger inngangen til kjøkkenet, mens "
-                "transitkorridoren er tilbake mot VEST.",
+            .description = "Et stort, lyst lokale med langbord i bjørkefiner og akustikkplater i taket som gjør et tappert forsøk på å dempe støyen. Buffeten står halvtom etter lunsjrushet, og en enslig mikrobølgeovn står i hjørnet med ubestemmelige sprutmerker på innsiden. Mot ØST ligger inngangen til kjøkkenet, mens transitkorridoren er tilbake mot VEST.",
             .discoveryXP = 10,
             .exits = {
-                { "vest", "midtre_korridor_f2", "canteen_main_door",
-                  "Døren tilbake til transitkorridoren." },
-                { "øst",  "canteen_kitchen",    "kitchen_door",
-                  "En svingdør i rustfritt stål med et lite koøye. På døren henger et skilt: "
-                  "'KUN FOR KJØKKENPERSONELL (og folk som skal hente mer kaffe)'." }
+                { "vest", "midtre_korridor_f2", "canteen_main_door", "Døren tilbake til transitkorridoren." },
+                { "øst",  "canteen_kitchen",    "kitchen_door",      "En svingdør i rustfritt stål med et lite koøye. På døren henger et skilt: 'KUN FOR KJØKKENPERSONELL (og folk som skal hente mer kaffe)'." }
             },
             .scenery = {
-                { {"buffet", "varmdisk"},
-                  "Rester etter dagens varmmat. Under varmelampen står en ensom aluminiumsform "
-                  "som synger på siste verset, ved siden av en gammel smultring.",
+                { {"buffet", "varmdisk"}, 
+                  "Rester etter dagens varmmat. Under varmelampen står en ensom aluminiumsform som synger på siste verset, ved siden av en gammel smultring.", 
                   "gammel smultring" },
-                { {"mikrobølgeovn", "mikro"},
-                  "En slitt Whirlpool-mikro. Noen har varmet fisk her i 2019, og lukten har "
-                  "aldri helt forlatt bygget." },
-                { {"kaffemaskin", "espressomaskin"},
-                  "En skinnende sveitsisk kaffemaskin med touchskjerm. Den ber om "
-                  "'Rengjør dryppskål', men leverer varene likevel." },
-                { {"søppelbøtte", "søppel"},
-                  "Øverst i papirsøppelet ligger en krøllete brosjyre med overskriften: "
-                  "'ER DU KLAR FOR DEN ENDELIGE PIVOTERINGEN?' Teksten inni nevner et hemmelig "
-                  "møte innerst i møteromsjungelen, og at man må hviskes inn med kodeordet "
-                  "for 'samarbeid på tvers'." }
+                { {"mikrobølgeovn", "mikro"}, 
+                  "En slitt Whirlpool-mikro. Noen har varmet fisk her i 2019, og lukten har aldri helt forlatt bygget." },
+                { {"kaffemaskin", "espressomaskin"}, 
+                  "En skinnende sveitsisk kaffemaskin med touchskjerm. Den ber om 'Rengjør dryppskål', men leverer varene likevel." },
+                { {"søppelbøtte", "søppel"}, 
+                  "Øverst i papirsøppelet stikker det opp en glanset, krøllete brosjyre med et bilde av en smilende mann i dress som peker på en tom whiteboard.", 
+                  "krøllete brosjyre" }
             },
             .safeZone = true,
+            .npcFactories = { createCanteenCoffeeGuy }, // <-- Ny NPC!
             .liquidSource = "dobbel espresso",
             .fillText = "Maskinen kverner høyrøstet og fyller {item} med en rykende fersk dobbel espresso!"
         },
@@ -249,7 +232,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .id = "meeting_corridor_west",
             .name = "Møteromsjungelen - Vest",
             .description =
-                "Den innerste og mørkeste delen av møteromskorridoren. Det lukter svakt "
+                "Den innerste delen av møteromskorridoren. Kun to av taklampene fungere. Det lukter svakt "
                 "av røkelse, dyr kaffe og desperat PowerPoint-produksjon. Mot NORD ligger "
                 "'WORKS ON MY MACHINE', mot SØR ligger den lydisolerte døren til "
                 "'THE NDA BUNKER', og mot VEST ligger 'REPLY ALL APOCALYPSE'. "
@@ -364,15 +347,16 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .id = "synergy_sanctum",
             .name = "Synergi-sirkelens Indre Helligdom",
             .description =
-                "Rommet er mørklagt, kun opplyst av det kalde lyset fra en prosjektor som "
-                "viser en evig, roterende 3D-graf uten tall på aksene. Midt på gulvet står "
-                "en ring av skikkelser i identiske, mørkeblå fleecevester rundt et alter "
-                "bygget av tomme kaffekapsler, epleskrotter og en gullforgylt flipover. "
+                "Rommet er mørklagt, kun opplyst av det kalde blå lyset fra en prosjektor som viser en evig, roterende 3D-graf uten tall på aksene. Midt i rommet står fem skikkelser i identiske, mørkeblå fleecevester i ring rundt et alter bygget av tomme espresso-kapsler og en gullforgylt flipover."
+                "Lederen snur seg sakte mot deg. Øynene hans er tomme, men smilet er blendende og innøvd."
+                "'Velkommen til vår safe space,' sier han med en stemme som høres ut som en lydbok på 1.25x hastighet. 'Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?' "
+                "Midt på alteret ligger en hellig bok."
                 "Utgangen er tilbake gjennom DØR.",
             .discoveryXP = 25,
             .exits = {
                 { "dør", "meeting_corridor_west", "synergy_cult_door" }
             },
+            .items = { "synergiens manifest" },
             .scenery = {
                 { {"alter", "flipover"},
                   "På flipoveren står det tegnet en sirkel med pil inn i seg selv: "
@@ -380,9 +364,42 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "bunke med friske, gulnede man-pages som kulten bruker som offergaver." },
                 { {"graf", "prosjektor"},
                   "En søylegraf der alle søylene peker rett til værs. X-aksen er merket "
-                  "'Synergi' og Y-aksen er merket 'Mer Synergi'." }
-            }
-            //  .npcFactories = { createSynergyLeader } når NPC-en er klar!
+                  "'Synergi' og Y-aksen er merket 'Mer Synergi'." },
+                { {"bok", "hellig bok", "manifest", "synergiens manifest"},
+                  "En tung perm innbundet i resirkulert kork som hviler på en liten pute av sammenkrøllede post-it-lapper midt på alteret. "
+                  "På forsiden er det preget inn i falskt bladgull: 'SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET)'. "
+                  "Sidene buler av limte PowerPoint-utskrifter, og den avgir en svak duft av tørrtusj, røkelse og utgått eplejuice." },
+                { {"skikkelser", "kultister", "medlemmer", "fleecevester"},
+                  "Fire blyge mellomledere i identiske mørkeblå Patagonia-vester. De står med lukkede øyne og vugger svakt frem og tilbake mens de hvisker: 'Lavthengende frukter... kjerneleveranser... paradigmeskifte...'" }
+            },
+            .npcFactories = { createSynergyLeader },
+            .interactables = {
+                {
+                    .id = "synergy_door_puzzle",
+                    .nouns = { "dør", "plakat", "synergi", "skyvevindu" },
+                    .solutions = {
+                        {
+                            .verbs = { "synergi" },
+                            .successText = "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\n"
+                                            "Skyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\n"
+                                            "Låsen klikker opp!"
+                        },
+                        {
+                            .verbs = { "spark", "bryt", "slå", "tving" },
+                            .stat = "str",
+                            .dc = 15,
+                            .failDamage = 2,
+                            .startText = "Du tar sats og sparker til den skjulte døren bak plakaten (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KRAK! Låsen gir etter og døren flyr opp med et brak!",
+                            .failText = "Døren rikker seg ikke, og du får en flis av en ergonomi-plakat i foten (-2 HP)."
+                        }
+                    },
+                    .alreadySolvedText = "Døren inn til Synergi-sirkelen står allerede ulåst.",
+                    .solvedText = "Veien inn mot 'synergi' er nå åpen!",
+                    .rewardXp = 15,
+                    .setsFlags = { "synergy_door_unlocked" }
+                }
+            },
         }
     };
     return rooms;

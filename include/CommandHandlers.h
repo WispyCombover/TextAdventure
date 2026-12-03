@@ -40,6 +40,7 @@ void handleTake(const std::string& itemName, Room* currentRoom, ItemList& invent
 void handleUse(const std::string& itemName, player& p, Room* currentRoom, ItemList& inventory);
 void handleFill(const std::string& targetName, Room* currentRoom, ItemList& inventory);
 void handleCraft(const std::string& targetInput, ItemList& inventory);
+void handleRead(const std::string& itemName, player& p, std::vector<std::shared_ptr<item>>& inventory);
 
 // --- Cmd_Social.cpp ---
 void handleTalk(const std::string& targetName, Room* currentRoom, player& p, ItemList& inventory);

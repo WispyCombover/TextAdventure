@@ -87,6 +87,15 @@ namespace {
         }
         if (!it.rewardText.empty()) std::cout << it.rewardText << "\n";
         if (it.rewardXp > 0) p.gainXp(it.rewardXp);
+
+        if (std::find(it.setsFlags.begin(), it.setsFlags.end(), "unlock_door") != it.setsFlags.end()) {
+            for (auto& [dir, ex] : room.exits) {
+                if (ex.door && ex.door->isLocked) {
+                    ex.door->isLocked = false;
+                    ex.door->isOpen = true;
+                }
+            }
+        }
     }
 
 

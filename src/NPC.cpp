@@ -2,6 +2,158 @@
 #include "Item.h"
 #include "Utils.h"
 
+// ====== CULT LEADER ======
+
+// ====== ERKE-FASILITATOREN (SYNERGY CULT) ======
+
+std::unique_ptr<NPC> createSynergyLeader(const player& p) {
+    auto leader = std::make_unique<NPC>();
+    leader->name = "Erke-Fasilitatoren";
+    leader->description = "En mann i strøken, mørkeblå Patagonia-vest over en krøllete skjorte. Han holder en rød laserpeker som et septer og smiler et så bredt, innøvd smil at det ser smertefullt ut.";
+    leader->isMerchant = false;
+    leader->startNodeForState = { 0, 6 }; // 0 = ikke innviet, 6 = innviet/ferdig
+
+    std::string playerName = p.name.empty() ? "nykommer" : p.name;
+
+    // Node 0: Første møte
+    leader->dialogueTree.push_back({
+        "*Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.*\n"
+        "«Velkommen til vår safe space, " + playerName + ". Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
+        {
+            { .playerText = "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)", .nextNodeIndex = 1 },
+            { .playerText = "[Gummiand] Kan du forklare denne 'verdiskapingen' til anda mi? (vis liten gummiand)",
+              .nextNodeIndex = 5, .giveItemName = "adgangskort nivå 5", .requiresItem = "liten gummiand",
+              .setsState = 1, .xpReward = 50 },
+            { .playerText = "Kutt ut det tullet der. Gi meg adgangskortet til 3. etasje før jeg refaktorerer deg! (Angrip)",
+              .nextNodeIndex = 7 }, // Trigger kamp!
+            { .playerText = "Jeg gikk visst feil. (Trekk deg rolig tilbake)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Spørsmål 1 i Bullshit Bingo
+    leader->dialogueTree.push_back({
+        "*Han klapper hendene begeistret sammen.* «Fantastisk energi! Før vi kan gi deg tilgang til skyen – altså 3. etasje – må vi kalibrere ditt mindset. Si meg: Hvordan håndterer vi en kritisk systemfeil i produksjon?»",
+        {
+            { .playerText = "Vi finner feilen i koden, fikser den og ruller ut en patch.", .nextNodeIndex = 7 }, // Feil svar -> avlsørt!
+            { .playerText = "Vi omdefinerer det til en 'uplanlagt læringsmulighet' og oppretter en tverrfaglig arbeidsgruppe.", .nextNodeIndex = 2 },
+            { .playerText = "Vi skylder på DNS og tar helg.", .nextNodeIndex = 7 }
+        }
+    });
+
+    // Node 2: Spørsmål 2 i Bullshit Bingo
+    leader->dialogueTree.push_back({
+        "*Han nikker energisk med hodet.* «Neste spørsmål: Hva gjør vi når utviklerne sier at prosjektet er umulig å rekke?»",
+        {
+            { .playerText = "Vi kutter ned på omfanget og fjerner unødvendige funksjoner.", .nextNodeIndex = 7 }, // Feil svar -> avslørt!
+            { .playerText = "Vi gir dem arbeidsro og utsetter lanseringsdatoen med to uker.", .nextNodeIndex = 7 }, // Feil svar -> avslørt!
+            { .playerText = "Vi bruker energi-kort og minner dem på at vi må tenke utenfor boksen for å nå våre KPI-er.", .nextNodeIndex = 3 }
+        }
+    });
+
+    // Node 3: Spørsmål 3 + krav om offer
+    leader->dialogueTree.push_back({
+        "*Følgegruppen nikker anerkjennende og knipser med fingrene i stedet for å klappe.* «Spot on! Du snakker vår dialekt. For det siste steget i din onboarding krever alteret et symbolsk offer av ren kontor-energi. Hva har du med til Sirkelen?»",
+        {
+            { .playerText = "Jeg ofrer denne blokken med neongule post-it-lapper! (gi post-it-blokk)",
+              .nextNodeIndex = 4, .giveItemName = "adgangskort nivå 5",
+              .requiresItem = "post-it-blokk", .takesItem = "post-it-blokk", .setsState = 1, .xpReward = 40 },
+            { .playerText = "Jeg har dette organisasjonskartet der alle rapporterer til seg selv! (gi organisasjonskart)",
+              .nextNodeIndex = 4, .giveItemName = "adgangskort nivå 5",
+              .requiresItem = "organisasjonskart", .takesItem = "organisasjonskart", .setsState = 1, .xpReward = 40 },
+            { .playerText = "Jeg har dessverre ingenting å ofre akkurat nå. (Kom tilbake senere)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 4: Infiltrasjon vellykket!
+    leader->dialogueTree.push_back({
+        "*Erke-Fasilitatoren legger offeret ditt på flipover-alteret med ærefrykt.* «Magnifikt! Du er nå en sertifisert Synergi-Partner. Ta dette adgangskortet til 3. etasje – gå opp og spre det glade budskap til ledelsen!»",
+        {
+            { .playerText = "Takk for tilliten! (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 5: Gummiand-sabotasje
+    leader->dialogueTree.push_back({
+        "*Du setter den lille gummianden på bordet. Erke-Fasilitatoren blunker, kremter og begynner:* «Vel, lille and, vi synergiserer kjerneleveransene for å... eh... levere verdi til...» *Han stopper. Stilheten i rommet er øredøvende. Laserpekeren faller i gulvet.*\n"
+        "«Herregud. Det betyr jo ingenting. Jeg er egentlig utdannet gartner! Hva har jeg holdt på med?!» *Han river av seg fleecevesten, kaster adgangskortet på bordet og løper gråtende ut av rommet.*",
+        {
+            { .playerText = "Anda leverer igjen. (Plukk opp kortet og avslutt)", 
+              .nextNodeIndex = -1,
+              .removesNpc = true }
+        }
+    });
+
+    // Node 6: Etter fullført quest
+    leader->dialogueTree.push_back({
+        "«Gå i fred, Synergi-Partner. Måtte dine KPI-er alltid være grønne!»",
+        {
+            { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 7: Murder hobo / Avslørt -> Kamp!
+    leader->dialogueTree.push_back({
+        "*Smilet hans forsvinner på et millisekund. Øynene smalner.* 'KJETTER! Du har et giftig, silobasert mindset! Sirkelen – VI TAR DETTE OFFLINE!' De fire andre i ringen ser nervøst på hverandre. 'Oj, se på klokka, jeg har visst en dobbeltbooking,' mumler en av dem før hele følget løper i panikk ut døren og etterlater Erke-Fasilitatoren alene mot deg!",
+        {
+            { .playerText = "(Gjør deg klar til kamp!)",
+              .nextNodeIndex = -1,
+              .spawnMonsterName = "Erke-Fasilitatoren",
+              .spawnMonsterLevel = 3 }
+        }
+    });
+
+    return leader;
+}
+
+
+// ====== KAFFEFYR I KANTINA ======
+
+std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
+    auto guy = std::make_unique<NPC>();
+    guy->name = "Nervøs Backend-utvikler";
+    guy->description = "En utvikler med mørke ringer under øynene som står og tviholder på en rykende varm dobbel espresso. Han kaster stadig nervøse blikk mot døren ut til transitkorridoren.";
+    guy->isMerchant = false;
+
+    std::string playerName = p.name.empty() ? "du" : p.name;
+
+    // Node 0: Start
+    guy->dialogueTree.push_back({
+        "*Han skvetter til når du nærmer deg, men puster lettet ut når han ser at du ikke har på deg fleecevest.* Åh, det er bare deg, " + playerName + ". Jeg snek meg bare opp for å hente en dobbel espresso før jeg løper ned i 1. etasje igjen. Ikke bli stående her for lenge.",
+        {
+            { .playerText = "Hvorfor har du det så travelt? Er det monstre her oppe?", .nextNodeIndex = 1 },
+            { .playerText = "Jeg fant denne brosjyren i søppelbøtta... Vet du hva dette er? (vis krøllete brosjyre)",
+              .nextNodeIndex = 2,
+              .requiresItem = "krøllete brosjyre",
+              .xpReward = 10 },
+            { .playerText = "Greit, jeg skal la deg drikke i fred. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Generell advarsel
+    guy->dialogueTree.push_back({
+        "Verre enn monstre. Det er en gjeng mellomledere og eksterne konsulenter som har låst seg inne i møteromsjungelen mot vest. Etter at nettet gikk ned fikk de helt panikk og begynte å holde 'krise-workshops' uten stans. Hold deg unna den korridoren hvis du setter pris på forstanden din.",
+        {
+            { .playerText = "Jeg fant faktisk denne brosjyren i søppelbøtta... (vis krøllete brosjyre)",
+              .nextNodeIndex = 2,
+              .requiresItem = "krøllete brosjyre",
+              .xpReward = 10 },
+            { .playerText = "Takk for advarselen. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 2: Bekrefter kulten og gir hint til døren
+    guy->dialogueTree.push_back({
+        "*Han senker stemmen til en hvisking og ser seg over skulderen.* Hysj! Ikke vift med den der! Det er rekrutteringsmateriellet deres. De har dannet en slags snål sekt der inne – de kaller seg 'Sirkelen' og tilber en gullforgylt flipover. De prøvde å tvangs-onboarde meg ved salatbaren i går!\n"
+        "Hvis du absolutt må inn dit, så har de barrikadert den innerste døren i vestfløyen. De slipper bare inn folk som banker på og sier 'synergi'. Men seriøst – gjør deg selv en tjeneste og hold deg langt unna dem!",
+        {
+            { .playerText = "Takk for tipset. Jeg skal være forsiktig.", .nextNodeIndex = -1 }
+        }
+    });
+
+    return guy;
+}
+
+
 // ====== POST-PER ======
 
 std::unique_ptr<NPC> createMailroomClerk(const player& p) {
@@ -77,8 +229,6 @@ std::unique_ptr<NPC> createMailroomClerk(const player& p) {
 
     return per;
 }
-
-
 
 // ====== PRAKTIKANTEN ======
 
@@ -283,6 +433,9 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
             {.playerText = "Hva visste du egentlig om Mimir?", .nextNodeIndex = 11},
             {.playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.", .nextNodeIndex = 12,
              .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
+            {.playerText = "Jeg fant denne boken hos en merkelig kult i 2. etasje... (vis Synergiens Manifest)", .nextNodeIndex = 15,
+             .giveItemName = "løs side (locate)", .requiresItem = "synergiens manifest", .xpReward = 15 },
+
             {.playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1}
         }
     });
@@ -328,6 +481,18 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
         "Jeg vet det. Jeg har levd med det. Det og sikkerhetskopien fra 2009 jeg heller aldri tok. *Han stirrer inn i den grønne skjermen.* Hva kan jeg gjøre?",
         {{.playerText = "Skriv et anbefalingsbrev til ham.", .nextNodeIndex = 13, .giveItemName = "anbefalingsbrev"}}
     });
+
+        // Node 15: Odd leser Synergiens Manifest
+    vet->dialogueTree.push_back(dialogueNode{
+        "*Odd tar boken mellom tommel og pekefinger som om den var radioaktiv, myser på omslaget gjennom brilleglassene og blar raskt gjennom sidene.*\n"
+        "«McKinsley & Co... Herregud. De var her i '98 også. Den gangen kalte de det 'Business Process Re-engineering' og overbeviste ledelsen om at vi skulle outsource hele driftsavdelingen til en fax-maskin i Sveits.»\n"
+        "*Han legger boken forsiktig ned på bordet og dytter den bort med en kulepenn.*\n"
+        "«Ta vare på den, " + playerName + ". Ikke for å lese den – men hvis du noen gang går tom for opptenningsved nede i arkivet, brenner resirkulert kork som bare faen. Her, ta denne gamle sikkerhetskopien av en søkeindeks jeg fant bak radiatoren. Den er i det minste skrevet av folk som visste hvordan en datamaskin virker.»",
+        {
+            { .playerText = "Takk, Odd. Alltid betryggende å høre. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
 
     return vet;
 }
@@ -493,7 +658,7 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
 
     // Node 2: Ryktebørs
     guru->dialogueTree.push_back({
-        "Hold deg unna den vestre møteromsfløyen. Noen mellomledere og eksterne konsulenter gikk inn for en 'kort idémyldring' før systemkrasjet og kom aldri ut. Ryktene sier at de tok med seg **Adgangskort nivå 5** til 3. etasje, og at de ikke slipper inn noen uten det riktige 'mindsettet'.",
+        "Hold deg unna den vestre møteromsfløyen. Noen mellomledere og eksterne konsulenter gikk inn for en 'kort idémyldring' før systemkrasjet og kom aldri ut. Nå hører man bare lavmælt messing om 'lavthengende frukter' gjennom ventilasjonsanlegget. Ryktene sier at de tok med seg Adgangskortet til 3. etasje, og at de ikke slipper inn noen uten det riktige 'mindsettet'.",
         {
             {"Har du noe utstyr til salgs?", 3, true},
             {"(Avslutt samtale)", -1, false}

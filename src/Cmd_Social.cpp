@@ -4,6 +4,7 @@
 #include "CommandHandlers.h"
 #include "NPC.h"
 #include "Utils.h"
+#include "Monster.h"
 #include <algorithm>
 #include <iostream>
 #include <iterator>
@@ -332,6 +333,19 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
                 std::cout << "\n[OPPDRAG FULLFØRT] Du mottok " << chosenOption.xpReward << " XP!\n";
                 p.gainXp(chosenOption.xpReward);
                 chosenOption.xpReward = 0;
+            }
+            if (!chosenOption.spawnMonsterName.empty()) {
+                monsterManual manual;
+                currentRoom->occupant = manual.getMonsterBlueprint(
+                    chosenOption.spawnMonsterLevel,
+                    chosenOption.spawnMonsterName
+                );
+                currentRoom->npcs.clear();
+                break;
+            }
+            if (chosenOption.removesNpc) {
+                currentRoom->npcs.clear();
+                break;
             }
             currentNode = chosenOption.nextNodeIndex;
         }

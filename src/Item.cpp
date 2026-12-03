@@ -613,6 +613,16 @@ namespace {
             .isQuestItem = false            //Denne er missable
         },
 
+        // ====== BOOKS & LORE ======
+        {
+            .name = "synergiens manifest",
+            .description = "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET). Innbundet i resirkulert kork, lukter svakt av tørrtusj, røkelse og utgått eplejuice. Skriv 'les synergiens manifest' for å fordype deg i teksten.",
+            .value = 500,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+
         // ====== CRAFTING ITEMS ======
 
         {
@@ -750,6 +760,22 @@ namespace {
         {
             .name = "Ståldørnøkkel",
             .description = "En massiv, kald nøkkel i børstet stål med en gul lapp merket 'U3 - HOVEDSERVER'. Låser opp adgangen til The Legacy Basement i trappegangen.",
+            .value = 0,
+            .currency = "kB",
+            .type = "key",
+            .isQuestItem = true
+        },
+        {
+            .name = "krøllete brosjyre",
+            .description = "En glanset brosjyre reddet opp fra søppelbøtta i kantina. På forsiden står det med store bokstaver: 'ER DU KLAR FOR DEN ENDELIGE PIVOTERINGEN?'. Inni står det en uforståelig tekst om å 'frigjøre menneskelig kapital fra kode-tyranniet', og nederst er det skrevet med kulepenn: 'Møt oss i vestfløyen. Bank på og si kodeordet for samarbeid på tvers.'",
+            .value = 0,
+            .currency = "kB",
+            .type = "quest",
+            .isQuestItem = true
+        },
+        {
+            .name = "adgangskort nivå 5",
+            .description = "Et eksklusivt, gullkantet adgangskort merket 'LEDELSEN & HR – 3. ETASJE'. Det lukter svakt av dyr parfyme og bonusordninger.",
             .value = 0,
             .currency = "kB",
             .type = "key",

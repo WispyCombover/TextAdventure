@@ -17,6 +17,9 @@ struct dialogueOption {
     int requiresState = -1;         // -1 = alltid synlig, ellers må npc.questState == verdien
     int setsState = -1;             // -1 = ingen endring
     int xpReward = 0;
+    std::string spawnMonsterName = "";
+    int spawnMonsterLevel = 0;
+    bool removesNpc = false;
 };
 
 struct dialogueNode {
@@ -49,3 +52,5 @@ std::unique_ptr<NPC> createFreedSecops(const player& p);
 std::unique_ptr<NPC> createOldWiseVeteran(const player& p);
 std::unique_ptr<NPC> createPraktikant(const player& p);
 std::unique_ptr<NPC> createMailroomClerk(const player& p);
+std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p);
+std::unique_ptr<NPC> createSynergyLeader(const player& p);

@@ -300,6 +300,8 @@ bool handleStairwell(
     bool isStairRoom = (currentRoom->id == "stairwell_f1" ||
                         currentRoom->id == "stairwell_f2" ||
                         currentRoom->id == "stairwell_f3" ||
+                        currentRoom->id == "stairwell_f4" ||
+                        currentRoom->id == "stairwell_f5" ||
                         currentRoom->id == "stairwell_u1" ||
                         currentRoom->id == "stairwell_u2" ||
                         currentRoom->id == "stairwell_u3");
@@ -327,7 +329,9 @@ bool handleStairwell(
     };
 
     const std::vector<FloorOption> floors = {
-        { "3. etasje - Ledelsen & HR",       "stairwell_f3", "root-adgangskort", "LÅST: Krever Root-adgangskort" },
+        { "5. etasje - Ledelse",          "stairwell_f5", "root-adgangskort", "LÅST: Krever Root-adgangskort" },
+        { "4. etasje - HR og bedriftshelse", "stairwell_f4", "", "" },
+        { "3. etasje - Datasenter",          "stairwell_f3", "Adgangskort nivå-5", "LÅST: Krever Adgangskort nivå-5" },
         { "2. etasje - Kantina & Møterom",   "stairwell_f2", "",                 "" },
         { "1. etasje - IT-avdelingen",       "stairwell_f1", "",                 "" },
         { "U1 - Postmottaket",               "stairwell_u1", "",                 "" },

@@ -360,6 +360,35 @@ namespace {
                     }
                 },
                 {
+                    .name = "Erke-Fasilitatoren",
+                    .description = "En mann i strøken, mørkeblå Patagonia-vest som svinger en rød laserpeker som et våpen. Øynene gløder av fanatisk, meningsløs entusiasme.",
+                    .level = 3,
+                    .hp = 42,
+                    .maxHp = 42,
+                    .attackDamage = 2,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 6,
+                    .xpReward = 45,
+                    .monsterAC = 14,
+                    .weaknesses = { "sonic", "fire", "sanitize" },
+                    .resistances = { "psychic" },
+                    .attackMessage = "Blender deg med en rød laserpeker og påfører deg en 360-graders KPI-evaluering!",
+                    .isUniqueBoss = true, // Kun i Synergy Sanctum
+                    .minDataReward = 2500,
+                    .maxDataReward = 5000,
+                    .asciiArt = R"(
+                       ( ^‿^ )  "Vi tar dette offline!"
+                      /|  V  |\  <-- Patagonia-vest
+                      / \   / \  ---* (Laserpeker)
+                    )",
+                    .fieldNote = "Tidligere mellomleder som fikk akutt buzzword-psykose under et seks timers retrospektiv. Helt immun mot logikk og psykisk skade.",
+                    .lootTable = {
+                        { getItem("adgangskort nivå 5"), 100 },
+                        { getItem("utbetalingsbilag"), 50 },
+                        { getItem("post-it-blokk"), 75 }
+                    }
+                },
+                {
                     .name = "final_v3_ENDELIG(2).docx",
                     .description = "Et dokument som aldri blir ferdig. Hver gang du tror du har skadet det, dukker det opp en ny versjon i margen.",
                     .level = 3, 
