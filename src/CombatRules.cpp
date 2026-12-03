@@ -44,10 +44,14 @@ AttackRoll rollToHit(int attackBonus, int targetAC) {
 }
 
 int playerMeleeAttackBonus(const player& p) {
-    return p.playerLvl
+    int bonus = p.playerLvl
+    //return p.playerLvl
         + p.getEffectBonus(StatusType::caffeineRush)
         + p.getEffectBonus(StatusType::sugarCrash)
-        + p.getModifier(p.str);  
+        + p.getModifier(p.str);
+
+    bonus += p.getEffectBonus(StatusType::kpiEvaluated) *2;
+    return bonus;
 }
 
 int playerThrowAttackBonus(const player& p) {
@@ -116,4 +120,26 @@ int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster
 
 int rollMonsterDamage(const monster& m, bool crit) {
     return std::max(0, rollDiceSum(m.damageDiceCount, m.damageDiceSides, crit) + m.attackDamage);
+}
+
+bool rollSavingThrow(const player& p, const std::string& stat, int dc) {
+    int statVal = 10;
+    std::string label = "STAT";
+
+    if (stat == "str") { statVal = p.str; label = "STR"; }
+    else if (stat == "dex") { statVal = p.dex; label = "DEX"; }
+    else if (stat == "con") { statVal = p.con; label = "CON"; }
+    else if (stat == "int") { statVal = p.intel; label = "INT"; }
+
+    int roll = rollDice(20);
+    int mod = p.getModifier(statVal);
+    int total = roll + mod;
+    bool success = (roll == 20) || (roll != 1 && total >= dc);
+
+    std::cout << "  [" << label << " Saving Throw] Du triller " << roll 
+              << " (" << (mod >= 0 ? "+" : "") << mod << ") = " << total 
+              << " mot DC " << dc << " -> " 
+              << (success ? "BESTÅTT!" : "FEILET!") << "\n";
+
+    return success;
 }

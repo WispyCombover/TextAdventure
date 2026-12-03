@@ -19,7 +19,7 @@ namespace {
                     .attackDamage = 1,
                     .damageDiceCount = 1,
                     .damageDiceSides = 6,
-                    .xpReward = 5,
+                    .xpReward = 8,
                     .monsterAC = 10,
                     .weaknesses = {"slashing"},
                     .attackMessage = "Kaster en 'Git Push Force' som korrumperer filene dine!",
@@ -48,7 +48,7 @@ namespace {
                     .attackDamage = 0,
                     .damageDiceCount = 1,
                     .damageDiceSides = 4,
-                    .xpReward = 7,
+                    .xpReward = 9,
                     .monsterAC = 11,
                     .weaknesses = {"acid", "fire"},
                     .attackMessage = "Spammer deg med 'Godta alle'-knapper til du mister oversikten!",
@@ -77,7 +77,7 @@ namespace {
                     .attackDamage = 0,
                     .damageDiceCount = 1,
                     .damageDiceSides = 6,
-                    .xpReward = 10,
+                    .xpReward = 12,
                     .monsterAC = 12,
                     .weaknesses = {"sonic"},
                     .attackMessage = "Angriper i mørket, får deg til å snuble og kaster en 'Compilation Error' rett i ansiktet ditt!",
@@ -184,6 +184,24 @@ namespace {
                     .lootTable = {
                         { getItem("anti-statisk armlenke"), 100 },
                         { getItem("hvit monster"), 75 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Null-Pointer Dereference",
+                        .message = "Rogue Pointer flimrer voldsomt og peker rett mot adressen 0x00000000! Hele rommet vrenger seg idet en sjokkbølge av uallokert minne skyter mot deg!",
+                        .cooldown = 2,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 1,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 1,
+                        .damageType = "lightning",
+                        .saveStat = "dex",
+                        .saveDC = 12,
+                        .saveSuccessText = "Du kaster deg til siden i siste nanosekund og unngår å bli dereferert!",
+                        .saveFailText = "Du treffes av rå minnedata! Forsvaret ditt krasjer midlertidig.",
+                        .statusType = StatusType::segfaulted,
+                        .statusName = "Minnelekkasje",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 AC i getTotalAC()
                     }
                 },
                 {
@@ -238,6 +256,24 @@ namespace {
                     .fieldNote = "Stjeler annenhver stavelse i viktige Teams-møter og gjemmer pappesker i postmottaket.",
                     .lootTable = {
                         { getItem("mango loco"), 60}
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Fuser-klem",
+                        .message = "The Paper Jam skyter ut en lang remse med glovarme A4-ark som vikler seg rundt armene dine og drar deg mot den 200 grader varme trommelen!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 4,
+                        .bonusDamage = 1,
+                        .damageType = "fire",
+                        .saveStat = "str",
+                        .saveDC = 12,
+                        .saveSuccessText = "Du river arkene i filler med rå muskelkraft før du blir dratt inn!",
+                        .saveFailText = "Du brenner deg på fuseren og får sylskarpe papirkutt over hendene!",
+                        .statusType = StatusType::paperCut,
+                        .statusName = "Papirkutt",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 på nærkamp-skade
                     }
                 }
             }},
@@ -357,6 +393,24 @@ namespace {
                         { getItem("sikkerhetskopi"), 60 },
                         { getItem("vhs-kassett"), 30 },
                         { getItem("hvit monster"), 40 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Magnetbånd-spoling",
+                        .message = "Stale Backup Tape spinner opp i 10 000 RPM og skyter metervis med seigt magnetbånd fra 1998 ut i rommet som en lasso!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 1,
+                        .damageType = "bludgeoning",
+                        .saveStat = "dex",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du hopper over båndene som et hoppetau og slipper unna!",
+                        .saveFailText = "Du er viklet inn i 400 meter med korrupt sikkerhetskopi!",
+                        .statusType = StatusType::tangled,
+                        .statusName = "Innviklet i magnetbånd",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 AC og -2 på kastevåpen
                     }
                 },
                 {
@@ -386,6 +440,24 @@ namespace {
                         { getItem("adgangskort nivå 5"), 100 },
                         { getItem("utbetalingsbilag"), 50 },
                         { getItem("post-it-blokk"), 75 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "360-graders KPI-evaluering",
+                        .message = "Erke-Fasilitatoren løfter laserpekeren og peker rett på deg. «La oss ta en rask 360 på leveransene dine...» Røde prikker danser over brystet ditt mens han snakker i et tempo som får Excel-ark til å gråte.",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 2,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du nikker tomt mens du mentalt kobler ut og løser en Sudoku i hodet. Du tar bare halv skade og unngår status-effekten!",
+                        .saveFailText = "Ordene 'synergi', 'kjerneleveranse' og 'lavthengende frukt' brenner seg fast i hjernebarken!",
+                        .statusType = StatusType::kpiEvaluated,
+                        .statusName = "KPI-evaluert",
+                        .statusTurns = 2,
+                        .statusMagnitude = -1
                     }
                 },
                 {
@@ -416,6 +488,24 @@ namespace {
                         { getItem("gummistempel"), 40 },
                         { getItem("dokumentmappe"), 50 },
                         { getItem("post-it"), 40 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Spor endringer (4 812 uleste kommentarer)",
+                        .message = "Dokumentet eksploderer i en sky av røde margkommentarer, formateringsfeil og passive-aggressive 'Kan vi ta en prat om denne setningen?'-bobler!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 2,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du trykker kaldblodig på 'Godta alle endringer' og beholder roen!",
+                        .saveFailText = "Du mister helt oversikten over hva som er originalteksten og hva som er kommentar!",
+                        .statusType = StatusType::scopeCreeped,
+                        .statusName = "Versjonsforvirring",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 på angrep
                     }
                 }
             }},
@@ -448,6 +538,24 @@ namespace {
                     .lootTable = {
                         { getItem("the mythical man-month"), 100 },
                         { getItem("løs side (locate)"), 100 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Arkivloven §14: Tvungen oppbevaring",
+                        .message = "The Retention Policy brøler og velter tre stålreoler med gulnede ringpermer fra 2012 rett over deg i en kvelende sky av arkivstøv!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 2,
+                        .damageType = "bludgeoning",
+                        .saveStat = "con",
+                        .saveDC = 14,
+                        .saveSuccessText = "Du holder pusten og stemmer imot skredet med skulderen!",
+                        .saveFailText = "Du blir delvis begravet under ti års regnskapsbilag og hoster støv!",
+                        .statusType = StatusType::buriedInPaper,
+                        .statusName = "Begravet i bilag",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 angrep og -2 AC
                     }
                 },
                 {
@@ -475,6 +583,24 @@ namespace {
                     .lootTable = {
                         { getItem("løs side (ctrl+z)"), 100 },
                         { getItem("brannmur-kappe (enterprise firewall)"), 100 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "DROP TABLE Player_Stats;--",
+                        .message = "Bobby Tables løfter skiltet sitt og slynger en ufiltrert SQL-spørring rett inn i korttidsminnet ditt!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 3,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du bruker parameteriserte spørringer i hodet og avviser injeksjonen!",
+                        .saveFailText = "SYNTAX ERROR! Vitale deler av forsvarstabellen din blir slettet!",
+                        .statusType = StatusType::sqlInjected,
+                        .statusName = "Korrupt tabell",
+                        .statusTurns = 2,
+                        .statusMagnitude = -3 // Gir -3 AC
                     }
                 }
             }},
@@ -565,6 +691,24 @@ namespace {
                         { getItem("brannmur-kappe (enterprise firewall)"), 100 },
                         { getItem("kevlar-forsterket laptopsekk"), 50 },
                         { getItem("løs side (rm -rf /)"), 35 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Uforklarlig Sideeffekt (Linje 412 899)",
+                        .message = "Monolitten vibrerer med en dyp, illevarslende bass. En udokumentert `goto`-setning fra 2004 utløser en kjedereaksjon i hele rommet!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 3,
+                        .damageType = "sonic",
+                        .saveStat = "con",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du biter tennene sammen og står støtt gjennom den akustiske krasjen!",
+                        .saveFailText = "Hjernen din låser seg i en uendelig stack trace av udokumenterte avhengigheter!",
+                        .statusType = StatusType::spaghettiLocked,
+                        .statusName = "Spagetti-lammelse",
+                        .statusTurns = 2,
+                        .statusMagnitude = -3 // Gir -3 på alle angrep
                     }
                 }
             }},
@@ -593,6 +737,24 @@ namespace {
                     .lootTable = {
                         { getItem("produksjonsnøklene"), 100 },
                         { getItem("gammel smultring"), 5 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "FREDAGSDEPLOY KL. 15:59",
+                        .message = "Klokken slår 15:59 på en fredag! The Deadline Monster vokser til dobbel størrelse og bombarderer deg med røde Slack-varsler, haste-e-poster og 'ER VI LIVE SNART?!'-brøl!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 4,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 4,
+                        .damageType = "psychic",
+                        .saveStat = "con",
+                        .saveDC = 16,
+                        .saveSuccessText = "Du tar en slurk kald kaffe, puster med magen og holder hodet kaldt midt i stormen!",
+                        .saveFailText = "Du får akutt deploy-panikk! Hendene skjelver på tastaturet!",
+                        .statusType = StatusType::crunchPanicked,
+                        .statusName = "Deploy-panikk",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 på alle angrep OG -2 AC
                     }
                 }
             }}

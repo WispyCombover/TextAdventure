@@ -28,6 +28,7 @@ int player::getTotalAC() const {
         total += 1;
     }
     total += getEffectBonus(StatusType::firewalled);
+    total += getEffectBonus(StatusType::kpiEvaluated);
     return total;
 }
 

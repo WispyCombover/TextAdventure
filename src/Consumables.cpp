@@ -4,7 +4,7 @@
 #include <iostream>
 
 namespace {
-    constexpr int kCoffeCupHeal = 10;       //HP fra full kaffekopp
+    constexpr int kCoffeCupHeal = 8;       //HP fra full kaffekopp - ned til 8 fra 10
 }
 
 void useConsumable(player& p, const item& it) {

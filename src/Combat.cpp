@@ -293,6 +293,52 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             
             if (p.getEffectBonus(StatusType::chrooted) > 0) {
                 std::cout << m->name << " kaster seg mot veggene i chroot-fengselet og kommer ingen vei. Angrepet forsvinner ut i intet.\n";
+            } else if (m->specialMove.has_value() && m->specialMove->currentCooldown <= 0) {
+                // === BOSS SPECIAL MOVE ===
+                bossAbility& move = *m->specialMove;
+                std::cout << ui::MAGENTA << "[BOSS-TREKK: " << move.name << "] " << ui::RESET << move.message << "\n";
+
+                int moveDmg = move.bonusDamage;
+                for (int i = 0; i < move.damageDiceCount; ++i) {
+                    moveDmg += rollDice(move.damageDiceSides);
+                }
+
+                bool saved = false;
+                if (!move.saveStat.empty()) {
+                    saved = rollSavingThrow(p, move.saveStat, move.saveDC);
+                    if (saved) {
+                        moveDmg = std::max(1, moveDmg / 2);
+                        if (!move.saveSuccessText.empty()) std::cout << ui::GREEN << move.saveSuccessText << ui::RESET << "\n";
+                    } else {
+                        if (!move.saveFailText.empty()) std::cout << ui::RED << move.saveFailText << ui::RESET << "\n";
+                    }
+                }
+
+                p.playerHP -= moveDmg;
+                std::cout << ui::RED << "Du tar " << moveDmg << " " << move.damageType << "-skade! Din HP: " 
+                        << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
+
+                // Påfør debuff KUN hvis spilleren feilet saving throw (eller hvis trekket ikke har save)
+                if (!saved && move.statusTurns > 0) {
+                    p.addEffect(move.statusType, move.statusName, move.statusTurns, move.statusMagnitude);
+                    std::cout << ui::YELLOW << "[Status] Du er nå [" << move.statusName << "] i " 
+                            << move.statusTurns << " runder (-2 angrep, -1 AC)!" << ui::RESET << "\n";
+                }
+
+                move.currentCooldown = move.cooldown; // Sett cooldown
+
+                if (p.playerHP <= 0) {
+                    std::cout << "\n=== GAME OVER ===\n";
+                    std::cout << "Du ble evaluert ut av produksjon. Mimir arkiverer deg under 'Uplanlagt avgang'.\n";
+                    return false;
+                }
+            } else {
+                // === VANLIG ANGREP ===
+                if (m->specialMove.has_value() && m->specialMove->currentCooldown > 0) {
+                    m->specialMove->currentCooldown--;
+                }
+
+                std::cout << m->name << " " << m->attackMessage << "\n";
             } else {
                 std::cout << m->name << " " << m->attackMessage << "\n";
 

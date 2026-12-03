@@ -63,11 +63,11 @@ CmdResult cmdRest(CommandContext& c) {
         return CmdResult::Continue;
     }
     const bool isSafeZone = c.currentRoom->safeZone;
-    if (!isSafeZone && rollDice(100) <= 25) {
+    if (!isSafeZone && rollDice(100) <= 35) {
         std::cout << "\n[AVBRUTT!] Du rekker akkurat å lukke øynene før en kollega stikker hodet inn: 'Har du to minutter til et kjapt spørsmål?'\n";
         std::cout << "Pausen ble ødelagt, og du fikk bare hentet deg inn halvveis!\n";
         c.p.playerHP = std::min(c.p.playerMaxHP, c.p.playerHP + 4);
-        c.p.restCooldown = 3;
+        c.p.restCooldown = 5;
     } else {
         c.p.rest(isSafeZone);
         mimir::react(mimir::Event::Rest, c.p, c.currentRoom);

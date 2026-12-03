@@ -20,3 +20,5 @@ int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit);
 int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster& m, bool crit);
 int applyDamageModifiers(int baseDamage, const std::string& damageType, const monster& m);
 int rollMonsterDamage(const monster& m, bool crit);
+
+bool rollSavingThrow(const player& p, const std::string& stat, int dc);

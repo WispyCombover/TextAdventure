@@ -4,6 +4,7 @@
 #include <vector>
 #include <memory>
 #include <random>
+#include <optional>
 #include "Item.h"
 
 struct player;
@@ -11,6 +12,29 @@ struct player;
 struct lootEntry {
     item dropItem;
     int dropChancePercent;  // 1 - 100
+};
+
+struct bossAbility {
+    std::string name;
+    std::string message;
+    int cooldown = 0;
+    int currentCooldown = 0;
+    int damageDiceCount = 0;
+    int damageDiceSides = 0;
+    int bonusDamage = 0;
+    std::string damageType;
+
+    // Saving throw (tom saveStat = treffer automatisk)
+    std::string saveStat;      // f.eks. "int", "con", "dex", "str"
+    int saveDC = 0;            // f.eks. 13
+    std::string saveSuccessText;
+    std::string saveFailText;
+
+    //Status debuff - valgfri
+    StatusType statusType;
+    std::string statusName;
+    int statusTurns = 0;
+    int statusMagnitude = 0;
 };
 
 struct monster {
@@ -35,6 +59,8 @@ struct monster {
     std::string asciiArt;      // Liten 4-6 linjers ASCII-skisse
     std::string fieldNote;     // Morsom "tidbit" til logboken
     std::vector<lootEntry> lootTable;
+
+    std::optional<bossAbility> specialMove;
 };
 
 inline double averageDamage(const monster& m) {
