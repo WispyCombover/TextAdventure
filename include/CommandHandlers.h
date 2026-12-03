@@ -4,7 +4,7 @@
 //   Cmd_Items.cpp   - ta, bruk, fyll, kombiner
 //   Cmd_Social.cpp  - snakk, butikk
 //   Cmd_System.cpp  - sekk, hvil, cast, login, hjelp, lagre/last
-//   EasterEggs.cpp  - You know ... eastereggs
+//   EasterEggs.cpp  - hemmeligheter
 #include <memory>
 #include <string>
 #include <vector>
@@ -40,7 +40,7 @@ void handleTake(const std::string& itemName, Room* currentRoom, ItemList& invent
 void handleUse(const std::string& itemName, player& p, Room* currentRoom, ItemList& inventory);
 void handleFill(const std::string& targetName, Room* currentRoom, ItemList& inventory);
 void handleCraft(const std::string& targetInput, ItemList& inventory);
-void handleRead(const std::string& itemName, player& p, std::vector<std::shared_ptr<item>>& inventory);
+void handleRead(const std::string& itemName, player& p, ItemList& inventory);   // bøker, lore og formelsider
 
 // --- Cmd_Social.cpp ---
 void handleTalk(const std::string& targetName, Room* currentRoom, player& p, ItemList& inventory);

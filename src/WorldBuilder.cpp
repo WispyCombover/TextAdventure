@@ -93,7 +93,7 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
 
         if (!bp.monsterPool.empty()) {
             if (rollDice(100) <= bp.monsterChancePercent) {
-                const auto& pick = bp.monsterPool[rollDice(static_cast<int>(bp.monsterPool.size())) - 1];
+                const auto& pick = bp.monsterPool[rollIndex(bp.monsterPool.size())];
                 room->occupant = manual.getMonsterBlueprint(pick.first, pick.second);
             }
         } else if (bp.randomMonsterLevel > 0) {

@@ -1,5 +1,3 @@
-// Cmd_Items.cpp
-
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "Consumables.h"

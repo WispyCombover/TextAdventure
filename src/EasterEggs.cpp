@@ -1,4 +1,3 @@
-// EasterEggs.cpp
 #include <iostream>
 #include "EasterEggs.h"
 #include "Utils.h"

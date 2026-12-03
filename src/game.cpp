@@ -10,6 +10,8 @@
 #include <random>
 #include <initializer_list>
 #include <fstream>
+#include <cstdlib>
+#include <cstring>
 
 #include "Utils.h"
 #include "Item.h"
@@ -27,26 +29,21 @@
 //TO-DO AND WISHLIST:
 // -Jeg skriver at heisen går i loop mellom 2 og 3, men man kan gå inn i heisen i 1. Fiks det!
 // -Sub-quests og quest-givers. WIP
-// -Balanser på nytt ... og støtte for oddetall i stats?
-// -Har nå tre RNG-er. Trenger vel bare én...må jeg skrive om rubbel og bit som bruker dem? Eh...det funker!
-// -Må gjøre det å flykte fra kamp risikabelt
+// C: -Det er mulig å plukke opp mer enn én kaffekopp. Kun spawn sjekker om spilleren har en kaffekopp allerede. Må fikses på en eller annen måte
+// C: -Butikkutlisting går forbi ønsket skjermbredde. Må ha tekstwrapping her også, samt fargekoding i NPC-samtaler
+// C: -Sjekk balansen på nytt ... og støtte for oddetall i stats?
+// C: -Må gjøre det å flykte fra kamp risikabelt
+// C: -Bør være enklere å plukke opp "løs side" - burde slippe å skrive hele greien. Dersom det ligger mer enn én løs side, presenter meny: Hvilken vil du plukke opp? 1, 2, 3..., Alle?
 // -Bør monstre få regenerere dersom man flykter fra dem?
+// C: -Det slår meg at jeg nå trenger en GOD-MODE for testing. Evne til å teleportere til hvert rom fra hvor som helst og AC100 eller noe sånt - kun for testing!
 // -Recipe-book, i samme stil som bestiary og spellbook.
 // -Randomiserte item drops på utvalgte steder. Faste items utplasseres manuelt
 // -Respawning monsters...bortsett fra bossene? Kanskje?
 // -Hvor ligger RFID-brikken til den låste skrivebordskuffen til spilleren?
 // -Hva inneholder den låste skrivebordskuffen til spilleren? Bør variere basert på background...kanskje?
 // -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
-// -Flere etasjer U3 - the legacy basement? Eller bør denne enda dypere?
-//                U2 - Papirarkivet - må tweakes - TOO EASY!
-//                U1 - Postmottak / varemottak
-//                1  - IT - frontend, backend, support, 
-//                2  - Kjøkken/kantine/møteromsjungel
-//                3  - Datasenter
-//                4  - HR og bedriftshelse
-//                5  - Ledelse
 // -Puzzles! Klart vi må ha puzzles!
-// -Consumables må ha effekt utenfor combat også
+// C: -Consumables må ha effekt utenfor combat også
 // -Flere lore-books
 //....
 
@@ -136,7 +133,16 @@ bool startNewSession(
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    // Feilsøking: "game --seed 1234" gir samme tilfeldighetsforløp hver gang (samme seed + samme input = samme spill)
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (std::strcmp(argv[i], "--seed") == 0) {
+            rng::seed(static_cast<std::uint32_t>(std::strtoull(argv[i + 1], nullptr, 10)));
+            std::cout << "[DEBUG] RNG-seed: " << rng::currentSeed() << "\n";
+            break;
+        }
+    }
+
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
@@ -176,8 +182,8 @@ int main() {
 
         // Sjekk om spilleren døde (i kamp, av en trylleformel eller annet)
         if (p.playerHP <= 0) {
+            mimir::react(mimir::Event::Death, p);       // Én gang per død, ikke for hvert mislykkede lastforsøk
             while (true) {
-                mimir::react(mimir::Event::Death, p);
                 ui::GameOverChoice choice = ui::showGameOverScreen(deathReason);
 
                 if (choice == ui::GameOverChoice::Load) {

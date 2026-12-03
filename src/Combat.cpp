@@ -52,7 +52,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     p.seenMonsters.insert(m->name);
 
     while (m->hp > 0 && p.playerHP > 0) {
-        std::string prompt = "Hva gjør du? [angrip / flykt / kast <gjenstand> ";
+        std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
         if (hasDrinkable(inventory)) prompt += " / drikk <gjenstand>";
         if (hasSpellbook(inventory)) prompt += " / cast <formel> / bok";
         prompt += "]\n> ";
@@ -71,17 +71,17 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             });
 
             if (it == inventory.end()) {
-                std::cout << "Du har ikke en '" << itemName << "' i sekken din.\n";
+                std::cout << "\nDu har ikke en '" << itemName << "' i sekken din.\n";
                 continue;  //Mister ikke runden sin, men bør kanskje vurdere å implementere en AP-mekanikk?
             }
 
             std::shared_ptr<item> thrownItem = *it;
             if (!thrownItem->throwable) {
-                std::cout << "Du kan ikke kaste en " << thrownItem->name << ". Det gir ingen mening!\n";
+                std::cout << "\nDu kan ikke kaste en " << thrownItem->name << ". Det gir ingen mening!\n";
                 continue;
             }
 
-            std::cout << "Du sikter og kaster din " << thrownItem->name << " hardt mot " << m->name << "!\n";
+            std::cout << "\nDu sikter og kaster din " << thrownItem->name << " hardt mot " << m->name << "!\n";
 
             AttackRoll toss = rollToHit(playerThrowAttackBonus(p), m->monsterAC);
 
@@ -122,13 +122,13 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 std::cout << "Totalt gjorde kastet " << totalDamage << " skade på " << m->name << ".\n";
 
             } else {
-                std::cout << "Du bommet grovt! " << thrownItem->name << " seilte forbi monsteret.\n";
+                std::cout << "\nDu bommet grovt! " << thrownItem->name << " seilte forbi monsteret.\n";
 
                 // Hvis den eksplosive trykkbeholderen er fylt med dobbel espresso, smeller den i veggen bak monsteret!
                 if (thrownItem->isExplosiveCup && thrownItem->isFilled && thrownItem->contents == "dobbel espresso") {
                     int splashDmg = std::max(1, rollPlayerThrowDamage(p, *thrownItem, *m, false) / 2);
                     m->hp -= splashDmg;
-                    std::cout << "KABOOM!! Koppen treffer veggen rett bak " << m->name << " og detonerer likevel! Trykkbølgen gjør " << splashDmg << " skade!\n";
+                    std::cout << "\nKABOOM!! Koppen treffer veggen rett bak " << m->name << " og detonerer likevel! Trykkbølgen gjør " << splashDmg << " skade!\n";
                 }
             }
 
@@ -138,7 +138,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
 
             if (thrownItem->destroyOnThrow && rollDice(100) <= thrownItem->breakChancePercent) {
-                std::cout << "KRAASJ! Din " << thrownItem->name << " ble ødelagt i sammenstøtet!\n";
+                std::cout << "\nKRAASJ! Din " << thrownItem->name << " ble ødelagt i sammenstøtet!\n";
 
                 if (thrownItem->spawnsHazardOnThrow) {
                     currentRoom->addHazard(
@@ -210,7 +210,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         else if (combatInput == "angrip" || combatInput == "slå" || combatInput == "attack") {
             AttackRoll a = rollToHit(playerMeleeAttackBonus(p), m->monsterAC);
 
-            std::cout << "Du triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
+            std::cout << "\nDu triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
 
             if (a.hit) {
                 if (p.equippedWeapon != nullptr) {
@@ -244,14 +244,14 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             if (p.lastRoom != nullptr) {
                 //std::cout << "Du får panikk, snur på hælen og løper tilbake til start!\n"; // Trenger lastRoom logikk. Lasroom-logikk er inne!
                 currentRoom = p.lastRoom;
-                printRoomDescription(currentRoom, "Du får panikk, snur på hælen og løper tilbake!");
+                printRoomDescription(currentRoom, "\nDu får panikk, snur på hælen og løper tilbake!");
                 return true;
             } else {
-                std::cout << "Det er ingen steder å flykte! Du må kjempe!\n";
+                std::cout << "\nDet er ingen steder å flykte! Du må kjempe!\n";
             }   
         }
         else {
-            std::cout << "Du nøler, og det koster deg dyrt...\n";
+            std::cout << "\nDu nøler, og det koster deg dyrt...\n";
         }
         if (p.playerHP <= 0) {
             std::cout << "\n=== GAME OVER ===\n";
@@ -270,7 +270,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 hazardDmg = applyDamageModifiers(hazardDmg, hazIt->damageType, *m);
                 m->hp -= hazardDmg;
 
-                std::cout << "AU! " << m->name << " tråkker rett på " << hazIt->name << " og tar " << hazardDmg << " " << hazIt->damageType << "-skade!\n";
+                std::cout << "\nAU! " << m->name << " tråkker rett på " << hazIt->name << " og tar " << hazardDmg << " " << hazIt->damageType << "-skade!\n";
 
                 hazIt->charges--;
                 if (hazIt->charges <= 0) {
@@ -338,8 +338,6 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     m->specialMove->currentCooldown--;
                 }
 
-                std::cout << m->name << " " << m->attackMessage << "\n";
-            } else {
                 std::cout << m->name << " " << m->attackMessage << "\n";
 
                 AttackRoll b = rollToHit(monsterAttackBonus(*m), p.getTotalAC());

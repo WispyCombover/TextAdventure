@@ -1,6 +1,3 @@
-// CommandHandler.cpp - kommandotabell og inngangspunkt (processCommand).
-// Selve handlerne ligger i Cmd_*.cpp. Ny kommando = én ny linje i commandTable().
-
 #include <iostream>
 #include "CommandHandler.h"
 #include "CommandHandlers.h"

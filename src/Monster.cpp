@@ -232,6 +232,24 @@ namespace {
                         { getItem("makuleringspose"), 50 },
                         { getItem("stiftemaskin"), 30 },
                         { getItem("lunken kaffe fra i går"), 35 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Fuser-klem",
+                        .message = "The Paper Jam skyter ut en lang remse med glovarme A4-ark som vikler seg rundt armene dine og drar deg mot den 200 grader varme trommelen!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 4,
+                        .bonusDamage = 1,
+                        .damageType = "fire",
+                        .saveStat = "str",
+                        .saveDC = 12,
+                        .saveSuccessText = "Du river arkene i filler med rå muskelkraft før du blir dratt inn!",
+                        .saveFailText = "Du brenner deg på fuseren og får sylskarpe papirkutt over hendene!",
+                        .statusType = StatusType::paperCut,
+                        .statusName = "Papirkutt",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 på nærkamp-skade
                     }
                 },
                 {
@@ -257,24 +275,6 @@ namespace {
                     .lootTable = {
                         { getItem("mango loco"), 60}
                     },
-                    .specialMove = bossAbility{
-                        .name = "Fuser-klem",
-                        .message = "The Paper Jam skyter ut en lang remse med glovarme A4-ark som vikler seg rundt armene dine og drar deg mot den 200 grader varme trommelen!",
-                        .cooldown = 3,
-                        .currentCooldown = 1,
-                        .damageDiceCount = 2,
-                        .damageDiceSides = 4,
-                        .bonusDamage = 1,
-                        .damageType = "fire",
-                        .saveStat = "str",
-                        .saveDC = 12,
-                        .saveSuccessText = "Du river arkene i filler med rå muskelkraft før du blir dratt inn!",
-                        .saveFailText = "Du brenner deg på fuseren og får sylskarpe papirkutt over hendene!",
-                        .statusType = StatusType::paperCut,
-                        .statusName = "Papirkutt",
-                        .statusTurns = 2,
-                        .statusMagnitude = -2 // Gir -2 på nærkamp-skade
-                    }
                 }
             }},
 
@@ -765,8 +765,6 @@ namespace {
 
 monsterManual::monsterManual()
 {
-    std::random_device rd;
-    rng = std::mt19937(rd());
     blueprintDatabase = getMonsterDatabase();
 }
 
@@ -809,8 +807,7 @@ std::unique_ptr<monster> monsterManual::getRandomMonster(int level)
     {
         return nullptr;
     }
-    std::uniform_int_distribution<size_t> dist(0, pool.size() - 1);
-    return std::make_unique<monster>(*pool[dist(rng)]);
+    return std::make_unique<monster>(*pool[rollIndex(pool.size())]);
 }
 
 void printBestiary(const player& p) {

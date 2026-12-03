@@ -118,8 +118,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "Øverst i papirsøppelet stikker det opp en glanset, krøllete brosjyre med et bilde av en smilende mann i dress som peker på en tom whiteboard.", 
                   "krøllete brosjyre" }
             },
-            .safeZone = true,
             .npcFactories = { createCanteenCoffeeGuy }, // <-- Ny NPC!
+            .safeZone = true,
             .liquidSource = "dobbel espresso",
             .fillText = "Maskinen kverner høyrøstet og fyller {item} med en rykende fersk dobbel espresso!"
         },

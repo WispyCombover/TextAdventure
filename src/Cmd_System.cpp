@@ -1,5 +1,3 @@
-// Cmd_System.cpp
-
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "CommandRegistry.h"

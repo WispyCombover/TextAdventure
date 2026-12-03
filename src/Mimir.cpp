@@ -20,7 +20,7 @@ struct State {
 };
 State S;
 
-constexpr int kMinGapTurns        = 4;    // Minst så mange kommandoer mellom replikker
+constexpr int kMinGapTurns        = 4;    // Minst så mange kommandoer mellom "pratsomme" replikker
 constexpr int kIdleAfterTurns     = 12;
 constexpr int kLowHpPercent       = 30;
 constexpr int kGlitchBelowHpPct   = 20;   // Mimir "stammer" når du nesten er død
@@ -39,15 +39,15 @@ std::string glitch(const std::string& text, int percent) {
     for (char& c : out) {
         const unsigned char u = static_cast<unsigned char>(c);
         if (u < 128 && std::isalpha(u) && rollDice(100) <= percent) {
-            c = kNoise[rollDice(static_cast<int>(sizeof(kNoise)) - 1) - 1];
+            c = kNoise[rollIndex(sizeof(kNoise) - 1)];
         }
     }
     return out;
 }
 
-
-// ====== REPLIKKER ======
-
+// ---------------------------------------------------------------------------
+//  Replikker
+// ---------------------------------------------------------------------------
 struct Line {
     Event       event;
     const char* roomId;     // nullptr = gjelder overalt
@@ -132,8 +132,9 @@ std::string onceFlag(const char* key) { return std::string("mimir:") + key; }
 
 void speak(const player& p, const std::string& text) { say(text, glitchFor(p)); }
 
-// ====== HINT ======
-
+// ---------------------------------------------------------------------------
+//  Hint
+// ---------------------------------------------------------------------------
 using ItemList = std::vector<std::shared_ptr<item>>;
 using HintCond = std::function<bool(const player&, const Room&, const ItemList&)>;
 
@@ -216,6 +217,9 @@ int hintsTaken(const player& p, const std::string& key) {
 
 } // namespace
 
+// ---------------------------------------------------------------------------
+//  Offentlig API
+// ---------------------------------------------------------------------------
 void say(const std::string& text, int glitchPercent) {
     const std::string body = glitchPercent > 0 ? glitch(text, glitchPercent) : text;
     std::string wrapped = wordWrap("[MIMIR]: '" + body + "'", 78);      // Bryt linjer FØR fargekoder legges på
@@ -256,7 +260,7 @@ bool react(Event ev, player& p, const Room* room) {
     }
     if (pool.empty()) return false;
 
-    const Line& chosen = *pool[static_cast<size_t>(rollDice(static_cast<int>(pool.size())) - 1)];
+    const Line& chosen = *pool[rollIndex(pool.size())];
     if (chosen.onceKey) p.setFlag(onceFlag(chosen.onceKey));
     speak(p, chosen.text);
     return true;

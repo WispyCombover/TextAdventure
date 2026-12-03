@@ -1,5 +1,3 @@
-// Cmd_World.cpp
-
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "Consumables.h"
@@ -9,6 +7,7 @@
 #include "Utils.h"
 #include <algorithm>
 #include <iostream>
+#include <limits>
 #include <iterator>
 #include <string>
 

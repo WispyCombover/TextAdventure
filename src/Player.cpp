@@ -161,6 +161,7 @@ void player::gainXp(int amount) {
     while (playerXP >= xpToNextLevel) {
         playerXP -= xpToNextLevel;
         applyLevelUp();
+        leveledUp = true;
 
         std::cout << "\n🎉 LEVEL UP! Du er nå på level " << playerLvl << "!\n";
         std::cout << "HP økte til " << playerMaxHP << ", og din base damage er nå " << playerBaseDamage << ".\n";

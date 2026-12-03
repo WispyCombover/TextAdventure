@@ -6,8 +6,7 @@
 #include <random>
 #include <optional>
 #include "Item.h"
-
-struct player;
+#include "Player.h"
 
 struct lootEntry {
     item dropItem;

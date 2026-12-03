@@ -1,5 +1,3 @@
-// Cmd_Social.cpp
-
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "NPC.h"
@@ -7,6 +5,7 @@
 #include "Monster.h"
 #include <algorithm>
 #include <iostream>
+#include <limits>
 #include <iterator>
 #include <string>
 

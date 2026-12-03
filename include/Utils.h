@@ -1,4 +1,6 @@
 #pragma once
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <utility>
 
@@ -8,6 +10,18 @@ struct Room;
 int rollDice(int sides);
 
 long long rollRange(long long min, long long max);
+
+// ---------------------------------------------------------------------------
+//  Tilfeldighet: ÉN felles generator for hele spillet (ligger i Utils.cpp).
+//  rollDice / rollRange / rollIndex bruker alle den samme, og trekker i en fast rekkefølge.
+//  Bruk rollIndex() når du skal velge fra en liste i stedet for rollDice(n) - 1.
+// ---------------------------------------------------------------------------
+std::size_t rollIndex(std::size_t count);        // 0..count-1 (gir 0 dersom count == 0)
+
+namespace rng {
+    void seed(std::uint32_t value);              // Fast seed: samme seed + samme input = samme spill (feilsøking, tester)
+    std::uint32_t currentSeed();                 // Seeden som er i bruk (tilfeldig valgt hvis seed() ikke er kalt)
+}
 long long convertToKB(long long amount, const std::string& unit);
 std::string formatDataCurrency(long long kb);
 
@@ -42,7 +56,7 @@ inline std::string toUpperNorwegian(std::string text) {
     //Standard ASCII A-Z
     for (char& c : text) {
         if (c >= 'A' && c <= 'Z') {
-            c = static_cast<char>(c - ('a' - 'A'));
+            c = static_cast<char>(c + ('a' - 'A'));
         }
     }
     //Erstatter ÆØÅ med æøå

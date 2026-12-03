@@ -2,8 +2,6 @@
 #include "Item.h"
 #include "Utils.h"
 
-// ====== CULT LEADER ======
-
 // ====== ERKE-FASILITATOREN (SYNERGY CULT) ======
 
 std::unique_ptr<NPC> createSynergyLeader(const player& p) {

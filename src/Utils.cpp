@@ -8,10 +8,25 @@
 #include <iostream>
 #include <sstream>
 
-static std::mt19937& getRng() {
-    static std::random_device rd;
-    static std::mt19937 gen(rd());
-    return gen;
+namespace {
+    // Den ene og eneste tilfeldighetsgeneratoren i spillet.
+    struct Engine {
+        std::mt19937 gen;
+        std::uint32_t seedValue = 0;
+
+        Engine() { reseed(std::random_device{}()); }
+        void reseed(std::uint32_t s) { seedValue = s; gen.seed(s); }
+    };
+
+    Engine& engine() {
+        static Engine e;
+        return e;
+    }
+}
+
+namespace rng {
+    void seed(std::uint32_t value) { engine().reseed(value); }
+    std::uint32_t currentSeed()    { return engine().seedValue; }
 }
 
 long long rollRange(long long min, long long max) {
@@ -19,7 +34,12 @@ long long rollRange(long long min, long long max) {
         std::swap(min, max);
     }
     std::uniform_int_distribution<long long> dist(min, max);
-    return dist(getRng());
+    return dist(engine().gen);
+}
+
+std::size_t rollIndex(std::size_t count) {
+    if (count == 0) return 0;
+    return static_cast<std::size_t>(rollRange(0, static_cast<long long>(count) - 1));
 }
 
 long long convertToKB(long long amount, const std::string& unit) {
@@ -52,10 +72,7 @@ std::string formatDataCurrency(long long kb) {
 
 int rollDice(int sides) {
     if (sides <= 0) return 0;
-    static std::random_device rd;
-    static std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dis(1, sides);
-    return dis(gen);
+    return static_cast<int>(rollRange(1, sides));
 }
 
 namespace {
