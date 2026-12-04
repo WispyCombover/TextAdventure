@@ -6,7 +6,7 @@
 #include "Room.h"
 #include "Item.h"
 
-void printRoomDescription(const Room* room);
+void printRoomDescription(const Room* room, const std::string& bannerMsg = "");
 
 bool processCommand(
     const std::string& input,

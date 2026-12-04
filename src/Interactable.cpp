@@ -63,16 +63,41 @@ namespace {
         return nullptr;
     }
 
-    void markSolved(player& p, Room& room, const Interactable& it) {
+    bool hasExplicitSolution(const Interactable& it, const std::string& lowerInput, std::vector<std::shared_ptr<item>>& inventory) {
+        for (const auto& s : it.solutions) {
+            if (s.verbs.empty() || !containsAny(lowerInput, s.verbs)) continue;
+            if (!s.requiresItem.empty() && findInInventory(inventory, s.requiresItem) == inventory.end()) continue;
+            return true;
+        }
+        return false;
+    }
+
+    void markSolved(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory) {
         p.setFlag(it.solvedFlagName());
         for (const auto& f : it.setsFlags) p.setFlag(f);
         applySolvedState(room, p);
 
         if (!it.solvedText.empty()) std::cout << "\n" << it.solvedText << "\n";
-        for (const auto& name : it.rewardItems) room.items.push_back(getItem(name));
+        for (const auto& name : it.rewardItems) {
+            if (it.rewardsToInventory) {
+                inventory.push_back(std::make_shared<item>(getItem(name)));
+            } else {
+                room.items.push_back(getItem(name));
+            }
+        }
         if (!it.rewardText.empty()) std::cout << it.rewardText << "\n";
         if (it.rewardXp > 0) p.gainXp(it.rewardXp);
+
+        if (std::find(it.setsFlags.begin(), it.setsFlags.end(), "unlock_door") != it.setsFlags.end()) {
+            for (auto& [dir, ex] : room.exits) {
+                if (ex.door && ex.door->isLocked) {
+                    ex.door->isLocked = false;
+                    ex.door->isOpen = true;
+                }
+            }
+        }
     }
+
 
     void runInteractable(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
         if (p.hasFlag(it.solvedFlagName())) {
@@ -104,7 +129,7 @@ namespace {
         }
         if (!sol->successText.empty()) std::cout << sol->successText << "\n";
 
-        markSolved(p, room, it);
+        markSolved(p, room, it, inventory);
     }
 }
 
@@ -117,7 +142,7 @@ void applySolvedState(Room& room, const player& p) {
     }
 }
 
-bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
+bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput, InteractMode mode) {
     if (room.interactables.empty()) return false;
 
     // "undersøk skriver" og "se skriver" skal vise vanlig scenery-tekst
@@ -127,6 +152,7 @@ bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inve
     for (const auto& it : room.interactables) {
         if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag)) continue;
         if (!containsAny(lowerInput, it.nouns) && !equalsAny(lowerInput, it.commands)) continue;
+        if (mode == InteractMode::ExplicitVerbsOnly && !hasExplicitSolution(it, lowerInput, inventory)) continue;
 
         runInteractable(p, room, it, inventory, lowerInput);
         return true;

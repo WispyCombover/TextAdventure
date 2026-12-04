@@ -57,6 +57,8 @@ struct RoomBlueprint {
     std::string fillText = "";          //{item} byttes ut med gjenstandens navn
 };
 
+const std::vector<DoorBlueprint>& getFloor2Doors();
+const std::vector<RoomBlueprint>& getFloor2Rooms();
 const std::vector<DoorBlueprint>& getFloor1Doors();
 const std::vector<RoomBlueprint>& getFloor1Rooms();
 const std::vector<DoorBlueprint>& getFloorU1Doors();

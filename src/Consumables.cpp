@@ -4,7 +4,7 @@
 #include <iostream>
 
 namespace {
-    constexpr int kCoffeCupHeal = 10;       //HP fra full kaffekopp
+    constexpr int kCoffeCupHeal = 8;       //HP fra full kaffekopp - ned til 8 fra 10
 }
 
 void useConsumable(player& p, const item& it) {
@@ -82,28 +82,55 @@ bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const s
         return true;
     }
 
-    if (toLowerNorwegian(selected->name) == "kaffekopp") {
+        if (toLowerNorwegian(selected->name) == "kaffekopp") {
         if (!selected->isFilled) {
             std::cout << "Koppen er dessverre tom. Du må finne en kaffemaskin for å fylle den.\n";
             return false;
         }
 
-        int healAmount = kCoffeCupHeal + std::max(0, p.getModifier(p.con));
+        // Spesialhåndtering hvis koppen er fylt med dobbel espresso!
+        if (selected->contents == "dobbel espresso") {
+            emptyContainer(*selected);
+
+            if (selected->isExplosiveCup) {
+                int recoilDmg = rollDice(6);
+                p.playerHP = std::max(1, p.playerHP - recoilDmg); // Overlever på 1 HP så man ikke dør av en slurk
+                p.playerMana = p.playerMaxMana;
+                p.addEffect(StatusType::caffeineRush, "OVERKLOKKET PULS", 4, 4);
+                p.addEffect(StatusType::focused, "GUDDOMMELIG FOKUS", 4, 4);
+
+                std::cout << "DU DRIKKER DET?! Trykkbeholderen slipper ut et øredøvende *PSSSSHT!* rett ned i halsen din!\n";
+                std::cout << "Hjertet ditt slår i 300 BPM! Du tar " << recoilDmg << " skade av rent sjokk (HP: " << p.playerHP << "/" << p.playerMaxHP << "), men får FULL MANA og +4 på både angrep, skade og magi i 4 runder!\n";
+            } else {
+                int healAmount = 6 + selected->bonusHeal;
+                p.playerHP = std::min(p.playerMaxHP, p.playerHP + healAmount);
+                p.addEffect(StatusType::caffeineRush, "Koffeinsjokk", 3, 2);
+                std::cout << "Du styrter den doble espressoen fra koppen! (+" << healAmount << " HP og [Koffeinsjokk] i 3 runder)\n";
+            }
+            return true;
+        }
+
+        int healAmount = kCoffeCupHeal + std::max(0, p.getModifier(p.con)) + selected->bonusHeal;
         if (p.spec == Specialization::Sysadmin) {
             healAmount += 3;
         }
 
         p.playerHP = std::min(p.playerMaxHP, p.playerHP + healAmount);
-        emptyContainer(*selected);
-        std::cout << "Du tar en slurk rykende varm kaffe. Du får tilbake " << kCoffeCupHeal << " HP! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")\n";
-        return true;
-
+        int manaGain = selected->bonusMana;
         if (p.spec == Specialization::Backend) {
-            p.playerMana = std::min(p.playerMaxMana, p.playerMana + 3);
-            std::cout << "[Backend-bonus] Koffeinet setter fart på spørringene dine (+3 Mana)!\n";
+            manaGain += 3;
+        }
+
+        emptyContainer(*selected);
+        std::cout << "Du tar en slurk rykende varm kaffe. Du får tilbake " << healAmount << " HP! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")\n";
+
+        if (manaGain > 0) {
+            p.playerMana = std::min(p.playerMaxMana, p.playerMana + manaGain);
+            std::cout << "Koffeinet setter fart på spørringene dine (+" << manaGain << " Mana)!\n";
         }
         return true;
     }
+
 
     std::cout << "Du ikan ikke drikke " << selected->name << ".\n";
     return false;

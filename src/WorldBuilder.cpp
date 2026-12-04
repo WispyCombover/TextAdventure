@@ -54,9 +54,9 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
     appendAll(allDoors, getFloor1Doors());
     appendAll(allBlueprints, getFloor1Rooms());
 
-    //Etasje 2
-    //appendAll(allDoors, getFloor2Doors());
-    //appendAll(allBlueprints, getFloor2Rooms());
+    //Etasje 2 - Kantine og møteromjungel
+    appendAll(allDoors, getFloor2Doors());
+    appendAll(allBlueprints, getFloor2Rooms());
 
     //Dører
     for (const auto& db : allDoors) {
@@ -93,7 +93,7 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
 
         if (!bp.monsterPool.empty()) {
             if (rollDice(100) <= bp.monsterChancePercent) {
-                const auto& pick = bp.monsterPool[rollDice(static_cast<int>(bp.monsterPool.size())) - 1];
+                const auto& pick = bp.monsterPool[rollIndex(bp.monsterPool.size())];
                 room->occupant = manual.getMonsterBlueprint(pick.first, pick.second);
             }
         } else if (bp.randomMonsterLevel > 0) {
@@ -136,6 +136,23 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
             }
 
             current->exits[ex.direction] = { dest, door, desc };
+        }
+    }
+
+    //Gir en prosentvis sjanse for at et skrivebord har en gjenglemt kaffekopp
+    for (auto& room: allRooms) {
+        if (room->id == "spawn" || room->id == "corridor_east") {
+            continue;   //Disse får allerde en kopp
+        }
+
+        //Se etter skrivebord eller pulter
+        bool hasDesk = (room->scenery.count("skrivebord") > 0 ||
+                         room->scenery.count("pult") > 0 ||
+                         room->scenery.count("puter") > 0 ||
+                         toLowerNorwegian(room->description).find("pult") != std::string::npos ||
+                         toLowerNorwegian(room->description).find("skrivebord") != std::string::npos);
+        if (hasDesk && rollRange(1, 100) <= 40) {   //40% sjanse for gjenlgemt kaffekopp
+            room->items.push_back(getItem("kaffekopp"));
         }
     }
     return roomLookup.at("spawn");

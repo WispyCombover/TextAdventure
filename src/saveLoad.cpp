@@ -3,6 +3,7 @@
 #include "NPC.h"
 #include "Spells.h"
 #include "Interactable.h"
+#include "Utils.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -15,14 +16,20 @@ namespace {
 
 constexpr const char* kSaveFile  = "savefile.txt";
 constexpr const char* kSaveMagic = "MIMIRSAVE";
-constexpr int kSaveVersion = 8;     // Versjonering
+constexpr int kSaveVersion = 10;     // Versjonering
 constexpr int kArmourSlots = 5;     // slot 1..5 - se ArmourSlot i Item.h
 
 // ===================== LAGRINGSFIL DATA  =====================
 
 struct ItemSave {
     std::string name;
-    std::string contents;           
+    std::string contents;
+    std::string emptyDescription;
+    int bonusHeal = 0;
+    int bonusMana = 0;
+    int damageDiceSides = 0;
+    int value = 0;
+    bool isExplosiveCup = false;         
 };
 
 struct NpcSave {
@@ -79,6 +86,9 @@ struct SaveData {
 
     std::vector<std::string> flags;         // Player::flags
     int restCooldown = 0;
+
+    std::vector<std::string> seenMonsters;
+    std::vector<std::string> defeatedMonsters;
 };
 
 // ===================== LASTING =====================
@@ -130,6 +140,13 @@ ItemSave readItem(Reader& r) {
     ItemSave s;
     s.name = r.line();
     s.contents = r.line();
+    s.emptyDescription = r.line();
+    std::replace(s.emptyDescription.begin(), s.emptyDescription.end(), '|', '\n');
+    s.bonusHeal = static_cast<int>(r.num());
+    s.bonusMana = static_cast<int>(r.num());
+    s.damageDiceSides = static_cast<int>(r.num());
+    s.value = static_cast<int>(r.num());
+    s.isExplosiveCup = (r.num() !=0);
     return s;
 }
 
@@ -164,6 +181,12 @@ bool readSave(std::istream& in, SaveData& d) {
 
     size_t flagCount = r.count();
     for (size_t i = 0; i < flagCount && r.ok(); ++i) d.flags.push_back(r.line());
+
+    size_t seenCount = r.count();
+    for (size_t i = 0; i < seenCount && r.ok(); ++i) d.seenMonsters.push_back(r.line());
+
+    size_t defeatedCount = r.count();
+    for (size_t i = 0; i < defeatedCount && r.ok(); ++i) d.defeatedMonsters.push_back(r.line());
 
     size_t invCount = r.count();
     for (size_t i = 0; i < invCount && r.ok(); ++i) d.inventory.push_back(readItem(r));
@@ -248,13 +271,40 @@ std::map<std::string, Room::Door*> collectDoors(const std::vector<std::unique_pt
 
 item makeItem(const ItemSave& s) {
     item it = getItem(s.name);
-    if (!s.contents.empty()) fillContainer(it, s.contents);
+
+    // Gjenopprett unik variant for kaffekopp (eller andre gjenstander med tilpassede verdier)
+    if (toLowerNorwegian(it.name) == "kaffekopp") {
+        if (!s.emptyDescription.empty()) {
+            it.description = s.emptyDescription;
+            it.emptyDescription = s.emptyDescription;
+        }
+        it.bonusHeal = s.bonusHeal;
+        it.bonusMana = s.bonusMana;
+        if (s.damageDiceSides > 0) it.damageDiceSides = s.damageDiceSides;
+        if (s.value > 0) it.value = s.value;
+        it.isExplosiveCup = s.isExplosiveCup;
+    }
+
+    if (!s.contents.empty()) {
+        fillContainer(it, s.contents);
+    }
     return it;
 }
 
 void writeItem(std::ostream& out, const item& it) {
-    out << it.name << "\n" << it.contents << "\n";
+    std::string safeDesc = it.emptyDescription.empty() ? it.description : it.emptyDescription;
+    std::replace(safeDesc.begin(), safeDesc.end(), '\n', '|');
+
+    out << it.name << "\n"
+        << it.contents << "\n"
+        << safeDesc << "\n"
+        << it.bonusHeal << "\n"
+        << it.bonusMana << "\n"
+        << it.damageDiceSides << "\n"
+        << it.value << "\n"
+        << (it.isExplosiveCup ? 1 : 0) << "\n";
 }
+
 
 std::string givenFlags(const NPC& npc) {
     std::string s;
@@ -315,6 +365,12 @@ void writeSave(std::ostream& out,
 
     out << p.flags.size() << "\n";
     for (const auto& f : p.flags) out << f << "\n";
+
+    out << p.seenMonsters.size() << "\n";
+    for (const auto& m : p.seenMonsters) out << m << "\n";
+
+    out << p.defeatedMonsters.size() << "\n";
+    for (const auto& m : p.defeatedMonsters) out << m << "\n";
 
     out << inventory.size() << "\n";
     for (const auto& itemPtr : inventory) writeItem(out, *itemPtr);
@@ -442,10 +498,19 @@ bool loadGame(player& p,
     p.background     = static_cast<Background>(d.background);
     p.spec           = static_cast<Specialization>(d.spec);
     p.restCooldown   = d.restCooldown;
+    
     p.knownSpells.clear();
     for (const auto& s : d.spells) if (findSpell(s)) p.knownSpells.insert(s);
+    
     p.flags.clear();
     for (const auto& f : d.flags) p.flags.insert(f);
+    
+    p.seenMonsters.clear();
+    for (const auto& m : d.seenMonsters) p.seenMonsters.insert(m);
+
+    p.defeatedMonsters.clear();
+    for (const auto& m : d.defeatedMonsters) p.defeatedMonsters.insert(m);
+
 
     // Midlertidig tilstand lagres ikke
     p.activeEffects.clear();

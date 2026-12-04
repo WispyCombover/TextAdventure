@@ -1,1344 +1,227 @@
-#include "CommandHandler.h"
-#include "Combat.h"
-#include "saveLoad.h"
-#include "NPC.h"
-#include "Utils.h"
-#include "Room.h"
-#include "WorldBuilder.h"
-#include "Player.h"
-#include "Item.h"
-#include "Consumables.h"
-#include "Spells.h"
-#include "Interactable.h"
 #include <iostream>
-#include <algorithm>
-#include <cctype>
-#include <iterator>
-#include <string>
-#include <limits>
+#include "CommandHandler.h"
+#include "CommandHandlers.h"
+#include "CommandRegistry.h"
+#include "Consumables.h"
+#include "EasterEggs.h"
+#include "Interactable.h"
+#include "Mimir.h"
+#include "Spells.h"
+#include "Utils.h"
+#include "saveLoad.h"
+#include "Monster.h"
 
-static bool stripPrefix(std::string& s, const std::string& prefix) {
-    if (s != prefix && s.rfind(prefix + " ", 0) != 0) return false;
-    size_t first = s.find_first_not_of(' ', prefix.size());
-    s.erase(0, first == std::string::npos ? s.size() : first ) ;
+namespace {
+
+bool nameMatches(const std::string& lower, const std::string& name, ArgsMode mode) {
+    if (lower == name) return true;
+    if (mode == ArgsMode::None) return false;
+    return lower.size() > name.size()
+        && lower.compare(0, name.size(), name) == 0
+        && lower[name.size()] == ' ';
+}
+
+const Command* findCommand(const std::string& lower, size_t& matchedLen) {
+    const Command* best = nullptr;
+    matchedLen = 0;
+    for (const auto& cmd : commandTable()) {
+        for (const auto& name : cmd.names) {
+            if (name.size() > matchedLen && nameMatches(lower, name, cmd.argsMode)) {
+                best = &cmd;
+                matchedLen = name.size();
+            }
+        }
+    }
+    return best;
+}
+
+} // namespace
+
+// KOMMANDOTABELL
+const std::vector<Command>& commandTable() {
+    using Ctx = CommandContext;
+    const auto done = CmdResult::Continue;
+    constexpr const char* kMove = "Bevegelse & Utforskning";
+    constexpr const char* kItems = "Gjenstander & Utstyr";
+    constexpr const char* kSocial = "Sosialt & Magi";
+    constexpr const char* kSystem = "Karakter & System";
+
+    static const std::vector<Command> table = [done, kMove, kItems, kSocial, kSystem] {
+        std::vector<Command> t = {
+            // ---------- Bevegelse & Utforskning ----------
+            { {"gå", "go"}, ArgsMode::Required, "Hvor vil du gå?",
+              [done](Ctx& c) { handleMove(c.args, c.p, c.currentRoom, c.inventory); return done; },
+              kMove, "gå <retning>", "Beveg deg (f.eks. 'gå nord', 'gå øst')." },
+            { {"se", "look"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) {
+                  if (c.args.empty()) printRoomDescription(c.currentRoom);
+                  else handleLook(c.args, c.currentRoom, c.inventory, c.p);
+                  return done; },
+              kMove, "se [mål]", "Se deg rundt i rommet, eller se nærmere på noe." },
+            { {"undersøk", "inspiser", "examine", "inspect"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) { handleExamine(c.args, c.currentRoom, c.inventory, c.p); return done; },
+              kMove, "undersøk <ting>", "Sjekk gjenstander og omgivelser nøye for ledetråder eller loot." },
+            { {"åpne", "open"}, ArgsMode::Required, "Hva vil du åpne?",
+              [done](Ctx& c) { handleOpen(c.args, c.currentRoom); return done; },
+              kMove, "åpne <dør>", "Åpne en dør." },
+            { {"lås opp", "unlock"}, ArgsMode::Required, "Hva vil du låse opp?",
+              [done](Ctx& c) { handleUnlock(c.argsLower, c.currentRoom, c.inventory); return done; },
+              kMove, "lås opp <dør>", "Lås opp en dør (f.eks. 'lås opp nord')." },
+            { {"tast", "kode"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) {
+                  // Uten kodepanel i rommet kan "kode ..." sikte på et puzzle (f.eks. asset-skapet)
+                  if (c.currentRoom->scenery.count("kodepanel") == 0 &&
+                      tryInteract(c.p, *c.currentRoom, c.inventory, c.lower, InteractMode::Any)) return done;
+                  handleCode(c.args, c.currentRoom);
+                  return done; },
+              kMove, "tast <kode>", "Tast inn en kode på et kodepanel." },
+            { {"trapp", "trappen", "etasje", "etasjer"}, ArgsMode::None, nullptr,
+              [done](Ctx&) { std::cout << "Du må stå i en trappegang for å bytte etasje.\n"; return done; },
+              kMove, "trapp", "Velg etasje når du står i en trappegang." },
+
+            // ---------- Gjenstander & Utstyr ----------
+            { {"ta på"}, ArgsMode::Required, "Hva vil du ta på deg?",
+              [done](Ctx& c) { handleUse(c.argsLower, c.p, c.currentRoom, c.inventory); return done; },
+              nullptr, "", "" },
+            { {"ta", "take"}, ArgsMode::Required, "Hva vil du ta?",
+              [done](Ctx& c) { handleTake(c.args, c.currentRoom, c.inventory); return done; },
+              kItems, "ta <ting>", "Plukk opp en gjenstand fra rommet." },
+            { {"utstyr", "status", "stats", "gear", "profil"}, ArgsMode::None, nullptr,
+              [done](Ctx& c) { c.p.printStats(); return done; },
+              kSystem, "status / stats", "Vis HP, mana, attributes, nivå og utstyrt gear." },
+            { {"bruk", "use", "utstyr", "equip"}, ArgsMode::Required, "Hva vil du bruke?",
+              [done](Ctx& c) { handleUse(c.args, c.p, c.currentRoom, c.inventory); return done; },
+              kItems, "bruk / utstyr <ting>", "Ta på rustning, utstyr våpen eller bruk en gjenstand." },
+            { {"fyll", "fill"}, ArgsMode::Required, "Hva vil du fylle?",
+              [done](Ctx& c) { handleFill(c.args, c.currentRoom, c.inventory); return done; },
+              kItems, "fyll <beholder>", "Fyll en beholder (f.eks. 'fyll kaffekopp')." },
+            { {"drikk", "drink"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) { drinkItem(c.p, c.inventory, c.args); return done; },
+              kItems, "drikk [ting]", "Drikk innholdet i en beholder." },
+            { {"kombiner", "craft", "lag", "mekk"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) { handleCraft(c.args, c.inventory); return done; },
+              kItems, "kombiner <a> med <b>", "Sett sammen to gjenstander til noe nytt." },
+            { {"inventar", "sekk", "i"}, ArgsMode::None, nullptr, cmdInventory,
+              kItems, "sekk (eller 'i')", "Vis hva du bærer på." },
+
+            // ---------- Sosialt & Magi ----------
+            { {"snakk", "talk", "prat"}, ArgsMode::Required, "Hvem vil du snakke med?",
+              [done](Ctx& c) { handleTalk(c.args, c.currentRoom, c.p, c.inventory); return done; },
+              kSocial, "snakk <person>", "Start en samtale eller handel med noen i rommet." },
+            { {"bok", "spellbook", "trylleformler", "spells"}, ArgsMode::None, nullptr,
+              [done](Ctx& c) { listSpells(c.p, c.inventory); return done; },
+              kSocial, "bok / spells", "Åpne trylleformelboken og se kjente formler." },
+            { {"les", "read"}, ArgsMode::Required, "Hva vil du lese?",
+              [done](Ctx& c) { handleRead(c.args, c.p, c.inventory); return done; },
+              kSocial, "les <ting>", "Les en bok, et dokument eller en løs formelside." },
+            { {"cast"}, ArgsMode::Optional, nullptr, cmdCast,
+              kSocial, "cast <formel>", "Kast en trylleformel (krever spellbook og mana)." },
+            { {"logbook", "loggbok", "bestiary", "monstre"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) { printBestiary(c.p); return done; },
+              kSocial, "loggbok", "Se monstrene du har møtt." },
+            { {"logg inn", "sjekk pc"}, ArgsMode::Optional, nullptr, cmdLogin,
+              nullptr, "", "" },
+
+            // ---------- Karakter & System ----------
+            { {"saldo", "lommebok", "wallet"}, ArgsMode::None, nullptr,
+              [done](Ctx& c) { std::cout << "Tilgjengelig båndbredde: " << formatDataCurrency(c.p.dataBalanceKB) << "\n"; return done; },
+              kSystem, "saldo", "Sjekk tilgjengelig båndbredde (kB/MB/GB)." },
+            { {"hvil", "rest", "pause"}, ArgsMode::None, nullptr, cmdRest,
+              kSystem, "hvil / pause", "Ta en pause for å gjenvinne litt HP og mana." },
+            { {"lagre", "save"}, ArgsMode::None, nullptr,
+              [done](Ctx& c) {
+                  saveGame(c.p, c.currentRoom, c.allRooms, c.inventory);
+                  mimir::react(mimir::Event::Save, c.p, c.currentRoom);
+                  return done; },
+              kSystem, "lagre", "Lagre spillet." },
+            { {"last", "load"}, ArgsMode::None, nullptr, cmdLoad,
+              kSystem, "last", "Last inn lagret spill." },
+            { {"mimir", "hint", "hjelp meg"}, ArgsMode::Optional, nullptr, cmdMimir,
+              kSystem, "hint / mimir", "Spør Mimir om et hint (koster 64 kB båndbredde)." },
+            { {"hjelp", "help", "?"}, ArgsMode::None, nullptr, cmdHelp,
+              kSystem, "hjelp", "Vis denne oversikten." },
+            { {"avslutt", "quit"}, ArgsMode::None, nullptr, cmdQuit,
+              kSystem, "avslutt", "Avslutt spillet." },
+
+            // ---------- Skjulte ----------
+            { {"eggs", "eastereggs", "hemmeligheter", "egg"}, ArgsMode::None, nullptr,
+              [done](Ctx& c) { printEasterEggLog(c.p); return done; },
+              nullptr, "", "" },
+        };
+
+        for (const auto& egg : eggCommands()) {
+            t.push_back({ egg.triggers, egg.mode, nullptr,
+                [&egg, done](Ctx& c) {
+                    std::string text = egg.text;
+                    const size_t pos = text.find("{name}");
+                    if (pos != std::string::npos) text.replace(pos, 6, c.p.name);
+                    if (egg.wrapped) printWrapped(text);
+                    else std::cout << text << "\n";
+                    triggerEasterEgg(c.p, egg.eggId);
+                    return done; },
+                nullptr, "", "" });
+        }
+        return t;
+    }();
+    return table;
+}
+
+// ============================================================================
+//  Inngangspunkt
+// ============================================================================
+static bool dispatchCommand(
+    const std::string& input,
+    player& p,
+    Room*& currentRoom,
+    const std::vector<std::unique_ptr<Room>>& allRooms,
+    std::vector<std::shared_ptr<item>>& inventory)
+{
+    const std::string raw = trimCopy(input);
+    if (raw.empty()) return true;
+
+    if (p.restCooldown > 0) p.restCooldown--;
+    const std::string lower = toLowerNorwegian(raw);
+
+    // 1: Puzzle med eksplisitte verb ("slå skriver", "kode 1337") går foran innebygde kommandoer.
+    if (tryInteract(p, *currentRoom, inventory, lower, InteractMode::ExplicitVerbsOnly)) return true;
+
+    // 2: Trappegang ("trapp", "gå opp") må gå foran "gå"
+    if (handleStairwell(p, currentRoom, allRooms, inventory, lower)) return true;
+
+    // 3: Innebygde kommandoer
+    size_t matchedLen = 0;
+    if (const Command* cmd = findCommand(lower, matchedLen)) {
+        CommandContext ctx{ p, currentRoom, allRooms, inventory, lower, "", "" };
+        if (matchedLen < raw.size()) {
+            ctx.args = trimCopy(raw.substr(matchedLen));    // toLowerNorwegian bevarer bytelengde
+            ctx.argsLower = toLowerNorwegian(ctx.args);
+        }
+        if (cmd->argsMode == ArgsMode::Required && ctx.args.empty()) {
+            std::cout << cmd->missingArgsMsg << "\n";
+            return true;
+        }
+        return cmd->run(ctx) == CmdResult::Continue;
+    }
+
+    // 4: Puzzle uten eksplisitte verb ("fiks", ting med tom verbs-liste)
+    if (tryInteract(p, *currentRoom, inventory, lower, InteractMode::Any)) return true;
+
+    std::cout << "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.\n";
+    mimir::react(mimir::Event::UnknownCommand, p, currentRoom);
     return true;
 }
 
-static bool isNumericCode(const std::string& s) {
-    return !s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isdigit(c); });
-}
-
-
-std::string getSlotName(int slot) {
-    switch (slot) {
-        case 1: return "Hode";
-        case 2: return "Kropp";
-        case 3: return "Armer";
-        case 4: return "Ben";
-        case 5: return "Skjold";
-        default: return "Ukjent";
-    }
-}
-
-bool isItemEquipped(const player& p, const std::shared_ptr<item>& it) {
-    if (p.equippedWeapon == it) return true;
-    for (const auto& [slot, armourPiece] : p.equippedArmour) {
-        if (armourPiece == it) return true;
-    }
-    return false;
-}
-
-void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<item>> &inventory)
-{
-    if (targetInput.empty())
-    {
-        std::cout << "Hva vil du kombinere? (Bruk f.eks. 'kombiner inntørket vestlandslefse med gammel smultring')\n";
-        return;
-    }
-
-    std::string input = toLowerNorwegian(targetInput);
-    std::string itemA, itemB;
-
-    //Legg inn støtte for skilleord som 'med', 'og' og '+'
-    const std::vector<std::string> separators = {" med ", " og ", " + "};
-    bool foundSep = false;
-
-    for (const auto &sep : separators)
-    {
-        size_t pos = input.find(sep);
-        if (pos != std::string::npos)
-        {
-            itemA = input.substr(0, pos);
-            itemB = input.substr(pos + sep.length());
-            foundSep = true;
-            break;
-        }
-    }
-
-    //Trim mellomrom
-    auto trim = [](std::string &s) {
-        size_t start = s.find_first_not_of(" \t");
-        size_t end = s.find_last_not_of(" \t");
-        s = (start == std::string::npos) ? "" : s.substr(start, end - start + 1);
-    };
-    trim(itemA);
-    trim(itemB);
-
-    if (!foundSep || itemA.empty() || itemB.empty ())
-    {
-        std::cout << "Skriv hva du vil kombinere med formen: 'kombiner <ting 1> med <ting 2>'.\n";
-        return;
-    }
-
-    //Hent begge gjenstandene fra inventory
-    auto itA = std::find_if(inventory.begin(), inventory.end(), [&itemA](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == itemA;
-    });
-    auto itB = std::find_if(inventory.begin(), inventory.end(), [&itemB](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == itemB;
-    });
-
-    if (itA == inventory.end())
-    {
-        std::cout << "Du har ikke '" << itemA << "' i sekken.\n";
-        return;
-    }
-    if (itB == inventory.end())
-    {
-        std::cout << "Du har ikke '" << itemB << "' i sekken.\n";
-        return;
-    }
-    if (itA == itB)
-    {
-        std::cout << "Du kan ikke kombinere en gjenstand med seg selv.\n";
-        return;
-    }
-
-    //Special - fyll kaffekoppen med kald filterkaffe
-    if ((itemA == "kaffekopp" && itemB == "kald filterkaffe") || (itemA == "kald filterkaffe" && itemB == "kaffekopp"))
-    {
-        auto cupIt = (itemA == "kaffekopp") ? itA : itB;
-        auto coffeeIt = (itemA == "kald filterkaffe") ? itA : itB;
-        if ((*cupIt)->isFilled)
-        {
-            std::cout << "Kaffekoppen er allerede full!\n";
-            return;
-        }
-
-        fillContainer(**cupIt, "kaffe");
-        inventory.erase(coffeeIt);
-
-        std::cout << "Du heller den kalde filterkaffen oppi kaffekoppen. Væsken ryker svakt – nå gjør koppen ekstra syreskade!\n";
-        return;
-    }
-
-    //Sjekk i oppskriftsdatabasen (recipeDatabase)
-    const Recipe *recipe = findRecipe((*itA)->name, (*itB)->name);
-    if (!recipe)
-    {
-        std::cout << "Du prøver å sette sammen " << (*itA)->name << " og " << (*itB)->name << ", men det gir ingen mening. Dette er ikke Minecraft!\n";
-        return;
-    }
-
-    //Fjerner ingrediensene når de er brukt
-    size_t indexA = std::distance(inventory.begin(), itA);
-    size_t indexB = std::distance(inventory.begin(), itB);
-
-    if (indexA > indexB)
-    {
-        inventory.erase(inventory.begin() + indexA);
-        inventory.erase(inventory.begin() + indexB);
-    }
-    else
-    {
-        inventory.erase(inventory.begin() + indexB);
-        inventory.erase(inventory.begin() + indexA);
-    }
-
-    //Legg til det ferdige resultatet
-    item crafted = getItem(recipe->resultItem);
-    inventory.push_back(std::make_shared<item>(crafted));
-
-    std::cout << "\n" << recipe->craftText << "\n";
-    std::cout << "[Legt til i sekken: " << crafted.name << "]\n";
-}
-
-void handleExamine(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
-{
-    if (targetName.empty())
-    {
-        std::cout << "Hva vil du undersøke nærmere?\n";
-        return;
-    }
-
-    std::string cleanTarget = toLowerNorwegian(targetName);
-    stripPrefix(cleanTarget, "på");
-    if (cleanTarget.empty())
-    {
-        std::cout << "Hva vil du undersøke nærmere?\n";
-        return;
-    }
-
-    //1. Sjekk om det er et item i sekken
-    auto invIt = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == cleanTarget;
-    });
-    if (invIt != inventory.end())
-    {
-        inspectItem(**invIt);
-        return;
-    }
-
-    //2. Shekk om det er et synlig item i rommet
-    auto roomIt = std::find_if(currentRoom->items.begin(), currentRoom->items.end(), [&cleanTarget](const item &i) {
-        return toLowerNorwegian(i.name) == cleanTarget;
-    });
-    if (roomIt != currentRoom->items.end())
-    {
-        inspectItem(*roomIt);
-        return;
-    }
-
-    //3. sjhek om det er et scenery objekt i rommet (og om det skjuler et item)
-    for (const auto &[key, desc] : currentRoom->scenery)
-    {
-        if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
-        {
-            std::cout << desc << "\n";
-
-            //Sjekk om scenery objektet har et skjult item
-            auto hiddenIt = currentRoom->hiddenItems.find(key);
-            if (hiddenIt != currentRoom->hiddenItems.end())
-            {
-                item foundItem = getItem(hiddenIt->second);
-                std::cout << "Du roter litt rundt og finner: [" << foundItem.name << "]! (Lagt til i sekken)\n";
-                inventory.push_back(std::make_shared<item>(foundItem));
-
-                //Flere alias kan skjule samme gjenstand (f.eks. 'bunker' og 'mapper'). Fjern alle, ellers kan den hentes flere ganger
-                const std::string foundName = hiddenIt->second;
-                std::erase_if(currentRoom->hiddenItems, [&foundName](const auto& entry) { return entry.second == foundName; });
-            }
-            return;
-        }
-    }
-
-    std::cout << "Du finner ingenting uvanlig ved '" << targetName << "'.\n";
-}
-
-void handleCode(const std::string &codeInput, Room *currentRoom)
-{
-    if (currentRoom->scenery.find("kodepanel") == currentRoom->scenery.end())
-    {
-        std::cout << "Det er ikke noe kodepanel her.\n";
-        return;
-    }
-
-    if (codeInput.empty())
-    {
-        std::cout << "Hvilken kode vil du taste inn? (F.eks. '1234')\n";
-        return;
-    }
-    
-    //Finn alle utganger i rommet som har en numerisk kdoe som keyName
-    Room::Exit *matchingExit = nullptr;
-    bool hasAnyKeypadDoor = false;
-
-    for (auto& [dir, exit] : currentRoom->exits)
-    {
-        if (exit.door && isNumericCode(exit.door->keyName))
-        {
-            hasAnyKeypadDoor = true;
-            if (exit.door->keyName == codeInput)
-            {
-                matchingExit = &exit;
-                break;
-            }
-        }
-    }
-
-    if (!hasAnyKeypadDoor)
-    {
-        std::cout << "Kodepanelet ser ikke ut til å være koblet til noen låst dør her.\n";
-        return;
-    }
-
-    if (matchingExit && matchingExit->door)
-    {
-        if (!matchingExit->door->isLocked)
-        {
-            std::cout << "Panelet lyser allerede grønt. Døren er ulåst!\n";
-        }
-        else
-        {
-            matchingExit->door->isLocked = false;
-            matchingExit->door->isOpen = true;
-            std::cout << "*BIIIP!* Kodepanelet blinker grønt, og låsen inn til " << matchingExit->destination->name << " klikker opp!\n";
-        }
-    }
-    else
-    {
-        std::cout << "*BRRRZT!* Rødt lys. Feil kode.\n";
-    }
-}
-
-void buyFromMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inventory)
-{
-    while (true)
-    {
-        std::cout << "\n--- " << npc.name << "s Butikk ---\n";
-        std::cout << "Din saldo: " << formatDataCurrency(p.dataBalanceKB) << "\n\n";
-
-        if (npc.shopInventory.empty())
-        {
-            std::cout << "Butikken er helt tom! Kom tilbake en annen gang.\n";
-            return;
-        }
-
-        for (size_t i = 0; i < npc.shopInventory.size(); ++i)
-        {
-            const auto &shopItem = npc.shopInventory[i];
-            std::cout << (i + 1) << ". " << shopItem.name << " (" << shopItem.value << " " << shopItem.currency << ") - " << shopItem.description << "\n";
-        }
-        std::cout << "0. Forlat butikken\n";
-        std::cout << "Velg vare (tast inn tallverdi): > ";
-
-        int choice;
-        if (!(std::cin >> choice))
-        {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Ugyldig valg. Skriv et tall.\n";
-            continue;
-        }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        if (choice == 0)
-        {
-            std::cout << "Du avslutter handelen.\n";
-            break;
-        }
-
-        if (choice > 0 && static_cast<size_t>(choice) <= npc.shopInventory.size())
-        {
-            item selectedItem = npc.shopInventory[choice - 1];
-            long long priceInKB = convertToKB(selectedItem.value, selectedItem.currency);
-
-            if (p.dataBalanceKB >= priceInKB)
-            {
-                p.dataBalanceKB -= priceInKB;
-                inventory.push_back(std::make_shared<item>(selectedItem));
-                npc.shopInventory.erase(npc.shopInventory.begin() + (choice - 1));
-                std::cout << "Du kjøpte " << selectedItem.name << "!\n";
-            }
-            else
-            {
-                std::cout << "Du har ikke nok båndbredde! Du mangler " << formatDataCurrency(priceInKB - p.dataBalanceKB) << ".\n";
-            }
-        }
-        else
-        {
-            std::cout << "Ugyldig varenummer.\n";
-        }
-    }
-}
-
-void sellToMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inventory)
-{
-    while (true)
-    {
-        std::cout << "\n--- Selg til " << npc.name << " ---\n";
-        std::cout << "Din saldo: " << formatDataCurrency(p.dataBalanceKB) << "\n\n";
-
-        if (inventory.empty())
-        {
-            std::cout << "Ryggsekken din er helt tom!\n";
-            return;
-        }
-
-        for (size_t i = 0; i < inventory.size(); ++i)
-        {
-            const auto &currentItem = inventory[i];
-            long long baseValueKB = convertToKB(currentItem->value, currentItem->currency);
-            long long sellPriceKB = baseValueKB / 2;
-
-            bool isEquipped = isItemEquipped(p, currentItem);
-
-            std::cout << (i + 1) << ". " << currentItem->name;
-            if (isEquipped)
-            {
-                std::cout << " [Utstyrt]";
-            }
-
-            if (currentItem->isQuestItem || sellPriceKB <= 0)
-            {
-                std::cout << " [Kan ikke selges]\n";
-            }
-            else
-            {
-                std::cout << " (Selg for: " << formatDataCurrency(sellPriceKB) << ")\n";
-            }
-        }
-        std::cout << "0. Tilbake til butikkmeny\n";
-        std::cout << "Velg vare å selge: > ";
-
-        int choice;
-        if (!(std::cin >> choice))
-        {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Ugyldig valg. Skriv et tall.\n";
-            continue;
-        }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        if (choice == 0)
-            break;
-
-        if (choice > 0 && static_cast<size_t>(choice) <= inventory.size())
-        {
-            std::shared_ptr<item> selectedItem = inventory[choice - 1];
-            long long sellPriceKB = convertToKB(selectedItem->value, selectedItem->currency) / 2;
-
-            if (selectedItem->isQuestItem)
-            {
-                std::cout << npc.name << ": \"Den der ser altfor viktig ut til at jeg tør å ta den.\"\n";
-                continue;
-            }
-            if (sellPriceKB <= 0)
-            {
-                std::cout << npc.name << ": \"Det der er bare søppel! Jeg gir deg ikke én byte for det!\"\n";
-                continue;
-            }
-
-            if (p.equippedWeapon != nullptr && p.equippedWeapon == selectedItem)
-            {
-                p.equippedWeapon = nullptr;
-                std::cout << "Du la bort " << selectedItem->name << " før du solgte det.\n";
-            }
-
-            
-        for (auto& [slot, armourPiece] : p.equippedArmour) {
-            if (armourPiece == selectedItem) {
-                armourPiece = nullptr;
-                std::cout << "Du tok av deg " << selectedItem->name << " før du solgte den.\n"; 
-            }
-        }
-
-
-            p.dataBalanceKB += sellPriceKB;
-            npc.shopInventory.push_back(*selectedItem);
-            inventory.erase(inventory.begin() + (choice - 1));
-
-            std::cout << "Du solgte " << selectedItem->name << " for " << formatDataCurrency(sellPriceKB) << "!\n";
-        }
-        else
-        {
-            std::cout << "Ugyldig varenummer.\n";
-        }
-    }
-}
-
-void handleShop(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inventory)
-{
-    while (true)
-    {
-        std::cout << "\n=== " << npc.name << "s Båndbredde-børs ===\n";
-        std::cout << "Din saldo: " << formatDataCurrency(p.dataBalanceKB) << "\n";
-        std::cout << "1. Kjøp utstyr\n";
-        std::cout << "2. Selg gjenstander\n";
-        std::cout << "0. Forlat butikken\n";
-        std::cout << "Valg: > ";
-
-        int choice;
-        if (!(std::cin >> choice))
-        {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Skriv inn 1, 2 eller 0.\n";
-            continue;
-        }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        if (choice == 0)
-        {
-            std::cout << "Du forlater butikken.\n";
-            break;
-        }
-        else if (choice == 1)
-        {
-            buyFromMerchant(npc, p, inventory);
-        }
-        else if (choice == 2)
-        {
-            sellToMerchant(npc, p, inventory);
-        }
-        else
-        {
-            std::cout << "Ugyldig valg.\n";
-        }
-    }
-}
-
-void printRoomDescription(const Room *room)
-{
-    std::cout << "\n------------------------------------------\n";
-    std::cout << "[" << room->name << "]\n";
-    std::cout << room->description << "\n";
-
-    if (!room->items.empty())
-    {
-        std::cout << "\nDu ser følgende gjenstander her:\n";
-        for (const auto &item : room->items)
-        {
-            std::cout << "- " << item.name << "\n";
-        }
-    }
-    //Sjekker hazards i rommet
-    if (!room->hazards.empty()) {
-        std::cout << "På gulvet ligger det strødd: ";
-        for (size_t i = 0; i < room->hazards.size(); ++i) {
-            std::cout << room->hazards[i].name << (i + 1 < room->hazards.size() ? ", " : ".\n");
-        }
-    }
-    if (!room->npcs.empty())
-    {
-        std::cout << "\nDu ser følgende skikkelser her:\n";
-        for (const auto &npc : room->npcs)
-        {
-            std::cout << "- " << npc->name << "\n";
-        }
-    }
-}
-
-void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std::vector<std::shared_ptr<item>> &inventory)
-{
-    if (targetName.empty())
-    {
-        std::cout << "Hvem vil du snakke med?\n";
-        return;
-    }
-
-    std::string cleanTarget = toLowerNorwegian(targetName);
-    stripPrefix(cleanTarget, "med");
-
-    if (cleanTarget.rfind("med ", 0) == 0)
-    {
-        cleanTarget = cleanTarget.substr(4);
-    }
-    if ((cleanTarget == "dør" || cleanTarget == "kopirom") && currentRoom->id == "corridor_east") {
-        cleanTarget = "stemme";
-    }
-
-    NPC *foundNPC = nullptr;
-    for (auto &npc : currentRoom->npcs)
-    {
-        if (toLowerNorwegian(npc->name).find(cleanTarget) != std::string::npos)
-        {
-            foundNPC = npc.get();
-            break;
-        }
-    }
-
-    if (!foundNPC)
-    {
-        std::cout << "Finner ingen her som heter '" << targetName << "'.\n";
-        return;
-    }
-
-    if (foundNPC->dialogueTree.empty())
-    {
-        std::cout << foundNPC->name << " har ingenting å si.\n";
-        return;
-    }
-
-    int currentNode = 0;
-    if (foundNPC->questState >= 0 && static_cast<size_t>(foundNPC->questState) < foundNPC->startNodeForState.size())
-    {
-        currentNode = foundNPC->startNodeForState[foundNPC->questState];
-    }
-
-    auto findInInventory = [&inventory](const std::string &name) {
-        const std::string wanted = toLowerNorwegian(name);
-        return std::find_if(inventory.begin(), inventory.end(), [&wanted](const std::shared_ptr<item> &i) {
-            return toLowerNorwegian(i->name) == wanted;
-        });
-    };
-
-    while (currentNode != -1 && static_cast<size_t>(currentNode) < foundNPC->dialogueTree.size())
-    {
-        auto &node = foundNPC->dialogueTree[currentNode];
-        std::cout << "\n[" << foundNPC->name << "]: \"" << node.npcText << "\"\n";
-
-        std::vector<dialogueOption *> visible;
-        for (auto &opt : node.options)
-        {
-            if (opt.requiresState != -1 && opt.requiresState != foundNPC->questState) continue;
-            if (!opt.requiresItem.empty() && findInInventory(opt.requiresItem) == inventory.end()) continue;
-            visible.push_back(&opt);
-        }
-        if (visible.empty()) break;
-
-        for (size_t i = 0; i < visible.size(); ++i)
-            std::cout << (i + 1) << ". " << visible[i]->playerText << "\n";
-        std::cout << "Ditt svar (tall): > ";
-
-        int choice;
-        if (!(std::cin >> choice))
-        {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Skriv inn et gyldig tall.\n";
-            continue;
-        }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        if (choice > 0 && static_cast<size_t>(choice) <= visible.size())
-        {
-            dialogueOption &chosenOption = *visible[choice - 1];
-
-            if (chosenOption.opensShop && foundNPC->isMerchant)
-            {
-                if (chosenOption.nextNodeIndex >= 0 && static_cast<size_t>(chosenOption.nextNodeIndex) < foundNPC->dialogueTree.size())
-                {
-                    std::cout << "\n[" << foundNPC->name << "]: \"" << foundNPC->dialogueTree[chosenOption.nextNodeIndex].npcText << "\"\n";
-                }
-                handleShop(*foundNPC, p, inventory);
-                break;
-            }
-            if (!chosenOption.takesItem.empty())
-            {
-                auto it = findInInventory(chosenOption.takesItem);
-                if (it != inventory.end())
-                {
-                    std::cout << "\n[Du ga fra deg: " << (*it)->name << "]\n";
-                    inventory.erase(it);
-                }
-            }
-            if (!chosenOption.giveItemName.empty() && !chosenOption.itemGiven)
-            {
-                item reward = getItem(chosenOption.giveItemName);
-                inventory.push_back(std::make_shared<item>(reward));
-                std::cout << "\n[Du mottok: " << reward.name << "!]\n";
-                chosenOption.itemGiven = true;
-            }
-            if (chosenOption.setsState != -1) foundNPC->questState = chosenOption.setsState;
-            if (chosenOption.xpReward > 0) {
-                std::cout << "\n[OPPDRAG FULLFØRT] Du mottok " << chosenOption.xpReward << " XP!\n";
-                p.gainXp(chosenOption.xpReward);
-                chosenOption.xpReward = 0;
-            }
-            currentNode = chosenOption.nextNodeIndex;
-        }
-        else
-        {
-            std::cout << "Ugyldig valg.\n";
-        }
-    }
-}
-
-namespace
-{
-    void handleMove(const std::string &direction, player &p, Room *&currentRoom)
-    {
-        std::string cleanDir = toLowerNorwegian(direction);
-
-        if (currentRoom->exits.count(cleanDir))
-        {
-            Room::Exit &exit = currentRoom->exits[cleanDir];
-            if (exit.door)
-            {
-                if (exit.door->isLocked)
-                {
-                    std::cout << "Døren er låst.\n";
-                    return;
-                }
-                if (!exit.door->isOpen)
-                {
-                    std::cout << "Døren er lukket. Du må åpne den først.\n";
-                    return;
-                }
-            }
-            
-            p.lastRoom = currentRoom;
-            currentRoom = exit.destination;
-            printRoomDescription(currentRoom);
-
-            //Exploration XP - kun første gang rommet oppdages/besøkes
-            if (!currentRoom->visited) {
-                currentRoom->visited = true;
-                if (currentRoom->discoveryXP > 0) {
-                    std::cout << "\n[UTFORSKET] Du oppdaget " << currentRoom->name << "! (*" << currentRoom->discoveryXP << " XP)\n";
-                p.gainXp(currentRoom->discoveryXP);
-                }
-            }
-        }
-        else
-        {
-            std::cout << "Du kan ikke gå den veien.\n";
-        }
-    }
-
-        bool handleStairwell(
-        player &p,
-        Room *&currentRoom,
-        const std::vector<std::unique_ptr<Room>> &allRooms,
-        const std::vector<std::shared_ptr<item>> &inventory,
-        const std::string &lowerInput)
-    {
-        // Sjekk om spilleren er i et rom med tilgang til hovedtrappen
-        bool isStairRoom = (currentRoom->id == "stairwell_f1" ||
-                            currentRoom->id == "stairwell_f2" ||
-                            currentRoom->id == "stairwell_f3" ||
-                            currentRoom->id == "stairwell_u1" ||
-                            currentRoom->id == "stairwell_u2" ||
-                            currentRoom->id == "stairwell_u3");
-
-        if (!isStairRoom)
-        {
-            return false;
-        }
-
-        bool wantsStairs = (lowerInput == "trapp" || lowerInput == "trappen" ||
-                            lowerInput == "etasje" || lowerInput == "etasjer" ||
-                            lowerInput == "gå opp" || lowerInput == "gå ned" ||
-                            lowerInput == "opp" || lowerInput == "ned");
-
-        if (!wantsStairs)
-        {
-            return false;
-        }
-
-        struct FloorOption {
-            std::string label;
-            std::string targetRoomId;
-            std::string requiredItem; // Tom = åpen
-            std::string lockReason;
-        };
-
-        const std::vector<FloorOption> floors = {
-            { "3. etasje - Ledelsen & HR",       "stairwell_f3", "root-adgangskort", "LÅST: Krever Root-adgangskort" },
-            { "2. etasje - Kantina & Møterom",   "stairwell_f2", "",                 "" },
-            { "1. etasje - IT-avdelingen",       "stairwell_f1", "",                 "" },
-            { "U1 - Postmottaket",               "stairwell_u1", "",                 "" },
-            { "U2 - Papirarkivet",               "stairwell_u2", "",                 "" },
-            { "U3 - The Legacy Basement",        "stairwell_u3", "ståldørnøkkel",    "LÅST: Krever Ståldørnøkkel" }
-        };
-
-        auto findRoomById = [&allRooms](const std::string &id) -> Room* {
-            for (const auto &r : allRooms) {
-                if (r->id == id) return r.get();
-            }
-            return nullptr;
-        };
-
-        auto hasItem = [&inventory](const std::string &wanted) -> bool {
-            if (wanted.empty()) return true;
-            std::string w = toLowerNorwegian(wanted);
-            for (const auto &it : inventory) {
-                if (toLowerNorwegian(it->name).find(w) != std::string::npos) return true;
-            }
-            return false;
-        };
-
-        std::cout << "\n=== HOVEDTRAPPEN ===\n";
-        std::cout << "Hvilken etasje vil du gå til?\n";
-
-        for (size_t i = 0; i < floors.size(); ++i)
-        {
-            Room *dest = findRoomById(floors[i].targetRoomId);
-            std::cout << "  " << (i + 1) << ". " << floors[i].label;
-
-            if (dest == currentRoom) {
-                std::cout << " [Du er her]";
-            } else if (!dest) {
-                std::cout << " [Under ombygging]";
-            } else if (!hasItem(floors[i].requiredItem)) {
-                std::cout << " [" << floors[i].lockReason << "]";
-            }
-            std::cout << "\n";
-        }
-        std::cout << "  0. Avbryt\n";
-        std::cout << "Velg etasje (tall): > ";
-
-        int choice;
-        if (!(std::cin >> choice))
-        {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Ugyldig valg.\n";
-            return true;
-        }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-        if (choice == 0)
-        {
-            std::cout << "Du blir stående i trappegangen.\n";
-            return true;
-        }
-
-        if (choice < 1 || static_cast<size_t>(choice) > floors.size())
-        {
-            std::cout << "Ugyldig etasjevalg.\n";
-            return true;
-        }
-
-        const auto &selected = floors[choice - 1];
-        Room *destRoom = findRoomById(selected.targetRoomId);
-
-        if (!destRoom)
-        {
-            std::cout << "Etasjen er stengt av med sperrebånd ('Under utvikling').\n";
-            return true;
-        }
-        if (destRoom == currentRoom)
-        {
-            std::cout << "Du er allerede i denne etasjen!\n";
-            return true;
-        }
-        if (!hasItem(selected.requiredItem))
-        {
-            std::cout << "Døren inn til " << selected.label << " er låst (" << selected.lockReason << ").\n";
-            return true;
-        }
-
-        p.lastRoom = currentRoom;
-        currentRoom = destRoom;
-        printRoomDescription(currentRoom);
-
-        if (!currentRoom->visited)
-        {
-            currentRoom->visited = true;
-            if (currentRoom->discoveryXP > 0)
-            {
-                std::cout << "\n[UTFORSKET] Du oppdaget " << currentRoom->name << "! (+" << currentRoom->discoveryXP << " XP)\n";
-                p.gainXp(currentRoom->discoveryXP);
-            }
-        }
-
-        return true;
-    }
-
-    void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
-    {
-        std::string cleanInput = toLowerNorwegian(itemName);
-        auto it = std::find_if(currentRoom->items.begin(), currentRoom->items.end(), [&cleanInput](const item &i)
-                               { return toLowerNorwegian(i.name) == cleanInput; });
-        if (it != currentRoom->items.end())
-        {
-            inventory.push_back(std::make_shared<item>(*it));
-            std::cout << "Du plukket opp: " << it->name << "\n";
-            currentRoom->items.erase(it);
-            return;
-        }
-        for (const auto &[key, desc] : currentRoom->scenery)
-        {
-            if (key.find(cleanInput) != std::string::npos)
-            {
-                std::cout << "Du kan ikke ta med deg " << key << " i sekken!\n";
-                return;
-            }
-        }
-        std::cout << "Den gjenstanden finnes ikke her.\n";
-    }
-    void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
-    {
-        std::string cleanInput = toLowerNorwegian(itemName);
-        auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanInput](const std::shared_ptr<item> &i)
-                               { return toLowerNorwegian(i->name) == cleanInput; });
-        if (it == inventory.end())
-        {
-            std::cout << "Du har ingen '" << itemName << "' i sekken.\n";
-            return;
-        }
-        std::shared_ptr<item>selectedItem = *it;
-        std::string lowerName = toLowerNorwegian(selectedItem->name);
-        std::string lowerType = toLowerNorwegian(selectedItem->type);
-        if (lowerType == "weapon" || lowerType == "våpen")
-        {
-            p.equippedWeapon = selectedItem;
-            std::cout << "Du utstyrte deg med: " << selectedItem->name << "!\n";
-        }
-        else if (lowerType == "armour" || lowerType == "armor" || lowerType == "rustning" || lowerType == "shield" || lowerType == "skjold")
-        {
-            int slot = selectedItem->equipSlot;
-            if (slot < 1 || slot > 5) {
-                std::cout << selectedItem->name << " mangler en gyldig equipSlot (1-5).\n";
-                return;
-            }
-
-            //Hvis det allerede er noe i denne sloten, bytt ut
-            if (p.equippedArmour.count(slot) && p.equippedArmour[slot] != nullptr) {
-                std::cout << "Du tok av deg " << p.equippedArmour[slot]->name << " (" << getSlotName(slot) << ").\n";
-            }
-
-            p.equippedArmour[slot] = selectedItem;
-            std::cout << "Du tok på deg " << selectedItem->name << " [" << getSlotName(slot) << "] (+" << selectedItem->acBonus << " AC). Total AC er nå " << p.getTotalAC() << ".\n";
-        }
-        else if (lowerType == "consumable" || lowerType == "potion")
-        {
-            useConsumable(p, *selectedItem);
-            inventory.erase(it);
-        }
-        else if (lowerType == "spellpage") {
-            readSpellPage(p, inventory, selectedItem->name);
-        }
-        else
-        {
-            std::cout << "Du vet ikke helt hvordan du skal bruke " << selectedItem->name << " her.\n";
-        }
-    }
-
-    void handleFill(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
-    {
-        if (targetName.empty())
-        {
-            std::cout << "Hva vil du fylle?\n";
-            return;
-        }
-        std::string cleanTarget = toLowerNorwegian(targetName);
-        auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i)
-                               { return toLowerNorwegian(i->name) == cleanTarget; });
-        if (it == inventory.end())
-        {
-            std::cout << "Du har ingen '" << targetName << "' i sekken.\n";
-            return;
-        }
-        std::shared_ptr<item>container = *it;
-        if (!container->isContainer)
-        {
-            std::cout << "Du kan ikke fylle " << container->name << ".\n";
-            return;
-        }
-        if (container->isFilled)
-        {
-            std::cout << container->name << " er allerede full!\n";
-            return;
-        }
-        if (currentRoom->liquidSource.empty())
-        {
-            std::cout << "Det er ingenting å fylle " << container->name << " med her.\n";
-            return;
-        }
-        fillContainer(*container, currentRoom->liquidSource);
-
-        std::string msg = currentRoom->fillText.empty() ? "Du fyller {item}." : currentRoom->fillText;
-        const size_t tokenPos = msg.find("{item}");
-        if (tokenPos != std::string::npos) msg.replace(tokenPos, 6, container->name);
-        std::cout << msg << "\n";
-    }
-    void printItemDetails(const item &it)
-    {
-        std::cout << it.name << ": " << it.description;
-        if (it.value > 0)
-        {
-            long long valKB = convertToKB(it.value, it.currency);
-            std::cout << " (Estimert verdi: " << formatDataCurrency(valKB) << ")";
-        }
-        std::cout << "\n";
-    }
-    void handleLook(const std::string &targetName, Room *currentRoom, const std::vector<std::shared_ptr<item>> & inventory)
-    {
-        if (targetName.empty())
-        {
-            printRoomDescription(currentRoom);
-            return;
-        }
-
-        std::string cleanTarget = toLowerNorwegian(targetName);
-        stripPrefix(cleanTarget, "på");
-
-        //Sjekk items i sekken
-        auto invIt = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i) {
-            return toLowerNorwegian(i->name) == cleanTarget; });
-        if (invIt != inventory.end())
-        {
-            printItemDetails(**invIt); 
-            return;
-        }
-        //Sjekk items i rommet
-        auto roomIt = std::find_if(currentRoom->items.begin(), currentRoom->items.end(), [&cleanTarget](const item &i) { return toLowerNorwegian(i.name) == cleanTarget; });
-
-        if (roomIt != currentRoom->items.end())
-        {
-            printItemDetails(*roomIt);
-            return;
-        }
-        //Sjekk NPCer
-        for (const auto &npc : currentRoom->npcs)
-        {
-            if (toLowerNorwegian(npc->name).find(cleanTarget) != std::string::npos)
-            {
-                std::cout << "Du ser nærmere på " << npc->name << ". Hen ser opptatt ut.\n";
-                return;
-            }
-        }
-        //Sjekk utganger
-        if (currentRoom->exits.count(cleanTarget))
-        {
-            const Room::Exit &exit = currentRoom->exits[cleanTarget];
-            if (!exit.description.empty())
-            {
-                std::cout << exit.description << " ";
-            }
-            if (exit.door)
-            {
-                std::cout << "Døren er " << (exit.door->isLocked ? "låst." : (exit.door->isOpen ? "åpen." : "lukket.")) << "\n";
-            }
-            else
-            {
-                std::cout << "Veien ligger åpen mot " << exit.destination->name << ".\n";
-            }
-            return;
-        }
-        //Sjekk scenery-objekter
-        for (const auto &[key, desc] : currentRoom->scenery)
-        {
-            if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
-            {
-                std::cout << desc << "\n";
-                return;
-            }
-        }
-        //Fallback
-        std::cout << "Du ser ingenting spesielt ved '" << targetName << "'.\n";
-    }
-    void handleOpen(const std::string &targetName, Room *currentRoom)
-    {
-        std::string cleanTarget = toLowerNorwegian(targetName);
-        if (!currentRoom->exits.count(cleanTarget))
-        {
-            std::cout << "Det er ingen '" << targetName << "' å åpne her.\n";
-            return;
-        }
-
-        Room::Exit &exit = currentRoom->exits[cleanTarget];
-        if (!exit.door)
-        {
-            std::cout << "Det er ingen dør der, veien er allerede åpen.\n"; 
-        }
-        else if (exit.door->isLocked)
-        {
-            std::cout << "Døren er låst. Du må låse den opp først.\n";
-        }
-        else if (exit.door->isOpen)
-        {
-            std::cout << "Døren er allerede åpen.\n";
-        }
-        else
-        {
-            exit.door->isOpen = true;
-            std::cout << "Du åpner døren mot " << exit.destination->name << ".\n";
-        }
-    }
-
-    void handleUnlock(const std::string &targetName, Room *currentRoom, const std::vector<std::shared_ptr<item>> &inventory)
-    {
-        std::string cleanTarget = toLowerNorwegian(targetName);
-        if (!currentRoom->exits.count(cleanTarget))
-        {
-            std::cout << "Det er ingen '" << targetName << "' å låse opp her.\n";
-            return;
-        }
-
-        Room::Exit &exit = currentRoom->exits[cleanTarget];
-        if (!exit.door || !exit.door->isLocked)
-        {
-            std::cout << "Den er ikke låst.\n";
-            return;
-        }
-        //Sjekk om spilleren har riktig nøkkel i sekken
-        auto keyIt = std::find_if(inventory.begin(), inventory.end(), [&exit](const std::shared_ptr<item> &i) { return toLowerNorwegian(i->name).find(exit.door->keyName) != std::string::npos; });
-        if (keyIt != inventory.end())
-        {
-            exit.door->isLocked = false;
-            std::cout << "Du bruker " << (*keyIt)->name << " og låser opp døren!\n";
-
-            //Fjerner "stemme fra kopirommet" når døren låses pop
-            auto& npcs = currentRoom->npcs;
-            npcs.erase(
-                std::remove_if(npcs.begin(), npcs.end(), [](const std::unique_ptr<NPC>& npc) {
-                    return npc->name == "Stemme fra kopirommet";
-                }),
-                npcs.end()
-            );
-        }
-        else
-        {
-            std::cout << "Du mangler riktig nøkkel eller adgangskort for å låse opp denne.\n";
-        }
-    }
-}
 bool processCommand(
-    const std::string &input,
-    player &p,
-    Room *&currentRoom,
-    const std::vector<std::unique_ptr<Room>> &allRooms,
-    std::vector<std::shared_ptr<item>> &inventory)
+    const std::string& input,
+    player& p,
+    Room*& currentRoom,
+    const std::vector<std::unique_ptr<Room>>& allRooms,
+    std::vector<std::shared_ptr<item>>& inventory)
 {
-    if (p.restCooldown > 0) {
-        p.restCooldown--;
-    }
-    std::string lowerInput = toLowerNorwegian(input);
-    if (tryInteract(p, *currentRoom, inventory, lowerInput))
-    {
-        return true;
-    }
-    if ( handleStairwell(p, currentRoom, allRooms, inventory, lowerInput))
-    {
-        return true;
-    }
-    if (lowerInput == "avslutt" || lowerInput == "quit")
-    {
-        std::cout << "Takk for spillet!\n";
-        return false;
-    }
-    std::string verb = lowerInput;
-    std::string target = "";
-    size_t spacePos = input.find(' ');
-    std::string rest = lowerInput;
-    if (spacePos != std::string::npos)
-    {
-        verb = toLowerNorwegian(input.substr(0, spacePos));
-        target = input.substr(spacePos + 1);
-    }
-    if (verb == "gå" || verb == "go")
-    {
-        if (target.empty())
-        {
-            std::cout << "Hvor vil du gå?\n";
-        }
-        else
-        {
-            handleMove(target, p, currentRoom);
-        }
-    }
-    else if (verb == "åpne" || verb == "open")
-    {
-        if (target.empty())
-        {
-            std::cout << "Hva vil du åpne?\n";
-        }
-        else
-        {
-            handleOpen(target, currentRoom);
-        }
-    }
-    else if (stripPrefix(rest, "lås opp") || verb == "unlock")
-    {
-        //'lås opp <x>': stripPrefix har allerede fjernet prefikset fra 'rest'. 'unlock <x>': target er alt etter første mellomrom
-        if (verb == "unlock") target = toLowerNorwegian(target);
-        else target = rest;
+    if (trimCopy(input).empty()) return true;
 
-        if (target.empty())
-        {
-            std::cout << "Hva vil du låse opp?\n";
-        }
-        else{
-            handleUnlock(target, currentRoom, inventory);
-        }
-    }
-    else if (stripPrefix(rest, "ta på"))
-    {
-        if (rest.empty()) std::cout << "Hva vil du ta på deg?\n";
-        else handleUse(rest, p, currentRoom, inventory);
-    }
-    else if (verb == "ta" || verb == "take")
-    {
-        if (target.empty())
-        {
-            std::cout << "Hva vil du ta?\n";
-        }
-        else
-        {
-            handleTake(target, currentRoom, inventory);
-        }
-    }
-    else if (verb == "undersøk" || verb == "inspiser" || verb == "examine" || verb == "inspect")
-    {
-        handleExamine(target, currentRoom, inventory);
-    }
-
-    else if (lowerInput == "status" || lowerInput == "stats" || lowerInput == "utstyr" || lowerInput == "gear" || lowerInput == "profil")
-    {
-        p.printStats();
-    }
-    else if (verb == "bruk" || verb == "use" || verb == "utstyr" || verb == "equip")
-    {
-        if (target.empty())
-        {
-            std::cout << "Hva vil du bruke?\n";
-        }
-        else
-        {
-            handleUse(target, p, currentRoom, inventory);
-        }
-    }
-    else if (verb == "fyll" || verb == "fill")
-    {
-        if (target.empty())
-        {
-            std::cout << "Hva vil du fylle?\n";
-        }
-        else
-        {
-            handleFill(target, currentRoom, inventory);
-        }
-    }
-    else if (verb == "drikk" || verb == "drink")
-    {
-        drinkItem(p, inventory, target);
-    }
-    else if (verb == "se" || verb == "look")
-    {
-        if (target.empty())
-        {
-            printRoomDescription(currentRoom);
-        }
-        else
-        {
-            handleLook(target, currentRoom, inventory);
-        }
-    }
-    else if (verb == "kombiner" || verb == "craft" || verb == "lag" || verb == "mekk")
-    {
-        handleCraft(target, inventory);
-    }
-    else if (lowerInput == "inventar" || lowerInput == "sekk" || lowerInput == "i")
-    {
-        if (inventory.empty())
-        {
-            std::cout << "Sekken din er tom.\n";
-        }
-        else
-        {
-            std::cout << "I sekken har du:\n";
-            for (const auto &it : inventory)
-            {
-                std::cout << "- " << it->name << (it->isFilled ? " (full)" : "");
-                if (isItemEquipped(p, it))
-                {
-                    std::cout << " [Utstyrt]";
-                }
-                std::cout << "\n";
-            }
-        }
-    }
-    else if (lowerInput == "saldo" || lowerInput == "lommebok" || lowerInput == "wallet")
-    {
-        std::cout << "Tilgjengelig båndbredde: " << formatDataCurrency(p.dataBalanceKB) << "\n";
-    }
-    else if (lowerInput == "lagre" || lowerInput == "save")
-    {
-        saveGame(p, currentRoom, allRooms, inventory);
-    }
-    else if (lowerInput == "last" || lowerInput == "load")
-    {
-        if (loadGame(p, currentRoom, allRooms, inventory))
-        {
-            std::cout << "Spillet ble lastet inn.\n";
-            printRoomDescription(currentRoom);
-        }
-    }
-    else if (verb == "snakk" || verb == "talk" || verb == "prat")
-    {
-        if (target.empty())
-        {
-            std::cout << "Hvem vil du snakke med?\n";
-        }
-        else
-        {
-            handleTalk(target, currentRoom, p, inventory);
-        }
-    }
-    else if (verb == "tast" || verb == "kode") {
-        handleCode(target, currentRoom);
-    }
-
-    else if (lowerInput == "bok" || lowerInput == "spellbook" || lowerInput == "trylleformler" || lowerInput == "spells") {
-        listSpells(p, inventory);
-    }
-    else if (verb == "les" || verb == "read") {
-        if (target.empty()) std::cout << "Hva vil du lese?\n";
-        else readSpellPage(p, inventory, target);
-    }
-    else if (lowerInput == "cast" || lowerInput.rfind("cast ", 0) == 0) {
-        if (lowerInput == "cast") {
-            listSpells(p, inventory);
-        } else {
-            castResult r = castSpell(p, lowerInput.substr(5), nullptr, currentRoom, inventory);
-            if (r == castResult::Escaped) {
-                currentRoom = p.lastRoom;
-                printRoomDescription(currentRoom);
-            } else if (r == castResult::PlayerDied) {
-                std::cout << "\n=== GAME OVER ===\nDu døde av din egen trylleformel.\n";
-                return false;
-            }
-        }
-    }
-    else if (lowerInput == "hvil" || lowerInput == "rest" || lowerInput == "pause")
-    {
-        if (currentRoom->occupant != nullptr && currentRoom->occupant->hp > 0)
-        {
-            std::cout << "Du kan ikke ta pause mens " << currentRoom->occupant->name << " stirrer på deg!\n";
-            return true;
-        }
-
-        bool isSafeZone = currentRoom->safeZone;
-
-        if (!isSafeZone && rollDice(100) <= 25)
-        {
-            std::cout << "\n[AVBRUTT!] Du rekker akkurat å lukke øynene før en kollega stikker hodet inn: 'Har du to minutter til et kjapt spørsmål?'\n";
-            std::cout << "Pausen ble ødelagt, og du fikk bare hentet deg inn halvveis!\n";
-            p.playerHP = std::min(p.playerMaxHP, p.playerHP + 4);
-            p.restCooldown = 3;
-        } else {
-            p.rest(isSafeZone);
-        }
-    }
-    else if (lowerInput == "hjelp" || lowerInput == "help" || lowerInput == "?")
-    {
-        std::cout << "<TITTEL PÅ SPILL HER> er et humoristisk teksteventyr bygget på lesten av klassisk fantasy og med 'lette' D&D-regler.\n";
-        std::cout << "Det fungerer slik at etter hvert som du navigerer rundt i spillverdenen får du opp en beskrivelse av hva du ser.\n";
-        std::cout << "Det vil også stå hvor du potensielt kan bevege deg videre.\n";
-        std::cout << "---------------------------------------------------------------------------------------------------------------- \n";
-        std::cout << "Måten du interagerer med spillverdenen på er via tekstkommandoer av typen:   \n";
-        std::cout << "For eksempel: ta kopp\n\n";
-        std::cout << "I tillegg har du noen faste kommandoer som kan hjelpe:\n\n";
-        std::cout << "Inventory/inventory/inventar/inv/i/se sekk - åpner inventaret og lister ut innhold\n";
-        std::cout << "Saldo/lommebok - viser hvor mye båndbredde (kB/MB/GB/TB) du har\n";
-        std::cout << "Avslutt/quit/avslutt - avslutter spillet.\n";
-        std::cout << "Hvil/pause - Tar en velfortjent hvilepause som gjenvinner litt mana og HP.\n";
-        std::cout << "Save/save/lagre - Lagrer spillet der du står.\n";
-        std::cout << "Load/load/last - Laster inn tidligere lagret spill.\n";
-        std::cout << "Status/stats/utstyr/gear - Viser din nåværende status.\n";
-        std::cout << "Bok/spellbook - åpner trylleformelboken og viser deg hvilke spells du har lært.\n";
-        std::cout << "Les <side> - setter en funnet side inn i boken.\n";
-        std::cout << "Cast - bruker magi! Men du trenger en spellbook først.\n";
-        std::cout << "Kombiner <ting 1> med <ting2> - Lar deg sette ting sammen til nye ting-\n";
-        std::cout << "Undersøk <ting> - lar deg undersøke noe nærmere. Kanskje er det noe gjemt der?\n";
-    }
-    else if (lowerInput == "panikk" || lowerInput == "panic")
-    {
-        std::cout << "Du trosser omslaget på din trofaste kopi av The Hitchhiker's Guide to the Galaxy, og lar panikken velte over deg!\n";
-        std::cout << "De neste femten minuttene tilbringer du hulkende i nærmeste hjørne.\n";
-        std::cout << "Tårevåt og en smule snørrete bestemmer du deg deretter for å stramme deg opp, og for å gi det et nytt forsøk.\n";
-    }
-    else if (lowerInput == "xyzzy" || lowerInput == "plurgh")
-    {
-        std::cout << "Ingenting skjer.\n";
-    }
-    else if (lowerInput == "42")
-    {
-        std::cout << "The answer to life, the universe and everything. And also 'what is six by nine?'\n";
-    }
-
-    else if (lowerInput == "all your base" || lowerInput == "all your base are belong to us")
-    {
-        std::cout << "They set up us the bomb!\n";
-    }
-    else
-    {
-        std::cout << "Ukjent kommando. Prøv 'gå [retning]', 'ta [gjenstand]', 'inventory', eller 'avslutt'.\n";
-    }
-    return true;
+    const Room* before = currentRoom;
+    const bool keepPlaying = dispatchCommand(input, p, currentRoom, allRooms, inventory);
+    if (keepPlaying) mimir::tick(p, currentRoom, currentRoom != before);   // Idle / lav HP
+    return keepPlaying;
 }

@@ -16,7 +16,16 @@ enum class StatusType {
     focused,                // +2 på spell-attack / redusert manakost
     sugarCrash,
     firewalled,
-    chrooted              // -2 på hit-dice
+    chrooted,              // -2 på hit-dice
+    kpiEvaluated,          // -2 angrep, -1 AC (Erke-Fasilitatoren)
+    segfaulted,            // -2 AC (Rogue Pointer)
+    paperCut,              // -1 skade / blødning (The Paper Jam)
+    tangled,               // -2 DEX / -2 kastevåpen og AC (Stale Backup Tape)
+    scopeCreeped,          // -1 mana-regenerering eller -2 INT-spells (final_v3_ENDELIG(2).docx)
+    buriedInPaper,         // -2 angrep og -2 AC (The Retention Policy)
+    sqlInjected,           // Tar ekstra skade / mister 2 AC (Bobby Tables)
+    spaghettiLocked,       // -3 angrep (The Legacy Monolith)
+    crunchPanicked         // -2 på alle angrep og -2 AC (The Deadline Monster)
 };
 
 struct StatusEffect {
@@ -26,21 +35,25 @@ struct StatusEffect {
     int magnitude;          // Styrke på effekt (+2 f.eks)
 };
 
-inline constexpr int kXpToLevelUp[] = {25, 60, 110, 170};
+//inline constexpr int kXpToLevelUp[] = {25, 60, 110, 170};
 int xpNeededForLevel(int level);
 
 enum class Background {
     None,
     SelfTaught,         //Selvlært koder ( INT / DEX )
     Support,            //Drift og support ( STR / CON )
-    Student             //Informatikkstudent ( CON / INT)
+    Student  ,           //Informatikkstudent ( CON / INT)
+    NepotismHire,
+    VibeCoder
 };
 
 enum class Specialization {
     None,
     Backend,
     Frontend,
-    Sysadmin
+    Sysadmin,
+    AgileCoach,
+    PRConsultant
 };
 
 struct player {
@@ -61,6 +74,8 @@ struct player {
     std::shared_ptr<item> equippedWeapon = nullptr;
     std::set<std::string> knownSpells;      //Selvforklarende - kjente spells
     std::vector<StatusEffect> activeEffects;
+    std::set<std::string> seenMonsters;     //Møtt i kamp (Låser opp oppførng i logboken + ASCII)
+    std::set<std::string> defeatedMonsters;  //Beseiret (Låser opp feltnotat og svakheter)
 
     // === STATS ===
     int str = 10;

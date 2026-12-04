@@ -1,12 +1,32 @@
 #pragma once
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <utility>
+
+struct player;
+struct Room;
 
 int rollDice(int sides);
 
 long long rollRange(long long min, long long max);
+
+// ---------------------------------------------------------------------------
+//  Tilfeldighet: ÉN felles generator for hele spillet (ligger i Utils.cpp).
+//  rollDice / rollRange / rollIndex bruker alle den samme, og trekker i en fast rekkefølge.
+//  Bruk rollIndex() når du skal velge fra en liste i stedet for rollDice(n) - 1.
+// ---------------------------------------------------------------------------
+std::size_t rollIndex(std::size_t count);        // 0..count-1 (gir 0 dersom count == 0)
+
+namespace rng {
+    void seed(std::uint32_t value);              // Fast seed: samme seed + samme input = samme spill (feilsøking, tester)
+    std::uint32_t currentSeed();                 // Seeden som er i bruk (tilfeldig valgt hvis seed() ikke er kalt)
+}
 long long convertToKB(long long amount, const std::string& unit);
 std::string formatDataCurrency(long long kb);
+
+std::string wordWrap(const std::string& text, size_t width = 78, const std::string& indent = "");
+void printWrapped(const std::string& text, size_t width = 78, const std::string& indent = "");
 
 inline std::string toLowerNorwegian(std::string text) {
     //Standard ASCII A-Z
@@ -49,9 +69,35 @@ inline std::string toUpperNorwegian(std::string text) {
     for (const auto& [lower, upper] : norwegianChars) {
         size_t pos = 0;
         while ((pos = text.find(lower, pos)) != std::string::npos) {
-            text.replace(pos, lower.length(), lower);
+            text.replace(pos, lower.length(), upper);
             pos += upper.length();
         }
     }
     return text;
+}
+
+namespace ui {
+    inline constexpr const char* RESET       = "\033[0m";
+    inline constexpr const char* BOLD        = "\033[1m";
+    inline constexpr const char* DIM         = "\033[2m";
+
+    inline constexpr const char* CYAN        = "\033[36m"; // Romnavn og overskrifter
+    inline constexpr const char* YELLOW      = "\033[33m"; // Gjenstander og loot
+    inline constexpr const char* GREEN       = "\033[32m"; // NPC-er og suksess
+    inline constexpr const char* RED         = "\033[31m"; // Fiender, fare og feil/fumbles/etc
+    inline constexpr const char* MAGENTA     = "\033[35m"; // Magi, mana og effekter
+    inline constexpr const char* GRAY        = "\033[90m"; // Skillelinjer og utganger
+
+    void printDivider(char ch = '-', size_t width = 78);
+    void printSectionHeader(const std::string& title);
+    void printPrompt(const player& p, const Room* room);
+    void clearScreen();
+
+    enum class GameOverChoice {
+        Restart,
+        Load,
+        Quit
+    };
+
+    GameOverChoice showGameOverScreen(const std::string& causeOfDeath);
 }

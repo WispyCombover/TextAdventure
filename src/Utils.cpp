@@ -1,13 +1,32 @@
 #include "Utils.h"
+#include "Player.h"
+#include "Room.h"
 #include <random>
 #include <iomanip>
 #include <sstream>
 #include <algorithm>
+#include <iostream>
+#include <sstream>
 
-static std::mt19937& getRng() {
-    static std::random_device rd;
-    static std::mt19937 gen(rd());
-    return gen;
+namespace {
+    // Den ene og eneste tilfeldighetsgeneratoren i spillet.
+    struct Engine {
+        std::mt19937 gen;
+        std::uint32_t seedValue = 0;
+
+        Engine() { reseed(std::random_device{}()); }
+        void reseed(std::uint32_t s) { seedValue = s; gen.seed(s); }
+    };
+
+    Engine& engine() {
+        static Engine e;
+        return e;
+    }
+}
+
+namespace rng {
+    void seed(std::uint32_t value) { engine().reseed(value); }
+    std::uint32_t currentSeed()    { return engine().seedValue; }
 }
 
 long long rollRange(long long min, long long max) {
@@ -15,7 +34,12 @@ long long rollRange(long long min, long long max) {
         std::swap(min, max);
     }
     std::uniform_int_distribution<long long> dist(min, max);
-    return dist(getRng());
+    return dist(engine().gen);
+}
+
+std::size_t rollIndex(std::size_t count) {
+    if (count == 0) return 0;
+    return static_cast<std::size_t>(rollRange(0, static_cast<long long>(count) - 1));
 }
 
 long long convertToKB(long long amount, const std::string& unit) {
@@ -48,8 +72,145 @@ std::string formatDataCurrency(long long kb) {
 
 int rollDice(int sides) {
     if (sides <= 0) return 0;
-    static std::random_device rd;
-    static std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dis(1, sides);
-    return dis(gen);
+    return static_cast<int>(rollRange(1, sides));
+}
+
+namespace {
+    //Teller synlige UTF-8 tegn
+    size_t utf8Length(const std::string& s) {
+        size_t len = 0;
+        for (unsigned char c : s) {
+            if ((c & 0xC0) != 0x80) {
+                ++len;
+            }
+        }
+        return len;
+    }
+}
+
+std::string wordWrap(const std::string& text, size_t width, const std::string& indent) {
+    if (width == 0) return text;
+
+    std::istringstream paragraphs(text);
+    std::string paragraph;
+    std::string result;
+    bool firstParagraph = true;
+
+    //Bevarer eksisterende linjeskift
+    while (std::getline(paragraphs, paragraph)) {
+        if (!firstParagraph) {
+            result += "\n";
+        }
+        firstParagraph = false;
+
+        if (paragraph.empty()) {
+            continue;
+        }
+
+        std::istringstream words(paragraph);
+        std::string word;
+        std::string currentLine = indent;
+        size_t currentLen = utf8Length(indent);
+        bool firstWordOnLine = true;
+
+        while (words >> word) {
+            size_t wordLen = utf8Length(word);
+
+            if (firstWordOnLine) {
+                currentLine += word;
+                currentLen += wordLen;
+                firstWordOnLine = false;
+            } else if (currentLen + 1 + wordLen <= width) {
+                currentLine += " " + word;
+                currentLen += 1 + wordLen;
+            } else {
+                result += currentLine + "\n";
+                currentLine = indent + word;
+                currentLen = utf8Length(indent) + wordLen;
+            }
+        }
+        result += currentLine;
+    }
+    //Dersom originaltekst slutter med '\n' - behold det
+    if (!text.empty() && text.back() == '\n') {
+        result += "\n";
+    }
+    return result;
+}
+
+void printWrapped(const std::string& text, size_t width, const std::string& indent) {
+    std::cout << wordWrap(text, width, indent) << "\n";
+}
+
+namespace ui {
+    void printDivider(char ch, size_t width) {
+        std::cout << GRAY << std::string(width, ch) << RESET << "\n";
+    }
+
+    void printSectionHeader(const std::string& title) {
+        std::cout << "\n";
+        printDivider('=');
+        std::cout << BOLD << CYAN << " " << title << RESET << "\n";
+        printDivider('=');
+    }
+
+    void printPrompt(const player& p, const Room* room) {
+        std::cout << "\n";
+        printDivider('-');
+        std::cout << GRAY << "[" << CYAN << ( room ? room->name : "Ukjent") << GRAY << "] "
+                  << GREEN << "HP: " << p.playerHP << "/" << p.playerMaxHP << GRAY << " | "
+                  << MAGENTA << "MP: " << p.playerMana << "/" << p.playerMaxMana << GRAY << " | "
+                  << YELLOW << "BW: " << formatDataCurrency(p.dataBalanceKB) << RESET << "\n";
+        std::cout << BOLD << "Hva vil du gjøre? > " << RESET;
+    }
+
+    void clearScreen() {
+        // \033[2J clears the visible screen, 
+        // \033[3J clears the scrollback buffer, 
+        // \033[H moves cursor to top-left
+    std::cout << "\033[2J\033[3J\033[H" << std::flush;
+    }
+
+    GameOverChoice showGameOverScreen(const std::string& causeOfDeath) {
+        std::cout << "\n";
+        std::cout << RED << BOLD;
+        std::cout << "==============================================================================\n";
+        std::cout << "  SYSTEM CRASH  //  KERNEL PANIC  //  GAME OVER\n";
+        std::cout << "==============================================================================\n";
+        std::cout << RESET << "\n";
+
+        printWrapped(causeOfDeath);
+        std::cout << "\n";
+        printDivider('-');
+
+        std::cout << "  " << YELLOW << "1." << RESET << " Last inn lagret sesjon\n";
+        std::cout << "  " << YELLOW << "2." << RESET << " Start ny arbeidsdag (fra begynnelsen)\n";
+        std::cout << "  " << YELLOW << "3." << RESET << " Avslutt spillet\n\n";
+
+        while (true) {
+            std::cout << BOLD << "Ditt valg (1-3): > " << RESET;
+            std::string input;
+            if (!std::getline(std::cin, input)) {
+                return GameOverChoice::Quit;
+            }
+
+            // Trim mellomrom
+            size_t start = input.find_first_not_of(" \t\r\n");
+            size_t end = input.find_last_not_of(" \t\r\n");
+            std::string clean = (start == std::string::npos) ? "" : toLowerNorwegian(input.substr(start, end - start + 1));
+
+            if (clean == "1" || clean == "last" || clean == "load") {
+                return GameOverChoice::Load;
+            }
+            if (clean == "2" || clean == "start" || clean == "ny" || clean == "restart") {
+                return GameOverChoice::Restart;
+            }
+            if (clean == "3" || clean == "avslutt" || clean == "quit") {
+                return GameOverChoice::Quit;
+            }
+
+            std::cout << RED << "Ugyldig valg. Tast 1, 2 eller 3." << RESET << "\n";
+        }
+    }
+
 }

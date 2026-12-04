@@ -49,9 +49,10 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     std::cout << "Du møter på en " <<m->name <<"!\n";
     std::cout << m->description <<" (HP: " << m->hp << "/" << m->maxHp << ")\n";
     std::cout << "---------------------------------------\n";
+    p.seenMonsters.insert(m->name);
 
     while (m->hp > 0 && p.playerHP > 0) {
-        std::string prompt = "Hva gjør du? [angrip / flykt / kast <gjenstand> ";
+        std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
         if (hasDrinkable(inventory)) prompt += " / drikk <gjenstand>";
         if (hasSpellbook(inventory)) prompt += " / cast <formel> / bok";
         prompt += "]\n> ";
@@ -70,17 +71,17 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             });
 
             if (it == inventory.end()) {
-                std::cout << "Du har ikke en '" << itemName << "' i sekken din.\n";
+                std::cout << "\nDu har ikke en '" << itemName << "' i sekken din.\n";
                 continue;  //Mister ikke runden sin, men bør kanskje vurdere å implementere en AP-mekanikk?
             }
 
             std::shared_ptr<item> thrownItem = *it;
             if (!thrownItem->throwable) {
-                std::cout << "Du kan ikke kaste en " << thrownItem->name << ". Det gir ingen mening!\n";
+                std::cout << "\nDu kan ikke kaste en " << thrownItem->name << ". Det gir ingen mening!\n";
                 continue;
             }
 
-            std::cout << "Du sikter og kaster din " << thrownItem->name << " hardt mot " << m->name << "!\n";
+            std::cout << "\nDu sikter og kaster din " << thrownItem->name << " hardt mot " << m->name << "!\n";
 
             AttackRoll toss = rollToHit(playerThrowAttackBonus(p), m->monsterAC);
 
@@ -121,7 +122,14 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 std::cout << "Totalt gjorde kastet " << totalDamage << " skade på " << m->name << ".\n";
 
             } else {
-                std::cout << "Du bommet grovt! " << thrownItem->name << " seilte forbi monsteret.\n";
+                std::cout << "\nDu bommet grovt! " << thrownItem->name << " seilte forbi monsteret.\n";
+
+                // Hvis den eksplosive trykkbeholderen er fylt med dobbel espresso, smeller den i veggen bak monsteret!
+                if (thrownItem->isExplosiveCup && thrownItem->isFilled && thrownItem->contents == "dobbel espresso") {
+                    int splashDmg = std::max(1, rollPlayerThrowDamage(p, *thrownItem, *m, false) / 2);
+                    m->hp -= splashDmg;
+                    std::cout << "\nKABOOM!! Koppen treffer veggen rett bak " << m->name << " og detonerer likevel! Trykkbølgen gjør " << splashDmg << " skade!\n";
+                }
             }
 
             //Blir gjenstanden ødelagt eller tømt etter kastet?
@@ -130,7 +138,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
 
             if (thrownItem->destroyOnThrow && rollDice(100) <= thrownItem->breakChancePercent) {
-                std::cout << "KRAASJ! Din " << thrownItem->name << " ble ødelagt i sammenstøtet!\n";
+                std::cout << "\nKRAASJ! Din " << thrownItem->name << " ble ødelagt i sammenstøtet!\n";
 
                 if (thrownItem->spawnsHazardOnThrow) {
                     currentRoom->addHazard(
@@ -154,6 +162,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
 
             if (m->hp <= 0) {
+                p.defeatedMonsters.insert(m->name);
                 std::cout << "Du beseiret " << m->name << " med et velrettet kast! Veien videre er klar.\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
@@ -188,6 +197,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 return false;
             }
             if (m->hp <= 0) {
+                p.defeatedMonsters.insert(m->name);
                 std::cout << "Du beseiret " << m->name << " med magi! Veien videre er klar.\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
@@ -200,7 +210,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         else if (combatInput == "angrip" || combatInput == "slå" || combatInput == "attack") {
             AttackRoll a = rollToHit(playerMeleeAttackBonus(p), m->monsterAC);
 
-            std::cout << "Du triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
+            std::cout << "\nDu triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
 
             if (a.hit) {
                 if (p.equippedWeapon != nullptr) {
@@ -217,6 +227,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     std::cout << "Du traff! Du gjorde " << damageDealt << " skade på " << m->name << ".\n";
                 }
                 if (m->hp <= 0) {
+                    p.defeatedMonsters.insert(m->name);
                     std::cout << "Du beseiret " << m->name << "! Veien videre er klar.\n";
                     onMonsterDefeated(m, p, currentRoom);
                     return true;
@@ -231,16 +242,16 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         }
         else if (combatInput == "flykt" || combatInput == "løp" || combatInput == "røm") {
             if (p.lastRoom != nullptr) {
-                std::cout << "Du får panikk, snur på hælen og løper tilbake til start!\n"; // Trenger lastRoom logikk. Lasroom-logikk er inne!
+                //std::cout << "Du får panikk, snur på hælen og løper tilbake til start!\n"; // Trenger lastRoom logikk. Lasroom-logikk er inne!
                 currentRoom = p.lastRoom;
-                printRoomDescription(currentRoom);
+                printRoomDescription(currentRoom, "\nDu får panikk, snur på hælen og løper tilbake!");
                 return true;
             } else {
-                std::cout << "Det er ingen steder å flykte! Du må kjempe!\n";
+                std::cout << "\nDet er ingen steder å flykte! Du må kjempe!\n";
             }   
         }
         else {
-            std::cout << "Du nøler, og det koster deg dyrt...\n";
+            std::cout << "\nDu nøler, og det koster deg dyrt...\n";
         }
         if (p.playerHP <= 0) {
             std::cout << "\n=== GAME OVER ===\n";
@@ -259,7 +270,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 hazardDmg = applyDamageModifiers(hazardDmg, hazIt->damageType, *m);
                 m->hp -= hazardDmg;
 
-                std::cout << "AU! " << m->name << " tråkker rett på " << hazIt->name << " og tar " << hazardDmg << " " << hazIt->damageType << "-skade!\n";
+                std::cout << "\nAU! " << m->name << " tråkker rett på " << hazIt->name << " og tar " << hazardDmg << " " << hazIt->damageType << "-skade!\n";
 
                 hazIt->charges--;
                 if (hazIt->charges <= 0) {
@@ -274,6 +285,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             //Hvis monsteret døde av å tråkke på caltrops
             if (m->hp <=0) {
+                p.defeatedMonsters.insert(m->name);
                 std::cout << m->name << " kollapser etter å ha tråkket på fellene på gulvet! Veien videre er klar.\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
@@ -281,7 +293,51 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             
             if (p.getEffectBonus(StatusType::chrooted) > 0) {
                 std::cout << m->name << " kaster seg mot veggene i chroot-fengselet og kommer ingen vei. Angrepet forsvinner ut i intet.\n";
+            } else if (m->specialMove.has_value() && m->specialMove->currentCooldown <= 0) {
+                // === BOSS SPECIAL MOVE ===
+                bossAbility& move = *m->specialMove;
+                std::cout << ui::MAGENTA << "[BOSS-TREKK: " << move.name << "] " << ui::RESET << move.message << "\n";
+
+                int moveDmg = move.bonusDamage;
+                for (int i = 0; i < move.damageDiceCount; ++i) {
+                    moveDmg += rollDice(move.damageDiceSides);
+                }
+
+                bool saved = false;
+                if (!move.saveStat.empty()) {
+                    saved = rollSavingThrow(p, move.saveStat, move.saveDC);
+                    if (saved) {
+                        moveDmg = std::max(1, moveDmg / 2);
+                        if (!move.saveSuccessText.empty()) std::cout << ui::GREEN << move.saveSuccessText << ui::RESET << "\n";
+                    } else {
+                        if (!move.saveFailText.empty()) std::cout << ui::RED << move.saveFailText << ui::RESET << "\n";
+                    }
+                }
+
+                p.playerHP -= moveDmg;
+                std::cout << ui::RED << "Du tar " << moveDmg << " " << move.damageType << "-skade! Din HP: " 
+                        << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
+
+                // Påfør debuff KUN hvis spilleren feilet saving throw (eller hvis trekket ikke har save)
+                if (!saved && move.statusTurns > 0) {
+                    p.addEffect(move.statusType, move.statusName, move.statusTurns, move.statusMagnitude);
+                    std::cout << ui::YELLOW << "[Status] Du er nå [" << move.statusName << "] i " 
+                            << move.statusTurns << " runder (-2 angrep, -1 AC)!" << ui::RESET << "\n";
+                }
+
+                move.currentCooldown = move.cooldown; // Sett cooldown
+
+                if (p.playerHP <= 0) {
+                    std::cout << "\n=== GAME OVER ===\n";
+                    std::cout << "Du ble evaluert ut av produksjon. Mimir arkiverer deg under 'Uplanlagt avgang'.\n";
+                    return false;
+                }
             } else {
+                // === VANLIG ANGREP ===
+                if (m->specialMove.has_value() && m->specialMove->currentCooldown > 0) {
+                    m->specialMove->currentCooldown--;
+                }
+
                 std::cout << m->name << " " << m->attackMessage << "\n";
 
                 AttackRoll b = rollToHit(monsterAttackBonus(*m), p.getTotalAC());
@@ -292,10 +348,11 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     int totalMonsterDamage = rollMonsterDamage(*m, b.crit);
                     //Monsteret treffer
                     p.playerHP -= totalMonsterDamage;
+                    std::cout << ui::RED;
                     if (b.crit) {
-                        std::cout << "CRITICAL HIT! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << "\n";
+                        std::cout << "CRITICAL HIT! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
                     } else {
-                        std::cout << "AU! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << "\n";
+                        std::cout << "AU! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
                     }
                     if (p.playerHP <= 0) {
                         std::cout << "\n=== GAME OVER ===\n";

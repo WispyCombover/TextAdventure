@@ -109,7 +109,7 @@ const std::vector<spell> spellDatabase = {
     // ====== LEVEL 3 ======
     {
         .name = "chmod 777",
-        .description = "Gir alle alt. Høres ut som en god idé helt til noen faktisk bruker tigangen.",
+        .description = "Gir alle alt. Høres ut som en god idé helt til noen faktisk bruker tilgangen.",
         .level = 3,
         .manaCost = 4,
         .damageDiceCount = 2,

@@ -57,6 +57,10 @@ struct item {
     bool isQuestItem = false;  //Sett denne til true på kritiske items
     bool isContainer = false;
     std::string contents = "";
+    std::string emptyDescription = "";  //Husker koppens description
+    int bonusHeal = 0;
+    int bonusMana = 0;
+    bool isExplosiveCup = false;        //Kpop 13 - Eksplosiv med dobbel espresso
 
     std::string throwHitText = "";          //Melding ved treff (tom = standardmelding)
     std::string throwFilledText = "";       //Melding dersom isContainer && isFilled

@@ -1,6 +1,8 @@
 #include "Monster.h"
 #include "Item.h"
 #include "Utils.h"
+#include "Player.h"
+#include <iostream>
 #include <map>
 
 namespace {
@@ -17,17 +19,24 @@ namespace {
                     .attackDamage = 1,
                     .damageDiceCount = 1,
                     .damageDiceSides = 6,
-                    .xpReward = 5,
+                    .xpReward = 8,
                     .monsterAC = 10,
                     .weaknesses = {"slashing"},
                     .attackMessage = "Kaster en 'Git Push Force' som korrumperer filene dine!",
                     .minDataReward = 250,
                     .maxDataReward = 800,
+                    .asciiArt = R"(
+                       /\
+                      /  \   <<<<<<< HEAD
+                     ( o_o)  =======
+                     /|__|\  >>>>>>> prod
+                    )",
+                    .fieldNote = "Observert første gang under en fredagsdeploy kl. 15:58. Reagerer aggressivt på setningen 'Bare en liten hotfix'.",
                     .lootTable = {
                         { getItem("rød monster"), 60 },
                         { getItem("gammel smultring"), 40 },
                         { getItem("utslitt eventhettegenser"), 15 },
-                        { getItem("løs side (git stash)"), 8 }
+                        { getItem("løs side (git stash)"), 20 }
                     }
                 },
                 {
@@ -39,12 +48,20 @@ namespace {
                     .attackDamage = 0,
                     .damageDiceCount = 1,
                     .damageDiceSides = 4,
-                    .xpReward = 7,
+                    .xpReward = 9,
                     .monsterAC = 11,
                     .weaknesses = {"acid", "fire"},
                     .attackMessage = "Spammer deg med 'Godta alle'-knapper til du mister oversikten!",
                     .minDataReward = 250,
                     .maxDataReward = 800,
+                    .asciiArt = R"(
+                     +------------------------+
+                     | VI BRUKER INFORMASJONS |
+                     | KAPSLER! [GODTA ALLE]  |
+                     +------------------------+
+                    )",
+                    .fieldNote = "Blokkerer 85 % av synsfeltet. Knappen for 'Avvis alle' er gjemt i en undermeny på 47 sider.",
+
                     .lootTable = {
                         { getItem("mango loco"), 55 },
                         { getItem("kald filterkaffe"), 40 },
@@ -60,12 +77,20 @@ namespace {
                     .attackDamage = 0,
                     .damageDiceCount = 1,
                     .damageDiceSides = 6,
-                    .xpReward = 10,
+                    .xpReward = 12,
                     .monsterAC = 12,
                     .weaknesses = {"sonic"},
                     .attackMessage = "Angriper i mørket, får deg til å snuble og kaster en 'Compilation Error' rett i ansiktet ditt!",
                     .minDataReward = 250,
                     .maxDataReward = 800,
+                    .asciiArt = R"(
+                         _
+                        (_)
+                         ;  <-- linje 402
+                        /
+                    )",
+                    .fieldNote = "En mikroskopisk parasitt som får kompilatoren til å skylde på 94 helt uskyldige linjer lenger ned.",
+
                     .lootTable = {
                         { getItem("hvit monster"), 60 },
                         { getItem("boks med trykkluft"), 25 },
@@ -90,6 +115,15 @@ namespace {
                     .attackMessage = "Holder en endeløs monolog og påfører deg 'Feature Creep'-skade over tid!",
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                       .-.
+                      (o o)  "Bare én kjapp ting..."
+                      |   |
+                      | O |  [Klokken er 09:47]
+                       ~~~
+                    )",
+                    .fieldNote = "Skulle opprinnelig bare vare i 15 minutter. Har holdt utvalgte utviklere fanget siden tirsdag.",
+
                     .lootTable = {
                         { getItem("hvit monster"), 65 },
                         { getItem("støydempende headsett"), 15 },
@@ -111,6 +145,14 @@ namespace {
                     .attackMessage = "Oppretter tre nye sub-tasks som du MÅ løse med én gang!",
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      [JIRA-9942]
+                        ( >_< )  Status: Reopened
+                        /[===]\  Priority: Blocker
+                         |   |
+                         |   |
+                    )",
+                    .fieldNote = "For hvert hode du kapper av, oppretter den tre nye sub-tasks og tagger hele ledergruppen.",
                     .lootTable = {
                         { getItem("mango loco"), 60 },
                         { getItem("deodorant og lighter"), 30 },
@@ -133,9 +175,33 @@ namespace {
                     .isUniqueBoss = true, // Kun i Sala Segfault
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      0x00000000
+                         \
+                          *--> [ ??? ] (SEGFAULT)
+                    )",
+                    .fieldNote = "Peker rett ut i ingenting. Støter du borti den uten jording, krasjer hele virkeligheten.",
                     .lootTable = {
                         { getItem("anti-statisk armlenke"), 100 },
                         { getItem("hvit monster"), 75 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Null-Pointer Dereference",
+                        .message = "Rogue Pointer flimrer voldsomt og peker rett mot adressen 0x00000000! Hele rommet vrenger seg idet en sjokkbølge av uallokert minne skyter mot deg!",
+                        .cooldown = 2,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 1,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 1,
+                        .damageType = "lightning",
+                        .saveStat = "dex",
+                        .saveDC = 12,
+                        .saveSuccessText = "Du kaster deg til siden i siste nanosekund og unngår å bli dereferert!",
+                        .saveFailText = "Du treffes av rå minnedata! Forsvaret ditt krasjer midlertidig.",
+                        .statusType = StatusType::segfaulted,
+                        .statusName = "Minnelekkasje",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 AC i getTotalAC()
                     }
                 },
                 {
@@ -154,10 +220,36 @@ namespace {
                     .isUniqueBoss = true, // holdes utenfor tilfeldig-poolen
                     .minDataReward = 800, 
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      _________
+                     |         |
+                     | [ERROR] |~ ~ ~
+                     |  PC LOAD|~ ~ ~ (A4)
+                     |_________|
+                    )",
+                    .fieldNote = "Livnærer seg på hastverk og viktige kontrakter som skulle vært signert for fem minutter siden.",
                     .lootTable = {
                         { getItem("makuleringspose"), 50 },
                         { getItem("stiftemaskin"), 30 },
                         { getItem("lunken kaffe fra i går"), 35 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Fuser-klem",
+                        .message = "The Paper Jam skyter ut en lang remse med glovarme A4-ark som vikler seg rundt armene dine og drar deg mot den 200 grader varme trommelen!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 4,
+                        .bonusDamage = 1,
+                        .damageType = "fire",
+                        .saveStat = "str",
+                        .saveDC = 12,
+                        .saveSuccessText = "Du river arkene i filler med rå muskelkraft før du blir dratt inn!",
+                        .saveFailText = "Du brenner deg på fuseren og får sylskarpe papirkutt over hendene!",
+                        .statusType = StatusType::paperCut,
+                        .statusName = "Papirkutt",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 på nærkamp-skade
                     }
                 },
                 {
@@ -174,9 +266,15 @@ namespace {
                     .attackMessage = "",
                     .minDataReward = 800,
                     .maxDataReward = 2000,
+                    .asciiArt = R"(
+                      (\_/)
+                      (x.x)  [SYN] -> ... -> [   ]
+                      (> <)  "Hæ? Hører du meg?"
+                    )",
+                    .fieldNote = "Stjeler annenhver stavelse i viktige Teams-møter og gjemmer pappesker i postmottaket.",
                     .lootTable = {
                         { getItem("mango loco"), 60}
-                    }
+                    },
                 }
             }},
 
@@ -196,6 +294,13 @@ namespace {
                     .attackMessage = "Endrer IP-adressen din i skjul, så angrepene dine treffer deg selv i stedet!",
                     .minDataReward = 2048,
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                       ,   ,
+                      ( @-@ )  127.0.0.1 != prod
+                      /|===|\
+                       d   b
+                    )",
+                    .fieldNote = "Det er aldri DNS. Bortsett fra de gangene det faktisk er DNS.",
                     .lootTable = {
                         { getItem("defekt strømforsyning"), 35 },
                         { getItem("løs side (nmap)"), 30 },
@@ -217,10 +322,48 @@ namespace {
                     .attackMessage = "Brøler et uforståelig feilsøkings-dump fra 1983 og lammer deg med nostalgi!",
                     .minDataReward = 2048,
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                      [01001010]  IDENTIFICATION DIVISION.
+                       < (O_O) >   PROGRAM-ID. UTRYDDELSE.
+                      [11010011]
+                    )",
+                    .fieldNote = "Har kjørt uavbrutt siden 1983. Den eneste som visste hvordan den slås av, gikk av med pensjon i 2011.",
                     .lootTable = {
                         { getItem("usb-minnepinne merket 'ikke rør'"), 30 },
                         { getItem("kevlar-forsterket laptopsekk"), 20 },
-                        { getItem("løs side (git revert)"), 12 }
+                        { getItem("løs side (git revert)"), 30 }
+                    }
+                },
+                {
+                    .name = "The Meeting That Could Have Been An E-mail",
+                    .description = "En kvelende sky av kalenderinvitasjoner, tomme buzzwords og en PowerPoint-presentasjon på 84 lysbilder uten agenda. Den tapper livsviljen ut av rommet minutt for minutt.",
+                    .level = 3,
+                    .hp = 38,
+                    .maxHp = 38,
+                    .attackDamage = 2,
+                    .damageDiceCount = 1,
+                    .damageDiceSides = 8,
+                    .xpReward = 25,
+                    .monsterAC = 15,
+                    .weaknesses = {"fire", "sonic"},
+                    .resistances = {"bludgeoning"},
+                    .attackMessage = "Deler skjerm med feil fane oppe og bruker 20 minutter på å spørre: 'Ser alle skjermen min nå?!'",
+                    .minDataReward = 2048,
+                    .maxDataReward = 4500,
+                    .asciiArt = R"(
+                    +-----------------------+
+                    | [CALENDAR INVITE]     |
+                    | Tid: Fredag 15:30     |
+                    | Agenda: Synergi & Div |
+                    | [Godta]   [Kanskje]   |
+                    +-----------------------+
+                    )",
+                    .fieldNote = "Ingen vet hvem som kalte inn til det, og ingen tør å være den første som legger på. Overlever du i 60 minutter, opprettes det automatisk et oppfølgingsmøte.",
+                    .lootTable = {
+                        { getItem("lunken kaffe fra i går"), 65 },
+                        { getItem("inntørket vestlandslefse"), 45 },
+                        { getItem("boks med trykkluft"), 30 },
+                        { getItem("løs side (ping)"), 25 }
                     }
                 },
                 {
@@ -239,10 +382,82 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 2048, 
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                      (O)=======(O)
+                       |         |
+                       |  1998   | ~~~~
+                       +---------+     ~~~~
+                    )",
+                    .fieldNote = "Sies å inneholde en fungerende sikkerhetskopi, men ingen har funnet en spiller som virker.",
                     .lootTable = {
                         { getItem("sikkerhetskopi"), 60 },
                         { getItem("vhs-kassett"), 30 },
                         { getItem("hvit monster"), 40 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Magnetbånd-spoling",
+                        .message = "Stale Backup Tape spinner opp i 10 000 RPM og skyter metervis med seigt magnetbånd fra 1998 ut i rommet som en lasso!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 1,
+                        .damageType = "bludgeoning",
+                        .saveStat = "dex",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du hopper over båndene som et hoppetau og slipper unna!",
+                        .saveFailText = "Du er viklet inn i 400 meter med korrupt sikkerhetskopi!",
+                        .statusType = StatusType::tangled,
+                        .statusName = "Innviklet i magnetbånd",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 AC og -2 på kastevåpen
+                    }
+                },
+                {
+                    .name = "Erke-Fasilitatoren",
+                    .description = "En mann i strøken, mørkeblå Patagonia-vest som svinger en rød laserpeker som et våpen. Øynene gløder av fanatisk, meningsløs entusiasme.",
+                    .level = 3,
+                    .hp = 42,
+                    .maxHp = 42,
+                    .attackDamage = 2,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 6,
+                    .xpReward = 45,
+                    .monsterAC = 14,
+                    .weaknesses = { "sonic", "fire", "sanitize" },
+                    .resistances = { "psychic" },
+                    .attackMessage = "Blender deg med en rød laserpeker og påfører deg en 360-graders KPI-evaluering!",
+                    .isUniqueBoss = true, // Kun i Synergy Sanctum
+                    .minDataReward = 2500,
+                    .maxDataReward = 5000,
+                    .asciiArt = R"(
+                       ( ^‿^ )  "Vi tar dette offline!"
+                      /|  V  |\  <-- Patagonia-vest
+                      / \   / \  ---* (Laserpeker)
+                    )",
+                    .fieldNote = "Tidligere mellomleder som fikk akutt buzzword-psykose under et seks timers retrospektiv. Helt immun mot logikk og psykisk skade.",
+                    .lootTable = {
+                        { getItem("adgangskort nivå 5"), 100 },
+                        { getItem("utbetalingsbilag"), 50 },
+                        { getItem("post-it-blokk"), 75 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "360-graders KPI-evaluering",
+                        .message = "Erke-Fasilitatoren løfter laserpekeren og peker rett på deg. «La oss ta en rask 360 på leveransene dine...» Røde prikker danser over brystet ditt mens han snakker i et tempo som får Excel-ark til å gråte.",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 2,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du nikker tomt mens du mentalt kobler ut og løser en Sudoku i hodet. Du tar bare halv skade og unngår status-effekten!",
+                        .saveFailText = "Ordene 'synergi', 'kjerneleveranse' og 'lavthengende frukt' brenner seg fast i hjernebarken!",
+                        .statusType = StatusType::kpiEvaluated,
+                        .statusName = "KPI-evaluert",
+                        .statusTurns = 2,
+                        .statusMagnitude = -1
                     }
                 },
                 {
@@ -261,10 +476,36 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 2048, 
                     .maxDataReward = 4500,
+                    .asciiArt = R"(
+                      +-------------+
+                      |             |
+                      | .docx (v4)  |
+                      | Spor endr.  |
+                      +-------------+
+                    )",
+                    .fieldNote = "Mutert tekstfil som nekter å la seg konvertere til PDF uten å ødelegge alle margene.",
                     .lootTable = {
                         { getItem("gummistempel"), 40 },
                         { getItem("dokumentmappe"), 50 },
                         { getItem("post-it"), 40 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Spor endringer (4 812 uleste kommentarer)",
+                        .message = "Dokumentet eksploderer i en sky av røde margkommentarer, formateringsfeil og passive-aggressive 'Kan vi ta en prat om denne setningen?'-bobler!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 2,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du trykker kaldblodig på 'Godta alle endringer' og beholder roen!",
+                        .saveFailText = "Du mister helt oversikten over hva som er originalteksten og hva som er kommentar!",
+                        .statusType = StatusType::scopeCreeped,
+                        .statusName = "Versjonsforvirring",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 på angrep
                     }
                 }
             }},
@@ -287,9 +528,34 @@ namespace {
                     .isUniqueBoss = true, // Boss i papirarkivet
                     .minDataReward = 4096,
                     .maxDataReward = 6144,
+                    .asciiArt = R"(
+                       \   /
+                      ( O_O )  [ARKIVLOVEN §14]
+                      /|###|\  "MÅ OPPBEVARES I 10 ÅR"
+                       /   \
+                    )",
+                    .fieldNote = "Vokter over millioner av gulnede bilag ingen har lest siden finanskrisen.",
                     .lootTable = {
                         { getItem("the mythical man-month"), 100 },
                         { getItem("løs side (locate)"), 100 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Arkivloven §14: Tvungen oppbevaring",
+                        .message = "The Retention Policy brøler og velter tre stålreoler med gulnede ringpermer fra 2012 rett over deg i en kvelende sky av arkivstøv!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 2,
+                        .damageType = "bludgeoning",
+                        .saveStat = "con",
+                        .saveDC = 14,
+                        .saveSuccessText = "Du holder pusten og stemmer imot skredet med skulderen!",
+                        .saveFailText = "Du blir delvis begravet under ti års regnskapsbilag og hoster støv!",
+                        .statusType = StatusType::buriedInPaper,
+                        .statusName = "Begravet i bilag",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 angrep og -2 AC
                     }
                 },
                 {
@@ -308,9 +574,33 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 4000,
                     .maxDataReward = 6000,
+                    .asciiArt = R"(
+                       ( -_-)
+                      --|--|--  [ '; DROP TABLE Monsters;-- ]
+                        / \
+                    )",
+                    .fieldNote = "Hans sanne navn er Robert'); DROP TABLE Students;--. Foreldrene angret aldri.",
                     .lootTable = {
                         { getItem("løs side (ctrl+z)"), 100 },
-                        { getItem("brannmur-kappe (enterprise firewall)"), 35 }
+                        { getItem("brannmur-kappe (enterprise firewall)"), 100 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "DROP TABLE Player_Stats;--",
+                        .message = "Bobby Tables løfter skiltet sitt og slynger en ufiltrert SQL-spørring rett inn i korttidsminnet ditt!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 3,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du bruker parameteriserte spørringer i hodet og avviser injeksjonen!",
+                        .saveFailText = "SYNTAX ERROR! Vitale deler av forsvarstabellen din blir slettet!",
+                        .statusType = StatusType::sqlInjected,
+                        .statusName = "Korrupt tabell",
+                        .statusTurns = 2,
+                        .statusMagnitude = -3 // Gir -3 AC
                     }
                 }
             }},
@@ -331,6 +621,12 @@ namespace {
                     .attackMessage = "Sluker 99% av kapasiteten din og tvinger deg til å bevege deg i sirup!",
                     .minDataReward = 2500,
                     .maxDataReward = 5000,
+                    .asciiArt = R"(
+                      (o_o) (o_o) (o_o)
+                        \     |     /
+                        [ 64 GB RAM ] (99.9% FULL)
+                    )",
+                    .fieldNote = "Kutter du av ett hode uten å kjøre delete[], dukker det opp to nye på neste tick.",
                     .lootTable = {
                         { getItem("hvit monster"), 70 },
                         { getItem("boks med trykkluft"), 40 },
@@ -352,6 +648,13 @@ namespace {
                     .attackMessage = "Kjører samme angrep om og om og om igjen uten noen utgangsbetingelse!",
                     .minDataReward = 2200,
                     .maxDataReward = 4800,
+                    .asciiArt = R"(
+                       --> ( * ) -->
+                      |             |
+                      |             |
+                       <-- ( * ) <--  while(true)
+                    )",
+                    .fieldNote = "Svermen mangler utgangsbetingelse og har varmet opp hele tredje etasje siden i fjor.",
                     .lootTable = {
                         { getItem("mango loco"), 65 },
                         { getItem("kald filterkaffe"), 50 },
@@ -375,10 +678,37 @@ namespace {
                     .isUniqueBoss = true,
                     .minDataReward = 4000,
                     .maxDataReward = 8000,
+                    .asciiArt = R"(
+                      +---------------+
+                      |               |
+                      |  DO NOT TOUCH |
+                      |  EST. 2004    |
+                      |  500k LOC     |
+                      +---------------+
+                    )",
+                    .fieldNote = "En enkelt fil på 500 000 linjer. Fjerner du en kommentar på linje 12, slutter kaffemaskinen å virke.",
                     .lootTable = {
                         { getItem("brannmur-kappe (enterprise firewall)"), 100 },
                         { getItem("kevlar-forsterket laptopsekk"), 50 },
                         { getItem("løs side (rm -rf /)"), 35 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Uforklarlig Sideeffekt (Linje 412 899)",
+                        .message = "Monolitten vibrerer med en dyp, illevarslende bass. En udokumentert `goto`-setning fra 2004 utløser en kjedereaksjon i hele rommet!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 3,
+                        .damageType = "sonic",
+                        .saveStat = "con",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du biter tennene sammen og står støtt gjennom den akustiske krasjen!",
+                        .saveFailText = "Hjernen din låser seg i en uendelig stack trace av udokumenterte avhengigheter!",
+                        .statusType = StatusType::spaghettiLocked,
+                        .statusName = "Spagetti-lammelse",
+                        .statusTurns = 2,
+                        .statusMagnitude = -3 // Gir -3 på alle angrep
                     }
                 }
             }},
@@ -398,9 +728,33 @@ namespace {
                     .weaknesses = {"acid"},
                     .attackMessage = "Kaster 'ASAP-panikk' over deg, spiser opp nattesøvnen din, og tvinger deg til å rulle ut uferdig kode i produksjon!",
                     .isUniqueBoss = true,
+                    .asciiArt = R"(
+                        \  |  /
+                      -- (X_X) --  [T-MINUS 00:01]
+                        /  |  \    "ER VI LIVE SNART?!"
+                    )",
+                    .fieldNote = "Byggets apex-predator. Livnærer seg på koffein, overtid og knuste drømmer.",
                     .lootTable = {
                         { getItem("produksjonsnøklene"), 100 },
                         { getItem("gammel smultring"), 5 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "FREDAGSDEPLOY KL. 15:59",
+                        .message = "Klokken slår 15:59 på en fredag! The Deadline Monster vokser til dobbel størrelse og bombarderer deg med røde Slack-varsler, haste-e-poster og 'ER VI LIVE SNART?!'-brøl!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 4,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 4,
+                        .damageType = "psychic",
+                        .saveStat = "con",
+                        .saveDC = 16,
+                        .saveSuccessText = "Du tar en slurk kald kaffe, puster med magen og holder hodet kaldt midt i stormen!",
+                        .saveFailText = "Du får akutt deploy-panikk! Hendene skjelver på tastaturet!",
+                        .statusType = StatusType::crunchPanicked,
+                        .statusName = "Deploy-panikk",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2 // Gir -2 på alle angrep OG -2 AC
                     }
                 }
             }}
@@ -411,8 +765,7 @@ namespace {
 
 monsterManual::monsterManual()
 {
-    std::random_device rd;
-    rng = std::mt19937(rd());
+    blueprintDatabase = getMonsterDatabase();
 }
 
 std::unique_ptr<monster> monsterManual::getMonsterBlueprint(int level, const std::string &name)
@@ -454,6 +807,96 @@ std::unique_ptr<monster> monsterManual::getRandomMonster(int level)
     {
         return nullptr;
     }
-    std::uniform_int_distribution<size_t> dist(0, pool.size() - 1);
-    return std::make_unique<monster>(*pool[dist(rng)]);
+    return std::make_unique<monster>(*pool[rollIndex(pool.size())]);
 }
+
+void printBestiary(const player& p) {
+    ui::printSectionHeader("FELTHÅNDBOK // ANOMALI-LOGG");
+
+    const auto& db = getMonsterDatabase();
+
+    // Tell opp totalt antall monstre og hvor mange spilleren har sett
+    size_t totalMonsters = 0;
+    size_t seenCount = 0;
+    for (const auto& [lvl, list] : db) {
+        totalMonsters += list.size();
+        for (const auto& m : list) {
+            if (p.seenMonsters.count(m.name)) {
+                seenCount++;
+            }
+        }
+    }
+
+    std::cout << ui::GRAY << "Dokumenterte anomalier: " << ui::YELLOW << seenCount
+              << "/" << totalMonsters << ui::RESET << "\n";
+    printWrapped("Feltnotater fra IT-avdelingens bestiarium. Møt anomalier i kamp for å tegne dem inn, "
+                 "og beseire dem for å låse opp svakheter og feltanalyse.");
+    std::cout << "\n";
+
+    if (seenCount == 0) {
+        std::cout << ui::GRAY << "Logboken er foreløpig helt blank. Gå ut i kontorlandskapet og finn noen anomalier!\n" << ui::RESET;
+        return;
+    }
+
+    // Gå gjennom nivå for nivå (std::map sorterer automatisk på level 1, 2, 3...)
+    for (const auto& [lvl, list] : db) {
+        std::cout << ui::CYAN << ui::BOLD << "=== NIVÅ " << lvl << " ===" << ui::RESET << "\n";
+
+        for (const auto& m : list) {
+            bool seen = p.seenMonsters.count(m.name) > 0;
+            bool defeated = p.defeatedMonsters.count(m.name) > 0;
+
+            if (!seen) {
+                std::cout << "  " << ui::GRAY << "[ ??? - Uoppdaget anomali ]" << ui::RESET << "\n\n";
+                continue;
+            }
+
+            ui::printDivider('-', 76);
+            std::cout << "  " << ui::RED << ui::BOLD << m.name << ui::RESET << "  "
+                      << (defeated ? std::string(ui::GREEN) + "[ANALYSERT]" : std::string(ui::YELLOW) + "[OBSERVERT]")
+                      << ui::RESET << "\n";
+
+            // ASCII-skisse (hvis den finnes)
+            if (!m.asciiArt.empty()) {
+                std::cout << ui::CYAN << m.asciiArt << ui::RESET << "\n";
+            }
+
+            // Stats på én kompakt linje
+            std::cout << "  " << ui::YELLOW << "Stats: " << ui::RESET
+                      << "HP " << m.maxHp << " | AC " << m.monsterAC
+                      << " | Skade " << damageText(m)
+                      << " | XP " << m.xpReward << "\n";
+
+            // Flavourtext / beskrivelse
+            std::cout << "\n";
+            printWrapped(m.description, 76, "  ");
+
+            // Svakheter, motstand og feltnotat (låses opp når monsteret er beseiret)
+            if (defeated) {
+                if (!m.weaknesses.empty() || !m.resistances.empty()) {
+                    std::cout << "\n";
+                    if (!m.weaknesses.empty()) {
+                        std::cout << "  " << ui::GREEN << "Svakheter: " << ui::RESET;
+                        for (size_t i = 0; i < m.weaknesses.size(); ++i)
+                            std::cout << m.weaknesses[i] << (i + 1 < m.weaknesses.size() ? ", " : "\n");
+                    }
+                    if (!m.resistances.empty()) {
+                        std::cout << "  " << ui::RED << "Motstand:  " << ui::RESET;
+                        for (size_t i = 0; i < m.resistances.size(); ++i)
+                            std::cout << m.resistances[i] << (i + 1 < m.resistances.size() ? ", " : "\n");
+                    }
+                }
+
+                if (!m.fieldNote.empty()) {
+                    std::cout << "\n  " << ui::MAGENTA << "Feltnotat:" << ui::RESET << "\n";
+                    printWrapped(m.fieldNote, 76, "    ");
+                }
+            } else {
+                std::cout << "\n  " << ui::GRAY << "[Beseire denne anomalien for å låse opp svakheter og feltnotat]" << ui::RESET << "\n";
+            }
+
+            std::cout << "\n";
+        }
+    }
+}
+
