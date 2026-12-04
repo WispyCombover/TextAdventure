@@ -28,11 +28,11 @@
 // -Flere etasjer U1 - the legacy basement? Eller bør denne enda dypere?
 //                2  - Kjøkkenet?
 //                3  - 
-// -Interactables (som kaffemaskinen, datamaskiner, etc...)
+// -Interactables (som kaffemaskinen, datamaskiner, etc...)  - Denne er vel bortimot ferdig?
 // -Hvor skal jeg gjemme spellbooken?
 // -Puzzles! Klart vi må ha puzzles!
-// -Datamaskiner som står på, på skjermen vises en oversikt over de faktiske filene under /user/.../documents på spillerens PC (kommer sikkerhet til å få hetta av denne?)
-// -Rundeteller/tickers. Dersom kaffen kan drikkes kan den gi en midlertidig Hit-bonus som går over etter, tja, 1d4 ticks? Eller mer?
+// -Stiling av tekst, visning for spiller, luft mellom falvourtext og input...den typen ting.
+// -Rundeteller/tickers. Dersom kaffen kan drikkes kan den gi en midlertidig Hit-bonus som går over etter, tja, 1d4 ticks? Eller mer?   WIP
 // -Hvor er egentlig spillerens skrivebord og PC? Hen jobber jo her...  
 // -Iallfall to grupper til med openOffice ... man skal jo kunne vinne, så en del questing og levelups må til.
 //....
