@@ -67,8 +67,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .items = { "liten gummiand" },
             .scenery = {
                 { {"gummiand", "and"}, "En 30 centimeter høy, knall gul gummiand. Den har et dømmende, men tålmodig uttrykk i sine malte øyne, som om den allerede vet at feilen ligger på linje 42." },
-                { {"utvikler"}, "En seniorutvikler i falmet hettegenser. Han holder et halvt oppspist knekkebrød med brunost i den ene hånden, og peker med den andre på en skjerm full av rød feilmeldingstekst. Han mumler irritert: 'Jeg var SÅ nær ved å forstå hvorfor pekeren var null...'." },
-                { {"skjerm", "laptop"}, "Skjermen viser et terminalvindu med en endeløs strøm av stack traces og en åpen fane på StackOverflow fra 2014." }
+                { {"utvikler"}, "En seniorutvikler i falmet hettegenser. Han holder et halvt oppspist knekkebrød med brunost i den ene hånden, og peker med den andre på en skjerm full av rød feilmeldingstekst. Han mumler irritert: '94 feilmeldinger, og alt skyldes ett manglende semikolon på linje 402... Og den som glemte å kjøre delete[] på den forrige arrayen burde miste commit-rettighetene sine!'" },
+                { {"skjerm", "laptop"}, "Skjermen viser et terminalvindu med en endeløs strøm av stack traces. Nederst i konsollen blinker en rød advarsel: 'CRITICAL MEMORY LEAK: Missing delete[] in heap allocation.'" },
             },
             .npcFactories = { createSlitenSenior }
         },
@@ -130,8 +130,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "nord", "open_office_two" }
             },
             .scenery = {
-                { {"brannmur-guruen", "guru"}, "En småtrøtt seniorutvikler omringet av tre buede skjermer, kabler og tomme bokser med hvit Monster™." },
-                { {"skjermer"}, "Ulåste skjermer fulle av halvferdig kode, endeløse Slack-tråder og minst førti åpne nettleserfaner." },
+                { {"brannmur-guruen", "guru"}, "En småtrøtt seniorutvikler omringet av tre buede skjermer, kabler og tomme bokser med hvit Monster™. På den ene skjermen har han klistret en gul lapp: 'Første regel i feilsøking: Det er ikke DNS. Det kan ikke være DNS. Det var DNS.'" },
+                { {"skjermer"}, "Ulåste skjermer fulle av halvferdig kode og en aktiv Teams-samtale der et rødt mikrofon-ikon pulserer. Noen har skrevet med store bokstaver i chatten: 'HALLO?! DU ER IKKE MUTET! VI HØRER ALT!'" },
                 { {"pulter"}, "Rader med hev-senk-pulter i ulike høyder. På en av dem står en ensom kaktus og et krus med teksten 'World's Okayest Developer'." }
             },
             .npcFactories = { createFirewallGuru }
@@ -147,7 +147,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             },
             .scenery = {
                 { {"pult", "kaffekopp"}, "På den innerste pulten står en halvfull pappkopp ved siden av en stabel med uåpnede Jira-tickets.", "lunken kaffe fra i går" },
-                { {"bokser"}, "Under pulten står en liten pyramide av tomme energidrikk-bokser. Én av dem kjennes mistenkelig tung ut!", "hvit monster" }
+                { {"bokser"}, "Under pulten står en liten pyramide av tomme energidrikk-bokser. Én av dem kjennes mistenkelig tung ut!", "hvit monster" },
+                { {"tavle", "sprint-tavle", "plakater"}, "På sprint-tavlen henger en slitt plakat med 'Overlevelsesguide for 09:00-standup': Punkt 1: Stå på ett bein så folk snakker fortere. Punkt 2: Hvis det drar ut over 15 minutter, si magiske ord som 'vi tar det offline'. Nederst har noen skriblet: 'Og ALDRI si at noe burde være en smal sak foran Jira-tavla!'" },
             },
             .randomMonsterLevel = 1
         },
@@ -208,7 +209,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "dør", "northern_corridor_mid", "hotfix" }
             },
             .scenery = {
-                { {"lapp"}, "Bordet er dekket av kafferinger og krøllete post-it-lapper med kryptiske stikkord som 'rollback?', 'hvem godkjente PR?' og 'skyld på DNS'." },
+                { {"lapp"}, "Bordet er dekket av kafferinger og krøllete post-it-lapper med kryptiske stikkord som 'rollback?', 'hvem godkjente PR?', og en rød advarsel: 'SI ALDRI \"bare en liten hotfix\" etter kl. 15:00 på en fredag!' Ved siden av ligger en utskrift av et monster-regex med én eneste kommentar: '// Ikke rør, dette virker'." },
                 { {"bord", "energibar"}, "Blant krøllete post-it-lapper og tomme kaffekopper ligger det en halvspist energibar som noen glemte midt i en krise.", "halvspist energibar" },
                 { {"stol"}, "Over stolryggen henger en slitt hettegenser som lukter svakt av svette og nattarbeid.", "utslitt eventhettegenser" }
             },
@@ -224,7 +225,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             },
             .items = { "gammel cat5-kabel" },
             .scenery = {
-                { {"servere"}, "Tårn på tårn med blinkende dioder. En av serverne har en gul post-it-lapp klistret over strømknappen med teksten: 'HVIS DENNE SKRUS AV, SLUTTER LØNNSUTBETALINGENE Å VIRKE'." },
+                { {"servere"}, "Tårn på tårn med blinkende dioder. En av serverne har en gul post-it-lapp klistret over strømknappen med teksten: 'HVIS DENNE SKRUS AV, SLUTTER LØNNSUTBETALINGENE Å VIRKE'. På skjermen ved siden av spinner en `while(true)`-løkke løpsk uten et eneste `break;` i koden." },
                 { {"kabelkveil"}, "En floke av gamle nettverkskabler slengt i et hjørne. Den øverste ser ut til å ha akkurat passe lengde og snert.", "gammel cat5-kabel" }
             }
         },
@@ -255,7 +256,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .exits = {
                 { "nord", "northern_corridor_two" },
                 { "sør", "open_office_four" },
-                { "vest", "it_support", "", "En grå dør uten skilt, ved siden av alteret til Steve Jobs. På døren har noen teipet fast et ark der det står skrevet med sprittusj: 'IT-SUPPORT (Stengt for uplanlagte PEBKAC-hendelser. Opprett en Jira-ticket og ta med sjokolade).'" }
+                { "vest", "it_support", "", "En grå dør uten skilt, ved siden av alteret til Steve Jobs. På døren har noen teipet fast et ark der det står skrevet med sprittusj: 'IT-SUPPORT (Stengt for uplanlagte PEBKAC-hendelser. Opprett en Jira-ticket og ta med sjokolade).'" },
+                { {"tavle", "fargeprøver"}, "Ved siden av diskusjonen om 4px vs 6px padding henger et utkast til en GDPR-popup med 47 undermenyer. Med rød tusj har UX-designeren skrevet: 'Ingen kommer noen gang til å finne knappen for avvis alle!' Under henger en sikkerhetsplakat fra SecOps: 'Ser e-posten eller pizzaen for god ut til å være sann? Ikke klikk – rapporter phishing!'" },
             },
             .scenery = {
                 { {"alter", "steve jobs"}, "En pidestall i børstet aluminium, belyst av én enkelt spot med eksakt 4000K fargetemperatur. Oppå ligger en svart pologenser, et halvt oppspist eple og en AirPods-eske uten ladestatus. Et messingskilt i San Francisco-font sier: 'Du holder den feil."},
@@ -438,7 +440,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "nord", "corridor_east", "bikeshed", "Døren ut igjen til korridoren og kaffekroken." }
             },
             .scenery = {
-                { {"whiteboard", "tavle"}, "Tavlen er dekket av en 14-stegs prosess for å avgjøre om knappen skal være #FF0000 eller #EE0000. Nederst står det 'Må avklares i styringsgruppen'." },
+                { {"whiteboard", "tavle"}, "Tavlen er dekket av en 14-stegs prosess for å avgjøre om knappen skal være #FF0000 eller #EE0000. Nederst står det 'Må avklares i styringsgruppen', og i hjørnet har en desperat utvikler skrevet med blyant: 'Nødutgang når møtet aldri tar slutt: Si \"Jeg må hoppe videre til et annet møte\" og gå.'" },
                 { {"utviklere", "folk"}, "Tre dypt konsentrerte utviklere som knapt enser at du kommer inn. En av dem mumler noe om 'kontrast-ratio og psykologisk effekt av hex-koder'." }
             }
         }

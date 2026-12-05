@@ -18,9 +18,12 @@ enum class TriggerEffect {
 struct PhraseTrigger {
     std::string phrase = "";
     std::string message = "";
+    std::string asciiArt = "";          // Spesial-ASCII som vises når triggeren slår til!
+    std::string mimirComment = "";      // Valgfri reaksjon fra Mimir
     TriggerEffect effect = TriggerEffect::None;
     int damageMod = 0;                  // Endring i dmg
     int acMod = 0;                      // Endring i AC
+    int xpBonus = 0;                    // Ekstra XP for å ha knekt koden
     std::string addedWeakness = "";     // Valgfri weakness
     bool triggered = false;
 };

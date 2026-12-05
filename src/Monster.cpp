@@ -40,10 +40,17 @@ namespace {
                     },
                     .phraseTrigger = PhraseTrigger{
                         .phrase = "bare en liten hotfix",
-                        .message = "\n[TRIGGER] Merge Conflict Wizard hyler: 'DET FINNES INGEN LITEN HOTFIX PÅ EN FREDAG!' Den går inn i full git-rage (+2 skade, -2 AC)!",
+                        .message = "Merge Conflict Wizard hyler: «DET FINNES INGEN LITEN HOTFIX PÅ EN FREDAG!»\nØynene lyser rødt idet hele repositoryet eksploderer i merge-konflikter (+2 skade, -2 AC)!",
+                        .asciiArt = R"(
+                           <<<<<<< HEAD (DU)
+                           ======= [RAGE MODE] =======
+                           >>>>>>> origin/fredag-1559
+                        )",
+                        .mimirComment = "Gratulerer. Du provoserte en git-anomali rett før helgen. Jeg tar ikke ansvar for dette.",
                         .effect = TriggerEffect::Enrage,
                         .damageMod = 2,
-                        .acMod = -2
+                        .acMod = -2,
+                        .xpBonus = 20
                     },
                     .dc = 9
                 },
@@ -75,6 +82,19 @@ namespace {
                         { getItem("kald filterkaffe"), 40 },
                         { getItem("blålysbriller"), 12 }
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "avvis alle",
+                        .message = "Du navigerer blinde gjennom 47 juridisk villedende undermenyer og klikker 'Avvis alle'!\nBanneret krymper sammen til en liten, harmløs fotnote (-3 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                           +-----------------------------+
+                           | [X] Kun nødvendige kapsler  |
+                           +-----------------------------+
+                        )",
+                        .mimirComment = "Personvernforordningen ville felt en tåre. Imponerende navigering.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -3,
+                        .xpBonus = 20
+                    },
                     .dc = 10
                 },
                 {
@@ -104,6 +124,20 @@ namespace {
                         { getItem("hvit monster"), 60 },
                         { getItem("boks med trykkluft"), 25 },
                         { getItem("løs side (grep)"), 10 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "linje 402",
+                        .message = "Du peker rett på linje 402! Parasitten blir avslørt i skarpt kompilatorlys og mister sitt skjulested (-3 AC, blir svak mot bludgeoning)!",
+                        .asciiArt = R"(
+                           401 | return true;
+                           402 | int x = 42  <-- [FUNNET!]
+                           403 | }
+                        )",
+                        .mimirComment = "94 falske feilmeldinger forsvant på et brøkdel av et sekund. Tilfredsstillende.",
+                        .effect = TriggerEffect::Vulnerable,
+                        .acMod = -3,
+                        .xpBonus = 25,
+                        .addedWeakness = "bludgeoning"
                     },
                     .dc = 11
                 }
@@ -139,6 +173,18 @@ namespace {
                         { getItem("støydempende headsett"), 15 },
                         { getItem("løs side (ping)"), 30 }
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "vi tar det offline",
+                        .message = "Du bryter inn: «Vi tar det offline!»\nGjenferdet mister tråden helt og svever forvirret rundt uten agenda (-3 AC, mister neste runde)!",
+                        .asciiArt = R"(
+                           [09:15] STATUS: AVSLUTTET
+                           ~ ~ ~ ( ?_? ) ~ ~ ~  "Men... hvem eier aksjonspunktet?"
+                        )",
+                        .mimirComment = "Du reddet nettopp 45 minutter av avdelingens kollektive levetid.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -3,
+                        .xpBonus = 30
+                    },
                     .dc = 11
                 },
                 {
@@ -170,6 +216,17 @@ namespace {
                         { getItem("støydempende headsett"), 15 },
                         { getItem("rød monster"), 45 }
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "du er ikke mutet",
+                        .message = "«DU ER IKKE MUTET!»\nHeadsettet utstøter et vettskremt gisp, mister bakkekontakten og kobler seg ut av møtet i ren skam!",
+                        .asciiArt = R"(
+                           [MIC: OFF]  --->  *KLIKK*
+                           (Brukeren har forlatt samtalen)
+                        )",
+                        .mimirComment = "Stille. Endelig stille. Epletyggingen er over.",
+                        .effect = TriggerEffect::SelfDestruct,
+                        .xpBonus = 35
+                    },
                     .dc = 12
                 },
                 {
@@ -199,6 +256,19 @@ namespace {
                         { getItem("mango loco"), 60 },
                         { getItem("deodorant og lighter"), 30 },
                         { getItem("løs side (git blame)"), 30 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "won't fix",
+                        .message = "Du stempler oppgaven som 'Won't Fix'!\nJira-monsteret raser i ukontrollert byråkratisk sinne og åpner ti nye sub-tasks (+2 skade, -2 AC)!",
+                        .asciiArt = R"(
+                           [JIRA-9942] -> STATUS: REOPENED (x10)
+                              \  ( >皿< )  /  "TRENGER AVKLARING!"
+                        )",
+                        .mimirComment = "Prosjektledelsen kommer til å sende deg en kalenderinvitasjon for dette.",
+                        .effect = TriggerEffect::Enrage,
+                        .damageMod = 2,
+                        .acMod = -2,
+                        .xpBonus = 30
                     },
                     .dc = 12
                 },
@@ -320,6 +390,19 @@ namespace {
                     .lootTable = {
                         { getItem("mango loco"), 60}
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "kan du gjenta det",
+                        .message = "Gremlinen blir helt satt ut av at du ber om retransmisjon og mister grepet om datapakkene (-2 AC, mister neste runde)!",
+                        .asciiArt = R"(
+                           [SYN] ---> [SYN-ACK] ---> [ACK]
+                           (o_O)  "Vent... hørte du meg nå?!"
+                        )",
+                        .mimirComment = "En klassisk TCP-handshake. Enkelt, men effektivt.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -2,
+                        .xpBonus = 30
+                    },
+
                     .dc = 13
                 },
                 {
@@ -372,11 +455,18 @@ namespace {
                         .statusMagnitude = -2
                     },
                     .phraseTrigger = PhraseTrigger{
-                        .phrase = "rapporter phishing", // Eller "sjekk avsender"
-                        .message = "\n[TRIGGER] Du sender esken rett til SecOps-karantene! Mimicen freser sint idet sikkerhetsfilteret stripper bort lokkematen (-3 AC, mister denne runden)!",
+                        .phrase = "rapporter phishing",
+                        .message = "Du sender esken rett til SecOps-karantene!\nMimicen freser sint idet sikkerhetsfilteret stripper bort lokkematen (-3 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                           [SECOPS KARANTENE]
+                           ################################
+                           # TRUSSEL ISOLERT // PHISHING  #
+                           ################################
+                        )",
+                        .mimirComment = "Godt observert. Avsenderadressen hadde tre skrivefeil og et russisk domene.",
                         .effect = TriggerEffect::Stunned,
-                        .damageMod = 0,
-                        .acMod = -3
+                        .acMod = -3,
+                        .xpBonus = 35
                     },
                     .dc = 12
                 }
@@ -411,6 +501,20 @@ namespace {
                         { getItem("løs side (nmap)"), 30 },
                         { getItem("løs side (ssh)"), 25 }
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "det var dns",
+                        .message = "«DET VAR DNS!» Daemonen rygger bakover med et øredøvende hves!\nNavneoppslaget kollapser, skjoldet sprekker, og den ekte IP-adressen blottlegges (-4 AC, blir svak mot lightning)!",
+                        .asciiArt = R"(
+                           [NXDOMAIN] ---> 127.0.0.1 EXPOSED!
+                               \  ( X_X )  /
+                                '---------'
+                        )",
+                        .mimirComment = "Statistisk usannsynlig. Men loggene bekrefter det. Det var faktisk DNS.",
+                        .effect = TriggerEffect::Vulnerable,
+                        .acMod = -4,
+                        .xpBonus = 40,
+                        .addedWeakness = "lightning"
+                    },
                     .dc = 14
                 },
                 {
@@ -443,6 +547,21 @@ namespace {
                         { getItem("ritalin-resept"), 25},
                         { getItem("lunken kaffe fra i går"), 60 },
                         { getItem("løs side (rm -rf /)"), 15 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "det burde være en smal sak",
+                        .message = "DU SA DET! Fjorten nye oppgaver smeller inn på toppen av søylen!\nDen vokser seg større og mer aggressiv (+2 skade, -2 AC)!",
+                        .asciiArt = R"(
+                           [TODO: 4 833] (+14 NYE!)
+                           +-----------------------+
+                           | #4833 Bare en kjapp...|
+                           +-----------------------+
+                        )",
+                        .mimirComment = "Det er aldri en smal sak. Aldri.",
+                        .effect = TriggerEffect::Enrage,
+                        .damageMod = 2,
+                        .acMod = -2,
+                        .xpBonus = 40
                     },
                     .dc = 13
                 },
@@ -499,12 +618,25 @@ namespace {
                     | [Godta]   [Kanskje]   |
                     +-----------------------+
                     )",
-                    .fieldNote = "Ingen vet hvem som kalte inn til det, og ingen tør å være den første som legger på. Overlever du i 60 minutter, opprettes det automatisk et oppfølgingsmøte.",
+                    .fieldNote = "Ingen vet hvem som kalte inn til det, og ingen tør å være den første som legger på. Overlever du i 60 minutter, opprettes automatisk et oppfølgingsmøte.Kun den som påberoper seg en viktigere kalenderkonflikt kan bryte fortryllelsen.",
                     .lootTable = {
                         { getItem("lunken kaffe fra i går"), 65 },
                         { getItem("inntørket vestlandslefse"), 45 },
                         { getItem("boks med trykkluft"), 30 },
                         { getItem("løs side (ping)"), 25 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "jeg må hoppe videre til et annet møte",
+                        .message = "Du reiser deg opp, peker på klokken og sier de forbudte ordene!\nEt kollektivt gisp går gjennom møteskyen. PowerPoint-lysbildene løser seg opp i løse luften, og kalenderinvitasjonen fordamper!",
+                        .asciiArt = R"(
+                        +-----------------------------------+
+                        |  [TEAMS] Du har forlatt møtet.    |
+                        |  Varighet: 00:01  |  Status: FRI  |
+                        +-----------------------------------+
+                        )",
+                        .mimirComment = "Fascinerende. Du brukte byråkratiets egne våpen mot det. Loggfører avvik.",
+                        .effect = TriggerEffect::SelfDestruct,
+                        .xpBonus = 50
                     },
                     .dc = 13
                 },
@@ -764,6 +896,18 @@ namespace {
                         { getItem("løs side (regex sanitize)"), 35 },
                         { getItem("halvspist energibar"), 55 }
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "ikke rør, dette virker",
+                        .message = "Du respekterer den hellige kommentaren og lar koden være i fred.\nRegex-knuten faller til ro og senker garden (-3 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                           // TODO: Ikke rør, dette virker (2013)
+                           >>> REGEX STABILISERT [OK] <<<
+                        )",
+                        .mimirComment = "Den mest kloke avgjørelsen som er tatt i denne kodebasen på ti år.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -3,
+                        .xpBonus = 45
+                    },
                     .dc = 15
                 },
                 {
@@ -841,6 +985,18 @@ namespace {
                         { getItem("boks med trykkluft"), 40 },
                         { getItem("løs side (kill -9)"), 100 }
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "delete[]",
+                        .message = "Du roper ut en kirurgisk `delete[]`!\nEn sjokkbølge av søppeltømming skyller gjennom rommet. Tre av hydraens RAM-hoder løser seg opp i ren binærkode (-4 AC, mister neste runde)!",
+                        .asciiArt = R"(
+                           [ 64 GB RAM ] ===> [ 128 MB RAM ]
+                             >>> MEMORY FREED (0x7FFF) <<<
+                        )",
+                        .mimirComment = "Endelig noen som rydder opp etter seg i heapen. Jeg er nesten imponert.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 60
+                    },
                     .dc = 14
                 },
                 {
@@ -869,6 +1025,20 @@ namespace {
                         { getItem("mango loco"), 65 },
                         { getItem("kald filterkaffe"), 50 },
                         { getItem("løs side (ctrl+z)"), 20 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "break;",
+                        .message = "Du kaster inn et velplassert `break;` midt i svermen!\nHalve løkken kortslutter og bryter formasjonen (-3 AC, blir svak mot bludgeoning)!",
+                        .asciiArt = R"(
+                           while (true) {
+                               break; // <--- [EXIT CONDITION MET]
+                           }
+                        )",
+                        .mimirComment = "CPU-bruken falt nettopp fra 100 % til 2 %. Viftene takker deg.",
+                        .effect = TriggerEffect::Vulnerable,
+                        .acMod = -3,
+                        .xpBonus = 55,
+                        .addedWeakness = "bludgeoning"
                     },
                     .dc = 16
                 },
@@ -1058,6 +1228,7 @@ void printBestiary(const player& p) {
         for (const auto& m : list) {
             bool seen = p.seenMonsters.count(m.name) > 0;
             bool defeated = p.defeatedMonsters.count(m.name) > 0;
+            bool triggerFound = p.discoveredTriggers.count(m.name) > 0;
 
             if (!seen) {
                 std::cout << "  " << ui::GRAY << "[ ??? - Uoppdaget anomali ]" << ui::RESET << "\n\n";
@@ -1067,7 +1238,12 @@ void printBestiary(const player& p) {
             ui::printDivider('-', 76);
             std::cout << "  " << ui::RED << ui::BOLD << m.name << ui::RESET << "  "
                       << (defeated ? std::string(ui::GREEN) + "[ANALYSERT]" : std::string(ui::YELLOW) + "[OBSERVERT]")
-                      << ui::RESET << "\n";
+                      << ui::RESET;
+
+            if (triggerFound) {
+                std::cout << "  " << ui::YELLOW << ui::BOLD << "★ [HEMMELIGHET OPPDAGET]" << ui::RESET;
+            }
+            std::cout << "\n";
 
             // ASCII-skisse (hvis den finnes)
             if (!m.asciiArt.empty()) {
@@ -1108,8 +1284,13 @@ void printBestiary(const player& p) {
                 std::cout << "\n  " << ui::GRAY << "[Beseire denne anomalien for å låse opp svakheter og feltnotat]" << ui::RESET << "\n";
             }
 
+            // === VIS OPPDAGET TRIGGER-FRASE (selv om monsteret ikke skulle være beseiret ennå) ===
+            if (triggerFound && m.phraseTrigger.has_value()) {
+                std::cout << "\n  " << ui::YELLOW << "★ Oppdaget svakhetsfrase: " << ui::RESET
+                          << "\"" << m.phraseTrigger->phrase << "\"\n";
+            }
+
             std::cout << "\n";
         }
     }
 }
-

@@ -624,6 +624,38 @@ namespace {
             .type = "book",
             .isQuestItem = false
         },
+        {
+            .name = "mimir sikkerhetsrevisjon",
+            .description = "Et gulnet, stiftet notat stemplet 'STRENGT KONFIDENSIELT – INTERNT BRUK (1999)'. Kaffeflekkene har nesten spist opp hjørnene. Skriv 'les mimir sikkerhetsrevisjon' for å lese.",
+            .value = 800,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .name = "hendelsesrapport 2016",
+            .description = "En laminert krise-rapport merket 'POST-MORTEM #404 – ALDRI IGJEN'. Papiret lukter svakt av svidd strømforsyning. Skriv 'les hendelsesrapport 2016' for å lese.",
+            .value = 600,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .name = "hms-manual u3",
+            .description = "En slitt ringperm med gulnet plastomslag og et radioaktivt kaffesymbol på forsiden. Skriv 'les hms-manual u3' for å lese.",
+            .value = 500,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .name = "krøllete dagbok",
+            .description = "En liten Moleskine-notatbok med preget firmalogo. De siste sidene er skrevet med stadig mer febrilsk håndskrift. Skriv 'les krøllete dagbok' for å lese.",
+            .value = 700,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
 
         // ====== CRAFTING ITEMS ======
 

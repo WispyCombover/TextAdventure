@@ -31,7 +31,7 @@
 // BUG: "les synergiens manifest" i samme rommet som man finner den fungerer ikke. Ta synergiens manifest likedan. Kommandoen tror jeg da peker på døren
 // -Jeg skriver at heisen går i loop mellom 2 og 3, men man kan gå inn i heisen i 1. Fiks det!
 // -Sub-quests og quest-givers. WIP
-// C: -Sjekk balansen på nytt ... og støtte for oddetall i stats?
+// C: -Sjekk balansen på nytt
 // -Bør monstre få regenerere dersom man flykter fra dem?
 // -Recipe-book, i samme stil som bestiary og spellbook.
 // -Randomiserte item drops på utvalgte steder. Faste items utplasseres manuelt
@@ -39,8 +39,8 @@
 // -Hvor ligger RFID-brikken til den låste skrivebordskuffen til spilleren?
 // -Hva inneholder den låste skrivebordskuffen til spilleren? Bør variere basert på background...kanskje?
 // -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
-// -Puzzles! Klart vi må ha puzzles!
-// -Flere lore-books
+// -Puzzles! Klart vi må ha puzzles! WIP
+// -Flere lore-books WIP
 //....
 
 namespace {

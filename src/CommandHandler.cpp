@@ -11,6 +11,7 @@
 #include "Utils.h"
 #include "saveLoad.h"
 #include "Monster.h"
+#include "RoomBlueprint.h"
 
 namespace {
 
@@ -160,7 +161,7 @@ const std::vector<Command>& commandTable() {
               nullptr, "", "" },
 
             // ---------- Godmode ----------
-                        { {"godmode"}, ArgsMode::None, nullptr,
+            { {"godmode"}, ArgsMode::None, nullptr,
               [done](Ctx& c) {
                   if (c.p.godMode) {
                       c.p.godMode = false;
@@ -220,6 +221,7 @@ const std::vector<Command>& commandTable() {
                 return done;
               },
               nullptr, "", "" }
+            // ---------- GODMODE END ----------
         };
 
         for (const auto& egg : eggCommands()) {

@@ -208,95 +208,30 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                    "energidrikker og snacks. Den høyre har en lapp: 'KUN KONTANT / BÅNDBREDDE'. "
                    "Begge tar betalt i kB." }      //kB sink. Må gjøres interaktiv.
             },
-            .interactables = {
-                {
-                    .id = "vending_machines",
-                    .nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" },
-                    .solutions = {
-                        // Se på utvalget
-                        {
-                            .verbs = { "se", "undersøk", "les", "se på" },
-                            .successText = 
-                                "Venstre automat:\n"
-                                "  1. Rød Monster          - 75 kB\n"
-                                "  2. Hvit Monster         - 50 kB\n"
-                                "  3. Mango Loco           - 75 kB\n"
-                                "  4. Halvspist energibar  - 30 kB\n"
-                                "  5. Gammel smultring     - 5 kB  (advarsel)\n\n"
-                                "Høyre automat:\n"
-                                "  6. Boks med trykkluft   - 120 kB\n"
-                                "  7. Ørepropper i skum    - 40 kB\n"
-                                "  8. Tilfeldig post-it    - 10 kB\n\n"
-                                "Skriv f.eks. 'kjøp rød monster' eller 'kjøp 1'."
-                        },
-                        // 1. Rød Monster
-                        {
-                            .verbs = { "kjøp 1", "kjøp rød monster", "rød monster", "1" },
-                            .successText = "Automaten brummer mekanisk, og en iskald boks Rød Monster dunker ned i luken.",
-                            .costKB = 75,
-                            .giveItem = "rød monster",
-                        },
-                        // 2. Hvit Monster
-                        {
-                            .verbs = { "kjøp 2", "kjøp hvit monster", "hvit monster", "2" },
-                            .successText = "En boks Hvit Monster ruller ut. Den ser ut som ren produktivitet på boks.",
-                            .costKB = 50,
-                            .giveItem = "hvit monster"
-                        },
-                        // 3. Mango Loco
-                        {
-                            .verbs = { "kjøp 3", "kjøp mango loco", "mango loco", "3" },
-                            .successText = "Tropisk duft av kunstig mango siver ut fra luken idet boksen faller ned.",
-                            .costKB = 75,
-                            .giveItem = "mango loco"                            
-                        },
-                        // 4. Halvspist energibar
-                        {
-                            .verbs = { "kjøp 4", "kjøp halvspist energibar", "energibar", "4" },
-                            .successText = "Spiralen dreier sakte rundt og slipper ned en energibar der emballasjen allerede er åpnet i den ene enden.",
-                            .costKB = 30,
-                            .giveItem = "halvspist energibar"                            
-                        },
-                        // 5. Gammel smultring
-                        {
-                            .verbs = { "kjøp 5", "kjøp gammel smultring", "smultring", "5" },
-                            .successText = "Det sier *klunk* – ikke *dump* – når smultringen treffer bunnen av luken.",
-                            .costKB = 5,
-                            .giveItem = "gammel smultring"                            
-                        },
-                        // 6. Boks med trykkluft
-                        {
-                            .verbs = { "kjøp 6", "kjøp boks med trykkluft", "trykkluft", "6" },
-                            .successText = "Høyre automat trekker 120 kB og leverer en fersk boks med komprimert luft.",
-                            .costKB = 120,
-                            .giveItem = "boks med trykkluft"
-                            
-                        },
-                        // 7. Ørepropper i skum
-                        {
-                            .verbs = { "kjøp 7", "kjøp ørepropper", "ørepropper i skum", "ørepropper", "7" },
-                            .successText = "En liten plastpose med knallgule ørepropper faller ned. Perfekt mot mellomledere.",
-                            .costKB = 40,
-                            .giveItem = "ørepropper i skum"                           
-                        },
-                        // 8. Tilfeldig post-it
-                        {
-                            .verbs = { "kjøp 8", "kjøp tilfeldig post-it", "post-it", "8" },
-                            .successText = "Automaten spytter ut en enkelt gul post-it-lapp. På den står det: 'Husk å logge timer'.",
-                            .costKB = 10,
-                            .giveItem = "post-it"
-                        },
-                        // Fallback hvis spilleren bare skriver 'kjøp automat' uten varenavn
-                        {
-                            .verbs = { "kjøp", "kjøpe", "bestill" },
-                            .successText = "Automaten knurrer, blinker rødt, og krever at du spesifiserer hva du vil ha. Prøv 'kjøp rød monster' eller 'kjøp 1'."
-                        }
-                    },
-                    .noSolutionText = "Automaten forstår ikke den kommandoen. Prøv 'se på automat' eller 'kjøp <vare>'."
-                }
-            }
-
         },
+
+        {
+            .id = "elevator_f2",
+            .name = "Personheis - 2. etasje",
+            .description =
+                "Heisen har stoppet med et rykk i 2. etasje. Knappepanelet gnistrer svakt – "
+                "kun knappen for '3' lyser, ved siden av en RFID-kortleser. En lapp over nødalarmen sier: "
+                "'Ikke trykk – den ringer bare til en ubetjent telefonsvarer i India.' "
+                "Du kan gå ut igjen mot SØR, eller kjøre OPP til 3. etasje.",
+            .discoveryXP = 5,
+            .exits = {
+                { "sør", "midtre_korridor_f2", "elevator_f2_door" },
+                { "dør", "midtre_korridor_f2", "elevator_f2_door" },
+                { "opp", "elevator_f3",        "elevator_f3_door", "Knappen for 3. etasje blinker grønt." }
+            },
+            .scenery = {
+                { {"kortleser", "rfid", "leser"},
+                "En svart RFID-leser med et rødt LED-lys. Den krever tydeligvis høyere sikkerhetsklarering." },
+                { {"nødalarm", "alarm", "knapp"},
+                "En gul alarmknapp bak et sprukket plastdeksel. Lappen over den ser nyutskrevet ut." }
+            }
+        },
+
 
         // Møteromsjungelen – Øst
         {
@@ -683,7 +618,34 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 { {"dør"},
                   "En tung, umerket dør innerst i hjørnet. Et lite skyvevindu i øyehøyde "
                   "er stengt fra innsiden. Du må trolig vite hva du skal si for å slippe inn." }
-            }
+            },
+            .interactables = {
+                {
+                    .id = "synergy_door_puzzle",
+                    .nouns = { "dør", "plakat", "synergi", "skyvevindu" },
+                    .solutions = {
+                        {
+                            .verbs = { "synergi" },
+                            .successText = "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\n"
+                                            "Skyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\n"
+                                            "Låsen klikker opp!"
+                        },
+                        {
+                            .verbs = { "spark", "bryt", "slå", "tving" },
+                            .stat = "str",
+                            .dc = 15,
+                            .failDamage = 2,
+                            .startText = "Du tar sats og sparker til den skjulte døren bak plakaten (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KRAK! Låsen gir etter og døren flyr opp med et brak!",
+                            .failText = "Døren rikker seg ikke, og du får en flis av en ergonomi-plakat i foten (-2 HP)."
+                        }
+                    },
+                    .alreadySolvedText = "Døren inn til Synergi-sirkelen står allerede ulåst.",
+                    .solvedText = "Veien inn mot 'synergi' er nå åpen!",
+                    .rewardXp = 15,
+                    .setsFlags = { "synergy_door_unlocked", "unlock_door" }
+                }
+            },
         },
 
         {
@@ -1012,33 +974,6 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "Fire blyge mellomledere i identiske mørkeblå Patagonia-vester. De står med lukkede øyne og vugger svakt frem og tilbake mens de hvisker: 'Lavthengende frukter... kjerneleveranser... paradigmeskifte...'" }
             },
             .npcFactories = { createSynergyLeader },
-            .interactables = {
-                {
-                    .id = "synergy_door_puzzle",
-                    .nouns = { "dør", "plakat", "synergi", "skyvevindu" },
-                    .solutions = {
-                        {
-                            .verbs = { "synergi" },
-                            .successText = "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\n"
-                                            "Skyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\n"
-                                            "Låsen klikker opp!"
-                        },
-                        {
-                            .verbs = { "spark", "bryt", "slå", "tving" },
-                            .stat = "str",
-                            .dc = 15,
-                            .failDamage = 2,
-                            .startText = "Du tar sats og sparker til den skjulte døren bak plakaten (STR-sjekk: {roll} vs {dc})...",
-                            .successText = "KRAK! Låsen gir etter og døren flyr opp med et brak!",
-                            .failText = "Døren rikker seg ikke, og du får en flis av en ergonomi-plakat i foten (-2 HP)."
-                        }
-                    },
-                    .alreadySolvedText = "Døren inn til Synergi-sirkelen står allerede ulåst.",
-                    .solvedText = "Veien inn mot 'synergi' er nå åpen!",
-                    .rewardXp = 15,
-                    .setsFlags = { "synergy_door_unlocked" }
-                }
-            },
         }
     };
     return rooms;

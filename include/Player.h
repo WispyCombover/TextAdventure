@@ -88,6 +88,7 @@ struct player {
     std::vector<StatusEffect> activeEffects;
     std::set<std::string> seenMonsters;     //Møtt i kamp (Låser opp oppførng i logboken + ASCII)
     std::set<std::string> defeatedMonsters;  //Beseiret (Låser opp feltnotat og svakheter)
+    std::set<std::string> discoveredTriggers;  //Har utløst en trigger i kamp (Låser opp feltnotat og svakheter)
 
     // === STATS ===
     int str = 10;
@@ -155,7 +156,7 @@ struct player {
     int acFromEffects() const          { return effectTotal(&StatusProfile::ac); }
     // Skade spilleren tar fra et monster, justert for statuser som sqlInjected. Aldri under 0.
     int adjustIncomingDamage(int damage) const {
-        return std::max(0, damage - effectTotal(&StatusProfile::damageTaken));
+        return (std::max)(0, damage - effectTotal(&StatusProfile::damageTaken));
     }
 
     int effectTotal(int StatusProfile::* field) const {

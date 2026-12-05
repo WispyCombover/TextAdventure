@@ -50,6 +50,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     std::cout << m->description <<" (HP: " << m->hp << "/" << m->maxHp << ")\n";
     std::cout << "---------------------------------------\n";
     p.seenMonsters.insert(m->name);
+    if (p.defeatedMonsters.count(m->name) && !m->fieldNote.empty()) {
+        std::cout << ui::MAGENTA << "[FELTNOTAT]: " << ui::RESET << m->fieldNote << "\n";
+    }
 
     while (m->hp > 0 && p.playerHP > 0) {
         bool monsterStunnedThisTurn = false;
@@ -71,8 +74,26 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             PhraseTrigger& trig = *m->phraseTrigger;
             trig.triggered = true;
+            p.discoveredTriggers.insert(m->name);
+
+            std::cout << "\n" << ui::YELLOW << ui::BOLD
+                              << "========================================================\n"
+                              << "   [!] KRITISK INNSIKT // ANOMALI MANIPULERT [!]\n"
+                              << "========================================================"
+                              << ui::RESET << "\n";
+            if (!trig.asciiArt.empty()) {
+                std::cout << ui::CYAN << trig.asciiArt << ui::RESET << "\n";
+            }
 
             std::cout << ui::MAGENTA << ui::BOLD << trig.message << ui::RESET << "\n";
+
+            if (!trig.mimirComment.empty()) {
+                std::cout << "\n" << ui::GRAY << "[MIMIR]: '" << trig.mimirComment << "'" << ui::RESET << "\n";
+            }
+
+            if (trig.xpBonus > 0) {
+                p.gainXp(trig.xpBonus);
+            }
 
             m->attackDamage = std::max(0, m->attackDamage + trig.damageMod);
             m->monsterAC = std::max(0, m->monsterAC + trig.acMod);
@@ -89,6 +110,8 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
             }
+        } else if (combatInput.rfind("si ", 0) == 0) {
+            std::cout << ui::GRAY << "[MIMIR]: " << ui::RESET << "'Ord har makt på dette kontoret, men akkurat de ordene hadde null effekt.'\n";
         }
         //THROWABLES
         else if (combatInput.rfind("kast ", 0) == 0) {

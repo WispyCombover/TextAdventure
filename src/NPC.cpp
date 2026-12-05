@@ -129,7 +129,8 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
 
     // Node 1: Generell advarsel
     guy->dialogueTree.push_back({
-        "Verre enn monstre. Det er en gjeng mellomledere og eksterne konsulenter som har låst seg inne i møteromsjungelen mot vest. Etter at nettet gikk ned fikk de helt panikk og begynte å holde 'krise-workshops' uten stans. Hold deg unna den korridoren hvis du setter pris på forstanden din.",
+        "Verre enn monstre. Det er en gjeng mellomledere og eksterne konsulenter som har låst seg inne i møteromsjungelen mot vest. Etter at nettet gikk ned fikk de helt panikk og begynte å holde 'krise-workshops' uten stans.\n"
+        "Hvis du blir fanget i et møte der oppe, er den eneste redningen å reise seg og si **'jeg må hoppe videre til et annet møte'**. Og uansett hva du gjør foran Jira-tavla: Aldri – og da mener jeg ALDRI – si at **'det burde være en smal sak'**!",
         {
             { .playerText = "Jeg fant faktisk denne brosjyren i søppelbøtta... (vis krøllete brosjyre)",
               .nextNodeIndex = 2,
@@ -433,7 +434,7 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
              .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
             {.playerText = "Jeg fant denne boken hos en merkelig kult i 2. etasje... (vis Synergiens Manifest)", .nextNodeIndex = 15,
              .giveItemName = "løs side (locate)", .requiresItem = "synergiens manifest", .xpReward = 15 },
-
+            {.playerText = "Har du noen gamle triks mot løpske prosesser og merkelig kode?", .nextNodeIndex = 16},
             {.playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1}
         }
     });
@@ -489,6 +490,12 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
         {
             { .playerText = "Takk, Odd. Alltid betryggende å høre. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
+    });
+
+    // Node 16: Hint til Regex og Infinite Loop
+    vet->dialogueTree.push_back({
+        "*Odd drar seg i skjegget og myser mot taket.* «Hvis du møter på regulære uttrykk fra 2013, så vis respekt. Si **'ikke rør, dette virker'** og rygg unna. Og skulle du havne midt i en løpsk `while(true)`-sverm i korridoren... vel, enhver programmerer med respekt for seg selv vet at et velplassert **`break;`** stopper det meste.»",
+        {{.playerText = "Kloke ord, Odd. (Avslutt samtalen)", .nextNodeIndex = -1}}
     });
 
 
@@ -568,7 +575,16 @@ std::unique_ptr<NPC> createFreedSecops(const player& p) {
     secops->dialogueTree.push_back({
         "Hele systemet gikk i vranglås da Deadlinemonsteret™ brøt seg inn i produksjonsmiljøet. Hvis du skal stoppe det, bør du stikke innom Brannmur-Guruen i kontorlandskapet mot nordvest for å skaffe deg skikkelig utstyr først!",
         {
+            {"Noen andre sikkerhetsavvik jeg bør passe meg for på veien?", 3, false}, 
             {"Notert! Takk for hjelpen. (Avslutt samtalen)", -1, false}
+        }
+    });
+
+    // Node 3: Hint til mikrofon og cookie-banner
+    secops->dialogueTree.push_back({
+        "«Ja, styr unna fellessamtalene hvis du kan. Folk glemmer at **'du er ikke mutet'** er det mest effektive ordet for å få folk til å koble ut i ren skam. Og hvis du støter på de aggressive personvern-popupene i gangen: Ikke gi etter for 'Godta alle' – let til du finner **'avvis alle'**!»",
+        {
+            {"Gode råd! Takk igjen. (Avslutt samtalen)", -1, false}
         }
     });
 
@@ -591,6 +607,7 @@ std::unique_ptr<NPC> createSlitenSenior(const player& p) {
         {
             {"Beklager! Jeg prøver å komme meg inn på rekvisitarommet. Vet du koden?", 1, false},
             {"Hva er greia med den store gummianda på bordet?", 2, false},
+            {"Hva slags feil er det du egentlig feilsøker?", 4, false},
             {"Unnskyld forstyrrelsen, jeg skal gå nå. (Avslutt samtalen)", -1, false}
         }
     });
@@ -621,6 +638,15 @@ std::unique_ptr<NPC> createSlitenSenior(const player& p) {
         }
     });
 
+    // Node 4: Hint til linje 402 og delete[]
+    senior->dialogueTree.push_back({
+        "*Han peker oppgitt på terminalen.* «Kompilatoren spytter ut 94 feilmeldinger, men hele skiten skyldes ett usselt manglende semikolon på **linje 402**! Og som om ikke det var nok, glemte juniorutvikleren å kjøre **`delete[]`** etter seg i heapen. Nå spiser minnelekkasjen opp hele kontorlandskapet!»",
+        {
+            {"Au da. Vet du koden til rekvisitarommet forresten?", 1, false},
+            {"Lykke til med oppryddingen! (Avslutt samtalen)", -1, false}
+        }
+    });
+
     return senior;    
 }
 
@@ -639,6 +665,7 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
         "Hvem der? Jeg holder på å patche en zero-day i kaffetrakteren. Hva vil du?",
         {
             {"Jeg er " + playerName + ". Jeg jakter på Deadlinemonsteret™. Har du sett det?", 1, false},
+            {"Har du noen overlevelsestips for nettverkskaoset her?", 4, false},
             {"Har du noe utstyr til salgs?", 3, true},
             {"Beklager forstyrrelsen. (Avslutt samtalen)", -1, false}
         }
@@ -668,6 +695,15 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
         "Ta en titt på det jeg har liggende. Alt betales i ren båndbredde!",
         {
             {"(Avslutt samtale)", -1, false}
+        }
+    });
+
+    // Node 4: Hint til DNS og Phishing
+    guru->dialogueTree.push_back({
+        "«To regler hvis du skal overleve denne dagen, " + playerName + ": For det første, hvis alt stopper opp, ikke hør på dem som sier det ikke er DNS – si høyt at **'det var dns'**, så avslører problemet seg selv. For det andre: Ikke åpne mistenkelige tilbud eller gratis lunsj-lenker. Bare si **'rapporter phishing'** og send svineriet rett i karantene!»",
+        {
+            {"Har du noe utstyr til salgs?", 3, true},
+            {"Notert! Takk for tipset. (Avslutt samtalen)", -1, false}
         }
     });
 

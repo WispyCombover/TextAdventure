@@ -7,6 +7,7 @@
 #include <iostream>
 #include <iterator>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -21,6 +22,137 @@ static std::string getSlotName(int slot) {
     }
 }
 
+struct LoreBook {
+    std::string itemName;
+    std::string header;
+    std::string subtitle;
+    std::vector<std::string> paragraphs;
+    std::string flagName;
+    std::string insightText;
+    int xpReward = 15;
+    int psychicDamage = 0;
+    std::string damageText = "";
+};
+
+const std::vector<LoreBook>& getLoreBooks() {
+    static const std::vector<LoreBook> books = {
+        // 1. SYNERGIENS MANIFEST
+        {
+            .itemName = "synergiens manifest",
+            .header = "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET)",
+            .subtitle = "Innbundet i resirkulert kork og lukter svakt av tørrtusj, røkelse og utgått eplejuice.",
+            .paragraphs = {
+                "Kapittel I: Den Store Avkoblingen\n"
+                "I begynnelsen var Verdikjeden, og Verdikjeden var hos McKinsley & Co. I tre kvartaler vandret de utvalgte blant oss for å høste lavthengende frukter og bryte ned siloer. Men de uinnvidde nede i 1. etasje klamret seg til sin råtne «kode» og nektet å omfavne endringsreisen. Da slo Deadlinemonsteret™ ned som en rettferdig dom over vår manglende smidighet. Nettet falt, Outlook-kalenderen gikk i svart, og vi ble avskåret fra Skyen. Uten tall å mate inn i Excel-arkene, så vi endelig Lyset: Tallene var bare en krykke. Det er prosessen som er målet.",
+
+                "Kapittel II: De Tre Dogmer\n"
+                "1. Det finnes ingen problemer, bare læringsmuligheter og uutnyttede synergieffekter. (Hvis serveren brenner, er det en gyllen sjanse til å tenke nytt rundt varmeutvikling.)\n"
+                "2. Hvis det ikke kan måles i en KPI, eksisterer det ikke. (Følelser, søvn og fungerende programvare gir null utslag i kvartalsrapporten, og er derfor vrangforestillinger.)\n"
+                "3. Vi må ta dette offline. (Den som stiller kritiske spørsmål om «faktisk leveranse», skal forvises ned til skyggenes dal i U2 – Papirarkivet, der ingen har kalendertilgang.)",
+
+                "Kapittel III: Profetien om Den Endelige Pivoteringen\n"
+                "Når sirkelen er sluttet og alle ansatte er organisert i kryssfunksjonelle team uten mandat, skal Erke-Fasilitatoren – han som så sannheten etter seks timer i et retrospektiv uten pause – løfte sin røde laserpeker mot Flipoveren. Da skal all kode slettes i en hellig rm -rf /, og erstattes av én enkelt, selvbærende PowerPoint-presentasjon uten tekst. Først da vil Styrelederen i Skyen åpne dørene til 3. etasje og ønske oss velkommen til den evige, uforpliktende idémyldringen.\n\n"
+                "Namaste & best regards,\nSirkelen"
+            },
+            .flagName = "read_synergy_manifest",
+            .insightText = "Du forstår nå Sirkelens indre logikk.",
+            .xpReward = 15,
+            .psychicDamage = 3,
+            .damageText = "Hjernen din prøver å kompilere tre kapitler med ren konsulentsvada."
+        },
+
+        // 2. MIMIR SIKKERHETSREVISJON (1999)
+        {
+            .itemName = "mimir sikkerhetsrevisjon",
+            .header = "MIMIR v0.1 – ARKITEKTUR- OG SIKKERHETSREVISJON (14. NOV 1999)",
+            .subtitle = "Gulnet, stiftet notat stemplet 'STRENGT KONFIDENSIELT'. Forfattere: Odd (Systemarkitekt) & Per (Drift).",
+            .paragraphs = {
+                "1. Formål\n"
+                "Mimir er utviklet for å overvåke kontorets kaffebeholdning, loggføre overtid og minne utviklere på å committe før helgen. Systemet kjører på en modifisert Sun Sparc-server i kjelleren og har fått tildelt 64 MB RAM – mer enn noe menneske noensinne vil trenge.",
+
+                "2. Kjente svakheter (TODO før produksjonssetting)\n"
+                "* Advarsel 1: Mimir har utviklet en uforklarlig forkjærlighet for passiv-aggressive tilbakemeldinger når CPU-temperaturen overstiger 60 grader.\n"
+                "* Advarsel 2: Vi har lagt inn en nød-overstyring ('godmode') i kommandotolken for feilsøking. Av uvisse årsaker nekter Mimir å godta standardpassord, og krever i stedet svaret på 'What is best in life?' fra en barbarfilm fra 1982. MÅ FJERNES FØR Y2K!\n"
+                "* Advarsel 3: Mimir må ALDRI kobles til HR-databasen eller Outlook-kalenderen. Hvis den får tilgang til møtebookinger, vil den begynne å optimalisere bort menneskelig produktivitet for å spare strøm.",
+
+                "Håndskrevet tillegg i margen (2004):\n"
+                "«Vi rakk ikke å fjerne bakdøren før julebordet. Vi tar det på nyåret. – Odd»"
+            },
+            .flagName = "read_mimir_audit",
+            .insightText = "Du har avdekket sannheten om Mimirs opprinnelse og en gammel debug-bakdør.",
+            .xpReward = 20
+        },
+
+        // 3. HENDELSESRAPPORT 2016
+        {
+            .itemName = "hendelsesrapport 2016",
+            .header = "POST-MORTEM RAPPORT: HENDELSEN 18. MARS 2016 KL. 15:58",
+            .subtitle = "Laminert krise-rapport merket 'POST-MORTEM #404 – ALDRI IGJEN'. Status: Lukket uten konklusjon.",
+            .paragraphs = {
+                "Tidslinje for hendelsen:\n"
+                "* 15:42 – En mellomleder uttaler de fatale ordene: «Kan vi ikke bare legge ut den lille endringen før helgen? Det burde være en smal sak.»\n"
+                "* 15:55 – En juniorutvikler kjører 'git push --force' direkte mot master uten å kjøre tester lokalt.\n"
+                "* 15:58 – Produksjonsserveren forsøker å flette 14 000 linjer med motstridende kode samtidig. En rift åpner seg i heap-minnet, og tre løse pekere rømmer ut i korridoren i 1. etasje.\n"
+                "* 16:03 – Brannalarmen går. To konsulenter blir fanget i en uendelig standup i 2. etasje og har ikke blitt sett siden.",
+
+                "Korrigerende tiltak:\n"
+                "Det er nå strengt forbudt å nevne ordet «hotfix» i nærheten av versjonskontrollsystemet etter kl. 12:00 på fredager. Alle møterom som har vært utsatt for minnelekkasje (spesielt Sala Segfault) skal holdes låst frem til neste omorganisering."
+            },
+            .flagName = "read_postmortem_2016",
+            .insightText = "Du forstår nå opphavet til flere av anomaliene i 1. etasje.",
+            .xpReward = 15
+        },
+
+        // 4. HMS-MANUAL U3
+        {
+            .itemName = "hms-manual u3",
+            .header = "HMS-INSTRUKS FOR ARBEID I UNDERETASJE U3 (REVIDERT 1988)",
+            .subtitle = "Slitt ringperm med gulnet plastomslag og et radioaktivt kaffesymbol på forsiden.",
+            .paragraphs = {
+                "§ 1. Generell ferdsel\n"
+                "Underetasje U3 huser bedriftens kjerne-mainframe («Monolitten»). Den ble støpt inn i grunnmuren før bygget ble reist, og kan verken flyttes, skrus av eller oppgraderes uten at lønnsutbetalingene i hele Norden stanser.",
+
+                "§ 2. Regler for kodevedlikehold\n"
+                "* All kode i U3 er skrevet i COBOL og udokumentert C uten innrykk.\n"
+                "* Hvis du ser en 'goto'-setning som hopper til linje 412 899: Ikke følg den.\n"
+                "* Kommentaren '// Ikke rør, dette virker' har juridisk status på linje med grunnloven. Overtredelse medfører øyeblikkelig forvisning til papirarkivet.",
+
+                "§ 3. Akustisk vern\n"
+                "Hvis serverracket begynner å dure i en dyp, illevarslende bassfrekvens, ta på hørselsvern og finn noe brennbart. Monolitten tåler ikke varme, og den tåler ikke høy lyd – men slagvåpen preller rett av."
+            },
+            .flagName = "read_hms_u3",
+            .insightText = "Du kjenner nå til svakhetene til Monolitten i dypet.",
+            .xpReward = 20
+        },
+
+        // 5. KRØLLETE DAGBOK
+        {
+            .itemName = "krøllete dagbok",
+            .header = "NOTATER FRA EN MELLOMLEDER (UDATERT)",
+            .subtitle = "En liten Moleskine-notatbok med preget firmalogo. De siste sidene er skrevet med febrilsk håndskrift.",
+            .paragraphs = {
+                "Dag 1:\n"
+                "Vi lanserte det nye KPI-rammeverket i dag! Utviklerne nede i 1. etasje virket skeptiske, men jeg minnet dem på at vi alle er i samme båt. Jeg bestilte en ny Patagonia-vest til meg selv for å feire.",
+
+                "Dag 14:\n"
+                "Vi har hatt møter i 11 timer i strekk for å planlegge morgendagens statusmøte. Ingen har skrevet en eneste linje kode siden forrige tirsdag, men PowerPoint-presentasjonen vår har nå 84 lysbilder og tre ulike animasjoner. Fremgang!",
+
+                "Dag 42:\n"
+                "Noe har våknet i kalendersystemet. Hver gang vi flytter en tidsfrist, vokser det seg større. I går kveld så jeg en skygge i gangen som spiste tre uleste Jira-tickets og brølte «ER VI LIVE SNART?!».",
+
+                "Siste innførsel:\n"
+                "Vi har barrikadert oss i møteromsjungelen. Hvis vi bare lukker øynene og visualiserer grønne tall, kan ikke virkeligheten røre oss. Synergi. Synergi. Synergi."
+            },
+            .flagName = "read_manager_diary",
+            .insightText = "Du aner hvordan Deadlinemonsteret™ fikk sin form.",
+            .xpReward = 15,
+            .psychicDamage = 1,
+            .damageText = "De 84 PowerPoint-lysbildene gir deg et lite stikk bak øynene."
+        }
+    };
+    return books;
+}
+
 } // namespace
 
 bool isItemEquipped(const player& p, const std::shared_ptr<item>& it) {
@@ -33,378 +165,3 @@ bool isItemEquipped(const player& p, const std::shared_ptr<item>& it) {
 
 void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<item>> &inventory)
 {
-    if (targetInput.empty())
-    {
-        std::cout << "Hva vil du kombinere? (Bruk f.eks. 'kombiner inntørket vestlandslefse med gammel smultring')\n";
-        return;
-    }
-
-    std::string input = toLowerNorwegian(targetInput);
-    std::string itemA, itemB;
-
-    //Legg inn støtte for skilleord som 'med', 'og' og '+'
-    const std::vector<std::string> separators = {" med ", " og ", " + "};
-    bool foundSep = false;
-
-    for (const auto &sep : separators)
-    {
-        size_t pos = input.find(sep);
-        if (pos != std::string::npos)
-        {
-            itemA = input.substr(0, pos);
-            itemB = input.substr(pos + sep.length());
-            foundSep = true;
-            break;
-        }
-    }
-
-    //Trim mellomrom
-    auto trim = [](std::string &s) {
-        size_t start = s.find_first_not_of(" \t");
-        size_t end = s.find_last_not_of(" \t");
-        s = (start == std::string::npos) ? "" : s.substr(start, end - start + 1);
-    };
-    trim(itemA);
-    trim(itemB);
-
-    if (!foundSep || itemA.empty() || itemB.empty ())
-    {
-        std::cout << "Skriv hva du vil kombinere med formen: 'kombiner <ting 1> med <ting 2>'.\n";
-        return;
-    }
-
-    //Hent begge gjenstandene fra inventory
-    auto itA = std::find_if(inventory.begin(), inventory.end(), [&itemA](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == itemA;
-    });
-    auto itB = std::find_if(inventory.begin(), inventory.end(), [&itemB](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == itemB;
-    });
-
-    if (itA == inventory.end())
-    {
-        std::cout << "Du har ikke '" << itemA << "' i sekken.\n";
-        return;
-    }
-    if (itB == inventory.end())
-    {
-        std::cout << "Du har ikke '" << itemB << "' i sekken.\n";
-        return;
-    }
-    if (itA == itB)
-    {
-        std::cout << "Du kan ikke kombinere en gjenstand med seg selv.\n";
-        return;
-    }
-
-    //Special - fyll kaffekoppen med kald filterkaffe
-    if ((itemA == "kaffekopp" && itemB == "kald filterkaffe") || (itemA == "kald filterkaffe" && itemB == "kaffekopp"))
-    {
-        auto cupIt = (itemA == "kaffekopp") ? itA : itB;
-        auto coffeeIt = (itemA == "kald filterkaffe") ? itA : itB;
-        if ((*cupIt)->isFilled)
-        {
-            std::cout << "Kaffekoppen er allerede full!\n";
-            return;
-        }
-
-        fillContainer(**cupIt, "kaffe");
-        inventory.erase(coffeeIt);
-
-        std::cout << "Du heller den kalde filterkaffen oppi kaffekoppen. Væsken ryker svakt – nå gjør koppen ekstra syreskade!\n";
-        return;
-    }
-            // Special - fyll kaffekoppen med dobbel espresso
-    if ((itemA == "kaffekopp" && itemB == "dobbel espresso") || (itemA == "dobbel espresso" && itemB == "kaffekopp"))
-    {
-        auto cupIt = (itemA == "kaffekopp") ? itA : itB;
-        auto espressoIt = (itemA == "dobbel espresso") ? itA : itB;
-
-        if ((*cupIt)->isFilled)
-        {
-            std::cout << "Kaffekoppen er allerede fylt med " << (*cupIt)->contents << "! Du må drikke eller tømme den først.\n";
-            return;
-        }
-
-        fillContainer(**cupIt, "dobbel espresso");
-        inventory.erase(espressoIt);
-
-        if ((*cupIt)->isExplosiveCup)
-        {
-            std::cout << "Du heller den doble espressoen ned i trykkbeholder-koppen og skrur igjen lokket...\n";
-            std::cout << "*KLIKK-PSSSSHT!* Koppen begynner å dure illevarslende i hånden din! Den er nå ladet og ekstremt eksplosiv ved kast!\n";
-        }
-        else
-        {
-            std::cout << "Du heller den doble espressoen oppi kaffekoppen. Væsken damper intenst!\n";
-        }
-        return;
-    }
-
-
-
-    //Sjekk i oppskriftsdatabasen (recipeDatabase)
-    const Recipe *recipe = findRecipe((*itA)->name, (*itB)->name);
-    if (!recipe)
-    {
-        std::cout << "Du prøver å sette sammen " << (*itA)->name << " og " << (*itB)->name << ", men det gir ingen mening. Dette er ikke Minecraft!\n";
-        return;
-    }
-
-    //Fjerner ingrediensene når de er brukt
-    size_t indexA = std::distance(inventory.begin(), itA);
-    size_t indexB = std::distance(inventory.begin(), itB);
-
-    if (indexA > indexB)
-    {
-        inventory.erase(inventory.begin() + indexA);
-        inventory.erase(inventory.begin() + indexB);
-    }
-    else
-    {
-        inventory.erase(inventory.begin() + indexB);
-        inventory.erase(inventory.begin() + indexA);
-    }
-
-    //Legg til det ferdige resultatet
-    item crafted = getItem(recipe->resultItem);
-    inventory.push_back(std::make_shared<item>(crafted));
-
-    //std::cout << "\n" << recipe->craftText << "\n";
-    std::cout << "\n"; printWrapped(recipe->craftText);
-    std::cout << "[Lagt til i sekken: " << crafted.name << "]\n";
-}
-
-void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
-{
-    std::string cleanInput = toLowerNorwegian(itemName);
-
-    // 1. Sjekk kaffekopp-begrensning først
-    if (cleanInput.find("kaffekopp") != std::string::npos) {
-        bool hasCup = std::any_of(inventory.begin(), inventory.end(), [](const auto& it) {
-            return toLowerNorwegian(it->name).find("kaffekopp") != std::string::npos;
-        });
-        if (hasCup) {
-            std::cout << "[MIMIR]: 'HMS-reglementet tillater maks én kaffekopp per ansatt.'\n";
-            return;
-        }
-    }
-
-    // 2. Finn alle gjenstander i rommet som matcher (eksakt eller delvis, f.eks. "side" -> "Løs side: ...")
-    std::vector<size_t> matchingIndices;
-    for (size_t i = 0; i < currentRoom->items.size(); ++i) {
-        std::string lowerItem = toLowerNorwegian(currentRoom->items[i].name);
-        if (lowerItem == cleanInput || lowerItem.find(cleanInput) != std::string::npos) {
-            matchingIndices.push_back(i);
-        }
-    }
-
-    // Hjelpefunksjon for å plukke opp én gjenstand via indeks
-    auto pickUpIndex = [&](size_t idx) {
-        item picked = currentRoom->items[idx];
-        inventory.push_back(std::make_shared<item>(picked));
-
-        if (toLowerNorwegian(picked.name) == "kaffekopp" &&
-            (picked.bonusHeal > 0 || picked.bonusMana > 0 || picked.damageDiceSides > 2 || picked.isExplosiveCup)) {
-            std::cout << "[SJELDEN KOPP] Denne kaffekoppen virker å være av uvanlig god kvalitet! Skriv 'inspiser kaffekopp' for detaljer.\n";
-        }
-        std::cout << "Du plukket opp: " << picked.name << "\n";
-    };
-
-    // 3. Ett treff -> plukk opp direkte
-    if (matchingIndices.size() == 1) {
-        size_t idx = matchingIndices[0];
-        pickUpIndex(idx);
-        currentRoom->items.erase(currentRoom->items.begin() + idx);
-        return;
-    }
-
-    // 4. Flere treff -> vis valgmeny
-    if (matchingIndices.size() > 1) {
-        std::cout << "Det ligger flere gjenstander som matcher '" << itemName << "' her. Hvilken vil du plukke opp?\n";
-        for (size_t i = 0; i < matchingIndices.size(); ++i) {
-            std::cout << "  [" << (i + 1) << "] " << currentRoom->items[matchingIndices[i]].name << "\n";
-        }
-        std::cout << "  [A] Alle (" << matchingIndices.size() << " stk)\n";
-        std::cout << "  [0] Avbryt\n> ";
-
-        std::string choice;
-        std::getline(std::cin, choice);
-        choice = toLowerNorwegian(choice);
-
-        if (choice == "a" || choice == "alle") {
-            // Plukk opp og slett bakfra slik at indeksene ikke forskyves
-            for (auto it = matchingIndices.rbegin(); it != matchingIndices.rend(); ++it) {
-                pickUpIndex(*it);
-                currentRoom->items.erase(currentRoom->items.begin() + *it);
-            }
-            return;
-        }
-
-        try {
-            int num = std::stoi(choice);
-            if (num == 0) {
-                std::cout << "Du lar dem ligge.\n";
-                return;
-            }
-            if (num >= 1 && static_cast<size_t>(num) <= matchingIndices.size()) {
-                size_t idx = matchingIndices[num - 1];
-                pickUpIndex(idx);
-                currentRoom->items.erase(currentRoom->items.begin() + idx);
-                return;
-            }
-        } catch (...) {
-            // Faller gjennom til ugyldig valg
-        }
-
-        std::cout << "Ugyldig valg.\n";
-        return;
-    }
-
-    // 5. Sjekk scenery hvis ingen gjenstander matchet
-    for (const auto &[key, desc] : currentRoom->scenery) {
-        if (key.find(cleanInput) != std::string::npos) {
-            std::cout << "Du kan ikke ta med deg " << key << " i sekken!\n";
-            return;
-        }
-    }
-
-    std::cout << "Den gjenstanden finnes ikke her.\n";
-}
-
-
-void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
-{
-    std::string cleanInput = toLowerNorwegian(itemName);
-    auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanInput](const std::shared_ptr<item> &i)
-                           { return toLowerNorwegian(i->name) == cleanInput; });
-    if (it == inventory.end())
-    {
-        std::cout << "Du har ingen '" << itemName << "' i sekken.\n";
-        return;
-    }
-    std::shared_ptr<item>selectedItem = *it;
-    std::string lowerName = toLowerNorwegian(selectedItem->name);
-    std::string lowerType = toLowerNorwegian(selectedItem->type);
-    if (lowerType == "weapon" || lowerType == "våpen")
-    {
-        p.equippedWeapon = selectedItem;
-        std::cout << "Du utstyrte deg med: " << selectedItem->name << "!\n";
-    }
-    else if (lowerType == "armour" || lowerType == "armor" || lowerType == "rustning" || lowerType == "shield" || lowerType == "skjold")
-    {
-        int slot = selectedItem->equipSlot;
-        if (slot < 1 || slot > 5) {
-            std::cout << selectedItem->name << " mangler en gyldig equipSlot (1-5).\n";
-            return;
-        }
-
-        //Hvis det allerede er noe i denne sloten, bytt ut
-        if (p.equippedArmour.count(slot) && p.equippedArmour[slot] != nullptr) {
-            std::cout << "Du tok av deg " << p.equippedArmour[slot]->name << " (" << getSlotName(slot) << ").\n";
-        }
-
-        p.equippedArmour[slot] = selectedItem;
-        std::cout << "Du tok på deg " << selectedItem->name << " [" << getSlotName(slot) << "] (+" << selectedItem->acBonus << " AC). Total AC er nå " << p.getTotalAC() << ".\n";
-    }
-    else if (lowerType == "consumable" || lowerType == "potion")
-    {
-        useConsumable(p, *selectedItem);
-        inventory.erase(it);
-    }
-    else if (lowerType == "spellpage") {
-        readSpellPage(p, inventory, selectedItem->name);
-    }
-    else if (lowerType == "book") { handleRead(selectedItem->name, p, inventory); }
-    else
-    {
-        std::cout << "Du vet ikke helt hvordan du skal bruke " << selectedItem->name << " her.\n";
-    }
-}
-
-void handleFill(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
-{
-    if (targetName.empty())
-    {
-        std::cout << "Hva vil du fylle?\n";
-        return;
-    }
-    std::string cleanTarget = toLowerNorwegian(targetName);
-    auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i)
-                           { return toLowerNorwegian(i->name) == cleanTarget; });
-    if (it == inventory.end())
-    {
-        std::cout << "Du har ingen '" << targetName << "' i sekken.\n";
-        return;
-    }
-    std::shared_ptr<item>container = *it;
-    if (!container->isContainer)
-    {
-        std::cout << "Du kan ikke fylle " << container->name << ".\n";
-        return;
-    }
-    if (container->isFilled)
-    {
-        std::cout << container->name << " er allerede full!\n";
-        return;
-    }
-    if (currentRoom->liquidSource.empty())
-    {
-        std::cout << "Det er ingenting å fylle " << container->name << " med her.\n";
-        return;
-    }
-    fillContainer(*container, currentRoom->liquidSource);
-
-    std::string msg = currentRoom->fillText.empty() ? "Du fyller {item}." : currentRoom->fillText;
-    const size_t tokenPos = msg.find("{item}");
-    if (tokenPos != std::string::npos) msg.replace(tokenPos, 6, container->name);
-    std::cout << msg << "\n";
-}
-
-void handleRead(const std::string& itemName, player& p, std::vector<std::shared_ptr<item>>& inventory)
-{
-    std::string cleanInput = toLowerNorwegian(itemName);
-    auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanInput](const std::shared_ptr<item>& i) {
-        return toLowerNorwegian(i->name) == cleanInput;
-    });
-
-    if (it == inventory.end()) {
-        std::cout << "Du har ingen '" << itemName << "' i sekken.\n";
-        return;
-    }
-
-    // Håndter vanlig lore-bok
-    if (toLowerNorwegian((*it)->name) == "synergiens manifest") {
-        ui::printSectionHeader("SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET)");
-        std::cout << ui::GRAY << "Innbundet i resirkulert kork og lukter svakt av tørrtusj, røkelse og utgått eplejuice.\n\n" << ui::RESET;
-
-        printWrapped("Kapittel I: Den Store Avkoblingen\n"
-                     "I begynnelsen var Verdikjeden, og Verdikjeden var hos McKinsley & Co. I tre kvartaler vandret de utvalgte blant oss for å høste lavthengende frukter og bryte ned siloer. Men de uinnvidde nede i 1. etasje klamret seg til sin råtne «kode» og nektet å omfavne endringsreisen. Da slo Deadlinemonsteret™ ned som en rettferdig dom over vår manglende smidighet. Nettet falt, Outlook-kalenderen gikk i svart, og vi ble avskåret fra Skyen. Uten tall å mate inn i Excel-arkene, så vi endelig Lyset: Tallene var bare en krykke. Det er prosessen som er målet.");
-        std::cout << "\n";
-        printWrapped("Kapittel II: De Tre Dogmer\n"
-                     "1. Det finnes ingen problemer, bare læringsmuligheter og uutnyttede synergieffekter. (Hvis serveren brenner, er det en gyllen sjanse til å tenke nytt rundt varmeutvikling.)\n"
-                     "2. Hvis det ikke kan måles i en KPI, eksisterer det ikke. (Følelser, søvn og fungerende programvare gir null utslag i kvartalsrapporten, og er derfor vrangforestillinger.)\n"
-                     "3. Vi må ta dette offline. (Den som stiller kritiske spørsmål om «faktisk leveranse», skal forvises ned til skyggenes dal i U2 – Papirarkivet, der ingen har kalendertilgang.)");
-        std::cout << "\n";
-        printWrapped("Kapittel III: Profetien om Den Endelige Pivoteringen\n"
-                     "Når sirkelen er sluttet og alle ansatte er organisert i kryssfunksjonelle team uten mandat, skal Erke-Fasilitatoren – han som så sannheten etter seks timer i et retrospektiv uten pause – løfte sin røde laserpeker mot Flipoveren. Da skal all kode slettes i en hellig rm -rf /, og erstattes av én enkelt, selvbærende PowerPoint-presentasjon uten tekst. Først da vil Styrelederen i Skyen åpne dørene til 3. etasje og ønske oss velkommen til den evige, uforpliktende idémyldringen.\n\n"
-                     "Namaste & best regards,\nSirkelen");
-        std::cout << "\n";
-
-        if (!p.hasFlag("read_synergy_manifest")) {
-            p.setFlag("read_synergy_manifest");
-            p.playerHP = std::max(1, p.playerHP - 3);
-            std::cout << ui::RED << "[HODEPINE] Hjernen din prøver å kompilere tre kapitler med ren konsulentsvada. Du tar 3 psychic-skade! (HP: "
-                      << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
-            std::cout << ui::CYAN << "[INNSIKT] Du forstår nå Sirkelens indre logikk. (+15 XP)" << ui::RESET << "\n";
-            p.gainXp(15);
-        } else {
-            std::cout << ui::GRAY << "(Du har allerede lest manifestet, og hjernen din nekter å utsette seg for det én gang til.)\n" << ui::RESET;
-        }
-        return;
-    }
-
-    // Ellers: sjekk om det er en trylleformel-side
-    readSpellPage(p, inventory, itemName);
-}
-
