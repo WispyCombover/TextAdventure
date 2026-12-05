@@ -20,6 +20,9 @@ struct InteractSolution {
     std::string startText = "";         // Skrives før sjekken. {roll} og {dc} fylles inn
     std::string successText = "";
     std::string failText = "";          // Skrives ved mislykket sjekk. {roll} og {dc} fylles inn
+
+    long long costKB = 0;
+    std::string giveItem = "";
 };
 
 // Endrer en scenery-beskrivelse når puzzlet er løst
@@ -51,6 +54,9 @@ struct Interactable {
 
     bool rewardsToInventory = false;
     std::vector<std::string> teachesSpells;
+
+    std::string spawnMonsterName = "";
+    int spawnMonsterLevel = 0;
 };
 
 enum class InteractMode {

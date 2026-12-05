@@ -268,6 +268,11 @@ void handleMove(const std::string &direction, player &p, Room *&currentRoom, con
         Room::Exit &exit = currentRoom->exits[cleanDir];
         if (exit.door)
         {
+            if (exit.door->id == "lift")
+            {
+                std::cout << "Heisdørene står bom fast, og det henger en lapp på dem: 'UTE AV DRIFT – Går i uendelig løkke mellom 2. og 3. etasje (JIRA-404).'\n";
+                return;
+            }
             if (exit.door->isLocked)
             {
                 std::cout << "Døren er låst.\n";

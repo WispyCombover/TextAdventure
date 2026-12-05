@@ -34,6 +34,7 @@ struct Command {
     const char* category;               // nullptr = skjult (easter eggs). Styrer hjelp-skjermen.
     const char* usage;                  // Vises i hjelp, f.eks. "gå <retning>"
     const char* help;
+    std::string requiredRoomId = "";
 };
 
 const std::vector<Command>& commandTable();

@@ -208,7 +208,7 @@ namespace {
             .value = 2,
             .currency = "MB",
             .type = "weapon",
-            .damageDiceSides = 6,
+            .damageDiceSides = 6,           // 2d6 virker ... OP
             .damageDiceCount = 2,
             .damageType = "Bludgeoning",
             .throwable = true
@@ -221,7 +221,7 @@ namespace {
             .type = "weapon",
             .damageDiceSides = 6,
             .damageDiceCount = 1,
-            .damageType = "Bludgeoning",
+            .damageType = "Bludgeoning",    //Jeg ser for meg at denne kan brukes som en morgenstjerne dersom man holder den etter kabelbunten
             .throwable = true
         },
         {
@@ -260,6 +260,8 @@ namespace {
         {
             .name = "boks med trykkluft",
             .description = "Til å blåse støv ut av tastaturer. Iskald om du snur den opp-ned.",
+            .value = 1,
+            .currency = "MB",
             .type = "weapon",
             .damageDiceSides = 4,
             .damageDiceCount = 1,
@@ -1136,6 +1138,17 @@ void inspectItem(const item& it) {
                 std::cout << "  * Risiko:         -" << formula << " HP (Matforgiftning)\n";
                 std::cout << "  * Utløpsdato:     Uleselig (trolig fra forrige kvartal)\n";
                 break;
+            
+            case itemEffect::focusBoost:
+                std::cout << "  * Fokus-boost:    +" << formula << " Mana + [Hyperfokus] (+2 på magi i 3 runder)\n";
+                std::cout << "  * Bivirkning:     Tunnel-syn og plutselig trang til å refaktorere hele kodebasen.\n";
+                break;
+
+            case itemEffect::firewallBoost:
+                std::cout << "  * Sikkerhet:      Aktiverer [Brannmur-skjold] (+2 AC i 3 runder)\n";
+                std::cout << "  * Kryptering:     256-bit AES (Godkjent av SecOps)\n";
+                break;
+
 
             default:
                 std::cout << "  * Effekt:         Ukjent kjemisk sammensetning\n";
@@ -1160,7 +1173,7 @@ void inspectItem(const item& it) {
         if (toLowerNorwegian(it.name) == "kaffekopp") {
             std::cout << "\n[Kopp-egenskaper]\n";
             std::cout << "  * Status:        " << (it.isFilled ? "Fylt med " + it.contents : "Tom") << "\n";
-            std::cout << "  * Base-effekt:   10 HP + CON-bonus (når fylt med kaffe)\n";
+            std::cout << "  * Base-effekt:   8 HP + CON-bonus (når fylt med kaffe)\n";
             if (it.bonusHeal > 0) {
                 std::cout << "  * Kopp-bonus:    +" << it.bonusHeal << " HP ekstra ved kaffe\n";
             }

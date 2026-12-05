@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm>
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "CommandRegistry.h"
@@ -21,10 +22,14 @@ bool nameMatches(const std::string& lower, const std::string& name, ArgsMode mod
         && lower[name.size()] == ' ';
 }
 
-const Command* findCommand(const std::string& lower, size_t& matchedLen) {
+const Command* findCommand(const std::string& lower, const Room* currentRoom, size_t& matchedLen) {
     const Command* best = nullptr;
     matchedLen = 0;
     for (const auto& cmd : commandTable()) {
+        // Hopp over kommandoen hvis den krever et spesifikt rom og vi er i feil rom
+        if (!cmd.requiredRoomId.empty() && (!currentRoom || currentRoom->id != cmd.requiredRoomId)) {
+            continue;
+        }
         for (const auto& name : cmd.names) {
             if (name.size() > matchedLen && nameMatches(lower, name, cmd.argsMode)) {
                 best = &cmd;
@@ -34,6 +39,8 @@ const Command* findCommand(const std::string& lower, size_t& matchedLen) {
     }
     return best;
 }
+
+
 
 } // namespace
 
@@ -147,6 +154,67 @@ const std::vector<Command>& commandTable() {
             { {"eggs", "eastereggs", "hemmeligheter", "egg"}, ArgsMode::None, nullptr,
               [done](Ctx& c) { printEasterEggLog(c.p); return done; },
               nullptr, "", "" },
+
+            // ---------- Godmode ----------
+                        { {"godmode"}, ArgsMode::None, nullptr,
+              [done](Ctx& c) {
+                  if (c.p.godMode) {
+                      c.p.godMode = false;
+                      std::cout << ui::YELLOW << "[DEBUG] GOD-MODE DEAKTIVERT." << ui::RESET << "\n";
+                      return done;
+                  }
+
+                  if (c.p.name != "Yann") {
+                      std::string bestInLife;
+                      std::cout << ui::GREEN << "[MIMIR]: Jasså, du prøver å jukse deg til krefter som ikke er dine?\n"
+                                << "Du må først vise deg verdig, for med stor makt kommer stort ansvar!\n"
+                                << "What is best in life?\n" << ui::RESET << "> ";
+                      std::getline(std::cin, bestInLife);
+
+                      // Gjør om til små bokstaver og fjern komma/punktum/utropstegn
+                      std::string cleaned = toLowerNorwegian(trimCopy(bestInLife));
+                      cleaned.erase(std::remove_if(cleaned.begin(), cleaned.end(), [](char ch) {
+                          return ch == ',' || ch == '.' || ch == '!';
+                      }), cleaned.end());
+
+                      if (cleaned != "to crush your enemies see them driven before you and hear the lamentations of their women") {
+                          std::cout << ui::GREEN << "[MIMIR]: Feil! Du er åpenbart ikke verdig!" << ui::RESET << "\n";
+                          return done;
+                      }
+                  }
+
+                  c.p.godMode = true;
+                  c.p.playerHP = c.p.playerMaxHP;
+                  c.p.playerMana = c.p.playerMaxMana;
+                  std::cout << ui::YELLOW << "[DEBUG] GOD-MODE AKTIVERT (AC 100, full HP/Mana)." << ui::RESET << "\n";
+                  return done;
+              },
+              nullptr, "", "" },
+            { {"tp", "teleport"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) {
+                if (!c.p.godMode) {
+                    std::cout << "[MIMIR]: 'Ingen tilgang. Aktiver godmode først.'\n";
+                    return done;
+                }
+                if (c.argsLower.empty()) {
+                    std::cout << "Tilgjengelige rom:\n";
+                    for (size_t i = 0; i < c.allRooms.size(); ++i) {
+                        std::cout << "  [" << i << "] " << c.allRooms[i]->name << "\n";
+                    }
+                    return done;
+                }
+                for (size_t i = 0; i < c.allRooms.size(); ++i) {
+                    if (std::to_string(i) == c.argsLower ||
+                        toLowerNorwegian(c.allRooms[i]->name).find(c.argsLower) != std::string::npos) {
+                            c.currentRoom = c.allRooms[i].get();
+                            printRoomDescription(c.currentRoom, "[DEBUG] Teleporterte til " + c.currentRoom->name);
+                            return done;
+                        }
+                }
+                std::cout << "[DEBUG] Fant ingen rom som matcher '" << c.args << "'.\n";
+                return done;
+              },
+              nullptr, "", "" }
         };
 
         for (const auto& egg : eggCommands()) {
@@ -159,7 +227,7 @@ const std::vector<Command>& commandTable() {
                     else std::cout << text << "\n";
                     triggerEasterEgg(c.p, egg.eggId);
                     return done; },
-                nullptr, "", "" });
+                nullptr, "", "", egg.requiredRoomId }); // <-- Sendes inn her
         }
         return t;
     }();
@@ -190,7 +258,7 @@ static bool dispatchCommand(
 
     // 3: Innebygde kommandoer
     size_t matchedLen = 0;
-    if (const Command* cmd = findCommand(lower, matchedLen)) {
+    if (const Command* cmd = findCommand(lower, currentRoom, matchedLen)) {
         CommandContext ctx{ p, currentRoom, allRooms, inventory, lower, "", "" };
         if (matchedLen < raw.size()) {
             ctx.args = trimCopy(raw.substr(matchedLen));    // toLowerNorwegian bevarer bytelengde

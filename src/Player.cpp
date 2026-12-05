@@ -18,6 +18,7 @@ static std::string getSlotName(int slot) {
 }
 
 int player::getTotalAC() const {
+    if (godMode) return 100;
     int total = playerAC + getModifier(dex);
     for (const auto& [slot, armourPiece] : equippedArmour) {
         if (armourPiece != nullptr) {
@@ -94,6 +95,10 @@ void player::chooseBackground() {
     playerHP = playerMaxHP;
     playerMaxMana += getModifier(intel) * 2;
     playerMana = playerMaxMana;
+
+    std::cout << "\nTrykk ENTER for å starte sesjonen...";
+    std::string dummy;
+    std::getline(std::cin, dummy);
 }
 
 void player::chooseSpecialization() {
@@ -150,6 +155,9 @@ void player::chooseSpecialization() {
         }
         std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
+    std::cout << "\nTrykk ENTER for å fortsette...";
+    std::string dummy;
+    std::getline(std::cin, dummy);
 }
 
 void player::gainXp(int amount) {

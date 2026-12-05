@@ -12,7 +12,7 @@ const std::vector<DoorBlueprint>& getFloor1Doors() {
         { .id = "restroom" },
         { .id = "hotfix" },
         { .id = "service" },
-        { .id = "lift" },
+        { .id = "lift",     .locked = true, .keyName = "jira-404" },
         { .id = "stairs" }
     };
     return doors;

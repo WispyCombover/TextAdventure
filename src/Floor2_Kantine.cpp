@@ -59,6 +59,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .name = "Transitkorridor - 2. etasje",
             .description =
                 "Et lyst knutepunkt med slitt nålefilt på gulvet og summende lysrør. "
+                "Det står en VENDING MASKIN på hver side av korridoren"
                 "Mot ØST lokker lukten av mat fra kantina, mens en tung branndør mot VEST "
                 "er merket 'MØTEROMSSENTER'. Rett mot NORD ligger heisen, og trappegangen "
                 "er tilbake mot SØR.",
@@ -78,7 +79,41 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .scenery = {
                 { {"oppslagstavle", "tavle"},
                   "En korktavle full av utdaterte HMS-plakater og en gul post-it med håndskrift: "
-                  "'Har noen sett fruktskålene våre? Og hvorfor lukter det røkelse fra møteromskorridoren?'" }
+                  "'Har noen sett fruktskålene våre? Og hvorfor lukter det røkelse fra møteromskorridoren?'" },
+                { {"vending maskin", "vending", "maskin", "automat", "automaten"},
+                   "To slitte automater står mot hverandre. Den venstre summet svakt og tilbyr "
+                   "energidrikker og snacks. Den høyre har en lapp: 'KUN KONTANT / BÅNDBREDDE'. "
+                   "Begge tar betalt i kB." }      //kB sink. Må gjøres interaktiv.
+            },
+            .interactables = {
+                .id = "vending_machines",
+                .nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" },
+                .solutions = {
+                    // Just looking
+                    {
+                        .verbs = { "se", "undersøk", "les", "se på" },
+                        .successText = 
+                            "Venstre automat:\n"
+                            "  1. Rød Monster          - 75 kB\n"
+                            "  2. Hvit Monster         - 50 kB\n"
+                            "  3. Mango Loco           - 75 kB\n"
+                            "  4. Halvspist energibar  - 30 kB\n"
+                            "  5. Gammel smultring     - 5 kB  (advarsel)\n\n"
+                            "  Høyre automat:\n"
+                            "  6. Boks med trykkluft   - 120 kB\n"
+                            "  7. Ørepropper i skum    - 40 kB\n"
+                            "  8. Tilfeldig post-it    - 10 kB\n\n"
+                            "Skriv f.eks. 'kjøp 1' eller 'kjøp rød monster'."
+                    },
+                    // Actual purchase – simple version using flags or just one-shot flavour
+                    // (You can expand this later into a proper mini-shop if you want)
+                    {
+                        .verbs = { "kjøp", "kjøpe", "bestill" },
+                        .successText = "Automaten knurrer, blinker rødt, og krever at du spesifiserer hva du vil ha. Prøv 'kjøp rød monster' eller lignende."
+                    }
+                },
+                .alreadySolvedText = "Automatene står der fortsatt og summet ufortrødent.",
+                .noSolutionText = "Automaten forstår ikke den kommandoen. Prøv 'se på automat' eller 'kjøp <vare>'."
             }
         },
 
@@ -86,13 +121,15 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .id = "elevator_f2",
             .name = "Personheis - 2. etasje",
             .description =
-                "Heisen har stoppet med et rykk i 2. etasje. Knappepanelet gnistrer svakt, "
-                "og en lapp over nødalarmen sier: 'Ikke trykk – den ringer bare til en "
-                "ubetjent telefonsvarer i India.' Utgangen er tilbake mot SØR.",
+                "Heisen har stoppet med et rykk i 2. etasje. Knappepanelet gnistrer svakt – "
+                "kun knappen for '3' lyser, ved siden av en RFID-kortleser. En lapp over nødalarmen sier: "
+                "'Ikke trykk – den ringer bare til en ubetjent telefonsvarer i India.' "
+                "Du kan gå ut igjen mot SØR, eller kjøre OPP til 3. etasje.",
             .discoveryXP = 5,
             .exits = {
                 { "sør", "midtre_korridor_f2", "elevator_f2_door" },
-                { "dør", "midtre_korridor_f2", "elevator_f2_door" }
+                { "dør", "midtre_korridor_f2", "elevator_f2_door" },
+                { "opp", "elevator_f3",        "elevator_f3_door", "Knappen for 3. etasje blinker grønt." }
             }
         },
 
@@ -116,12 +153,36 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "En skinnende sveitsisk kaffemaskin med touchskjerm. Den ber om 'Rengjør dryppskål', men leverer varene likevel." },
                 { {"søppelbøtte", "søppel"}, 
                   "Øverst i papirsøppelet stikker det opp en glanset, krøllete brosjyre med et bilde av en smilende mann i dress som peker på en tom whiteboard.", 
-                  "krøllete brosjyre" }
+                  "krøllete brosjyre" },
+                { {"pizza", "pizzaeske", "gratis pizza"}, 
+                  "Midt på det ene langbordet står en stor, nybakt pizzaeske med en håndskrevet lapp: 'GRATIS PIZZA TIL ALLE! (Klikk/åpne her)'. Den lukter mistenkelig godt..." }
+
             },
             .npcFactories = { createCanteenCoffeeGuy }, // <-- Ny NPC!
+            .interactables = {
+                {
+                    .id = "phishing_pizza",
+                    .nouns = { "pizza", "pizzaeske", "gratis pizza", "eske" },
+                    .commands = { "åpne", "spis", "ta" },
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "spis", "ta" },
+                            .successText = "Du løfter på lokket for å sikre deg et stykke...\n"
+                                        "KLAPP! Esken smeller igjen rundt håndleddet ditt med sylskarpe papptenner! "
+                                        "Det er ikke pepperoni – det er en Phishing Mimic!"
+                        }
+                    },
+                    .alreadySolvedText = "Det ligger bare strimlet papp og en lunken tomatsaus-flekk igjen på bordet.",
+                    .sceneryAfter = {
+                        { { "pizza", "pizzaeske", "gratis pizza" }, "Rester av en ødelagt pizzaeske som lukter svidd kretskort." }
+                    },
+                    .spawnMonsterName = "Phishing Mimic",
+                    .spawnMonsterLevel = 2,
+                }
+            },
             .safeZone = true,
             .liquidSource = "dobbel espresso",
-            .fillText = "Maskinen kverner høyrøstet og fyller {item} med en rykende fersk dobbel espresso!"
+            .fillText = "Maskinen kverner høylydt og fyller {item} med en rykende fersk dobbel espresso!"
         },
 
         {
@@ -183,7 +244,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 "Dette rommet virker fysisk mye større på innsiden enn utenfra. "
                 "Konferansebordet strekker seg så langt innover i rommet at enden "
                 "forsvinner i en lett tåke. Veggene er dekket av seks lag med post-it-lapper "
-                "oppå hverandre. Utgangen er tilbake mot SØR.",
+                "oppå hverandre. En whiteboard på langveggen er full av strøkne diagrammer og nye bokser. "
+                "Utgangen er tilbake mot SØR.",
             .discoveryXP = 10,
             .exits = {
                 { "sør", "meeting_room_area_f2", "scope_creep_door" },
@@ -191,15 +253,119 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             },
             .items = { "post-it-blokk" },
             .scenery = {
-                { {"whiteboard", "tavle"},
-                  "Den opprinnelige tegningen av en enkel innloggingsknapp er strøket over "
-                  "med rød tusj. Over står det skrevet med sirlig skrift: "
-                  "'KODE ER BARE TEKNISK GJELD. KUN VISJONER BESTÅR. – Sirkelen'." },
-                { {"bord", "konferansebord"},
-                  "Under en stabel med urealistiske kravspesifikasjoner finner du en tung EU-utredning.",
-                  "hvitbok fra eu" }
+                { {"whiteboard", "tavle", "tegning", "innloggingsknapp"},
+                "Den opprinnelige tegningen av en enkel innloggingsknapp er strøket over "
+                "med rød tusj. Over står det skrevet med sirlig skrift: "
+                "'KODE ER BARE TEKNISK GJELD. KUN VISJONER BESTÅR. – Sirkelen'. "
+                "Nye bokser merket 'FASE 2' og 'NICE-TO-HAVE' ser ut til å ha dukket opp av seg selv." },
+                { {"bord", "konferansebord", "stabel", "krav", "kravspesifikasjoner", "papirer"},
+                "Under en stadig voksende stabel med urealistiske kravspesifikasjoner skimter du kanten av noe tungt og offisielt.",
+                "hvitbok fra eu" },
+                { {"vegg", "vegger", "post-it", "lapper", "post-its"},
+                "Seks tydelige lag med post-it-lapper i alle farger. De fleste sier bare 'TBD' eller 'avklares i styringsgruppen'." }
             },
-            .randomMonsterLevel = 2
+            .randomMonsterLevel = 2,
+            .interactables = {
+                // 1. Expanding Whiteboard
+                {
+                    .id = "scope_whiteboard",
+                    .nouns = { "whiteboard", "tavle", "tegning", "innloggingsknapp" },
+                    .solutions = {
+                        {
+                            .verbs = { "visk", "slett", "rens", "vask", "stryk" },
+                            .stat = "str",
+                            .dc = 13,
+                            .failDamage = 1,
+                            .startText = "Du griper en tusj og prøver å visk ut det verste av visjonene (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "Du får visket bort det meste. Under det nederste laget dukker det plutselig opp tre nye bokser merket 'FASE 2', 'FASE 3' og 'NICE-TO-HAVE'.",
+                            .failText = "Tusjen kneler og sprekker. Du får rød tusj over fingrene (-1 HP)."
+                        },
+                        {
+                            .verbs = { "analyser", "forstå", "les", "studer" },
+                            .stat = "int",
+                            .dc = 14,
+                            .startText = "Du prøver å følge logikken i diagrammet (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Du skjønner det: det finnes ingen utgangsbetingelse. Det eneste fornuftige er å ta med seg beviset.",
+                            .failText = "Hjernen din begynner å legge til egne bokser. Du mister tråden."
+                        },
+                        {
+                            .verbs = { "dekk", "klistre", "dekk over" },
+                            .requiresItem = "post-it-blokk",
+                            .consumesItem = true,
+                            .successText = "Du tapetserer hele tavlen med friske post-its til diagrammet forsvinner. For første gang på lenge ser noen i dette bygget en blank flate."
+                        }
+                    },
+                    .alreadySolvedText = "Tavlen er enten blank, eller den har gitt opp å utvide seg for denne gangen.",
+                    .solvedText = "Noe løsner bak det nederste laget med tusj.",
+                    .rewardItems = { "løs side (git stash)" },
+                    .rewardText = "[FUNNET] En løs side falt ut da du taklet scope-creepet.",
+                    .rewardXp = 20,
+                    .sceneryAfter = {
+                        { {"whiteboard", "tavle", "tegning", "innloggingsknapp"},
+                        "En (midlertidig) blank whiteboard. Den virker nesten truet av den plutselige mangelen på nye bokser." }
+                    }
+                },
+
+                // 2. Infinite Conference Table / Requirements Stack
+                {
+                    .id = "requirements_stack",
+                    .nouns = { "bord", "konferansebord", "stabel", "krav", "kravspesifikasjoner", "papirer" },
+                    .solutions = {
+                        {
+                            .verbs = { "rot", "grav", "søk", "leter", "undersøk" },
+                            .successText = "Du graver deg ned gjennom lag på lag med 'må-ha', 'burde-ha' og 'det hadde vært kult hvis'. Dypt under finner du noe som faktisk er ferdigstilt."
+                        },
+                        {
+                            .verbs = { "løft", "bær", "ta med" },
+                            .stat = "str",
+                            .dc = 15,
+                            .failDamage = 2,
+                            .startText = "Du forsøker å løfte hele stabelen (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "Med et heroisk stønn får du løftet de øverste 30 cm. Under dem ligger det noe nyttig.",
+                            .failText = "Stabelen raser over deg. Du får papirkutt og en plutselig forståelse av hvorfor prosjektet aldri ble ferdig (-2 HP)."
+                        },
+                        {
+                            .requiresItem = "hvitbok fra eu",
+                            .successText = "Du slår den blytunge EU-utredningen hardt i bordet som lodd. Stabelen slutter endelig å vokse."
+                        }
+                    },
+                    .alreadySolvedText = "Kravstabelen er brakt under en slags kontroll. Den tikker fortsatt svakt, men vokser ikke.",
+                    .solvedText = "Fra bunnen av stabelen fisker du opp noe som faktisk ble signert av.",
+                    .rewardItems = { "utbetalingsbilag" },
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"bord", "konferansebord", "stabel", "krav", "kravspesifikasjoner", "papirer"},
+                        "Konferansebordet er fortsatt latterlig langt, men kravstabelen er i det minste stabilisert under en tung utredning." }
+                    }
+                },
+
+                // 3. Post-it Walls
+                {
+                    .id = "postit_walls",
+                    .nouns = { "vegg", "vegger", "post-it", "lapper", "post-its" },
+                    .solutions = {
+                        {
+                            .verbs = { "riv", "ta", "plukk", "samle" },
+                            .successText = "Du river løs en tykk bunke med de ytterste lappene. De fleste er blanke eller bare sier 'TBD', men noen få har faktisk innhold."
+                        },
+                        {
+                            .verbs = { "les", "studer" },
+                            .stat = "int",
+                            .dc = 12,
+                            .startText = "Du prøver å lese deg gjennom lagene (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Under det fjerde laget finner du en lapp som faktisk beskriver en ferdig funksjon. Den er datert for tre år siden.",
+                            .failText = "Du mister tråden i 'synergi', 'paradigme' og 'lavthengende frukt'."
+                        }
+                    },
+                    .alreadySolvedText = "Du har allerede hentet det som var verdt å ta fra veggene.",
+                    .rewardItems = { "post-it-blokk" },
+                    .rewardXp = 10,
+                    .sceneryAfter = {
+                        { {"vegg", "vegger", "post-it", "lapper", "post-its"},
+                        "Veggene er fortsatt dekket, men du har laget et lite hull inn til det opprinnelige malingslaget." }
+                    }
+                }
+            }
         },
 
         {
@@ -274,7 +440,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .description =
                 "Et møterom dominert av en gigantisk 85-tommers skjerm og en floke av ti "
                 "ulike HDMI- og USB-C-adaptere på bordet. Alle sammen ser ut til å være "
-                "knekt eller bøyd i sinne. Utgangen er tilbake mot SØR.",
+                "knekt eller bøyd i sinne. En enlig grønn LED blinker et eller annet sted "
+                "under kabelkaoset. Utgangen er tilbake mot SØR.",
             .discoveryXP = 10,
             .exits = {
                 { "sør", "meeting_corridor_west", "works_machine_door" },
@@ -282,16 +449,128 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             },
             .items = { "boks med trykkluft" },
             .scenery = {
-                { {"skjerm", "tv"},
-                  "Skjermen viser 'NO SIGNAL' i høy oppløsning. På rammen er det teipet en "
-                  "lapp: 'Virker KUN på Trond sin MacBook hvis du holder pusten og kobler "
-                  "til i port 2.'" },
-                { {"adaptere", "bord"},
-                  "En gravplass for dongler. Under bordet ligger en gammel strømforsyning "
-                  "som noen ga opp å koble til.",
-                  "defekt strømforsyning" }
+                { {"skjerm", "tv", "monitor", "display"},
+                "Skjermen viser 'NO SIGNAL' i krystallklar 4K. På rammen er det teipet en "
+                "lapp: 'Virker KUN på Trond sin MacBook hvis du holder pusten, står på ett ben "
+                "og kobler til i port 2. Port 1 er for cursed.'" },
+                { {"adaptere", "dongler", "kabler", "bord"},
+                "En gravplass for dongler. HDMI-til-USB-C, USB-C-til-HDMI, Mini-DisplayPort "
+                "til alt, og minst én adapter som bare har '??? → ???' skrevet med tusj. "
+                "Under bordet ligger en gammel strømforsyning som noen ga opp å koble til.",
+                "defekt strømforsyning" },
+                { {"lapp", "teip", "post-it"},
+                "Flere lapper rundt skjermen: 'TESTET OK PÅ MIN MASKIN', 'FUNGERER I DEV', "
+                "'PRODUKSJON ER ET ANNET MILJØ – IKKE RØR'." }
             },
-            .randomMonsterLevel = 2
+            .randomMonsterLevel = 2,
+            .interactables = {
+                // 1. The cursed display / signal puzzle
+                {
+                    .id = "no_signal_screen",
+                    .nouns = { "skjerm", "tv", "monitor", "display", "signal" },
+                    .solutions = {
+                        // Brute force / STR – hit it (classic IT)
+                        {
+                            .verbs = { "slå", "deng", "spark", "bank" },
+                            .stat = "str",
+                            .dc = 12,
+                            .failDamage = 1,
+                            .startText = "Du tyr til klassisk perkussivt vedlikehold (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "Et solid slag i siden av skjermen får det grønne lyset til å stabilisere seg et øyeblikk. Noe klikker bak panelet.",
+                            .failText = "Du treffer bare hard plast. Hånden din synes ikke det var en god idé (-1 HP)."
+                        },
+                        // INT – read the notes and reason
+                        {
+                            .verbs = { "les", "studer", "analyser", "forstå" },
+                            .stat = "int",
+                            .dc = 13,
+                            .startText = "Du leser lappene og prøver å forstå det hellige ritualet (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Du skjønner det: det handler ikke om porten. Det handler om å late som miljøet er det samme. Du later som.",
+                            .failText = "Jo mer du leser, jo mindre gir det mening. 'Works on my machine' er ikke en feilmelding – det er en livsstil."
+                        },
+                        // Item: trykkluft to clean the ports
+                        {
+                            .verbs = { "blås", "rens", "spray" },
+                            .requiresItem = "boks med trykkluft",
+                            .consumesItem = false,  // can keep the can
+                            .successText = "PSSSSJH! Du blåser støv og gamle håp ut av samtlige porter. Skjermen flimrer og viser faktisk bilde i tre sekunder før den gir opp igjen – men noe løsnet."
+                        }
+                    },
+                    .alreadySolvedText = "Skjermen har gitt opp å late som den noen gang kommer til å vise noe nyttig.",
+                    .solvedText = "Bak en løs panelplate finner du noe som tydeligvis har ligget der siden siste 'det virker hos meg'-krise.",
+                    .rewardItems = { "løs side (nmap)" },
+                    .rewardText = "[FUNNET] En løs side fra en gammel nettverksmanual lå gjemt bak skjermen.",
+                    .rewardXp = 20,
+                    .sceneryAfter = {
+                        { {"skjerm", "tv", "monitor", "display"},
+                        "Skjermen viser fortsatt 'NO SIGNAL', men nå med en svak følelse av resignasjon. Port 2 blinker svakt grønt." }
+                    }
+                },
+
+                // 2. The dongle graveyard
+                {
+                    .id = "dongle_graveyard",
+                    .nouns = { "adaptere", "dongler", "kabler", "bord", "floke" },
+                    .solutions = {
+                        // Search / untangle
+                        {
+                            .verbs = { "rot", "søk", "leter", "untangle", "rydd" },
+                            .successText = "Du graver deg gjennom haugen av døde adaptere. De fleste er døde, men ett eksemplar virker mer ... resolutt enn de andre."
+                        },
+                        // STR – yank the whole mess
+                        {
+                            .verbs = { "riv", "dra", "løft", "rykk" },
+                            .stat = "str",
+                            .dc = 14,
+                            .failDamage = 2,
+                            .startText = "Du tar et godt tak i kabelbunten og rykker til (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "Med et skjærende lyd suser hele floken løs. Noe tungt treffer gulvet under bordet.",
+                            .failText = "En skarp HDMI-kontakt treffer deg i håndbakken. Du blir påminnet om hvorfor man ikke skal rive i kabler (-2 HP)."
+                        },
+                        // Use the defekt strømforsyning as a "known working" power source (flavour)
+                        {
+                            .requiresItem = "defekt strømforsyning",
+                            .successText = "Du kobler den defekte strømforsyningen til den minst medtatte adapteren 'for å teste'. Det lukter ozon, men ett av lysene blir grønt."
+                        }
+                    },
+                    .alreadySolvedText = "Kabelgravstedet er rottet gjennom. Det som var verdt å ta, er tatt.",
+                    .solvedText = "Fra bunnen av dongle-haugen fisker du opp noe som faktisk kan brukes.",
+                    .rewardItems = { "usb-minnepinne merket 'ikke rør'" },
+                    .rewardText = "[FUNNET] En usb-minnepinne merket 'IKKE RØR' lå begravd under adapterne. Den er varm.",
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"adaptere", "dongler", "kabler", "bord"},
+                        "En litt mindre kaotisk gravplass for dongler. Noen har i det minste forsøkt å sortere dem etter grad av forbannelse." }
+                    }
+                },
+
+                // 3. The sacred sticky notes (light, atmospheric)
+                {
+                    .id = "works_notes",
+                    .nouns = { "lapp", "lapper", "teip", "post-it", "lappene" },
+                    .solutions = {
+                        {
+                            .verbs = { "les", "studer", "ta" },
+                            .successText = "Du samler de mest talende lappene. Én av dem har faktisk en nyttig observasjon skrevet på baksiden."
+                        },
+                        {
+                            .verbs = { "riv", "fjern", "ta ned" },
+                            .stat = "dex",
+                            .dc = 11,
+                            .startText = "Du prøver å fjerne lappene uten å ødelegge det lille som er igjen av skjermens verdighet (DEX-sjekk: {roll} vs {dc})...",
+                            .successText = "Lappene kommer av i ett stykke. Bak den eldste sitter det en liten, nesten usynlig QR-kode tegnet med blyant.",
+                            .failText = "Du river en lapp midt på. 'TESTET OK PÅ MIN MASKIN' blir til 'TESTET OK PÅ MIN MAS'."
+                        }
+                    },
+                    .alreadySolvedText = "De viktigste lappene er allerede lest og/eller fjernet.",
+                    .rewardItems = { "post-it" },
+                    .rewardXp = 8,
+                    .sceneryAfter = {
+                        { {"lapp", "teip", "post-it"},
+                        "De fleste lappene er borte. Bare den mest hellige gjenstår: 'FUNGERER I DEV'." }
+                    }
+                }
+            }
         },
 
         {
@@ -326,21 +605,129 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 "Veggene i dette rommet er fullstendig tapetsert med tusenvis av utskrevne "
                 "e-poster. Alle sammen har samme emnefelt: "
                 "'SV: SV: SV: Hvem eier den hvite Toyotaen i kjelleren?'. "
-                "En makuleringsmaskin i hjørnet ryker svakt. Utgangen er tilbake mot ØST.",
+                "En makuleringsmaskin i hjørnet ryker svakt og har tydeligvis tygget i seg "
+                "mer enn den kan svelge. Luften smaker av toner og oppgitthet. "
+                "Utgangen er tilbake mot ØST.",
             .discoveryXP = 10,
             .exits = {
                 { "øst", "meeting_corridor_west", "reply_all_door" },
                 { "dør", "meeting_corridor_west", "reply_all_door" }
             },
             .scenery = {
-                { {"eposter", "vegg"},
-                  "Utskriftene inneholder hundrevis av variasjoner av: "
-                  "'Vennligst fjern meg fra denne listen!' og 'SLUTT Å SVARE ALLE!'." },
-                { {"makuleringsmaskin", "hjørne"},
-                  "Maskinen har kilt seg fullstendig. Ved siden av den ligger et tungt gummistempel.",
-                  "gummistempel" }
+                { {"eposter", "vegg", "vegger", "utskrifter", "mail"},
+                "Hundrevis av lag med utskrifter. De eldste er gulnet. De nyeste er fortsatt "
+                "varme. Gjengangerne er: 'Vennligst fjern meg fra denne listen!', "
+                "'SLUTT Å SVARE ALLE!', og den uunngåelige 'Jeg sletter denne e-posten uten å lese'." },
+                { {"makuleringsmaskin", "makulator", "hjørne"},
+                "En industriell makuleringsmaskin som for lengst har gitt opp. Innmatingen er "
+                "proppfull av krøllete A4-ark, og det lukter svidd papir og resignasjon. "
+                "Ved siden av den ligger et tungt gummistempel.",
+                "gummistempel" },
+                { {"stempel", "gummistempel"},
+                "Et solid gummistempel med teksten 'GODKJENT'. Det føles mer mektig enn det har noe rett til." }
             },
-            .randomMonsterLevel = 2
+            .randomMonsterLevel = 2,
+            .interactables = {
+                // 1. The Shredder (signature interactable)
+                {
+                    .id = "reply_shredder",
+                    .nouns = { "makuleringsmaskin", "makulator", "shredder" },
+                    .solutions = {
+                        // Brute force – force-feed or kick
+                        {
+                            .verbs = { "spark", "slå", "deng", "tving" },
+                            .stat = "str",
+                            .dc = 14,
+                            .failDamage = 2,
+                            .startText = "Du bestemmer deg for å vise makuleringsmaskinen hvem som bestemmer (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "Et velrettet spark får hele innmaten til å hoste opp en halvfordøyd klump med papir. Noe glinser inni den.",
+                            .failText = "Maskinen hoster hardt tilbake og spytter ut en skarp papirkant mot hånden din (-2 HP)."
+                        },
+                        // Careful clearing (DEX / INT)
+                        {
+                            .verbs = { "rens", "tøm", "fiks", "reparer", "rydd" },
+                            .stat = "dex",
+                            .dc = 13,
+                            .startText = "Du forsøker å grave ut papirproppen uten å miste fingre (DEX-sjekk: {roll} vs {dc})...",
+                            .successText = "Med kirurgisk presisjon får du ut den verste proppen. Maskinen hoster, blinker grønt i tre sekunder, og dør igjen – men ikke før den spytter ut noe den hadde gjemt.",
+                            .failText = "Du får papirkutt på tre fingre og en dypere forståelse av hvorfor man ikke stikker hendene inn i maskiner."
+                        },
+                        // Feed it the right thing (the stamp or a big stack)
+                        {
+                            .verbs = { "mat", "gi", "putt", "før" },
+                            .requiresItem = "gummistempel",
+                            .consumesItem = false,
+                            .successText = "Du presser gummistempelet mot en bunt e-poster og mater dem inn. Maskinen godtar offeret, tygger høylytt, og hoster opp noe den tydeligvis har voktet på."
+                        }
+                    },
+                    .alreadySolvedText = "Makuleringsmaskinen har avgitt det den hadde av verdi. Nå er den bare en dyr papirvekt.",
+                    .solvedText = "Fra innmaten av maskinen fisker du ut noe som har overlevd hundrevis av 'SV: SV: SV:'.",
+                    .rewardItems = { "løs side (git blame)" },
+                    .rewardText = "[FUNNET] En løs side med tittelen 'git blame' lå sammenkrøllet inne i makuleringsmaskinen.",
+                    .rewardXp = 20,
+                    .sceneryAfter = {
+                        { {"makuleringsmaskin", "makulator", "hjørne"},
+                        "Makuleringsmaskinen står stille og lukter svidd. Innmatingen er endelig tom." }
+                    }
+                },
+
+                // 2. The Wall of Emails
+                {
+                    .id = "email_walls",
+                    .nouns = { "eposter", "vegg", "vegger", "utskrifter", "mail", "sv" },
+                    .solutions = {
+                        {
+                            .verbs = { "les", "studer", "gjennomgå" },
+                            .stat = "int",
+                            .dc = 12,
+                            .startText = "Du prøver å finne mening i det store 'SV: SV: SV:'-havet (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Under det fjerde laget finner du den opprinnelige e-posten. Den var på tre setninger. Alt etterpå var unødvendig.",
+                            .failText = "Du mister tråden et sted mellom svar nummer 47 og 48. Hodet ditt summer av andres privatliv."
+                        },
+                        {
+                            .verbs = { "riv", "ta", "plukk", "samle" },
+                            .successText = "Du river løs en tykk bunke med de ytterste lagene. De fleste er ren støy, men én utskrift skiller seg ut."
+                        },
+                        // Use the stamp to "approve" the chaos into silence
+                        {
+                            .requiresItem = "gummistempel",
+                            .successText = "Du stempler 'GODKJENT' hardt på den eldste e-posten. For et kort øyeblikk virker det som om hele veggen aksepterer sin skjebne og slutter å vokse."
+                        }
+                    },
+                    .alreadySolvedText = "Du har allerede hentet det som var verdt å redde fra e-posthelvetet.",
+                    .solvedText = "Bak et lag med 'Vennligst fjern meg fra denne listen' sitter det noe som faktisk har verdi.",
+                    .rewardItems = { "krøllete brosjyre" },  // or another fitting item / spell page
+                    .rewardXp = 12,
+                    .sceneryAfter = {
+                        { {"eposter", "vegg", "vegger", "utskrifter"},
+                        "Veggene er fortsatt dekket, men du har laget et lite hull inn til gipsen. Det føles som en seier." }
+                    }
+                },
+
+                // 3. The Rubber Stamp (light / optional, mostly for flavour + resource)
+                {
+                    .id = "approval_stamp",
+                    .nouns = { "stempel", "gummistempel" },
+                    .solutions = {
+                        {
+                            .verbs = { "ta", "plukk", "bruk" },
+                            .successText = "Du plukker opp det tunge gummistempelet. Det kjennes mer mektig enn en vanlig kontorrekvisita har lov til å være."
+                        },
+                        {
+                            .verbs = { "stemple", "godkjenn" },
+                            .successText = "Du stempler hardt på nærmeste e-post. 'GODKJENT'. Det endrer ingenting, men det føles riktig."
+                        }
+                    },
+                    .alreadySolvedText = "Stempelet er allerede i din besittelse, eller det ligger der det alltid har ligget.",
+                    .rewardItems = { "gummistempel" },
+                    .rewardText = "[FUNNET] Du tar med deg gummistempelet. Nå kan du godkjenne ting.",
+                    .rewardXp = 5,
+                    .sceneryAfter = {
+                        { {"stempel", "gummistempel"},
+                        "Det er et tomt omriss i støvet der det mektige 'GODKJENT'-stempelet en gang lå." }
+                    }
+                }
+            }
         },
 
         {

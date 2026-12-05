@@ -172,37 +172,106 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
 
     //std::cout << "\n" << recipe->craftText << "\n";
     std::cout << "\n"; printWrapped(recipe->craftText);
-    std::cout << "[Legt til i sekken: " << crafted.name << "]\n";
+    std::cout << "[Lagt til i sekken: " << crafted.name << "]\n";
 }
 
 void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
 {
     std::string cleanInput = toLowerNorwegian(itemName);
-    auto it = std::find_if(currentRoom->items.begin(), currentRoom->items.end(), [&cleanInput](const item &i)
-                           { return toLowerNorwegian(i.name) == cleanInput; });
-    if (it != currentRoom->items.end())
-    {
-        inventory.push_back(std::make_shared<item>(*it));
-        if (toLowerNorwegian(it->name) == "kaffekopp" &&
-            (it->bonusHeal > 0 || it->bonusMana > 0 || it->damageDiceSides > 2 || it->isExplosiveCup)) {
+
+    // 1. Sjekk kaffekopp-begrensning først
+    if (cleanInput.find("kaffekopp") != std::string::npos) {
+        bool hasCup = std::any_of(inventory.begin(), inventory.end(), [](const auto& it) {
+            return toLowerNorwegian(it->name).find("kaffekopp") != std::string::npos;
+        });
+        if (hasCup) {
+            std::cout << "[MIMIR]: 'HMS-reglementet tillater maks én kaffekopp per ansatt.'\n";
+            return;
+        }
+    }
+
+    // 2. Finn alle gjenstander i rommet som matcher (eksakt eller delvis, f.eks. "side" -> "Løs side: ...")
+    std::vector<size_t> matchingIndices;
+    for (size_t i = 0; i < currentRoom->items.size(); ++i) {
+        std::string lowerItem = toLowerNorwegian(currentRoom->items[i].name);
+        if (lowerItem == cleanInput || lowerItem.find(cleanInput) != std::string::npos) {
+            matchingIndices.push_back(i);
+        }
+    }
+
+    // Hjelpefunksjon for å plukke opp én gjenstand via indeks
+    auto pickUpIndex = [&](size_t idx) {
+        item picked = currentRoom->items[idx];
+        inventory.push_back(std::make_shared<item>(picked));
+
+        if (toLowerNorwegian(picked.name) == "kaffekopp" &&
+            (picked.bonusHeal > 0 || picked.bonusMana > 0 || picked.damageDiceSides > 2 || picked.isExplosiveCup)) {
             std::cout << "[SJELDEN KOPP] Denne kaffekoppen virker å være av uvanlig god kvalitet! Skriv 'inspiser kaffekopp' for detaljer.\n";
         }
+        std::cout << "Du plukket opp: " << picked.name << "\n";
+    };
 
-        
-        std::cout << "Du plukket opp: " << it->name << "\n";
-        currentRoom->items.erase(it);
+    // 3. Ett treff -> plukk opp direkte
+    if (matchingIndices.size() == 1) {
+        size_t idx = matchingIndices[0];
+        pickUpIndex(idx);
+        currentRoom->items.erase(currentRoom->items.begin() + idx);
         return;
     }
-    for (const auto &[key, desc] : currentRoom->scenery)
-    {
-        if (key.find(cleanInput) != std::string::npos)
-        {
+
+    // 4. Flere treff -> vis valgmeny
+    if (matchingIndices.size() > 1) {
+        std::cout << "Det ligger flere gjenstander som matcher '" << itemName << "' her. Hvilken vil du plukke opp?\n";
+        for (size_t i = 0; i < matchingIndices.size(); ++i) {
+            std::cout << "  [" << (i + 1) << "] " << currentRoom->items[matchingIndices[i]].name << "\n";
+        }
+        std::cout << "  [A] Alle (" << matchingIndices.size() << " stk)\n";
+        std::cout << "  [0] Avbryt\n> ";
+
+        std::string choice;
+        std::getline(std::cin, choice);
+        choice = toLowerNorwegian(choice);
+
+        if (choice == "a" || choice == "alle") {
+            // Plukk opp og slett bakfra slik at indeksene ikke forskyves
+            for (auto it = matchingIndices.rbegin(); it != matchingIndices.rend(); ++it) {
+                pickUpIndex(*it);
+                currentRoom->items.erase(currentRoom->items.begin() + *it);
+            }
+            return;
+        }
+
+        try {
+            int num = std::stoi(choice);
+            if (num == 0) {
+                std::cout << "Du lar dem ligge.\n";
+                return;
+            }
+            if (num >= 1 && static_cast<size_t>(num) <= matchingIndices.size()) {
+                size_t idx = matchingIndices[num - 1];
+                pickUpIndex(idx);
+                currentRoom->items.erase(currentRoom->items.begin() + idx);
+                return;
+            }
+        } catch (...) {
+            // Faller gjennom til ugyldig valg
+        }
+
+        std::cout << "Ugyldig valg.\n";
+        return;
+    }
+
+    // 5. Sjekk scenery hvis ingen gjenstander matchet
+    for (const auto &[key, desc] : currentRoom->scenery) {
+        if (key.find(cleanInput) != std::string::npos) {
             std::cout << "Du kan ikke ta med deg " << key << " i sekken!\n";
             return;
         }
     }
+
     std::cout << "Den gjenstanden finnes ikke her.\n";
 }
+
 
 void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
 {

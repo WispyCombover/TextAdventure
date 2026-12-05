@@ -156,4 +156,6 @@ struct player {
     std::string getBackgroundName() const;
     std::string getSpecializationName() const;
     void printStats() const;
+
+    bool godMode = false;
 };

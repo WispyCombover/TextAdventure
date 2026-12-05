@@ -10,6 +10,7 @@ struct EggCommand {
     std::string text;       // "{name}" byttes ut med spillerens navn
     bool wrapped;           // true = printWrapped, false = vanlig cout
     const char* eggId;
+    std::string requiredRoomId = "";    //For spesifikke egg til spesifikke rom
 };
 
 const std::vector<EggCommand>& eggCommands();

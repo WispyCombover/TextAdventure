@@ -3,10 +3,27 @@
 #include <map>
 #include <vector>
 #include <memory>
-#include <random>
 #include <optional>
 #include "Item.h"
 #include "Player.h"
+
+enum class TriggerEffect {
+    None,
+    Enrage,             // +dmg, -AC (aggresjon)
+    Stunned,            // Mister neste runde ... kanskje -AC?
+    Vulnerable,         // Får en ny weakness, eller bare dropp i AC
+    SelfDestruct        // Monsteret selvdestruerer i frustrasjon
+};
+
+struct PhraseTrigger {
+    std::string phrase = "";
+    std::string message = "";
+    TriggerEffect effect = TriggerEffect::None;
+    int damageMod = 0;                  // Endring i dmg
+    int acMod = 0;                      // Endring i AC
+    std::string addedWeakness = "";     // Valgfri weakness
+    bool triggered = false;
+};
 
 struct lootEntry {
     item dropItem;
@@ -30,7 +47,7 @@ struct bossAbility {
     std::string saveFailText;
 
     //Status debuff - valgfri
-    StatusType statusType;
+    StatusType statusType = StatusType::focused;
     std::string statusName;
     int statusTurns = 0;
     int statusMagnitude = 0;
@@ -60,6 +77,12 @@ struct monster {
     std::vector<lootEntry> lootTable;
 
     std::optional<bossAbility> specialMove;
+
+    std::optional<PhraseTrigger> phraseTrigger;
+    int dc = 0;
+
+
+
 };
 
 inline double averageDamage(const monster& m) {
@@ -79,7 +102,6 @@ inline std::string damageText(const monster& m) {
 class monsterManual {
     private:
         std::map<int, std::vector<monster>> blueprintDatabase;
-        std::mt19937 rng;
     
     public:
         monsterManual();

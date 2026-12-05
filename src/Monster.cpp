@@ -37,7 +37,15 @@ namespace {
                         { getItem("gammel smultring"), 40 },
                         { getItem("utslitt eventhettegenser"), 15 },
                         { getItem("løs side (git stash)"), 20 }
-                    }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "bare en liten hotfix",
+                        .message = "\n[TRIGGER] Merge Conflict Wizard hyler: 'DET FINNES INGEN LITEN HOTFIX PÅ EN FREDAG!' Den går inn i full git-rage (+2 skade, -2 AC)!",
+                        .effect = TriggerEffect::Enrage,
+                        .damageMod = 2,
+                        .acMod = -2
+                    },
+                    .dc = 9
                 },
                 {
                     .name = "The Cookie Banner",
@@ -66,7 +74,8 @@ namespace {
                         { getItem("mango loco"), 55 },
                         { getItem("kald filterkaffe"), 40 },
                         { getItem("blålysbriller"), 12 }
-                    }
+                    },
+                    .dc = 10
                 },
                 {
                     .name = "The Missing Semicolon",
@@ -95,7 +104,8 @@ namespace {
                         { getItem("hvit monster"), 60 },
                         { getItem("boks med trykkluft"), 25 },
                         { getItem("løs side (grep)"), 10 }
-                    }
+                    },
+                    .dc = 11
                 }
             }},
 
@@ -128,7 +138,39 @@ namespace {
                         { getItem("hvit monster"), 65 },
                         { getItem("støydempende headsett"), 15 },
                         { getItem("løs side (ping)"), 30 }
-                    }
+                    },
+                    .dc = 11
+                },
+                {
+                    .name = "The Unmuted Microphone",
+                    .description = "Et svevende headset som ikke aner at hele avdelingen hører alt det gjør. Det sender ut øredøvende bakgrunnsstøy og passive-aggressive sukk.",
+                    .level = 2,
+                    .hp = 18,
+                    .maxHp = 18,
+                    .attackDamage = 1,
+                    .damageDiceCount = 1,
+                    .damageDiceSides = 6,
+                    .xpReward = 16,
+                    .monsterAC = 13,
+                    .weaknesses = {"lightning"},
+                    .resistances = {"sonic"},
+                    .attackMessage = "Tygger knasende høyt på et eple rett inn i mikrofonen på fellessamtalen!",
+                    .minDataReward = 800,
+                    .maxDataReward = 2000,
+                    .asciiArt = R"(
+                         .---.
+                        /     \   *KRRRRK!*
+                       |  (O)  |  "Hører dere meg?!"
+                        \  |  /   [MIC: ON]
+                         '---'
+                    )",
+                    .fieldNote = "Tror selv det er mutet. Har ødelagt trommehinnene til tre prosjektledere og en hel kundepresentasjon.",
+                    .lootTable = {
+                        { getItem("ørepropper i skum"), 55 },
+                        { getItem("støydempende headsett"), 15 },
+                        { getItem("rød monster"), 45 }
+                    },
+                    .dc = 12
                 },
                 {
                     .name = "The Jira Ticket Overlord",
@@ -157,7 +199,8 @@ namespace {
                         { getItem("mango loco"), 60 },
                         { getItem("deodorant og lighter"), 30 },
                         { getItem("løs side (git blame)"), 30 }
-                    }
+                    },
+                    .dc = 12
                 },
                 {
                     .name = "Rogue Pointer",
@@ -202,7 +245,8 @@ namespace {
                         .statusName = "Minnelekkasje",
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 AC i getTotalAC()
-                    }
+                    },
+                    .dc = 13
                 },
                 {
                     .name = "The Paper Jam",
@@ -250,7 +294,8 @@ namespace {
                         .statusName = "Papirkutt",
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 på nærkamp-skade
-                    }
+                    },
+                    .dc = 14
                 },
                 {
                     .name = "Packet Loss Gremlin",
@@ -263,7 +308,7 @@ namespace {
                     .damageDiceSides = 6,
                     .xpReward = 20,
                     .monsterAC = 14,
-                    .attackMessage = "",
+                    .attackMessage = "Kaster en halv TCP-pakke mot deg og nekter å svare på ACK-forespørselen din!",
                     .minDataReward = 800,
                     .maxDataReward = 2000,
                     .asciiArt = R"(
@@ -275,7 +320,67 @@ namespace {
                     .lootTable = {
                         { getItem("mango loco"), 60}
                     },
+                    .dc = 13
+                },
+                {
+                    .name = "Phishing Mimic",
+                    .description = "En tilsynelatende urørt, rykende varm pizzaeske med lokket på gløtt. Men under osten lurer et svelg av sylskarpe lenker, falske innloggingsfelter og syltynn peperoni.",
+                    .level = 2,
+                    .hp = 24,
+                    .maxHp = 24,
+                    .attackDamage = 1,
+                    .damageDiceCount = 1,
+                    .damageDiceSides = 8,
+                    .xpReward = 22,
+                    .monsterAC = 13,
+                    .weaknesses = {"fire", "sanitize"}, // Både stekt i hjel og renset med regex!
+                    .resistances = {"psychic"},
+                    .attackMessage = "Smeller igjen lokket rundt armen din og prøver å stjele innloggingsdetaljene dine!",
+                    .isUniqueBoss = true, // Valgfritt: sett til false hvis den skal spawne tilfeldig
+                    .minDataReward = 1000,
+                    .maxDataReward = 2400,
+                    .asciiArt = R"(
+                      ___________________
+                     /  GRATIS PIZZA!   /|
+                    /__________________/ |
+                    | (V) (V) (V) (V)  | /
+                    |__________________|/
+                    [Klikk her for å spise]
+                    )",
+                    .fieldNote = "Lokker til seg sultne utviklere med falske Slack-meldinger om gratis lunsj. Sjekk alltid avsenderadressen før du tar første bit.",
+                    .lootTable = {
+                        { getItem("gammel smultring"), 65 },
+                        { getItem("blålysbriller"), 35 },
+                        { getItem("løs side (regex sanitize)"), 40 } // Fin kobling hvis spilleren ikke har den ennå!
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Haster: Bekreft Passordet Ditt",
+                        .message = "Phishing Mimic spytter ut en glinsende, rød konvolutt merket 'KRITISK SIKKERHETSVARSEL: Kontoen din slettes om 5 minutter!'",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 1,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du ser med én gang at avsenderen er 'it-support@gmai1-sikkerhet.ru' og avviser angrepet!",
+                        .saveFailText = "Du får panikk og taster inn passordet ditt i et falskt skjema! Selvtilliten (og forsvaret) ditt får en knekk.",
+                        .statusType = StatusType::sqlInjected, // Gjenbruker eksisterende debuff (-3 AC), eller lag en egen!
+                        .statusName = "Kompromittert",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "rapporter phishing", // Eller "sjekk avsender"
+                        .message = "\n[TRIGGER] Du sender esken rett til SecOps-karantene! Mimicen freser sint idet sikkerhetsfilteret stripper bort lokkematen (-3 AC, mister denne runden)!",
+                        .effect = TriggerEffect::Stunned,
+                        .damageMod = 0,
+                        .acMod = -3
+                    },
+                    .dc = 12
                 }
+
             }},
 
             // ================= LEVEL 3 =================
@@ -305,8 +410,43 @@ namespace {
                         { getItem("defekt strømforsyning"), 35 },
                         { getItem("løs side (nmap)"), 30 },
                         { getItem("løs side (ssh)"), 25 }
-                    }
+                    },
+                    .dc = 14
                 },
+                {
+                    .name = "The Unread Jira Backlog",
+                    .description = "En vaklende søyle av tusenvis av gulnede oppgaver fra 2018 som ingen tør å lukke i tilfelle noen faktisk trenger dem.",
+                    .level = 3,
+                    .hp = 44,
+                    .maxHp = 44,
+                    .attackDamage = 1,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 6,
+                    .xpReward = 26,
+                    .monsterAC = 15,
+                    .weaknesses = {"fire", "acid"},
+                    .resistances = {"bludgeoning"},
+                    .attackMessage = "Velter en bunke med 'Nice-to-have'-oppgaver fra 2019 rett i hodet på deg!",
+                    .minDataReward = 2048,
+                    .maxDataReward = 4500,
+                    .asciiArt = R"(
+                       [TODO: 4 819]
+                       +-----------+
+                       | #104 Fiks |
+                       | #105 Se på|
+                       | #106 ...  |
+                       +-----------+
+                    )",
+                    .fieldNote = "Vokser med 14 nye punkter hver gang noen sier 'Det burde være en smal sak'.",
+                    .lootTable = {
+                        { getItem("post-it-blokk"), 50 },
+                        { getItem("ritalin-resept"), 25},
+                        { getItem("lunken kaffe fra i går"), 60 },
+                        { getItem("løs side (rm -rf /)"), 15 }
+                    },
+                    .dc = 13
+                },
+
                 {
                     .name = "The COBOL Leviathan",
                     .description = "Et eldgammelt monster dekket av hullkort og støv. Ingen nålevende personer forstår hva det er.",
@@ -332,7 +472,8 @@ namespace {
                         { getItem("usb-minnepinne merket 'ikke rør'"), 30 },
                         { getItem("kevlar-forsterket laptopsekk"), 20 },
                         { getItem("løs side (git revert)"), 30 }
-                    }
+                    },
+                    .dc = 11
                 },
                 {
                     .name = "The Meeting That Could Have Been An E-mail",
@@ -364,7 +505,8 @@ namespace {
                         { getItem("inntørket vestlandslefse"), 45 },
                         { getItem("boks med trykkluft"), 30 },
                         { getItem("løs side (ping)"), 25 }
-                    }
+                    },
+                    .dc = 13
                 },
                 {
                     .name = "Stale Backup Tape",
@@ -411,7 +553,8 @@ namespace {
                         .statusName = "Innviklet i magnetbånd",
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 AC og -2 på kastevåpen
-                    }
+                    },
+                    .dc = 15
                 },
                 {
                     .name = "Erke-Fasilitatoren",
@@ -458,7 +601,8 @@ namespace {
                         .statusName = "KPI-evaluert",
                         .statusTurns = 2,
                         .statusMagnitude = -1
-                    }
+                    },
+                    .dc = 14
                 },
                 {
                     .name = "final_v3_ENDELIG(2).docx",
@@ -506,7 +650,8 @@ namespace {
                         .statusName = "Versjonsforvirring",
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 på angrep
-                    }
+                    },
+                    .dc = 13
                 }
             }},
 
@@ -556,7 +701,70 @@ namespace {
                         .statusName = "Begravet i bilag",
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 angrep og -2 AC
-                    }
+                    },
+                    .dc = 16
+                },
+                {
+                    .name = "The Zombie Cronjob",
+                    .description = "En råtnende bakgrunnsprosess som våkner hvert femte minutt for å kjøre et skript ingen lenger husker hva gjør.",
+                    .level = 4,
+                    .hp = 48,
+                    .maxHp = 48,
+                    .attackDamage = 2,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 8,
+                    .xpReward = 42,
+                    .monsterAC = 16,
+                    .weaknesses = {"fire", "sanitize"},
+                    .attackMessage = "Spiser opp all ledig diskplass med gigabytes av uleselige feillogger!",
+                    .minDataReward = 3500,
+                    .maxDataReward = 5500,
+                    .asciiArt = R"(
+                       */5 * * * *
+                        ( x_x )  /usr/local/bin/old_sync.sh
+                        /|###|\  [PID: 666 - DEFUNCT]
+                         /   \
+                    )",
+                    .fieldNote = "Overlever selv om du drar ut nettverkskabelen. Ingen vet hvilken server den egentlig kjører på.",
+                    .lootTable = {
+                        { getItem("hvit monster"), 65 },
+                        { getItem("vpn-dongle"), 25},
+                        { getItem("bobleplast"), 40},
+                        { getItem("boks med trykkluft"), 45 },
+                        { getItem("løs side (kill -9)"), 25 }
+                    },
+                    .dc = 14
+                },
+                {
+                    .name = "The Undocumented Regex",
+                    .description = "En glødende, vridd knute av baklengsskråstreker, parenteser og stjerner som gir deg migrene bare du ser på den.",
+                    .level = 4,
+                    .hp = 40,
+                    .maxHp = 40,
+                    .attackDamage = 3,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 8,
+                    .xpReward = 45,
+                    .monsterAC = 18,
+                    .weaknesses = {"sonic"},
+                    .resistances = {"psychic"},
+                    .attackMessage = "Fanger deg i en katastrofal backtracking-løkke som fryser hele hjernen din!",
+                    .minDataReward = 3500,
+                    .maxDataReward = 5500,
+                    .asciiArt = R"(
+                       ^(?:(?:\r\n)?[ \t])*
+                         ( ( @ ) ( * ) )
+                       (?=.*[A-Z])(?=.{8,})$
+                    )",
+                    .fieldNote = "Skrevet av en konsulent i 2013 som sluttet dagen etter. Den eneste kommentaren i koden sier: 'Ikke rør, dette virker'.",
+                    .lootTable = {
+                        { getItem("blålysbriller"), 40 },
+                        { getItem("ritalin-resept"), 30},
+                        { getItem("zip-disk"), 45},
+                        { getItem("løs side (regex sanitize)"), 35 },
+                        { getItem("halvspist energibar"), 55 }
+                    },
+                    .dc = 15
                 },
                 {
                     .name = "Bobby Tables (The Dropper of Databases)",
@@ -601,7 +809,8 @@ namespace {
                         .statusName = "Korrupt tabell",
                         .statusTurns = 2,
                         .statusMagnitude = -3 // Gir -3 AC
-                    }
+                    },
+                    .dc = 14
                 }
             }},
             // ================= LEVEL 5 =================
@@ -631,7 +840,8 @@ namespace {
                         { getItem("hvit monster"), 70 },
                         { getItem("boks med trykkluft"), 40 },
                         { getItem("løs side (kill -9)"), 100 }
-                    }
+                    },
+                    .dc = 14
                 },
                 {
                     .name = "The Infinite Loop Swarm",
@@ -659,7 +869,8 @@ namespace {
                         { getItem("mango loco"), 65 },
                         { getItem("kald filterkaffe"), 50 },
                         { getItem("løs side (ctrl+z)"), 20 }
-                    }
+                    },
+                    .dc = 16
                 },
                 {
                     .name = "The Legacy Monolith",
@@ -709,7 +920,8 @@ namespace {
                         .statusName = "Spagetti-lammelse",
                         .statusTurns = 2,
                         .statusMagnitude = -3 // Gir -3 på alle angrep
-                    }
+                    },
+                    .dc = 15
                 }
             }},
             // ================= LEVEL 6 =================
@@ -755,7 +967,8 @@ namespace {
                         .statusName = "Deploy-panikk",
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 på alle angrep OG -2 AC
-                    }
+                    },
+                    .dc = 18
                 }
             }}
         };

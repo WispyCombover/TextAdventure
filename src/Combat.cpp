@@ -52,6 +52,8 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     p.seenMonsters.insert(m->name);
 
     while (m->hp > 0 && p.playerHP > 0) {
+        bool monsterStunnedThisTurn = false;
+
         std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
         if (hasDrinkable(inventory)) prompt += " / drikk <gjenstand>";
         if (hasSpellbook(inventory)) prompt += " / cast <formel> / bok";
@@ -62,8 +64,34 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         std::getline(std::cin, combatInput);
         combatInput = toLowerNorwegian(combatInput);
 
+        // TRIGGER-PHRASES
+        if (m->phraseTrigger.has_value() && !m->phraseTrigger->triggered &&
+            !m->phraseTrigger->phrase.empty() && 
+            combatInput.find(m->phraseTrigger->phrase) != std::string::npos) {
+
+            PhraseTrigger& trig = *m->phraseTrigger;
+            trig.triggered = true;
+
+            std::cout << ui::MAGENTA << ui::BOLD << trig.message << ui::RESET << "\n";
+
+            m->attackDamage = std::max(0, m->attackDamage + trig.damageMod);
+            m->monsterAC = std::max(0, m->monsterAC + trig.acMod);
+
+            if (!trig.addedWeakness.empty()) {
+                m->weaknesses.push_back(trig.addedWeakness);
+            }
+
+            if (trig.effect == TriggerEffect::Stunned) {
+                monsterStunnedThisTurn = true;
+            } else if (trig.effect == TriggerEffect::SelfDestruct) {
+                m->hp = 0;
+                p.defeatedMonsters.insert(m->name);
+                onMonsterDefeated(m, p, currentRoom);
+                return true;
+            }
+        }
         //THROWABLES
-        if (combatInput.rfind("kast ", 0) == 0) {
+        else if (combatInput.rfind("kast ", 0) == 0) {
             std::string itemName = combatInput.substr(5);  //Virker lite robust. Bytt til å gå fra mellomrommet ved neste anledning
 
             auto it = std::find_if(inventory.begin(), inventory.end(), [&itemName](const std::shared_ptr<item>& i) {
@@ -241,14 +269,50 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
         }
         else if (combatInput == "flykt" || combatInput == "løp" || combatInput == "røm") {
-            if (p.lastRoom != nullptr) {
-                //std::cout << "Du får panikk, snur på hælen og løper tilbake til start!\n"; // Trenger lastRoom logikk. Lasroom-logikk er inne!
-                currentRoom = p.lastRoom;
-                printRoomDescription(currentRoom, "\nDu får panikk, snur på hælen og løper tilbake!");
-                return true;
-            } else {
+            if (p.lastRoom == nullptr) {
                 std::cout << "\nDet er ingen steder å flykte! Du må kjempe!\n";
-            }   
+                continue;
+            }
+
+            //Sjekk om spilleren faktisk klarer å flykte. DEX-check
+            AttackRoll escapeRoll = rollToHit(p.getModifier(p.dex), m->dc);
+            std::cout << "\nDu prøver å rømme (triller " << escapeRoll.roll
+                      << " + " << p.getModifier(p.dex) << " DEX = " << escapeRoll.total << " mot DC " << m->dc << ")...\n";
+
+                      if (escapeRoll.hit) {
+                        currentRoom = p.lastRoom;
+                        printRoomDescription(currentRoom, "\nDu kaster deg rundt og slipper unna uten en skramme!");
+                        return true;
+                      } else {
+                        std::cout << ui::RED << "Du nøler et brøkdels sekund på vei ut, og " << m->name
+                                  << " får inn et gratis angrep i ryggen din!" << ui::RESET << "\n";
+
+                        AttackRoll oppAttack = rollToHit(monsterAttackBonus(*m), p.getTotalAC());
+                        if (oppAttack.hit) {
+                            int dmg = rollMonsterDamage(*m, oppAttack.crit);
+                            p.playerHP -= dmg;
+                            std::cout << ui::RED << "AU! Du tar " << dmg << " skade mens du bråsnur og flykter tappert! (HP: "
+                                      << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
+
+                            if (p.playerHP <= 0) {
+                                std::cout << "\n=== GAME OVER ===\n";
+                                std::cout << "Du ble felt i fluktforsøket. Mimir loggfører dette som feilet 'exit-strategi'.\n";
+                                return false;
+                            }
+                        } else {
+                            std::cout << "Flaks! Klørne sneier bare laptop-sekken din idet du smetter unna!\n";
+                        }
+
+                        // TO MULIGE VARIANTER HER...
+                        // 1: Spilleren kommer seg unna etter å ha tatt risken (og eventuelt litt skade)
+                        currentRoom = p.lastRoom;
+                        printRoomDescription(currentRoom, "\nDu snubler anpusten tilbake til forrige rom!");
+                        return true;
+                        
+                        // 2: Spillerens flukforsøk mislyktes, så spilleren blir værende i rommet
+                        // Får teste begge deler, og se hva som flyter best
+                        //continue;
+                      }
         }
         else {
             std::cout << "\nDu nøler, og det koster deg dyrt...\n";
@@ -291,7 +355,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 return true;
             }
             
-            if (p.getEffectBonus(StatusType::chrooted) > 0) {
+            if (monsterStunnedThisTurn) {
+                std::cout << m->name << " er fortsatt helt satt ut og gjør ingenting denne runden!\n";
+            } else if (p.getEffectBonus(StatusType::chrooted) > 0) {
                 std::cout << m->name << " kaster seg mot veggene i chroot-fengselet og kommer ingen vei. Angrepet forsvinner ut i intet.\n";
             } else if (m->specialMove.has_value() && m->specialMove->currentCooldown <= 0) {
                 // === BOSS SPECIAL MOVE ===

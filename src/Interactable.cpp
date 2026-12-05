@@ -3,6 +3,7 @@
 #include "Player.h"
 #include "Item.h"
 #include "Utils.h"
+#include "Monster.h"
 #include <algorithm>
 #include <iostream>
 
@@ -88,6 +89,11 @@ namespace {
         if (!it.rewardText.empty()) std::cout << it.rewardText << "\n";
         if (it.rewardXp > 0) p.gainXp(it.rewardXp);
 
+        if (!it.spawnMonsterName.empty() && room.occupant == nullptr) {
+            monsterManual manual;
+            room.occupant = manual.getMonsterBlueprint(it.spawnMonsterLevel, it.spawnMonsterName);
+        }
+
         if (std::find(it.setsFlags.begin(), it.setsFlags.end(), "unlock_door") != it.setsFlags.end()) {
             for (auto& [dir, ex] : room.exits) {
                 if (ex.door && ex.door->isLocked) {
@@ -128,6 +134,22 @@ namespace {
             if (itemIt != inventory.end()) inventory.erase(itemIt);
         }
         if (!sol->successText.empty()) std::cout << sol->successText << "\n";
+        
+        if (sol->costKB > 0) {
+            if (p.dataBalanceKB < sol->costKB) {
+                std::cout << ui::RED << "Du har ikke nok båndbredde. Du mangler "
+                        << formatDataCurrency(sol->costKB - p.dataBalanceKB)
+                        << ".\n" << ui::RESET;
+                return;          // Abort – do not give the item
+            }
+            p.dataBalanceKB -= sol->costKB;
+            std::cout << ui::GRAY << "(-" << formatDataCurrency(sol->costKB) << ")" << ui::RESET << "\n";
+        }
+
+        if (!sol->giveItem.empty()) {
+            inventory.push_back(std::make_shared<item>(getItem(sol->giveItem)));
+            std::cout << "[AUTOMAT] Du fikk: " << sol->giveItem << "\n";
+        }
 
         markSolved(p, room, it, inventory);
     }

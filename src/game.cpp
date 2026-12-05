@@ -27,15 +27,11 @@
 #include "Mimir.h"
 
 //TO-DO AND WISHLIST:
+// BUG: "les synergiens manifest" i samme rommet som man finner den fungerer ikke. Ta synergiens manifest likedan. Kommandoen tror jeg da peker på døren
 // -Jeg skriver at heisen går i loop mellom 2 og 3, men man kan gå inn i heisen i 1. Fiks det!
 // -Sub-quests og quest-givers. WIP
-// C: -Det er mulig å plukke opp mer enn én kaffekopp. Kun spawn sjekker om spilleren har en kaffekopp allerede. Må fikses på en eller annen måte
-// C: -Butikkutlisting går forbi ønsket skjermbredde. Må ha tekstwrapping her også, samt fargekoding i NPC-samtaler
 // C: -Sjekk balansen på nytt ... og støtte for oddetall i stats?
-// C: -Må gjøre det å flykte fra kamp risikabelt
-// C: -Bør være enklere å plukke opp "løs side" - burde slippe å skrive hele greien. Dersom det ligger mer enn én løs side, presenter meny: Hvilken vil du plukke opp? 1, 2, 3..., Alle?
 // -Bør monstre få regenerere dersom man flykter fra dem?
-// C: -Det slår meg at jeg nå trenger en GOD-MODE for testing. Evne til å teleportere til hvert rom fra hvor som helst og AC100 eller noe sånt - kun for testing!
 // -Recipe-book, i samme stil som bestiary og spellbook.
 // -Randomiserte item drops på utvalgte steder. Faste items utplasseres manuelt
 // -Respawning monsters...bortsett fra bossene? Kanskje?
@@ -43,7 +39,6 @@
 // -Hva inneholder den låste skrivebordskuffen til spilleren? Bør variere basert på background...kanskje?
 // -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
 // -Puzzles! Klart vi må ha puzzles!
-// C: -Consumables må ha effekt utenfor combat også
 // -Flere lore-books
 //....
 

@@ -11,33 +11,61 @@
 
 namespace {
 
+static void printNpcDialogue(const std::string& npcName, const std::string& text) {
+    std::cout << "\n" << ui::CYAN << ui::BOLD << "[" << npcName << "]:" << ui::RESET << "\n";
+
+    // Bryt linjer FØR fargekoder legges på (ANSI-koder teller ellers som synlige tegn i wordWrap)
+    const std::string wrapped = wordWrap(text, 78, "  ");
+
+    // *handlinger* mellom stjerner vises i grått
+    std::string out;
+    bool inAction = false;
+    for (char c : wrapped) {
+        if (c == '*') {
+            if (!inAction) { out += ui::GRAY; out += '*'; inAction = true; }
+            else           { out += '*'; out += ui::RESET; inAction = false; }
+        } else {
+            out += c;
+        }
+    }
+    if (inAction) out += ui::RESET;     // uavsluttet *handling* skal ikke farge resten av skjermen
+    std::cout << out << "\n\n";
+}
+
 void buyFromMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inventory)
 {
     while (true)
     {
-        std::cout << "\n--- " << npc.name << "s Butikk ---\n";
-        std::cout << "Din saldo: " << formatDataCurrency(p.dataBalanceKB) << "\n\n";
+        std::cout << "\n" << ui::CYAN << ui::BOLD << "--- " << npc.name << "s Butikk ---" << ui::RESET << "\n";
+        std::cout << "Din saldo: " << ui::GREEN << formatDataCurrency(p.dataBalanceKB) << ui::RESET << "\n\n";
 
         if (npc.shopInventory.empty())
         {
-            std::cout << "Butikken er helt tom! Kom tilbake en annen gang.\n";
+            std::cout << ui::GRAY << "Butikken er helt tom! Kom tilbake en annen gang." << ui::RESET << "\n";
             return;
         }
 
         for (size_t i = 0; i < npc.shopInventory.size(); ++i)
         {
             const auto &shopItem = npc.shopInventory[i];
-            std::cout << (i + 1) << ". " << shopItem.name << " (" << shopItem.value << " " << shopItem.currency << ") - " << shopItem.description << "\n";
+            std::cout << ui::YELLOW << (i + 1) << ". " << ui::RESET
+                      << ui::BOLD << shopItem.name << ui::RESET
+                      << " (" << ui::GREEN << shopItem.value << " " << shopItem.currency << ui::RESET << ")\n";
+            if (!shopItem.description.empty()) {
+                printWrapped("   " + shopItem.description);
+            }
+            std::cout << "\n";
         }
-        std::cout << "0. Forlat butikken\n";
+        std::cout << ui::YELLOW << "0." << ui::RESET << " Forlat butikken\n";
         std::cout << "Velg vare (tast inn tallverdi): > ";
 
         int choice;
         if (!(std::cin >> choice))
         {
+            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å løkke for alltid
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Ugyldig valg. Skriv et tall.\n";
+            std::cout << ui::RED << "Ugyldig valg. Skriv et tall." << ui::RESET << "\n";
             continue;
         }
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -58,19 +86,21 @@ void buyFromMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &in
                 p.dataBalanceKB -= priceInKB;
                 inventory.push_back(std::make_shared<item>(selectedItem));
                 npc.shopInventory.erase(npc.shopInventory.begin() + (choice - 1));
-                std::cout << "Du kjøpte " << selectedItem.name << "!\n";
+                std::cout << ui::GREEN << "Du kjøpte " << selectedItem.name << "!" << ui::RESET << "\n";
             }
             else
             {
-                std::cout << "Du har ikke nok båndbredde! Du mangler " << formatDataCurrency(priceInKB - p.dataBalanceKB) << ".\n";
+                std::cout << ui::RED << "Du har ikke nok båndbredde! Du mangler " 
+                          << formatDataCurrency(priceInKB - p.dataBalanceKB) << "." << ui::RESET << "\n";
             }
         }
         else
         {
-            std::cout << "Ugyldig varenummer.\n";
+            std::cout << ui::RED << "Ugyldig varenummer." << ui::RESET << "\n";
         }
     }
 }
+
 
 void sellToMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inventory)
 {
@@ -114,6 +144,7 @@ void sellToMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inv
         int choice;
         if (!(std::cin >> choice))
         {
+            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å løkke for alltid
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << "Ugyldig valg. Skriv et tall.\n";
@@ -182,6 +213,7 @@ void handleShop(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &invento
         int choice;
         if (!(std::cin >> choice))
         {
+            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å løkke for alltid
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << "Skriv inn 1, 2 eller 0.\n";
@@ -268,10 +300,7 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
     while (currentNode != -1 && static_cast<size_t>(currentNode) < foundNPC->dialogueTree.size())
     {
         auto &node = foundNPC->dialogueTree[currentNode];
-        //std::cout << "\n[" << foundNPC->name << "]: \"" << node.npcText << "\"\n";
-        std::cout << "\n";
-        printWrapped("[" + foundNPC->name + "]: \"" + node.npcText + "\"");
-        std::cout << "\n";
+        printNpcDialogue(foundNPC->name, node.npcText);
 
         std::vector<dialogueOption *> visible;
         for (auto &opt : node.options)
@@ -291,6 +320,7 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
         int choice;
         if (!(std::cin >> choice))
         {
+            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å løkke for alltid
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << "Skriv inn et gyldig tall.\n";
@@ -306,7 +336,7 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
             {
                 if (chosenOption.nextNodeIndex >= 0 && static_cast<size_t>(chosenOption.nextNodeIndex) < foundNPC->dialogueTree.size())
                 {
-                    std::cout << "\n[" << foundNPC->name << "]: \"" << foundNPC->dialogueTree[chosenOption.nextNodeIndex].npcText << "\"\n";
+                    printNpcDialogue(foundNPC->name, foundNPC->dialogueTree[chosenOption.nextNodeIndex].npcText);
                 }
                 handleShop(*foundNPC, p, inventory);
                 break;
@@ -353,4 +383,5 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
             std::cout << "Ugyldig valg.\n";
         }
     }
+
 }
