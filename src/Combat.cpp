@@ -289,7 +289,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
                         AttackRoll oppAttack = rollToHit(monsterAttackBonus(*m), p.getTotalAC());
                         if (oppAttack.hit) {
-                            int dmg = rollMonsterDamage(*m, oppAttack.crit);
+                            int dmg = p.adjustIncomingDamage(rollMonsterDamage(*m, oppAttack.crit));
                             p.playerHP -= dmg;
                             std::cout << ui::RED << "AU! Du tar " << dmg << " skade mens du bråsnur og flykter tappert! (HP: "
                                       << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
@@ -380,6 +380,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     }
                 }
 
+                moveDmg = p.adjustIncomingDamage(moveDmg);
                 p.playerHP -= moveDmg;
                 std::cout << ui::RED << "Du tar " << moveDmg << " " << move.damageType << "-skade! Din HP: " 
                         << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
@@ -387,8 +388,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 // Påfør debuff KUN hvis spilleren feilet saving throw (eller hvis trekket ikke har save)
                 if (!saved && move.statusTurns > 0) {
                     p.addEffect(move.statusType, move.statusName, move.statusTurns, move.statusMagnitude);
+                    const StatusEffect applied{ move.statusType, move.statusName, move.statusTurns, move.statusMagnitude };
                     std::cout << ui::YELLOW << "[Status] Du er nå [" << move.statusName << "] i " 
-                            << move.statusTurns << " runder (-2 angrep, -1 AC)!" << ui::RESET << "\n";
+                            << move.statusTurns << " runder (" << describeEffect(applied) << ")!" << ui::RESET << "\n";
                 }
 
                 move.currentCooldown = move.cooldown; // Sett cooldown
@@ -411,7 +413,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 std::cout << m->name << " triller for å treffe deg... Det fikk " << b.total << " mot din AC " << p.getTotalAC() << ".\n";
 
                 if (b.hit) {
-                    int totalMonsterDamage = rollMonsterDamage(*m, b.crit);
+                    int totalMonsterDamage = p.adjustIncomingDamage(rollMonsterDamage(*m, b.crit));
                     //Monsteret treffer
                     p.playerHP -= totalMonsterDamage;
                     std::cout << ui::RED;

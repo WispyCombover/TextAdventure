@@ -28,9 +28,50 @@ int player::getTotalAC() const {
     if (spec == Specialization::Frontend) {
         total += 1;
     }
-    total += getEffectBonus(StatusType::firewalled);
-    total += getEffectBonus(StatusType::kpiEvaluated);
+    total += acFromEffects();
     return total;
+}
+
+const StatusProfile* statusProfile(StatusType type) {
+    static const std::map<StatusType, StatusProfile> table = {
+        // Spillerens egne buffs/debuffs
+        { StatusType::caffeineRush,    { .attack = 2, .damage = 2 } },      // +2 angrep og skade
+        { StatusType::focused,         { .spell = 2 } },                    // +2 på magi
+        { StatusType::sugarCrash,      { .attack = 2 } },                   // -2 angrep
+        { StatusType::firewalled,      { .ac = 2 } },                       // +2 AC
+        // Boss-debuffs (magnitude er negativ)
+        { StatusType::kpiEvaluated,    { .attack = 4, .ac = 2 } },          // Erke-Fasilitatoren:   -2 angrep, -1 AC
+        { StatusType::segfaulted,      { .ac = 2 } },                       // Rogue Pointer:        -2 AC
+        { StatusType::paperCut,        { .damage = 1 } },                   // The Paper Jam:        -1 skade
+        { StatusType::tangled,         { .throwAttack = 2, .ac = 2 } },     // Stale Backup Tape:    -2 kastangrep, -2 AC
+        { StatusType::scopeCreeped,    { .spell = 2 } },                    // final_v3_ENDELIG:     -2 magi
+        { StatusType::buriedInPaper,   { .attack = 2, .ac = 2 } },          // Retention Policy:     -2 angrep, -2 AC
+        { StatusType::sqlInjected,     { .ac = 1, .damageTaken = 1 } },     // Bobby Tables (-3):    -1 AC, +1 skade tatt
+        { StatusType::spaghettiLocked, { .attack = 2 } },                   // Legacy Monolith:      -3 angrep
+        { StatusType::crunchPanicked,  { .attack = 2, .spell = 2, .ac = 2 } }, // Deadline Monster:  -2 angrep, magi og AC
+    };
+    auto it = table.find(type);
+    return it == table.end() ? nullptr : &it->second;
+}
+
+std::string describeEffect(const StatusEffect& e) {
+    const StatusProfile* prof = statusProfile(e.type);
+    if (!prof) return "ingen direkte effekt";
+
+    auto scaled = [&e](int coef) { return (e.magnitude * coef) / 2; };
+    std::string out;
+    auto add = [&out](int value, const char* label) {
+        if (value == 0) return;
+        if (!out.empty()) out += ", ";
+        out += (value > 0 ? "+" : "") + std::to_string(value) + " " + label;
+    };
+    add(scaled(prof->attack),      "angrep");
+    add(scaled(prof->throwAttack), "kastangrep");
+    add(scaled(prof->damage),      "skade");
+    add(scaled(prof->spell),       "magi");
+    add(scaled(prof->ac),          "AC");
+    add(-scaled(prof->damageTaken), "skade du tar");
+    return out.empty() ? "ingen merkbar effekt" : out;
 }
 
 int xpNeededForLevel(int currentLvl) {

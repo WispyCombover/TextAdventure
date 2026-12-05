@@ -1,9 +1,132 @@
 #include "RoomBlueprint.h"
 #include "NPC.h"
+#include <random>
+#include <algorithm>
 
 // TO-DO:
 // --------------------
 // Innredning, items, monsters, flavour...
+
+struct VendingProduct  {
+    std::string displayName;
+    std::string itemId;
+    std::vector<std::string> aliases;
+    long long costKB;
+    std::string buyText;
+};
+
+void restockVendingMachines(Room* room) {
+    if (!room || room->id != "midtre_korridor_f2") return;
+
+    static const std::vector<VendingProduct> leftPool = {
+        { "Rød Monster",         "rød monster",         {"rød monster", "rød"},       75,  "Venstre automat brummer, og en iskald boks Rød Monster dunker ned i luken." },
+        { "Hvit Monster",        "hvit monster",        {"hvit monster", "hvit"},     50,  "En boks Hvit Monster ruller ut. Ren produktivitet på boks." },
+        { "Mango Loco",          "mango loco",          {"mango loco", "mango"},      75,  "Tropisk duft av kunstig mango siver ut idet boksen faller ned." },
+        { "Halvspist energibar", "halvspist energibar", {"energibar", "bar"},         30,  "Spiralen slipper ned en energibar der emballasjen allerede er åpnet i den ene enden." },
+        { "Gammel smultring",    "gammel smultring",    {"smultring"},                5,   "Det sier *klunk* – ikke *dump* – når smultringen treffer bunnen." },
+        { "Lunken iskaffe",      "iskaffe",             {"iskaffe", "kaffe"},         45,  "Boksen er verken kald eller varm, men inneholder teknisk sett koffein." }
+    };
+
+    static const std::vector<VendingProduct> rightPool = {
+        { "Boks med trykkluft",  "boks med trykkluft",  {"trykkluft", "luft"},        120, "Høyre automat trekker båndbredde og leverer en fersk boks med komprimert luft." },
+        { "Ørepropper i skum",   "ørepropper i skum",   {"ørepropper", "propper"},    40,  "En liten plastpose med knallgule ørepropper faller ned. Perfekt mot mellomledere." },
+        { "Tilfeldig post-it",   "post-it",             {"post-it", "lapp"},          10,  "Automaten spytter ut en gul lapp. På den står det: 'Husk å logge timer'." },
+        { "Kabelstrips (5-pk)",  "kabelstrips",         {"kabelstrips", "strips"},    60,  "En pakke svarte strips. Nyttig for å binde fast løse ender." },
+        { "Antistatisk armbånd", "antistatisk armbånd", {"armbånd", "antistatisk"},   95,  "Et lyseblått armbånd med krokodilleklemme ruller ut i luken." }
+    };
+
+    // Eksklusive premier som kun kan fås ved å riste/slå automaten
+    struct JackpotReward {
+        std::string itemId;
+        std::string dropText;
+    };
+    static const std::vector<JackpotReward> jackpotPool = {
+        { "gullbelagt usb-kabel",   "En tung, gullbelagt USB-C-kabel med RGB-lys løsner fra øverste hylle og smeller ned i luken!" },
+        { "dobbel espresso",        "En hermetisk boks med 'MILITÆRGRADERT DOBBEL ESPRESSO' ruller ut fra et hemmelig rom bak kjøleribben!" },
+        { "usb-minnepinne merket 'ikke rør'", "Noe tungt løsner fra baksiden av spiralen: en minnepinne som avgir en svak, radioaktiv summing!" },
+        { "boks med trykkluft",     "En ekstra stor boks med industriell trykkluft faller ned. Den har ikke engang strekkode!" }
+    };
+
+    static std::mt19937 rng(std::random_device{}());
+
+    // 1. Trekk varer til automatene
+    std::vector<VendingProduct> leftSel = leftPool;
+    std::shuffle(leftSel.begin(), leftSel.end(), rng);
+    leftSel.resize(3);
+
+    std::vector<VendingProduct> rightSel = rightPool;
+    std::shuffle(rightSel.begin(), rightSel.end(), rng);
+    rightSel.resize(2);
+
+    // 2. Trekk én tilfeldig jackpot-premie for risting
+    std::uniform_int_distribution<size_t> jpDist(0, jackpotPool.size() - 1);
+    const JackpotReward& chosenJackpot = jackpotPool[jpDist(rng)];
+
+    // --- INTERACTABLE 1: Rist / slå på automaten ---
+    Interactable shakeMachine;
+    shakeMachine.id = "vending_shake";
+    shakeMachine.repeatable = false; // Kan kun tømmes én gang (eller fjern flagget i arriveInRoom for 1x per besøk)
+    shakeMachine.nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" };
+    shakeMachine.alreadySolvedText = "Automaten står nå skjevt og blinker 'TILT – HMS-VARSEL SENDT TIL HR'. Det er ingenting mer å riste løs her.";
+
+    InteractSolution shakeSol;
+    shakeSol.verbs = { "rist", "spark", "slå", "deng", "dytt", "velt", "bank" };
+    shakeSol.stat = "str";
+    shakeSol.dc = 15;
+    shakeSol.failDamage = 3;
+    shakeSol.startText = "Du tar et godt tak rundt den tunge stålautomaten og rister av all kraft (STR-sjekk: {roll} vs {dc})...";
+    shakeSol.successText = "KLANK! Automaten tipper farlig langt fremover før den smeller tilbake på plass!\n" + chosenJackpot.dropText;
+    shakeSol.failText = "Automaten rikker seg ikke en millimeter, men du vrir ryggen og slår kneet rett i myntinnkastet (-3 HP)!";
+    shakeSol.giveItem = chosenJackpot.itemId;
+    shakeMachine.solutions.push_back(shakeSol);
+
+    // --- INTERACTABLE 2: Kjøp fra automaten ---
+    Interactable buyMachine;
+    buyMachine.id = "vending_machines";
+    buyMachine.repeatable = true;
+    buyMachine.nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" };
+    buyMachine.noSolutionText = "Automaten forstår ikke den kommandoen. Prøv 'se på automat' eller 'kjøp <nummer/vare>'.";
+
+    std::string menuText = "To slitte automater står mot hverandre. Begge tar betalt i kB.\n\nVenstre automat (Energi & Snacks):\n";
+    int index = 1;
+
+    auto addProduct = [&](const VendingProduct& prod) {
+        std::string num = std::to_string(index++);
+        menuText += "  " + num + ". " + prod.displayName + " - " + std::to_string(prod.costKB) + " kB\n";
+
+        InteractSolution sol;
+        sol.verbs = { "kjøp " + num };
+        for (const auto& alias : prod.aliases) {
+            sol.verbs.push_back("kjøp " + alias);
+            buyMachine.nouns.push_back(alias);
+        }
+        buyMachine.nouns.push_back(num);
+
+        sol.costKB = prod.costKB;
+        sol.giveItem = prod.itemId;
+        sol.successText = prod.buyText;
+        buyMachine.solutions.push_back(sol);
+    };
+
+    for (const auto& p : leftSel) addProduct(p);
+    menuText += "\nHøyre automat (Kontor & Rekvisita):\n";
+    for (const auto& p : rightSel) addProduct(p);
+    menuText += "\nSkriv f.eks. 'kjøp 1' eller 'kjøp " + leftSel[0].aliases[0] + "'.";
+
+    // Fallback hvis spilleren skriver 'kjøp automat' uten vare
+    InteractSolution fallback;
+    fallback.verbs = { "kjøp", "kjøpe", "bestill" };
+    fallback.successText = "Automaten blinker rødt. Spesifiser hva du vil ha (f.eks. 'kjøp 1').";
+    buyMachine.solutions.push_back(fallback);
+
+    // Legg shakeMachine FØRST slik at 'rist automat' treffer før buyMachine avviser den med noSolutionText
+    room->interactables = { shakeMachine, buyMachine };
+
+    for (const auto& key : { "vending maskin", "vending", "maskin", "automat", "automaten" }) {
+        room->scenery[key] = menuText;
+    }
+}
+
 
 
 const std::vector<DoorBlueprint>& getFloor2Doors() {
@@ -86,101 +209,94 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                    "Begge tar betalt i kB." }      //kB sink. Må gjøres interaktiv.
             },
             .interactables = {
-    {
-        .id = "vending_machines",
-        .nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" },
-        .solutions = {
-            // Se på utvalget
-                             },
-
-        .interactables = {
-    {
-        .interactables = {
-    {
-        .id = "vending_machines",
-        .nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" },
-        .solutions = {
-            // Se på utvalget
-            {
-                .verbs = { "se", "undersøk", "les", "se på" },
-                .successText = 
-                    "Venstre automat:\n"
-                    "  1. Rød Monster          - 75 kB\n"
-                    "  2. Hvit Monster         - 50 kB\n"
-                    "  3. Mango Loco           - 75 kB\n"
-                    "  4. Halvspist energibar  - 30 kB\n"
-                    "  5. Gammel smultring     - 5 kB  (advarsel)\n\n"
-                    "Høyre automat:\n"
-                    "  6. Boks med trykkluft   - 120 kB\n"
-                    "  7. Ørepropper i skum    - 40 kB\n"
-                    "  8. Tilfeldig post-it    - 10 kB\n\n"
-                    "Skriv f.eks. 'kjøp rød monster' eller 'kjøp 1'."
-            },
-            // 1. Rød Monster
-            {
-                .verbs = { "kjøp 1", "kjøp rød monster", "rød monster", "1" },
-                .costKB = 75,
-                .giveItem = "rød monster",
-                .successText = "Automaten brummer mekanisk, og en iskald boks Rød Monster dunker ned i luken."
-            },
-            // 2. Hvit Monster
-            {
-                .verbs = { "kjøp 2", "kjøp hvit monster", "hvit monster", "2" },
-                .costKB = 50,
-                .giveItem = "hvit monster",
-                .successText = "En boks Hvit Monster ruller ut. Den ser ut som ren produktivitet på boks."
-            },
-            // 3. Mango Loco
-            {
-                .verbs = { "kjøp 3", "kjøp mango loco", "mango loco", "3" },
-                .costKB = 75,
-                .giveItem = "mango loco",
-                .successText = "Tropisk duft av kunstig mango siver ut fra luken idet boksen faller ned."
-            },
-            // 4. Halvspist energibar
-            {
-                .verbs = { "kjøp 4", "kjøp halvspist energibar", "energibar", "4" },
-                .costKB = 30,
-                .giveItem = "halvspist energibar",
-                .successText = "Spiralen dreier sakte rundt og slipper ned en energibar der emballasjen allerede er åpnet i den ene enden."
-            },
-            // 5. Gammel smultring
-            {
-                .verbs = { "kjøp 5", "kjøp gammel smultring", "smultring", "5" },
-                .costKB = 5,
-                .giveItem = "gammel smultring",
-                .successText = "Det sier *klunk* – ikke *dump* – når smultringen treffer bunnen av luken."
-            },
-            // 6. Boks med trykkluft
-            {
-                .verbs = { "kjøp 6", "kjøp boks med trykkluft", "trykkluft", "6" },
-                .costKB = 120,
-                .giveItem = "boks med trykkluft",
-                .successText = "Høyre automat trekker 120 kB og leverer en fersk boks med komprimert luft."
-            },
-            // 7. Ørepropper i skum
-            {
-                .verbs = { "kjøp 7", "kjøp ørepropper", "ørepropper i skum", "ørepropper", "7" },
-                .costKB = 40,
-                .giveItem = "ørepropper i skum",
-                .successText = "En liten plastpose med knallgule ørepropper faller ned. Perfekt mot mellomledere."
-            },
-            // 8. Tilfeldig post-it
-            {
-                .verbs = { "kjøp 8", "kjøp tilfeldig post-it", "post-it", "8" },
-                .costKB = 10,
-                .giveItem = "post-it",
-                .successText = "Automaten spytter ut en enkelt gul post-it-lapp. På den står det: 'Husk å logge timer'."
-            },
-            // Fallback hvis spilleren bare skriver 'kjøp automat' uten varenavn
-            {
-                .verbs = { "kjøp", "kjøpe", "bestill" },
-                .successText = "Automaten knurrer, blinker rødt, og krever at du spesifiserer hva du vil ha. Prøv 'kjøp rød monster' eller 'kjøp 1'."
+                {
+                    .id = "vending_machines",
+                    .nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" },
+                    .solutions = {
+                        // Se på utvalget
+                        {
+                            .verbs = { "se", "undersøk", "les", "se på" },
+                            .successText = 
+                                "Venstre automat:\n"
+                                "  1. Rød Monster          - 75 kB\n"
+                                "  2. Hvit Monster         - 50 kB\n"
+                                "  3. Mango Loco           - 75 kB\n"
+                                "  4. Halvspist energibar  - 30 kB\n"
+                                "  5. Gammel smultring     - 5 kB  (advarsel)\n\n"
+                                "Høyre automat:\n"
+                                "  6. Boks med trykkluft   - 120 kB\n"
+                                "  7. Ørepropper i skum    - 40 kB\n"
+                                "  8. Tilfeldig post-it    - 10 kB\n\n"
+                                "Skriv f.eks. 'kjøp rød monster' eller 'kjøp 1'."
+                        },
+                        // 1. Rød Monster
+                        {
+                            .verbs = { "kjøp 1", "kjøp rød monster", "rød monster", "1" },
+                            .successText = "Automaten brummer mekanisk, og en iskald boks Rød Monster dunker ned i luken.",
+                            .costKB = 75,
+                            .giveItem = "rød monster",
+                        },
+                        // 2. Hvit Monster
+                        {
+                            .verbs = { "kjøp 2", "kjøp hvit monster", "hvit monster", "2" },
+                            .successText = "En boks Hvit Monster ruller ut. Den ser ut som ren produktivitet på boks.",
+                            .costKB = 50,
+                            .giveItem = "hvit monster"
+                        },
+                        // 3. Mango Loco
+                        {
+                            .verbs = { "kjøp 3", "kjøp mango loco", "mango loco", "3" },
+                            .successText = "Tropisk duft av kunstig mango siver ut fra luken idet boksen faller ned.",
+                            .costKB = 75,
+                            .giveItem = "mango loco"                            
+                        },
+                        // 4. Halvspist energibar
+                        {
+                            .verbs = { "kjøp 4", "kjøp halvspist energibar", "energibar", "4" },
+                            .successText = "Spiralen dreier sakte rundt og slipper ned en energibar der emballasjen allerede er åpnet i den ene enden.",
+                            .costKB = 30,
+                            .giveItem = "halvspist energibar"                            
+                        },
+                        // 5. Gammel smultring
+                        {
+                            .verbs = { "kjøp 5", "kjøp gammel smultring", "smultring", "5" },
+                            .successText = "Det sier *klunk* – ikke *dump* – når smultringen treffer bunnen av luken.",
+                            .costKB = 5,
+                            .giveItem = "gammel smultring"                            
+                        },
+                        // 6. Boks med trykkluft
+                        {
+                            .verbs = { "kjøp 6", "kjøp boks med trykkluft", "trykkluft", "6" },
+                            .successText = "Høyre automat trekker 120 kB og leverer en fersk boks med komprimert luft.",
+                            .costKB = 120,
+                            .giveItem = "boks med trykkluft"
+                            
+                        },
+                        // 7. Ørepropper i skum
+                        {
+                            .verbs = { "kjøp 7", "kjøp ørepropper", "ørepropper i skum", "ørepropper", "7" },
+                            .successText = "En liten plastpose med knallgule ørepropper faller ned. Perfekt mot mellomledere.",
+                            .costKB = 40,
+                            .giveItem = "ørepropper i skum"                           
+                        },
+                        // 8. Tilfeldig post-it
+                        {
+                            .verbs = { "kjøp 8", "kjøp tilfeldig post-it", "post-it", "8" },
+                            .successText = "Automaten spytter ut en enkelt gul post-it-lapp. På den står det: 'Husk å logge timer'.",
+                            .costKB = 10,
+                            .giveItem = "post-it"
+                        },
+                        // Fallback hvis spilleren bare skriver 'kjøp automat' uten varenavn
+                        {
+                            .verbs = { "kjøp", "kjøpe", "bestill" },
+                            .successText = "Automaten knurrer, blinker rødt, og krever at du spesifiserer hva du vil ha. Prøv 'kjøp rød monster' eller 'kjøp 1'."
+                        }
+                    },
+                    .noSolutionText = "Automaten forstår ikke den kommandoen. Prøv 'se på automat' eller 'kjøp <vare>'."
+                }
             }
+
         },
-        .noSolutionText = "Automaten forstår ikke den kommandoen. Prøv 'se på automat' eller 'kjøp <vare>'."
-    }
-}
 
         // Møteromsjungelen – Øst
         {
@@ -207,7 +323,20 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "Dør merket 'The Endless Standup' ({ADDR}).", true },
                 { "the endless standup", "endless_standup",      "endless_standup_door",
                   "Dør merket 'The Endless Standup' ({ADDR}).", true }
+            },
+            //.items = { },
+            .scenery = {
+                { {"skjerm", "bookingskjerm", "panel", "ipad"},
+                "En liten touchskjerm på veggen viser møteromsoversikten. Alle rom er booket "
+                "til 2029 av 'Styringsgruppen' med tittelen 'Synk rundt synk'." },
+                { {"glassvegg", "glassvegger", "foliering"},
+                "Frostet glass med prikkemønster i øyehøyde. Gjennom glipene ser du tomme "
+                "kontorstoler som står vendt mot hverandre som i en seanse." },
+                { {"plante", "plastplante", "monstera"},
+                "En støvete plastplante i en selvvannende potte. Noen har likevel helt "
+                "kafferester oppi den." }
             }
+
         },
 
         {
@@ -341,6 +470,119 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             }
         },
 
+        // Kantina
+        {
+            .id = "canteen_main",
+            .name = "Kantina - Spisesonen",
+            .description = "Et stort, lyst lokale med langbord i bjørkefiner og akustikkplater i taket som gjør et tappert forsøk på å dempe støyen. Buffeten står halvtom etter lunsjrushet, og en enslig mikrobølgeovn står i hjørnet med ubestemmelige sprutmerker på innsiden. Mot ØST ligger inngangen til kjøkkenet, mens transitkorridoren er tilbake mot VEST.",
+            .discoveryXP = 10,
+            .exits = {
+                { "vest", "midtre_korridor_f2", "canteen_main_door", "Døren tilbake til transitkorridoren." },
+                { "øst",  "canteen_kitchen",    "kitchen_door",      "En svingdør i rustfritt stål med et lite koøye. På døren henger et skilt: 'KUN FOR KJØKKENPERSONELL (og folk som skal hente mer kaffe)'." }
+            },
+            .scenery = {
+                { {"buffet", "varmdisk"}, 
+                  "Rester etter dagens varmmat. Under varmelampen står en ensom aluminiumsform som synger på siste verset, ved siden av en gammel smultring.", 
+                  "gammel smultring" },
+                { {"mikrobølgeovn", "mikro"}, 
+                  "En slitt Whirlpool-mikro. Noen har varmet fisk her i 2019, og lukten har aldri helt forlatt bygget." },
+                { {"kaffemaskin", "espressomaskin"}, 
+                  "En skinnende sveitsisk kaffemaskin med touchskjerm. Den ber om 'Rengjør dryppskål', men leverer varene likevel." },
+                { {"søppelbøtte", "søppel"}, 
+                  "Øverst i papirsøppelet stikker det opp en glanset, krøllete brosjyre med et bilde av en smilende mann i dress som peker på en tom whiteboard.", 
+                  "krøllete brosjyre" }
+            },
+            .npcFactories = { createCanteenCoffeeGuy },
+            .interactables = {
+                {
+                    .id = "phishing_pizza",
+                    .nouns = { "pizza", "pizzaeske", "gratis pizza", "eske" },
+                    .commands = { "åpne", "spis", "ta" },
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "spis", "ta" },
+                            .successText = "Du løfter på lokket for å sikre deg et stykke...\n"
+                                        "KLAPP! Esken smeller igjen rundt håndleddet ditt med sylskarpe papptenner! "
+                                        "Det er ikke pepperoni – det er en Phishing Mimic!"
+                        }
+                    },
+                    .alreadySolvedText = "Det ligger bare strimlet papp og en lunken tomatsaus-flekk igjen på bordet.",
+                    .sceneryAfter = {
+                        { { "pizza", "pizzaeske", "gratis pizza" }, "Rester av en ødelagt pizzaeske som lukter svidd kretskort." }
+                    },
+                    .spawnMonsterName = "Phishing Mimic",
+                    .spawnMonsterLevel = 2,
+                }
+            },
+            .safeZone = true,   //safeZone etter at Phishing Mimic er beseiret
+            .liquidSource = "dobbel espresso",
+            .fillText = "Maskinen kverner høylydt og fyller {item} med en rykende fersk dobbel espresso!"
+        },
+
+        {
+            .id = "canteen_kitchen",
+            .name = "Kantinekjøkkenet",
+            .description =
+                "Et industrielt storkjøkken i rustfritt stål. Det lukter svidd vaffelrøre "
+                "og industriell oppvaskmiddel. De ansatte ser ut til å ha forlatt postene "
+                "sine i hui og hast. Utgangen er tilbake mot VEST.",
+            .discoveryXP = 5,
+            .exits = {
+                { "vest", "canteen_main", "kitchen_door" },
+                { "dør",  "canteen_main", "kitchen_door" }
+            },
+            .items = { "isopropanol-rens" },
+            .scenery = {
+                { {"benk", "kjøkkenbenk"},
+                "På benken ligger et knust eple og en lapp: 'De tok med seg resten av "
+                "fruktkurven inn i møteromsavdelingen. Sa de trengte det til et rituale "
+                "for lavthengende frukter.'" },
+                { {"kaffekvern", "kvern"},
+                "En svær kaffekvern. I oppsamleren ligger det et tykt lag med tjæreaktig kaffegrut.",
+                "kaffegrut fra bunnen" },
+                { {"vaffeljern", "jern"},
+                "Et dobbelt industrivaffeljern som står på maks varme. Det ryker svakt av noe som "
+                "en gang var vaffelrøre, men som nå minner mest om aktivt kull." },
+                { {"oppvaskmaskin", "steamer", "maskin"},
+                "En svær hetteoppvaskmaskin i rustfritt stål. Den durer illevarslende, og "
+                "kontrollampen blinker 'FEILKODE E-404: SKYLLARM BLOKKERT'." }
+            },
+            .interactables = {
+                {
+                    .id = "kitchen_dishwasher",
+                    .nouns = { "oppvaskmaskin", "steamer", "maskin" },
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "løft", "rykk", "tving" },
+                            .stat = "str",
+                            .dc = 13,
+                            .failDamage = 2,
+                            .startText = "Du tar tak i hetten og drar til (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KLABANG! Hetten flyr opp i en sky av lunken damp. Inni kurven ligger det noe som overlevde 85 graders vask.",
+                            .failText = "Hetten sitter bom fast, og en stråle med glovarmt såpevann treffer deg på armen (-2 HP)."
+                        },
+                        {
+                            .verbs = { "fiks", "reparer", "rens", "trykk", "reset" },
+                            .stat = "int",
+                            .dc = 12,
+                            .startText = "Du sjekker kontrollpanelet og prøver å nulstille feilkoden (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Du holder inne 'Start' og 'Tøm' i fem sekunder. Maskinen gir fra seg et tilfreds pip og låser opp lokket.",
+                            .failText = "Displayet viser nå 'FEILKODE E-405: UGYLDIG KNAPPETRYKK'. Det hjalp ikke."
+                        }
+                    },
+                    .alreadySolvedText = "Oppvaskmaskinen står åpen og damper svakt. Kurven er tom.",
+                    .solvedText = "Du fisker opp en gullforgylt kaffekopp fra bestikkurven!",
+                    .rewardItems = { "kaffekopp" },
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"oppvaskmaskin", "steamer", "maskin"},
+                        "Oppvaskmaskinen står åpen og er endelig ferdig med syklusen sin." }
+                    }
+                }
+            }
+
+        },
+
         {
             .id = "endless_standup",
             .name = "The Endless Standup",
@@ -355,15 +597,52 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 { "dør",  "meeting_room_area_f2", "endless_standup_door" }
             },
             .scenery = {
-                { {"stoppeklokke", "display"},
-                  "Klokken tikker ubønnhørlig videre. Under den henger en lapp: "
-                  "'Husk: Maks 15 minutter! Bare nevn hva du gjorde i går, hva du skal "
-                  "gjøre i dag, og eventuelle blokkere.'" },
-                { {"gulv", "teppe"},
-                  "På gulvet ligger en mistet navnelapp: 'Hei, jeg heter Trond (Scrum-novise)'. "
-                  "Et svakt spor av kaffekapsler og knust kjeks leder ut i korridoren og "
-                  "videre mot vest." }
+                { {"stoppeklokke", "display", "klokke"},
+                "Klokken tikker ubønnhørlig videre: '142:18:09'. Under den henger en lapp: "
+                "'Husk: Maks 15 minutter! Bare nevn hva du gjorde i går, hva du skal "
+                "gjøre i dag, og eventuelle blokkere.'" },
+                { {"høybord", "bord"},
+                "Et ripete ståbord uten stoler. På bordplaten er det risset inn streker – "
+                "som tellemerker i en fengselscelle." },
+                { {"gulv", "teppe", "navnelapp"},
+                "På gulvet ligger en mistet navnelapp: 'Hei, jeg heter Trond (Scrum-novise)'. "
+                "Et svakt spor av kaffekapsler og knust kjeks leder ut i korridoren og "
+                "videre mot vest." }
+            },
+            .interactables = {
+                {
+                    .id = "endless_standup_timer",
+                    .nouns = { "stoppeklokke", "display", "klokke", "høybord", "bord" },
+                    .solutions = {
+                        {
+                            .verbs = { "stopp", "avslutt", "trykk", "nullstill", "reset" },
+                            .stat = "int",
+                            .dc = 13,
+                            .startText = "Du prøver å oppsummere hele møtet i én konsis setning (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "'Ingen blokkere, vi tar resten på Slack.' Du trykker på den røde knappen. Klokken stanser på '142:18:44' med et lettelsens sukk.",
+                            .failText = "Du begynner å forklare en edge-case fra forrige sprint. Klokken tikker bare raskere."
+                        },
+                        {
+                            .verbs = { "knus", "slå", "spark", "ødelgg" },
+                            .stat = "str",
+                            .dc = 14,
+                            .failDamage = 2,
+                            .startText = "Du løfter knyttneven mot det digitale displayet (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KRASJ! Glasset sprekker, og tallene fryser. Møtet er offisielt over.",
+                            .failText = "Displayet er laget av panserglass. Knokene dine får gjennomgå (-2 HP)."
+                        }
+                    },
+                    .alreadySolvedText = "Stoppeklokken står stille. Stillheten i rommet føles nesten uvirkelig.",
+                    .solvedText = "Under bordplaten løsner en liten magnetisk nøkkelbrikke eller post-it.",
+                    .rewardItems = { "post-it-blokk" },
+                    .rewardXp = 20,
+                    .sceneryAfter = {
+                        { {"stoppeklokke", "display", "klokke"},
+                        "Displayet viser '00:00:00 – MØTE AVSLUTTET'. Endelig." }
+                    }
+                }
             }
+
         },
 
         // Møteromsjungelen – Vest
@@ -371,7 +650,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .id = "meeting_corridor_west",
             .name = "Møteromsjungelen - Vest",
             .description =
-                "Den innerste delen av møteromskorridoren. Kun to av taklampene fungere. Det lukter svakt "
+                "Den innerste delen av møteromskorridoren. Kun to av taklampene fungerer. Det lukter svakt "
                 "av røkelse, dyr kaffe og desperat PowerPoint-produksjon. Mot NORD ligger "
                 "'WORKS ON MY MACHINE', mot SØR ligger den lydisolerte døren til "
                 "'THE NDA BUNKER', og mot VEST ligger 'REPLY ALL APOCALYPSE'. "

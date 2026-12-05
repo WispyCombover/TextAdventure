@@ -27,6 +27,7 @@
 #include "Mimir.h"
 
 //TO-DO AND WISHLIST:
+// GODMODE CHEAT: må rigges for release når spiller er klart. Mimir kan droppe et kryptisk hint for å gjøre spilleren oppmerksom på at det finnes.
 // BUG: "les synergiens manifest" i samme rommet som man finner den fungerer ikke. Ta synergiens manifest likedan. Kommandoen tror jeg da peker på døren
 // -Jeg skriver at heisen går i loop mellom 2 og 3, men man kan gå inn i heisen i 1. Fiks det!
 // -Sub-quests og quest-givers. WIP

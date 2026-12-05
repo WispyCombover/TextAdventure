@@ -44,20 +44,15 @@ AttackRoll rollToHit(int attackBonus, int targetAC) {
 }
 
 int playerMeleeAttackBonus(const player& p) {
-    int bonus = p.playerLvl
-    //return p.playerLvl
-        + p.getEffectBonus(StatusType::caffeineRush)
-        + p.getEffectBonus(StatusType::sugarCrash)
+    return p.playerLvl
+        + p.attackFromEffects()
         + p.getModifier(p.str);
-
-    bonus += p.getEffectBonus(StatusType::kpiEvaluated) *2;
-    return bonus;
 }
 
 int playerThrowAttackBonus(const player& p) {
     int bonus = p.playerLvl
-        + p.getEffectBonus(StatusType::caffeineRush)
-        + p.getEffectBonus(StatusType::sugarCrash)
+        + p.attackFromEffects()
+        + p.throwAttackFromEffects()
         + p.getModifier(p.dex);
 
     if (p.spec == Specialization::Frontend) {
@@ -72,7 +67,7 @@ int monsterAttackBonus(const monster& m) {
 
 int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
     int flatBonus = p.playerBaseDamage 
-        + p.getEffectBonus(StatusType::caffeineRush)
+        + p.damageFromEffects()
         + p.getModifier(p.str);
 
     if (p.spec == Specialization::Sysadmin) {
@@ -97,7 +92,7 @@ int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
 }
 
 int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster& m, bool crit) {
-    int flatBonus = p.getModifier(p.dex);
+    int flatBonus = p.getModifier(p.dex) + p.damageFromEffects();
     if (p.spec == Specialization::Frontend) {
         flatBonus += 2;
     }

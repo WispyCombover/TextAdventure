@@ -74,7 +74,9 @@ namespace {
     }
 
     void markSolved(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory) {
-        p.setFlag(it.solvedFlagName());
+        if (!it.repeatable) {
+            p.setFlag(it.solvedFlagName());
+        }
         for (const auto& f : it.setsFlags) p.setFlag(f);
         applySolvedState(room, p);
 

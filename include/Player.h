@@ -35,6 +35,18 @@ struct StatusEffect {
     int magnitude;          // Styrke på effekt (+2 f.eks)
 };
 
+struct StatusProfile {
+    int attack = 0;         //Treffsjanse - både melee og ranged
+    int throwAttack = 0;    //Treffsjanse kun kastevåpen
+    int damage = 0;         //Skadebonus - både melee og ranged
+    int spell = 0;          //Spell-dmg bonus
+    int ac = 0;             
+    int damageTaken = 0;    // Debuff - tar ekstra skade
+};
+
+const StatusProfile* statusProfile(StatusType type);
+std::string describeEffect(const StatusEffect& e);
+
 //inline constexpr int kXpToLevelUp[] = {25, 60, 110, 170};
 int xpNeededForLevel(int level);
 
@@ -99,7 +111,8 @@ struct player {
 
 
     int getModifier(int statValue) const {
-        return (statValue - 10) / 2;
+        const int d = statValue - 10;
+        return d >= 0 ? d / 2 : -((1 - d) / 2);
     }
 
 
@@ -132,6 +145,27 @@ struct player {
             std::cout << "[Status] Hendene dine skjelver... Du får [Sukkerkrasj] (-2 angrep) i 1 runde!\n";
             addEffect(StatusType::sugarCrash, "Sukkerkrasj", 1, -2);
         }
+    }
+
+    // Samlet effekt av alle aktive statuser, fra statusProfile()-tabellen
+    int attackFromEffects() const      { return effectTotal(&StatusProfile::attack); }
+    int throwAttackFromEffects() const { return effectTotal(&StatusProfile::throwAttack); }
+    int damageFromEffects() const      { return effectTotal(&StatusProfile::damage); }
+    int spellFromEffects() const       { return effectTotal(&StatusProfile::spell); }
+    int acFromEffects() const          { return effectTotal(&StatusProfile::ac); }
+    // Skade spilleren tar fra et monster, justert for statuser som sqlInjected. Aldri under 0.
+    int adjustIncomingDamage(int damage) const {
+        return std::max(0, damage - effectTotal(&StatusProfile::damageTaken));
+    }
+
+    int effectTotal(int StatusProfile::* field) const {
+        int total = 0;
+        for (const auto& eff : activeEffects) {
+            if (const StatusProfile* prof = statusProfile(eff.type)) {
+                total += (eff.magnitude * (prof->*field)) / 2;
+            }
+        }
+        return total;
     }
 
     int getEffectBonus(StatusType type) const {

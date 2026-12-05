@@ -85,6 +85,10 @@ const std::vector<Command>& commandTable() {
             { {"trapp", "trappen", "etasje", "etasjer"}, ArgsMode::None, nullptr,
               [done](Ctx&) { std::cout << "Du må stå i en trappegang for å bytte etasje.\n"; return done; },
               kMove, "trapp", "Velg etasje når du står i en trappegang." },
+            { {"kjøp", "buy", "bestill"}, ArgsMode::Optional, nullptr,
+              [done](Ctx&) { std::cout << "Det er ingenting å kjøpe her.\n"; return done; },
+              kItems, "kjøp <vare>", "Kjøp noe fra en automat." },
+
 
             // ---------- Gjenstander & Utstyr ----------
             { {"ta på"}, ArgsMode::Required, "Hva vil du ta på deg?",
@@ -207,6 +211,7 @@ const std::vector<Command>& commandTable() {
                     if (std::to_string(i) == c.argsLower ||
                         toLowerNorwegian(c.allRooms[i]->name).find(c.argsLower) != std::string::npos) {
                             c.currentRoom = c.allRooms[i].get();
+                            restockVendingMachines(c.currentRoom);
                             printRoomDescription(c.currentRoom, "[DEBUG] Teleporterte til " + c.currentRoom->name);
                             return done;
                         }

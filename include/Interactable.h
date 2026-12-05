@@ -57,6 +57,8 @@ struct Interactable {
 
     std::string spawnMonsterName = "";
     int spawnMonsterLevel = 0;
+
+    bool repeatable = false;
 };
 
 enum class InteractMode {

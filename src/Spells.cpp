@@ -556,6 +556,8 @@ castResult castSpell(
             dmg += 2;
         }
 
+        dmg = std::max(1, dmg + p.spellFromEffects());
+
         if (!s->damageType.empty()) {
             const std::string dtype = toLowerNorwegian(s->damageType);
 
