@@ -35,7 +35,7 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
             },
             .scenery = {
                 { {"frankeringsmaskin", "maskin"}, "En tung, grå klump av en maskin som lukter svakt av stempelsverte og overarbeid." },
-                { {"hentelapper", "skranke"}, "En bunke med gule lapper. På den øverste står det: 'Forsøk på levering: 03:14. Ingen hjemme på kontoret.'" }
+                { {"hentelapper", "skranke"}, "En bunke med gule lapper. På den øverste står det: 'Forsøk på levering: 03:14. Ingen til stede på kontoret.'" }
             },
             .npcFactories = { createMailroomClerk }
         },
