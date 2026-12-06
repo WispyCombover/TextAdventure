@@ -1,6 +1,7 @@
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "Consumables.h"
+#include "CommandRegistry.h"
 #include "Spells.h"
 #include "Utils.h"
 #include <algorithm>
@@ -273,21 +274,11 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
         return;
     }
 
-        //Special - lading av stiftepistol
+    //Special - lading av stiftepistol
     if ((itemA == "industriell stiftepistol" && itemB == "eske med stifter") ||
         (itemA == "eske med stifter" && itemB == "industriell stiftepistol"))
     {
-        auto gunIt = (itemA == "industriell stiftepistol") ? itA : itB;
-        auto boxIt = (itemA == "eske med stifter") ? itA : itB;
-
-        if ((*gunIt)->ammo >= (*gunIt)->maxAmmo) {
-            std::cout << "Magasinet i stiftepistolen er allerede smekkfullt (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << ")!\n";
-            return;
-        }
-
-        (*gunIt)->ammo = std::min((*gunIt)->maxAmmo, (*gunIt)->ammo + 10);
-        inventory.erase(boxIt);
-        std::cout << "*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << " stifter).\n";
+        handleReload("stiftepistol", inventory);
         return;
     }
 
@@ -561,3 +552,39 @@ void handleRead(const std::string& itemName, player& p, std::vector<std::shared_
     readSpellPage(p, inventory, itemName);
 }
 
+// CommandHandlers.cpp
+bool handleReload(const std::string& targetName, std::vector<std::shared_ptr<item>>& inventory) {
+    std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
+
+    if (!cleanTarget.empty() && cleanTarget.find("stifte") == std::string::npos && cleanTarget.find("pistol") == std::string::npos) {
+        std::cout << "Du kan ikke lade '" << targetName << "'.\n";
+        return false;
+    }
+
+    auto gunIt = std::find_if(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
+        return toLowerNorwegian(i->name) == "industriell stiftepistol";
+    });
+    if (gunIt == inventory.end()) {
+        std::cout << "Du har ingen stiftepistol i sekken å lade.\n";
+        return false;
+    }
+
+    auto boxIt = std::find_if(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
+        return toLowerNorwegian(i->name) == "eske med stifter";
+    });
+    if (boxIt == inventory.end()) {
+        std::cout << "Du mangler en eske med stifter!\n";
+        return false;
+    }
+
+    if ((*gunIt)->ammo >= (*gunIt)->maxAmmo) {
+        std::cout << "Magasinet er allerede smekkfullt (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << ")!\n";
+        return false;
+    }
+
+    (*gunIt)->ammo = std::min((*gunIt)->maxAmmo, (*gunIt)->ammo + 10);
+    inventory.erase(boxIt);
+    std::cout << "*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen ("
+              << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << " stifter).\n";
+    return true;
+}

@@ -41,8 +41,6 @@ const Command* findCommand(const std::string& lower, const Room* currentRoom, si
     return best;
 }
 
-
-
 } // namespace
 
 // KOMMANDOTABELL
@@ -116,41 +114,10 @@ const std::vector<Command>& commandTable() {
             { {"inventar", "sekk", "i"}, ArgsMode::None, nullptr, cmdInventory,
               kItems, "sekk (eller 'i')", "Vis hva du bærer på." },
             // CommandHandler.cpp - i commandTable()
+            // CommandHandler.cpp
             { {"lad", "reload"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) {
-                  if (!c.argsLower.empty() && c.argsLower.find("stifte") == std::string::npos && c.argsLower.find("pistol") == std::string::npos) {
-                      std::cout << "Du kan ikke lade '" << c.args << "'.\n";
-                      return done;
-                  }
-
-                  auto gunIt = std::find_if(c.inventory.begin(), c.inventory.end(), [](const std::shared_ptr<item>& i) {
-                      return toLowerNorwegian(i->name) == "industriell stiftepistol";
-                  });
-                  if (gunIt == c.inventory.end()) {
-                      std::cout << "Du har ingen stiftepistol i sekken å lade.\n";
-                      return done;
-                  }
-
-                  auto boxIt = std::find_if(c.inventory.begin(), c.inventory.end(), [](const std::shared_ptr<item>& i) {
-                      return toLowerNorwegian(i->name) == "eske med stifter";
-                  });
-                  if (boxIt == c.inventory.end()) {
-                      std::cout << "Du mangler en eske med stifter!\n";
-                      return done;
-                  }
-
-                  if ((*gunIt)->ammo >= (*gunIt)->maxAmmo) {
-                      std::cout << "Magasinet er allerede smekkfullt (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << ")!\n";
-                      return done;
-                  }
-
-                  (*gunIt)->ammo = std::min((*gunIt)->maxAmmo, (*gunIt)->ammo + 10);
-                  c.inventory.erase(boxIt);
-                  std::cout << "*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << " stifter).\n";
-                  return done;
-              },
+              [done](Ctx& c) { handleReload(c.args, c.inventory); return done; },
               kItems, "lad [våpen]", "Lad et våpen som bruker ammunisjon (f.eks. 'lad stiftepistol')." },
-
 
             // ---------- Sosialt & Magi ----------
             { {"snakk", "talk", "prat"}, ArgsMode::Required, "Hvem vil du snakke med?",
@@ -336,3 +303,4 @@ bool processCommand(
     if (keepPlaying) mimir::tick(p, currentRoom, currentRoom != before);   // Idle / lav HP
     return keepPlaying;
 }
+

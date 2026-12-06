@@ -1,6 +1,7 @@
 #include "Combat.h"
 #include "CombatRules.h"
 #include "Consumables.h"
+#include "Commandhandlers.h"
 #include "Utils.h"
 #include "Monster.h"
 #include "Spells.h"
@@ -239,37 +240,8 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         }
 
         else if (combatInput == "lad" || combatInput.rfind("lad ", 0) == 0) {
-            std::string target = (combatInput == "lad") ? "" : combatInput.substr(4);
-            if (!target.empty() && target.find("stifte") == std::string::npos && target.find("pistol") == std::string::npos) {
-                std::cout << "\nDu kan ikke lade '" << target << "'.\n";
-                continue;
-            }
-
-            auto gunIt = std::find_if(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
-                return toLowerNorwegian(i->name) == "industriell stiftepistol";
-            });
-            if (gunIt == inventory.end()) {
-                std::cout << "\nDu har ingen stiftepistol i sekken å lade.\n";
-                continue;
-            }
-
-            auto boxIt = std::find_if(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
-                return toLowerNorwegian(i->name) == "eske med stifter";
-            });
-            if (boxIt == inventory.end()) {
-                std::cout << "\nDu mangler en eske med stifter!\n";
-                continue;
-            }
-
-            if ((*gunIt)->ammo >= (*gunIt)->maxAmmo) {
-                std::cout << "\nMagasinet er allerede smekkfullt (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << ")!\n";
-                continue;
-            }
-
-            (*gunIt)->ammo = std::min((*gunIt)->maxAmmo, (*gunIt)->ammo + 10);
-            inventory.erase(boxIt);
-            std::cout << "\n*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen ("
-                      << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << " stifter)!\n";
+            std::string what = (combatInput == "lad") ? "" : combatInput.substr(4);
+            if (!handleReload(what, inventory)) continue;
         }
 
         //SPELLCASTING
