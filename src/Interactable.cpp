@@ -57,6 +57,13 @@ namespace {
 
     const InteractSolution* pickSolution(const Interactable& it, const std::string& lowerInput, std::vector<std::shared_ptr<item>>& inventory) {
         for (const auto& s : it.solutions) {
+            if (s.maxItemCount > 0 && !s.giveItem.empty()) {
+                const std::string wanted = toLowerNorwegian(s.giveItem);
+                int count = std::count_if(inventory.begin(), inventory.end(), [&wanted](const std::shared_ptr<item>& i) {
+                    return toLowerNorwegian(i->name) == wanted;
+                });
+                if (count >= s.maxItemCount) continue;
+            }
             if (!s.verbs.empty() && !containsAny(lowerInput, s.verbs)) continue;
             if (!s.requiresItem.empty() && findInInventory(inventory, s.requiresItem) == inventory.end()) continue;
             if (!s.forbidsItem.empty() && findInInventory(inventory, s.forbidsItem) != inventory.end()) continue;

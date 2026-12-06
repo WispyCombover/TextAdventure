@@ -44,6 +44,9 @@ AttackRoll rollToHit(int attackBonus, int targetAC) {
 }
 
 int playerMeleeAttackBonus(const player& p) {
+    if (p.equippedWeapon && p.equippedWeapon->isRanged) {
+        return playerThrowAttackBonus(p);
+    }
     return p.playerLvl
         + p.attackFromEffects()
         + p.getModifier(p.str);
@@ -66,11 +69,15 @@ int monsterAttackBonus(const monster& m) {
 }
 
 int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
-    int flatBonus = p.playerBaseDamage 
-        + p.damageFromEffects()
-        + p.getModifier(p.str);
+    bool isRanged = (p.equippedWeapon && p.equippedWeapon->isRanged);
 
-    if (p.spec == Specialization::Sysadmin) {
+    int flatBonus = p.playerBaseDamage
+        + p.damageFromEffects()
+        + (isRanged ? p.getModifier(p.dex) : p.getModifier(p.str));
+
+    if (!isRanged && p.spec == Specialization::Sysadmin) {
+        flatBonus += 2;
+    } else if (isRanged && p.spec == Specialization::Frontend) {
         flatBonus += 2;
     }
 
@@ -90,6 +97,7 @@ int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
     }
     return totalDamage;
 }
+
 
 int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster& m, bool crit) {
     int flatBonus = p.getModifier(p.dex) + p.damageFromEffects();

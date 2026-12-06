@@ -273,7 +273,23 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
         return;
     }
 
+        //Special - lading av stiftepistol
+    if ((itemA == "industriell stiftepistol" && itemB == "eske med stifter") ||
+        (itemA == "eske med stifter" && itemB == "industriell stiftepistol"))
+    {
+        auto gunIt = (itemA == "industriell stiftepistol") ? itA : itB;
+        auto boxIt = (itemA == "eske med stifter") ? itA : itB;
 
+        if ((*gunIt)->ammo >= (*gunIt)->maxAmmo) {
+            std::cout << "Magasinet i stiftepistolen er allerede smekkfullt (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << ")!\n";
+            return;
+        }
+
+        (*gunIt)->ammo = std::min((*gunIt)->maxAmmo, (*gunIt)->ammo + 10);
+        inventory.erase(boxIt);
+        std::cout << "*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << " stifter).\n";
+        return;
+    }
 
     //Sjekk i oppskriftsdatabasen (recipeDatabase)
     const Recipe *recipe = findRecipe((*itA)->name, (*itB)->name);

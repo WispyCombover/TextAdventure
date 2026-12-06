@@ -41,6 +41,17 @@ static bool hasDrinkable(const std::vector<std::shared_ptr<item>>& inventory) {
     });
 }
 
+// Har spilleren et våpen som kan lades + ammunisjon i sekken?
+static bool canReload(const std::vector<std::shared_ptr<item>>& inventory) {
+    bool hasReloadableWeapon = std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
+        return i->maxAmmo > 0 && i->ammo < i->maxAmmo;
+    });
+    bool hasAmmoBox = std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
+        return toLowerNorwegian(i->name) == "eske med stifter";
+    });
+    return hasReloadableWeapon && hasAmmoBox;
+}
+
 bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
     monster* m = currentRoom->occupant.get();
     if (!m) return true; //Ingen monstre her, spillet fortsetter
@@ -59,6 +70,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
         std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
         if (hasDrinkable(inventory)) prompt += " / drikk <gjenstand>";
+        if (canReload(inventory)) prompt += " / lad";
         if (hasSpellbook(inventory)) prompt += " / cast <formel> / bok";
         prompt += "]\n> ";
         std::cout << prompt;
@@ -226,6 +238,40 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             if (!drinkItem(p, inventory, what)) continue;
         }
 
+        else if (combatInput == "lad" || combatInput.rfind("lad ", 0) == 0) {
+            std::string target = (combatInput == "lad") ? "" : combatInput.substr(4);
+            if (!target.empty() && target.find("stifte") == std::string::npos && target.find("pistol") == std::string::npos) {
+                std::cout << "\nDu kan ikke lade '" << target << "'.\n";
+                continue;
+            }
+
+            auto gunIt = std::find_if(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
+                return toLowerNorwegian(i->name) == "industriell stiftepistol";
+            });
+            if (gunIt == inventory.end()) {
+                std::cout << "\nDu har ingen stiftepistol i sekken å lade.\n";
+                continue;
+            }
+
+            auto boxIt = std::find_if(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
+                return toLowerNorwegian(i->name) == "eske med stifter";
+            });
+            if (boxIt == inventory.end()) {
+                std::cout << "\nDu mangler en eske med stifter!\n";
+                continue;
+            }
+
+            if ((*gunIt)->ammo >= (*gunIt)->maxAmmo) {
+                std::cout << "\nMagasinet er allerede smekkfullt (" << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << ")!\n";
+                continue;
+            }
+
+            (*gunIt)->ammo = std::min((*gunIt)->maxAmmo, (*gunIt)->ammo + 10);
+            inventory.erase(boxIt);
+            std::cout << "\n*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen ("
+                      << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << " stifter)!\n";
+        }
+
         //SPELLCASTING
         else if (combatInput == "cast" || combatInput.rfind("cast ", 0) == 0) {
             if (combatInput == "cast") {
@@ -259,13 +305,30 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             continue;
         }
         else if (combatInput == "angrip" || combatInput == "slå" || combatInput == "attack") {
+            // Sjekk om utstyrt våpen krever ammunisjon
+            if (p.equippedWeapon != nullptr && p.equippedWeapon->maxAmmo > 0) {
+                if (p.equippedWeapon->ammo <= 0) {
+                    std::cout << "\n*KLIKK!* " << p.equippedWeapon->name << " er helt tom for ammunisjon! Du må bytte våpen eller bruke noe annet.\n";
+                    continue; // Spilleren mister ikke runden sin på et tomt klikk
+                }
+                p.equippedWeapon->ammo--;
+            }
+
             AttackRoll a = rollToHit(playerMeleeAttackBonus(p), m->monsterAC);
 
             std::cout << "\nDu triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
 
             if (a.hit) {
                 if (p.equippedWeapon != nullptr) {
-                    std::cout << "Du angriper med din " << p.equippedWeapon->name << "!\n";
+                    if (p.equippedWeapon->isRanged) {
+                        std::cout << "Du sikter og fyrer av et skudd med " << p.equippedWeapon->name << "!";
+                        if (p.equippedWeapon->maxAmmo > 0) {
+                            std::cout << " (" << p.equippedWeapon->ammo << "/" << p.equippedWeapon->maxAmmo << " igjen)";
+                        }
+                        std::cout << "\n";
+                    } else {
+                        std::cout << "Du angriper med din " << p.equippedWeapon->name << "!\n";
+                    }
                 } else {
                     std::cout << "Du har ikke valgt et våpen, og slår løs med bare knyttnevene!\n";
                 }

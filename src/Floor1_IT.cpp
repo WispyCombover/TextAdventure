@@ -117,7 +117,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .scenery = {
                 { {"kabler"}, "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'." },
                 { {"post-it"}, "Tårn på tårn med gule og rosa lapper. Den ultimate formen for agil prosjektstyring. Med litt rensevæske kunne disse blitt skikkelig brannfarlige." },
-                { {"gaffateip"}, "En rull med sølvgrå industriteip.", "gaffateip"}
+                { {"gaffateip"}, "En rull med sølvgrå industriteip.", "gaffateip"},
+                { {"stifter", "stifteboks", "hylle"}, "En åpen pappkartong full av små esker med 10 mm stålstifter til postmottakets stiftepistoler." }
             },
             .interactables = {
                 {
@@ -132,6 +133,20 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                         }
                     },
                     .noSolutionText = "Du har allerede en post-it-blokk i sekken. HR har innført kvote etter 'The Great Sprint Board Incident' i 2019.",
+                    .repeatable = true
+                },
+                {
+                    .id = "supply_staples",
+                    .nouns = { "stifter", "stifteboks", "eske" },
+                    .solutions = {
+                        {
+                            .verbs = { "ta", "plukk", "hent", "grab", "finn" },
+                            .successText = "Du grabber med deg en fersk eske med 10 mm stålstifter fra hylla.",
+                            .giveItem = "eske med stifter",
+                            .maxItemCount = 2
+                        }
+                    },
+                    .noSolutionText = "Lommene dine er allerede fulle av stifte-esker (maks 2 stk).",
                     .repeatable = true
                 }
             }

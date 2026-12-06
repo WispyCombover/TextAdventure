@@ -33,9 +33,10 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
                 { "vest", "parcel_shelves" },
                 { "øst", "loading_bay" }
             },
+            .items = { "eske med stifter" },
             .scenery = {
                 { {"frankeringsmaskin", "maskin"}, "En tung, grå klump av en maskin som lukter svakt av stempelsverte og overarbeid." },
-                { {"hentelapper", "skranke"}, "En bunke med gule lapper. På den øverste står det: 'Forsøk på levering: 03:14. Ingen til stede på kontoret.'" }
+                { {"hentelapper", "skranke"}, "En bunke med gule lapper. På den øverste står det: 'Forsøk på levering: 03:14. Ingen til stede på kontoret.' Bak skranken henger en tung, industriell stiftepistol på en krok.", "industriell stiftepistol" }
             },
             .npcFactories = { createMailroomClerk }
         },

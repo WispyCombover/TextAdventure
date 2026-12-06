@@ -300,6 +300,19 @@ namespace {
             .extraDiceCount = 1,
             .extraDamageType = "Psychic"
         },
+        {
+            .name = "industriell stiftepistol",
+            .description = "En tung, fjærbelastet stiftepistol fra postmottaket med sikkerhetssperren teipet fast. Skyter 10 mm stålstifter med skremmende presisjon (1d8 Piercing).",
+            .value = 4,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 8,
+            .damageDiceCount = 1,
+            .damageType = "Piercing",
+            .isRanged = true,
+            .ammo = 8,
+            .maxAmmo = 20
+        },
 
         // ====== CONSUMABLES ======
         {
@@ -613,6 +626,13 @@ namespace {
             .currency = "kB",
             .type = "misc",
             .isQuestItem = false            //Denne er missable
+        },
+        {
+            .name = "eske med stifter",
+            .description = "En gul pappeske med 10 mm galvaniserte stifter fra rekvisitalageret. Kombiner med stiftepistolen for å lade (+10 stifter).",
+            .value = 100,
+            .currency = "kB",
+            .type = "misc"
         },
 
         // ====== BOOKS & LORE ======
@@ -1200,6 +1220,9 @@ void inspectItem(const item& it) {
         }
         if (it.throwable) {
             std::cout << "  * Egenskap:     Kastbar (engangs i kamp)\n";
+        }
+        if (it.maxAmmo > 0) {
+            std::cout << "  * Ammunisjon:    " << it.ammo << "/" << it.maxAmmo << " skudd (bruk 'lad' for å fylle på)\n";
         }
         // Viser kaffekoppens tilstand og eventuelle sjeldne bonuser
         if (toLowerNorwegian(it.name) == "kaffekopp") {

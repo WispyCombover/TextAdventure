@@ -24,6 +24,7 @@ struct InteractSolution {
     long long costKB = 0;
     std::string giveItem = "";
     std::string forbidsItem = "";
+    int maxItemCount = 0;
 
     std::string failSpawnMonsterName = "";
     int failSpawnMonsterLevel = 0;

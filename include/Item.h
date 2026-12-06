@@ -76,6 +76,9 @@ struct item {
     int breakChancePercent = 100;
     bool spawnsHazardOnThrow = false;
     std::string teachesSpell = "";          //Brukes kun av item->type 'spellpage'
+    bool isRanged = false;
+    int ammo = 0;
+    int maxAmmo = 0;
 };
 
 const Recipe* findRecipe(const std::string& itemA, const std::string& itemB);
