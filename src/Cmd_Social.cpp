@@ -45,17 +45,25 @@ void buyFromMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &in
             return;
         }
 
-        for (size_t i = 0; i < npc.shopInventory.size(); ++i)
+                for (size_t i = 0; i < npc.shopInventory.size(); ++i)
         {
             const auto &shopItem = npc.shopInventory[i];
+            long long basePriceKB = convertToKB(shopItem.value, shopItem.currency);
+            long long displayPriceKB = p.wearsPatagoniaVest() ? (basePriceKB * 3) / 2 : basePriceKB;
+
             std::cout << ui::YELLOW << (i + 1) << ". " << ui::RESET
                       << ui::BOLD << shopItem.name << ui::RESET
-                      << " (" << ui::GREEN << shopItem.value << " " << shopItem.currency << ui::RESET << ")\n";
+                      << " (" << ui::GREEN << formatDataCurrency(displayPriceKB) << ui::RESET;
+            if (p.wearsPatagoniaVest()) {
+                std::cout << ui::RED << " [Styre-påslag]" << ui::RESET;
+            }
+            std::cout << ")\n";
             if (!shopItem.description.empty()) {
                 printWrapped("   " + shopItem.description);
             }
             std::cout << "\n";
         }
+
         std::cout << ui::YELLOW << "0." << ui::RESET << " Forlat butikken\n";
         std::cout << "Velg vare (tast inn tallverdi): > ";
 
@@ -80,9 +88,13 @@ void buyFromMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &in
         {
             item selectedItem = npc.shopInventory[choice - 1];
             long long priceInKB = convertToKB(selectedItem.value, selectedItem.currency);
+            if (p.wearsPatagoniaVest()) {
+                priceInKB = (priceInKB * 3) / 2; // +50 % prisstraff
+            }
 
             if (p.dataBalanceKB >= priceInKB)
             {
+
                 p.dataBalanceKB -= priceInKB;
                 inventory.push_back(std::make_shared<item>(selectedItem));
                 npc.shopInventory.erase(npc.shopInventory.begin() + (choice - 1));
@@ -120,6 +132,9 @@ void sellToMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inv
             const auto &currentItem = inventory[i];
             long long baseValueKB = convertToKB(currentItem->value, currentItem->currency);
             long long sellPriceKB = baseValueKB / 2;
+            if (p.wearsPatagoniaVest()) {
+                sellPriceKB = std::max(1LL, sellPriceKB / 2); // Ytterligere 50 % kutt
+            }
 
             bool isEquipped = isItemEquipped(p, currentItem);
 
@@ -159,7 +174,9 @@ void sellToMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inv
         {
             std::shared_ptr<item> selectedItem = inventory[choice - 1];
             long long sellPriceKB = convertToKB(selectedItem->value, selectedItem->currency) / 2;
-
+            if (p.wearsPatagoniaVest()) {
+                sellPriceKB = std::max(1LL, sellPriceKB / 2);
+            }
             if (selectedItem->isQuestItem)
             {
                 std::cout << npc.name << ": \"Den der ser altfor viktig ut til at jeg tør å ta den.\"\n";
@@ -201,6 +218,10 @@ void sellToMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inv
 
 void handleShop(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &inventory)
 {
+    if (p.wearsPatagoniaVest()) {
+        std::cout << ui::YELLOW << "\n[" << npc.name << "]: «Åh, se på gullkortet og Patagonia-vesten. "
+                  << "For deg gjelder egen 'Konsulent- & Styrehonorar-tariff': +50 % på kjøp og halv pris ved innbytte!»\n" << ui::RESET;
+    }
     while (true)
     {
         std::cout << "\n=== " << npc.name << "s Båndbredde-børs ===\n";
@@ -290,6 +311,11 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
         currentNode = foundNPC->startNodeForState[foundNPC->questState];
     }
 
+    if (p.wearsPatagoniaVest() && !foundNPC->vestReaction.empty())
+    {
+        printNpcDialogue(foundNPC->name, foundNPC->vestReaction);
+    }
+
     auto findInInventory = [&inventory](const std::string &name) {
         const std::string wanted = toLowerNorwegian(name);
         return std::find_if(inventory.begin(), inventory.end(), [&wanted](const std::shared_ptr<item> &i) {
@@ -307,6 +333,8 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
         {
             if (opt.requiresState != -1 && opt.requiresState != foundNPC->questState) continue;
             if (!opt.requiresItem.empty() && findInInventory(opt.requiresItem) == inventory.end()) continue;
+            if (opt.requiresVest && !p.wearsPatagoniaVest()) continue;
+            if (opt.forbidsVest && p.wearsPatagoniaVest()) continue;
             visible.push_back(&opt);
         }
         if (visible.empty()) break;

@@ -312,9 +312,132 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"tastatur"}, "Et støvete, mekanisk tastatur som ligger slengt oppå en tom pizzaboks. Det er tungt nok til å brukes som slagvåpen.", "mekanisk tastatur" },
                 { {"skrivebord", "pult", "arbeidsstasjon"}, "" },
                 { {"post-it", "lapp", "gul lapp"}, "På den gule lappen under skjermen står det med slurvete skrift: 'Ny passordpolicy fra SecOps: brukernavnet ditt etterfulgt av 123! (Ikke la lappen henge fremme...)'" },
-                { {"skuff", "elektronisk lås", "lås"}, "En solid skuff under bordplaten med en liten elektronisk lås. Den styres direkte fra arbeidsstasjonen din." },
+                { {"skuff", "elektronisk lås", "lås"}, "En solid skuff under bordplaten med en liten elektronisk lås. Den åpnes ved hjelp av din egen, personlige RFID-brikke ... som du vagt husker at du sist hadde i kantina." },
                 { {"PC", "min PC", "datamaskin", "skjerm"}, "På skjermen lyser en innloggingsboks mot deg: 'BRUKER: LOKAL_ARBEIDSSTASJON // OPPGI PASSORD'. Skriv 'logg inn' for å taste inn passordet." }
+            },
+            .interactables = {
+                // 1. Selvlært koder
+                {
+                    .id = "player_desk_drawer_selftaught",
+                    .nouns = { "skuff", "elektronisk lås", "lås", "rfid-brikke" },
+                    .requiresFlag = "bg_selftaught",
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "bruk", "skann", "lås opp", "pipe", "blip" },
+                            .requiresItem = "rfid-brikke",
+                            .consumesItem = false,
+                            .successText = "BEEP! Det lille lyset på skuffen skifter fra rødt til grønt, og låsemekanismen klikker opp."
+                        }
+                    },
+                    .noSolutionText = "Skuffen er låst med en elektronisk RFID-leser. Du trenger din personlige RFID-brikke for å åpne den.",
+                    .alreadySolvedText = "Skrivebordsskuffen din står allerede ulåst og tom.",
+                    .solvedText = "Du trekker ut skuffen. Mellom en haug med løse mikrokontrollere og gamle klistremerker ligger utstyret ditt.",
+                    .rewardItems = { "hjemmeloddet makropad", "svart hull-brygg" },
+                    .rewardText = "[FUNNET] Du fant en 'hjemmeloddet makropad' og et 'svart hull-brygg'!",
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"skuff", "elektronisk lås", "lås"}, "Skrivebordsskuffen din står ulåst. Det grønne lyset på låsen lyser fornøyd." }
+                    }
+                },
+
+                // 2. Drift og support
+                {
+                    .id = "player_desk_drawer_support",
+                    .nouns = { "skuff", "elektronisk lås", "lås", "rfid-brikke" },
+                    .requiresFlag = "bg_support",
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "bruk", "skann", "lås opp", "pipe", "blip" },
+                            .requiresItem = "rfid-brikke",
+                            .consumesItem = false,
+                            .successText = "BEEP! Det lille lyset på skuffen skifter fra rødt til grønt, og låsemekanismen klikker opp."
+                        }
+                    },
+                    .noSolutionText = "Skuffen er låst med en elektronisk RFID-leser. Du trenger din personlige RFID-brikke for å åpne den.",
+                    .alreadySolvedText = "Skrivebordsskuffen din står allerede ulåst og tom.",
+                    .solvedText = "Du trekker ut den tunge skuffen. Oppi ligger beredskapsutstyret du gjemte unna før forrige vaktuke.",
+                    .rewardItems = { "verneutstyr-belte med kabeltester", "deodorant og lighter" },
+                    .rewardText = "[FUNNET] Du fant et 'verneutstyr-belte med kabeltester' og 'deodorant og lighter'!",
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"skuff", "elektronisk lås", "lås"}, "Skrivebordsskuffen din står ulåst. Det grønne lyset på låsen lyser fornøyd." }
+                    }
+                },
+
+                // 3. Informatikkstudent
+                {
+                    .id = "player_desk_drawer_student",
+                    .nouns = { "skuff", "elektronisk lås", "lås", "rfid-brikke" },
+                    .requiresFlag = "bg_student",
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "bruk", "skann", "lås opp", "pipe", "blip" },
+                            .requiresItem = "rfid-brikke",
+                            .consumesItem = false,
+                            .successText = "BEEP! Det lille lyset på skuffen skifter fra rødt til grønt, og låsemekanismen klikker opp."
+                        }
+                    },
+                    .noSolutionText = "Skuffen er låst med en elektronisk RFID-leser. Du trenger din personlige RFID-brikke for å åpne den.",
+                    .alreadySolvedText = "Skrivebordsskuffen din står allerede ulåst og tom.",
+                    .solvedText = "Du trekker ut skuffen. Den er stappet full av pensumlitteratur og nødrasjoner fra eksamensperioden.",
+                    .rewardItems = { "kompendium i algoritmer og datastrukturer", "ritalin-resept" },
+                    .rewardText = "[FUNNET] Du fant et 'kompendium i algoritmer og datastrukturer' og en 'ritalin-resept'!",
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"skuff", "elektronisk lås", "lås"}, "Skrivebordsskuffen din står ulåst. Det grønne lyset på låsen lyser fornøyd." }
+                    }
+                },
+
+                // 4. Sjefens nevø
+                {
+                    .id = "player_desk_drawer_nepotism",
+                    .nouns = { "skuff", "elektronisk lås", "lås", "rfid-brikke" },
+                    .requiresFlag = "bg_nepotism",
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "bruk", "skann", "lås opp", "pipe", "blip" },
+                            .requiresItem = "rfid-brikke",
+                            .consumesItem = false,
+                            .successText = "BEEP! Låsen åpner seg med en eksklusiv, spesialdesignet velkomstlyd."
+                        }
+                    },
+                    .noSolutionText = "Skuffen er låst med en elektronisk RFID-leser. Du trenger din personlige RFID-brikke for å åpne den.",
+                    .alreadySolvedText = "Skrivebordsskuffen din står allerede ulåst og tom.",
+                    .solvedText = "Du trekker ut skuffen. Oppi ligger en velkomstpakke signert direkte av styrelederen. Det lukter nybil og ufortjent selvtillit.",
+                    .rewardItems = { "gullkantet firma-amex og patagonia-vest", "utbetalingsbilag" },
+                    .rewardText = "[FUNNET] Du fant en 'gullkantet firma-amex og patagonia-vest' og et 'utbetalingsbilag'!",
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"skuff", "elektronisk lås", "lås"}, "Skrivebordsskuffen din står ulåst. Det grønne lyset på låsen lyser fornøyd." }
+                    }
+                },
+
+                // 5. Vibe-koder
+                {
+                    .id = "player_desk_drawer_vibecoder",
+                    .nouns = { "skuff", "elektronisk lås", "lås", "rfid-brikke" },
+                    .requiresFlag = "bg_vibecoder",
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "bruk", "skann", "lås opp", "pipe", "blip" },
+                            .requiresItem = "rfid-brikke",
+                            .consumesItem = false,
+                            .successText = "BEEP! Låsen klikker opp, selv om displayet på den av en eller annen grunn viser 'NaN'."
+                        }
+                    },
+                    .noSolutionText = "Skuffen er låst med en elektronisk RFID-leser. Du trenger din personlige RFID-brikke for å åpne den.",
+                    .alreadySolvedText = "Skrivebordsskuffen din står allerede ulåst og tom.",
+                    .solvedText = "Du trekker ut skuffen. Inni ligger en pakke fra en tvilsom nettbutikk du bestilte klokken 03:40 i natt.",
+                    .rewardItems = { "hallusinert prompt-rustning", "usb-minnepinne merket 'ikke rør'" },
+                    .rewardText = "[FUNNET] Du fant en 'hallusinert prompt-rustning' og en 'usb-minnepinne merket 'ikke rør''!",
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"skuff", "elektronisk lås", "lås"}, "Skrivebordsskuffen din står ulåst. Det grønne lyset på låsen lyser fornøyd." }
+                    }
+                }
             }
+
+
         },
         {
             .id = "it_support",

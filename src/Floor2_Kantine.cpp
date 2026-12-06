@@ -357,6 +357,9 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 { "øst",  "canteen_kitchen",    "kitchen_door",      "En svingdør i rustfritt stål med et lite koøye. På døren henger et skilt: 'KUN FOR KJØKKENPERSONELL (og folk som skal hente mer kaffe)'." }
             },
             .scenery = {
+                { {"langbord", "bord", "matboks"}, 
+                  "Langbord i bjørkefiner med tørre brødsmuler og kafferinger. Under det innerste bordet står en gjenglemt Tupperware-boks med svette gulostskiver – og rett ved siden av ligger din egen RFID-brikke som du må ha mistet ut av lommen under lunsjen!", 
+                  "rfid-brikke" },
                 { {"buffet", "varmdisk"}, 
                   "Rester etter dagens varmmat. Under varmelampen står en ensom aluminiumsform som synger på siste verset, ved siden av en gammel smultring.", 
                   "gammel smultring" },

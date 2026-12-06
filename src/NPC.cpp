@@ -18,6 +18,9 @@ std::unique_ptr<NPC> createSynergyLeader(const player& p) {
         "*Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.*\n"
         "«Velkommen til vår safe space, " + playerName + ". Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
         {
+            { .playerText = "[Patagonia-vest] Jeg kommer direkte fra styret i 5. etasje for å inspisere synergi-KPI-ene deres.",
+              .nextNodeIndex = 8, .giveItemName = "adgangskort nivå 5",
+              .setsState = 1, .xpReward = 50, .requiresVest = true },
             { .playerText = "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)", .nextNodeIndex = 1 },
             { .playerText = "[Gummiand] Kan du forklare denne 'verdiskapingen' til anda mi? (vis liten gummiand)",
               .nextNodeIndex = 5, .giveItemName = "adgangskort nivå 5", .requiresItem = "liten gummiand",
@@ -100,6 +103,16 @@ std::unique_ptr<NPC> createSynergyLeader(const player& p) {
         }
     });
 
+    // Node 8: Styre-bløff med Patagonia-vest vellykket!
+    leader->dialogueTree.push_back({
+        "*Erke-Fasilitatoren stivner i ærefrykt og gjør en stram honnør med den røde laserpekeren. De fire mellomlederne i ringen retter seg øyeblikkelig opp i ryggen.*\n"
+        "«Fra styret?! En ære! Vi er 110 % aligned med den strategiske retningen og leverer maksimal synergi på alle vertikaler! Her er adgangskortet til 3. etasje – rapporten ligger klar på skyen!»",
+        {
+            { .playerText = "Fortsett det gode arbeidet. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+
     return leader;
 }
 
@@ -112,17 +125,20 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
     guy->description = "En utvikler med mørke ringer under øynene som står og tviholder på en rykende varm dobbel espresso. Han kaster stadig nervøse blikk mot døren ut til transitkorridoren.";
     guy->isMerchant = false;
 
+    guy->vestReaction = "*Han skvetter voldsomt til og søler nesten dobbel-espressoen over hele seg når han ser Patagonia-vesten og gullkortet ditt.*\n"
+                        "«Åh herregud! En fra Sirkelen! Nei takk, jeg er allerede onboardet i et annet paradigme! Jeg må løpe!»";
+
     std::string playerName = p.name.empty() ? "du" : p.name;
 
     // Node 0: Start
     guy->dialogueTree.push_back({
         "*Han skvetter til når du nærmer deg, men puster lettet ut når han ser at du ikke har på deg fleecevest.* Åh, det er bare deg, " + playerName + ". Jeg snek meg bare opp for å hente en dobbel espresso før jeg løper ned i 1. etasje igjen. Ikke bli stående her for lenge.",
         {
-            { .playerText = "Hvorfor har du det så travelt? Er det monstre her oppe?", .nextNodeIndex = 1 },
+            { .playerText = "Hvorfor har du det så travelt? Er det monstre her oppe?", .nextNodeIndex = 1, .forbidsVest = true },
             { .playerText = "Jeg fant denne brosjyren i søppelbøtta... Vet du hva dette er? (vis krøllete brosjyre)",
               .nextNodeIndex = 2,
               .requiresItem = "krøllete brosjyre",
-              .xpReward = 10 },
+              .xpReward = 10, .forbidsVest = true },
             { .playerText = "Greit, jeg skal la deg drikke i fred. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -238,6 +254,9 @@ std::unique_ptr<NPC> createPraktikant(const player& p) {
     intern->isMerchant = true;
     intern->startNodeForState = {0, 8};   // ikke ansatt / ansatt
 
+    intern->vestReaction = "*Praktikanten stivner helt når han ser Patagonia-vesten og gullkortet ditt.*\n"
+                           "«Er... er du fra HR eller ledelsen? Jeg lover at jeg ikke har tatt mer enn fem minutters pause siden 2014! Vær så snill, ikke omorganiser meg!»";
+
     std::string playerName = p.name.empty() ? "du" : p.name;
 
     // Node 0
@@ -339,6 +358,11 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
     vet->description = "En gråsprengt mann i hjemmestrikket genser, med en Nokia på pulten, en termos på størrelse med en brannslukker og en skjerm som fortsatt viser grønn tekst på svart bunn. Rundt ham ligger høye stabler med utskrevne RFC-er.";
     vet->isMerchant = false;
     vet->startNodeForState = {0, 5, 8};   // ny / pågår / fullført
+
+    vet->vestReaction = "*Odd stopper opp, drar brilleglassene ned på nesetippen og stirrer vantro på Patagonia-vesten og gullkortet ditt.*\n"
+                        "«Herregud. De kloner dere i 5. etasje nå. Jeg har sett tre omorganiseringer og to konsulenthus i den vesten der – ingen av dem overlevde en fredagsdeploy.»";
+
+
 
     std::string playerName = p.name.empty() ? "junior" : p.name;
 
@@ -599,6 +623,9 @@ std::unique_ptr<NPC> createSlitenSenior(const player& p) {
     senior->description ="En utslitt seniorutvikler med mørke ringer under øynene, bustete hår og en falmet hettegenser. Han stirrer oppgitt på deg mens han tviholder på et halvt oppspist knekkebrød med brunost.";
     senior->isMerchant = false;
 
+    senior->vestReaction = "*Han myser på den mørkeblå Patagonia-vesten din og det glinsende gullkortet i brystlommen, og tar en demonstrativt lang bit av knekkebrødet.*\n"
+                           "«Flott vest. Skal du 'synergisere' koden min nå, eller har onkelen din i styret sendt deg ned for å spørre hvorfor vi ikke bare bruker blockchain?»";
+
     std::string playerName = p.name.empty() ? "junior" : p.name;
 
     // Node 0: Start på diaolg
@@ -657,6 +684,11 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
     guru->name = "Brannmur-Guruen";
     guru->description = "En småtrøtt seniorutvikler med tre skjermer og en tom boks hvit Monster™.";
     guru->isMerchant = true;
+
+    guru->vestReaction = "*Brannmur-Guruen lar blikket hvile på Patagonia-vesten og firma-Amex-kortet ditt, og sukker tungt.*\n"
+                         "«Å nei. Ikke en til fra lederetasjen med gullkort. Hvis du er her for å be om 'raskere WiFi i styrerommet', kan du snu i døra. Og skal du handle, gjelder styrehonorar-priser.»";
+
+
 
     std::string playerName = p.name.empty() ? "Utvikler" : p.name;
 

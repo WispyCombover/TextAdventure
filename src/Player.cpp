@@ -32,6 +32,14 @@ int player::getTotalAC() const {
     return total;
 }
 
+bool player::wearsPatagoniaVest() const {
+    auto it = equippedArmour.find(SlotBody);
+    if (it != equippedArmour.end() && it->second != nullptr) {
+        return toLowerNorwegian(it->second->name) == "gullkantet firma-amex og patagonia-vest";
+    }
+    return false;
+}
+
 const StatusProfile* statusProfile(StatusType type) {
     static const std::map<StatusType, StatusProfile> table = {
         // Spillerens egne buffs/debuffs
@@ -136,6 +144,20 @@ void player::chooseBackground() {
     playerHP = playerMaxHP;
     playerMaxMana += getModifier(intel) * 2;
     playerMana = playerMaxMana;
+
+    switch (background) {
+        case Background::SelfTaught:        setFlag("bg_selftaught");
+        break;
+        case Background::Support:           setFlag("bg_support");
+        break;
+        case Background::Student:           setFlag("bg_student");
+        break;
+        case Background::NepotismHire:      setFlag("bg_nepotism");
+        break;
+        case Background::VibeCoder:         setFlag("bg_vibecoder");
+        break;
+        default: break;
+    }
 
     std::cout << "\nTrykk ENTER for å starte sesjonen...";
     std::string dummy;

@@ -20,6 +20,9 @@ struct dialogueOption {
     std::string spawnMonsterName = "";
     int spawnMonsterLevel = 0;
     bool removesNpc = false;
+
+    bool requiresVest = false;
+    bool forbidsVest = false;
 };
 
 struct dialogueNode {
@@ -41,11 +44,12 @@ struct NPC {
 
     int questState = 0;                 //0 = ikke startet, 1 = pågår, 2 = fullført
     std::vector<int> startNodeForState = {0}; //hvilken node samtale åpner i, per queststate
+    std::string vestReaction = "";
 };
 
 // Genererer NPCer her, definerer dem i NPC.cpp
 std::unique_ptr<NPC> createFirewallGuru(const player& p);
-std::unique_ptr<NPC> createHRRep(const player& p);
+std::unique_ptr<NPC> createHRRep(const player& p);          //Medarbeidersamtale som fungerer som en respec?
 std::unique_ptr<NPC> createSlitenSenior(const player& p);
 std::unique_ptr<NPC> createLockedInSecopsVoice(const player& p);
 std::unique_ptr<NPC> createFreedSecops(const player& p);

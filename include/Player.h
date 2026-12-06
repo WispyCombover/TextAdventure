@@ -188,6 +188,9 @@ struct player {
 
     int getTotalAC() const;
 
+    bool wearsPatagoniaVest() const;
+
+
     std::string getBackgroundName() const;
     std::string getSpecializationName() const;
     void printStats() const;

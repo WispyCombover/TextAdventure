@@ -570,6 +570,42 @@ namespace {
             .equipSlot = 5
         },
         {
+            .name = "hjemmeloddet makropad",
+            .description = "En 3D-printet, håndloddet makropad med bare tre taster: Ctrl, C og V. Den er teipet fast til en ergonomisk håndleddsstøtte i minneskum som tar av for overraskende mange slag.",
+            .value = 3,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 2,
+            .equipSlot = 3
+        },
+        {
+            .name = "verneutstyr-belte med kabeltester",
+            .description = "En slitt arbeidsbukse med kneputer i skumgummi og et tungt verktøybelte fullt av RJ45-plugger, kroneverktøy og et Fluke-multimeter som tåler å bli mistet fra tre meters høyde.",
+            .value = 4,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 2,
+            .equipSlot = 4
+        },
+        {
+            .name = "kompendium i algoritmer og datastrukturer",
+            .description = "En 900-siders murstein av en lærebok fra tredje semester, full av gule overstrykninger og tørkede nudler mellom sidene. Den er tykk nok til å stoppe en middels stor server-rack.",
+            .value = 3,
+            .currency = "MB",
+            .type = "shield",
+            .acBonus = 2,
+            .equipSlot = 5
+        },
+        {
+            .name = "hallusinert prompt-rustning",
+            .description = "En merkelig, iriserende hettegenser du bestilte etter å ha bedt en språkmodell 'generere optimal utviklerbekledning'. Sømmene går i ulogiske retninger og den har seks ermer som er sydd sammen til en slags skuddsikker vest. Den burde ikke fungere, men den gjør det.",
+            .value = 6,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 3,       //Mulig dette er for høyt...
+            .equipSlot = 2
+        },
+        {
             .name = "bobleplast-forsterket hettegenser",
             .description = "Din trofaste eventhettegenser foret med tre lag bobleplast. Gir +3 AC og lager en tilfredsstillende *POP*-lyd hver gang du blir truffet.",
             .value = 8,
@@ -580,6 +616,15 @@ namespace {
         },
 
         // Heavy armour
+        {
+            .name = "gullkantet firma-amex og patagonia-vest",  //KUN FOR NEPOTISMHIRE
+            .description = "En eksklusiv, spesialsydd Patagonia-vest med brodert styrelogo og et gullkantet firmakort i brystlommen. Den gir deg +4 AC fordi ingen i bygget tør å skade deg av frykt for å bli omorganisert bort – men bare synet av den får samtlige utviklere til å hate deg intenst.",
+            .value = 15,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 4,
+            .equipSlot = 2
+        },
         {
             .name = "Brannmur-kappe (Enterprise Firewall)", // +4AC
             .description = "En tung kappe vevd av optiske fiberkabler og strenge tilgangslister. Blokkerer 99.9% av uautoriserte treff.",
@@ -830,6 +875,14 @@ namespace {
         {
             .name = "adgangskort nivå 5",
             .description = "Et eksklusivt, gullkantet adgangskort merket 'LEDELSEN & HR – 3. ETASJE'. Det lukter svakt av dyr parfyme og bonusordninger.",
+            .value = 0,
+            .currency = "kB",
+            .type = "key",
+            .isQuestItem = true
+        },
+        {
+            .name = "rfid-brikke",
+            .description = "En liten, blå plastbrikke med firmalogo og en ripe på baksiden. Det er din egen nøkkelbrikke til den elektroniske låsen på skrivebordsskuffen din i 1. etasje.",
             .value = 0,
             .currency = "kB",
             .type = "key",
