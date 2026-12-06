@@ -118,8 +118,25 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"kabler"}, "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'." },
                 { {"post-it"}, "Tårn på tårn med gule og rosa lapper. Den ultimate formen for agil prosjektstyring. Med litt rensevæske kunne disse blitt skikkelig brannfarlige." },
                 { {"gaffateip"}, "En rull med sølvgrå industriteip.", "gaffateip"}
+            },
+            .interactables = {
+                {
+                    .id = "supply_postit",
+                    .nouns = { "post-it", "postit", "post-it-blokk", "lapper", "blokk" },
+                    .solutions = {
+                        {
+                            .verbs = { "ta", "plukk", "hent", "grab", "finn" },                            
+                            .successText = "Du strekker deg etter et av de vaklevorne tårnene og napper med deg en fersk blokk i skrikende neongult.",
+                            .giveItem = "post-it-blokk",
+                            .forbidsItem = "post-it-blokk"
+                        }
+                    },
+                    .noSolutionText = "Du har allerede en post-it-blokk i sekken. HR har innført kvote etter 'The Great Sprint Board Incident' i 2019.",
+                    .repeatable = true
+                }
             }
         },
+
         {
             .id = "open_office_one",
             .name = "Kontorlandskapet - gruppe 1",

@@ -23,6 +23,10 @@ struct InteractSolution {
 
     long long costKB = 0;
     std::string giveItem = "";
+    std::string forbidsItem = "";
+
+    std::string failSpawnMonsterName = "";
+    int failSpawnMonsterLevel = 0;
 };
 
 // Endrer en scenery-beskrivelse når puzzlet er løst

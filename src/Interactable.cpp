@@ -59,6 +59,7 @@ namespace {
         for (const auto& s : it.solutions) {
             if (!s.verbs.empty() && !containsAny(lowerInput, s.verbs)) continue;
             if (!s.requiresItem.empty() && findInInventory(inventory, s.requiresItem) == inventory.end()) continue;
+            if (!s.forbidsItem.empty() && findInInventory(inventory, s.forbidsItem) != inventory.end()) continue;
             return &s;
         }
         return nullptr;
@@ -128,6 +129,16 @@ namespace {
         if (hasCheck && roll < sol->dc) {
             if (!sol->failText.empty()) std::cout << fillTokens(sol->failText, roll, sol->dc) << "\n";
             if (sol->failDamage > 0) p.playerHP = std::max(1, p.playerHP - sol->failDamage);
+
+            if (!sol->failSpawnMonsterName.empty()) {
+                if (room.occupant == nullptr) {
+                    monsterManual manual;
+                    room.occupant = manual.getMonsterBlueprint(sol->failSpawnMonsterLevel, sol->failSpawnMonsterName);
+                } else {
+                    std::cout << "(" << room.occupant->name << " sperrer fortsatt veien!)\n";
+                }
+
+            }
             return;
         }
 

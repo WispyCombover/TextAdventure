@@ -505,33 +505,38 @@ void handleRead(const std::string& itemName, player& p, std::vector<std::shared_
         return;
     }
 
-    // Håndter vanlig lore-bok
-    if (toLowerNorwegian((*it)->name) == "synergiens manifest") {
-        ui::printSectionHeader("SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET)");
-        std::cout << ui::GRAY << "Innbundet i resirkulert kork og lukter svakt av tørrtusj, røkelse og utgått eplejuice.\n\n" << ui::RESET;
+    // Sjekk om gjenstanden er en lore-bok
+    const auto& books = getLoreBooks();
+    auto bookIt = std::find_if(books.begin(), books.end(), [&cleanInput](const LoreBook& b) {
+        return toLowerNorwegian(b.itemName) == cleanInput;
+    });
 
-        printWrapped("Kapittel I: Den Store Avkoblingen\n"
-                     "I begynnelsen var Verdikjeden, og Verdikjeden var hos McKinsley & Co. I tre kvartaler vandret de utvalgte blant oss for å høste lavthengende frukter og bryte ned siloer. Men de uinnvidde nede i 1. etasje klamret seg til sin råtne «kode» og nektet å omfavne endringsreisen. Da slo Deadlinemonsteret™ ned som en rettferdig dom over vår manglende smidighet. Nettet falt, Outlook-kalenderen gikk i svart, og vi ble avskåret fra Skyen. Uten tall å mate inn i Excel-arkene, så vi endelig Lyset: Tallene var bare en krykke. Det er prosessen som er målet.");
-        std::cout << "\n";
-        printWrapped("Kapittel II: De Tre Dogmer\n"
-                     "1. Det finnes ingen problemer, bare læringsmuligheter og uutnyttede synergieffekter. (Hvis serveren brenner, er det en gyllen sjanse til å tenke nytt rundt varmeutvikling.)\n"
-                     "2. Hvis det ikke kan måles i en KPI, eksisterer det ikke. (Følelser, søvn og fungerende programvare gir null utslag i kvartalsrapporten, og er derfor vrangforestillinger.)\n"
-                     "3. Vi må ta dette offline. (Den som stiller kritiske spørsmål om «faktisk leveranse», skal forvises ned til skyggenes dal i U2 – Papirarkivet, der ingen har kalendertilgang.)");
-        std::cout << "\n";
-        printWrapped("Kapittel III: Profetien om Den Endelige Pivoteringen\n"
-                     "Når sirkelen er sluttet og alle ansatte er organisert i kryssfunksjonelle team uten mandat, skal Erke-Fasilitatoren – han som så sannheten etter seks timer i et retrospektiv uten pause – løfte sin røde laserpeker mot Flipoveren. Da skal all kode slettes i en hellig rm -rf /, og erstattes av én enkelt, selvbærende PowerPoint-presentasjon uten tekst. Først da vil Styrelederen i Skyen åpne dørene til 3. etasje og ønske oss velkommen til den evige, uforpliktende idémyldringen.\n\n"
-                     "Namaste & best regards,\nSirkelen");
-        std::cout << "\n";
+    if (bookIt != books.end()) {
+        const LoreBook& book = *bookIt;
 
-        if (!p.hasFlag("read_synergy_manifest")) {
-            p.setFlag("read_synergy_manifest");
-            p.playerHP = std::max(1, p.playerHP - 3);
-            std::cout << ui::RED << "[HODEPINE] Hjernen din prøver å kompilere tre kapitler med ren konsulentsvada. Du tar 3 psychic-skade! (HP: "
-                      << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
-            std::cout << ui::CYAN << "[INNSIKT] Du forstår nå Sirkelens indre logikk. (+15 XP)" << ui::RESET << "\n";
-            p.gainXp(15);
+        ui::printSectionHeader(book.header);
+        std::cout << ui::GRAY << book.subtitle << "\n\n" << ui::RESET;
+
+        for (const auto& para : book.paragraphs) {
+            printWrapped(para);
+            std::cout << "\n";
+        }
+
+        if (!p.hasFlag(book.flagName)) {
+            p.setFlag(book.flagName);
+
+            if (book.psychicDamage > 0) {
+                p.playerHP = std::max(1, p.playerHP - book.psychicDamage);
+                std::cout << ui::RED << "[HODEPINE] " << book.damageText
+                          << " Du tar " << book.psychicDamage << " psychic-skade! (HP: "
+                          << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
+            }
+
+            std::cout << ui::CYAN << "[INNSIKT] " << book.insightText
+                      << " (+" << book.xpReward << " XP)" << ui::RESET << "\n";
+            p.gainXp(book.xpReward);
         } else {
-            std::cout << ui::GRAY << "(Du har allerede lest manifestet, og hjernen din nekter å utsette seg for det én gang til.)\n" << ui::RESET;
+            std::cout << ui::GRAY << "(Du har allerede lest dette dokumentet og fått med deg det viktigste.)\n" << ui::RESET;
         }
         return;
     }
@@ -539,3 +544,4 @@ void handleRead(const std::string& itemName, player& p, std::vector<std::shared_
     // Ellers: sjekk om det er en trylleformel-side
     readSpellPage(p, inventory, itemName);
 }
+
