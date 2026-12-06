@@ -222,7 +222,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .exits = {
                 { "sør", "midtre_korridor_f2", "elevator_f2_door" },
                 { "dør", "midtre_korridor_f2", "elevator_f2_door" },
-                { "opp", "elevator_f3",        "elevator_f3_door", "Knappen for 3. etasje blinker grønt." }
+                //{ "opp", "elevator_f3",        "elevator_f3_door", "Knappen for 3. etasje blinker grønt." }
             },
             .scenery = {
                 { {"kortleser", "rfid", "leser"},
@@ -800,6 +800,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 { "nord", "meeting_corridor_west", "nda_bunker_door" },
                 { "dør",  "meeting_corridor_west", "nda_bunker_door" }
             },
+            .items = { "krøllete dagbok" },
             .scenery = {
                 { {"bord", "dokumenter"},
                   "På bordet ligger et utkast til en sluttpakke og en bunke makulerte referater.",

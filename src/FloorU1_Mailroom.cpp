@@ -63,7 +63,7 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
             .exits = {
                 { "sør", "parcel_shelves", "u1_cage" }
             },
-            .items = { "ritalin-resept", "løs side (chmod 777)" },
+            .items = { "ritalin-resept", "løs side (chmod 777)", "hms-manual u3" },
             .scenery = {
                 { {"pappeske", "eske"}, "En uåpnet eske fra Komplett Bedrift. Oppi ligger en pent brukt anti-statisk armlenke!", "anti-statisk armlenke" }
             }

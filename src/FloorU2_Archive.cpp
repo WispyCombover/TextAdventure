@@ -261,8 +261,8 @@ const std::vector<RoomBlueprint>& getFloorU2Rooms()
             lost.name = "Papirarkivet - Blindvei i §14-fløyen";
             lost.description =
                 "Du har gått i ring i det som føles som en halv arbeidsdag blant endeløse hyller med umerkede "
-                "ringpermer. Lufta er tett av papirstøv, og du hører noe rasle aggressivt mellom reolene før du "
-                "endelig skimter lyset fra inngangspartiet mot UT.";
+                "ringpermer. På gulvet ligger en bunke gamle dokumenter. Lufta er tett av papirstøv, og du hører"
+                "noe rasle aggressivt mellom reolene før du endelig skimter lyset fra inngangspartiet mot UT.";
             lost.discoveryXP = 2;
             lost.monsterChancePercent = 60;
             lost.monsterPool = {
@@ -278,9 +278,13 @@ const std::vector<RoomBlueprint>& getFloorU2Rooms()
             });
             lost.scenery.push_back({
                 {"ringpermer", "hyller"},
-                "Hyllene er fulle av permer merket 'Diverse 1997–2003'. Ingenting her er til noen hjelp."
+                "Hyllene er fulle av permer merket 'Diverse 1997–2003'. Ingenting her er til noen hjelp.",
+            });
+            lost.scenery.push_back({
+                {"dokumenter", "bunke", "gamle dokumenter"}, "Blant stabelen av de gamle dokumentene finner du noen gulnede sammenstiftede notater merket 'STRENGT KONFIDENSIELT (1999)'.", "mimir sikkerhetsrevisjon"
             });
             v.push_back(std::move(lost));
+            
         }
 
         // Gang 1–5

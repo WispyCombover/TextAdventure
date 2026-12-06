@@ -117,7 +117,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .scenery = {
                 { {"kabler"}, "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'." },
                 { {"post-it"}, "Tårn på tårn med gule og rosa lapper. Den ultimate formen for agil prosjektstyring. Med litt rensevæske kunne disse blitt skikkelig brannfarlige." },
-                { {"gaffateip"}, ""}
+                { {"gaffateip"}, "En rull med sølvgrå industriteip.", "gaffateip"}
             }
         },
         {
@@ -145,6 +145,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "sør", "open_office_one" },
                 { "nord", "northern_corridor_one" }
             },
+            .items = { "støydempende headsett" },
             .scenery = {
                 { {"pult", "kaffekopp"}, "På den innerste pulten står en halvfull pappkopp ved siden av en stabel med uåpnede Jira-tickets.", "lunken kaffe fra i går" },
                 { {"bokser"}, "Under pulten står en liten pyramide av tomme energidrikk-bokser. Én av dem kjennes mistenkelig tung ut!", "hvit monster" },
@@ -203,11 +204,12 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
         {
             .id = "the_hotfix_hotel",
             .name = "The Hotfix Hotel",
-            .description = "Et kaotisk lite møterom som bærer preg av å ha blitt tatt i bruk på fem minutters varsel en fredag ettermiddag. Halvspiste energibarer ligger strødd rundt på bordet, og på veggen henger en lapp hvor det står: 'Midlertidig løsning implementert i 2021 – ikke rør!'. Utgangen er tilbake gjennom DØR.",
+            .description = "Et kaotisk lite møterom som bærer preg av å ha blitt tatt i bruk på fem minutters varsel en fredag ettermiddag. Halvspiste energibarer ligger strødd rundt på bordet sammen med et hefte med laminerte ark som bærer tittelen 'Hendelsesrapport 2016', og på veggen henger en lapp hvor det står: 'Midlertidig løsning implementert i 2021 – ikke rør!'. Utgangen er tilbake gjennom DØR.",
             .discoveryXP = 5,
             .exits = {
                 { "dør", "northern_corridor_mid", "hotfix" }
             },
+            .items = { "hendelsesrapport 2016"},
             .scenery = {
                 { {"lapp"}, "Bordet er dekket av kafferinger og krøllete post-it-lapper med kryptiske stikkord som 'rollback?', 'hvem godkjente PR?', og en rød advarsel: 'SI ALDRI \"bare en liten hotfix\" etter kl. 15:00 på en fredag!' Ved siden av ligger en utskrift av et monster-regex med én eneste kommentar: '// Ikke rør, dette virker'." },
                 { {"bord", "energibar"}, "Blant krøllete post-it-lapper og tomme kaffekopper ligger det en halvspist energibar som noen glemte midt i en krise.", "halvspist energibar" },
@@ -257,12 +259,12 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "nord", "northern_corridor_two" },
                 { "sør", "open_office_four" },
                 { "vest", "it_support", "", "En grå dør uten skilt, ved siden av alteret til Steve Jobs. På døren har noen teipet fast et ark der det står skrevet med sprittusj: 'IT-SUPPORT (Stengt for uplanlagte PEBKAC-hendelser. Opprett en Jira-ticket og ta med sjokolade).'" },
-                { {"tavle", "fargeprøver"}, "Ved siden av diskusjonen om 4px vs 6px padding henger et utkast til en GDPR-popup med 47 undermenyer. Med rød tusj har UX-designeren skrevet: 'Ingen kommer noen gang til å finne knappen for avvis alle!' Under henger en sikkerhetsplakat fra SecOps: 'Ser e-posten eller pizzaen for god ut til å være sann? Ikke klikk – rapporter phishing!'" },
             },
             .scenery = {
                 { {"alter", "steve jobs"}, "En pidestall i børstet aluminium, belyst av én enkelt spot med eksakt 4000K fargetemperatur. Oppå ligger en svart pologenser, et halvt oppspist eple og en AirPods-eske uten ladestatus. Et messingskilt i San Francisco-font sier: 'Du holder den feil."},
                 { {"skuff"}, "En minimalistisk hvit skuffeseksjon under en pult. Den står på gløtt.", "blålysbriller" },
-                { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \033[9msjelløs\\033[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"}
+                { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \033[9msjelløs\\033[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"},
+                { {"tavle", "fargeprøver"}, "Ved siden av diskusjonen om 4px vs 6px padding henger et utkast til en GDPR-popup med 47 undermenyer. Med rød tusj har UX-designeren skrevet: 'Ingen kommer noen gang til å finne knappen for avvis alle!' Under henger en sikkerhetsplakat fra SecOps: 'Ser e-posten eller pizzaen for god ut til å være sann? Ikke klikk – rapporter phishing!'" }
             }
         },
         {
