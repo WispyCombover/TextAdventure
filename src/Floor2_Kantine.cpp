@@ -200,14 +200,44 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "Heisdørene i børstet stål. Displayet over døren flimrer mellom '2' og 'NaN'." }
             },
             .scenery = {
-                { {"oppslagstavle", "tavle"},
-                  "En korktavle full av utdaterte HMS-plakater og en gul post-it med håndskrift: "
-                  "'Har noen sett fruktskålene våre? Og hvorfor lukter det røkelse fra møteromskorridoren?'" },
+                { {"oppslagstavle", "tavle", "oppslag", "lapper"},
+                   "En korktavle full av utdaterte HMS-plakater, gule lapper og en halvrevet utskrift. "
+                   "Noen av lappene ser nyere ut enn andre." },
                 { {"vending maskin", "vending", "maskin", "automat", "automaten"},
                    "To slitte automater står mot hverandre. Den venstre summet svakt og tilbyr "
                    "energidrikker og snacks. Den høyre har en lapp: 'KUN KONTANT / BÅNDBREDDE'. "
                    "Begge tar betalt i kB." }      //kB sink. Må gjøres interaktiv.
             },
+            .interactables = {
+                {
+                    .id = "notice_board_f2",
+                    .nouns = { "oppslagstavle", "tavle", "oppslag", "lapper", "plakat" },
+                    .solutions = {
+                        {
+                            .verbs = { "les", "undersøk", "se", "studer" },
+                            .successText = 
+                                "Du blar gjennom lagene av lapper:\n"
+                                "• En gul post-it: «Har noen sett fruktskålene? Og hvorfor lukter det røkelse fra møteromskorridoren?»\n"
+                                "• En bleknet HMS-plakat: «47 dager siden siste «nesten-ulykke».» Tallet er skrevet over flere ganger.\n"
+                                "• En krøllete lapp med kulepenn: «Synergi-døren åpner ikke for vanlige folk. Prøv å si det rette ordet.»\n"
+                                "• Nederst, nesten skjult: en liten kodefragment skrevet med tusj – «TMP → OLD → BAK».",
+                            .rewardItems = { "post-it" }, 
+                            .rewardXp = 5
+                        },
+                        {
+                            .verbs = { "ta", "riv", "fjern" },
+                            .successText = "Du river av den mest lovende lappen. De andre virker mindre viktige nå.",
+                            .rewardItems = { "post-it" },
+                            .rewardXp = 3
+                        }
+                    },
+                    .alreadySolvedText = "Tavlen er litt tynnere nå. De viktigste lappene er enten lest eller tatt.",
+                    .sceneryAfter = {
+                        { {"oppslagstavle", "tavle", "oppslag", "lapper"},
+                        "En korktavle med færre lapper enn før. HMS-plakaten henger fortsatt skjevt." }
+                    }
+                }
+            }
         },
 
         {
@@ -222,7 +252,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .exits = {
                 { "sør", "midtre_korridor_f2", "elevator_f2_door" },
                 { "dør", "midtre_korridor_f2", "elevator_f2_door" },
-                //{ "opp", "elevator_f3",        "elevator_f3_door", "Knappen for 3. etasje blinker grønt." }
+                { "opp", "elevator_f3",        "elevator_f3_door", "Knappen for 3. etasje blinker grønt." }
             },
             .scenery = {
                 { {"kortleser", "rfid", "leser"},
@@ -391,6 +421,44 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     },
                     .spawnMonsterName = "Phishing Mimic",
                     .spawnMonsterLevel = 2,
+                },
+                {
+                    .id = "canteen_coffee_machine",
+                    .nouns = { "kaffemaskin", "espressomaskin", "maskin", "kaffe" },
+                    .solutions = {
+                        {
+                            .verbs = { "bruk", "lag", "bryg", "trykk", "start" },
+                            .successText = "Maskinen knurrer, lyser grønt i tre sekunder, og leverer en rykende kopp. "
+                                        "Displayet viser «Rengjør dryppskål» både før og etter.",
+                            .giveItem = "dobbel espresso",
+                            .repeatable = true
+                        },
+                        {
+                            .verbs = { "rens", "vask", "tøm", "drypp" },
+                            .stat = "dex",
+                            .dc = 11,
+                            .startText = "Du prøver å tømme og rense dryppskålen uten å søle (DEX-sjekk: {roll} vs {dc})...",
+                            .successText = "Du får tømt den uten katastrofe. Maskinen piper takknemlig og tilbyr en «bonus-shot».",
+                            .failText = "Du velter dryppskålen. Brunt vann og gamle kafferester spruter over benken (-1 HP i skam).",
+                            .failDamage = 1,
+                            .rewardItems = { "dobbel espresso" },  // small bonus for cleaning
+                            .rewardXp = 5
+                        },
+                        {
+                            .verbs = { "sparke", "slå", "deng" },
+                            .stat = "str",
+                            .dc = 12,
+                            .failDamage = 1,
+                            .startText = "Du gir maskinen et oppmuntrende dunk (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "Et solid slag i siden får den til å hoste fram en ekstra kopp. Klassisk IT-vedlikehold.",
+                            .failText = "Maskinen knurrer fornærmet og rød. Du får en sprut med damp på hånden (-1 HP)."
+                        }
+                    },
+                    .alreadySolvedText = "Maskinen har fått sin daglige dose oppmerksomhet. Displayet viser fortsatt «Rengjør dryppskål».",
+                    .sceneryAfter = {
+                        { {"kaffemaskin", "espressomaskin", "maskin"},
+                        "Den sveitsiske kaffemaskinen ser litt mer fornøyd ut. Dryppskålen er i alle fall tømt." }
+                    }
                 }
             },
             .safeZone = true,   //safeZone etter at Phishing Mimic er beseiret
@@ -469,63 +537,122 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 "Et klaustrofobisk rom helt uten stoler. Midt på gulvet står et høybord "
                 "med et digitalt stoppeklokke-display som teller oppover: '142:18:09'. "
                 "Teppet rundt bordet har dype slitemerker etter folk som har stått og "
-                "tråkket i dagevis. Utgangen er tilbake mot NORD.",
+                "tråkket i dagevis. På bordet ligger en knust laserpeker som engang var "
+                "en 'talking stick'. Utgangen er tilbake mot NORD.",
             .discoveryXP = 10,
             .exits = {
                 { "nord", "meeting_room_area_f2", "endless_standup_door" },
                 { "dør",  "meeting_room_area_f2", "endless_standup_door" }
             },
             .scenery = {
-                { {"stoppeklokke", "display", "klokke"},
+                { {"stoppeklokke", "display", "klokke", "timer"},
                 "Klokken tikker ubønnhørlig videre: '142:18:09'. Under den henger en lapp: "
                 "'Husk: Maks 15 minutter! Bare nevn hva du gjorde i går, hva du skal "
                 "gjøre i dag, og eventuelle blokkere.'" },
                 { {"høybord", "bord"},
                 "Et ripete ståbord uten stoler. På bordplaten er det risset inn streker – "
-                "som tellemerker i en fengselscelle." },
+                "som tellemerker i en fengselscelle. En knust laserpeker ligger midt på bordet." },
+                { {"talking stick", "laserpeker", "peker", "stick"},
+                "En knust grønn laserpeker merket 'TALKING STICK – KUN ÉN PERSON SNAKKER OM GANGEN'. "
+                "Batteriene er for lengst døde, men den har tydeligvis sett mye bruk." },
                 { {"gulv", "teppe", "navnelapp"},
                 "På gulvet ligger en mistet navnelapp: 'Hei, jeg heter Trond (Scrum-novise)'. "
                 "Et svakt spor av kaffekapsler og knust kjeks leder ut i korridoren og "
-                "videre mot vest." }
+                "videre mot vest." },
+                { {"agenda", "tavle", "whiteboard", "post-it"},
+                "En liten whiteboard på veggen er dekket av en evig agenda. De tre øverste punktene "
+                "er krysset ut med tusj, men det dukker stadig opp nye under: 'Synkronisering av "
+                "synkronisering', 'Status på status', 'Blokkere for å fjerne blokkere'." }
             },
+            .randomMonsterLevel = 2,
             .interactables = {
+                // Main puzzle - the timer
                 {
                     .id = "endless_standup_timer",
-                    .nouns = { "stoppeklokke", "display", "klokke", "høybord", "bord" },
+                    .nouns = { "stoppeklokke", "display", "klokke", "timer", "høybord", "bord" },
                     .solutions = {
+                        // Clever path – end the meeting properly
                         {
-                            .verbs = { "stopp", "avslutt", "trykk", "nullstill", "reset" },
+                            .verbs = { "stopp", "avslutt", "nullstill", "reset", "oppsummer", "konkluder" },
                             .stat = "int",
                             .dc = 13,
                             .startText = "Du prøver å oppsummere hele møtet i én konsis setning (INT-sjekk: {roll} vs {dc})...",
-                            .successText = "'Ingen blokkere, vi tar resten på Slack.' Du trykker på den røde knappen. Klokken stanser på '142:18:44' med et lettelsens sukk.",
-                            .failText = "Du begynner å forklare en edge-case fra forrige sprint. Klokken tikker bare raskere.",
+                            .successText = "'Ingen blokkere. Vi tar resten på Slack.' Du trykker på den røde knappen. "
+                                        "Klokken stanser på '142:18:44' med et nesten menneskelig sukk.",
+                            .failText = "Du begynner å forklare en edge-case fra forrige sprint. "
+                                        "Klokken tikker bare raskere, og du kjenner en kjent, byråkratisk tilstedeværelse materialisere seg bak deg.",
                             .failSpawnMonsterName = "The Jira Ticket Overlord",
                             .failSpawnMonsterLevel = 3
                         },
+                        // Brute force path
                         {
-                            .verbs = { "knus", "slå", "spark", "ødelegg" },
+                            .verbs = { "knus", "slå", "spark", "ødelegg", "deng" },
                             .stat = "str",
                             .dc = 14,
                             .failDamage = 2,
                             .startText = "Du løfter knyttneven mot det digitale displayet (STR-sjekk: {roll} vs {dc})...",
-                            .successText = "KRASJ! Glasset sprekker, og tallene fryser. Møtet er offisielt over.",
-                            .failText = "Displayet er laget av panserglass. Knokene dine får gjennomgå (-2 HP).",
+                            .successText = "KRASJ! Glasset sprekker, tallene fryser, og et lite stykke plast "
+                                        "med 'MØTE AVSLUTTET' blinker én gang før det dør. Møtet er offisielt over.",
+                            .failText = "Displayet er laget av panserglass. Knokene dine får gjennomgå (-2 HP). "
+                                        "Klokken tikker videre, nå med en nevø-aktig tilfredshet.",
                             .failSpawnMonsterName = "The Jira Ticket Overlord",
                             .failSpawnMonsterLevel = 3
+                        },
+                        // Optional item path – use the talking stick
+                        {
+                            .verbs = { "bruk", "pek", "vis" },
+                            .requiresItem = "talking stick",
+                            .successText = "Du holder den knuste laserpekeren høyt og sier høyt og tydelig: "
+                                           "'Jeg har talking stick. Møtet er over.' "
+                                           "Klokken stanser. Det føles mer riktig enn det burde."
                         }
                     },
-                    .alreadySolvedText = "Stoppeklokken står stille. Stillheten i rommet føles nesten uvirkelig.",
-                    .solvedText = "Under bordplaten løsner en liten magnetisk nøkkelbrikke eller post-it.",
+                    .alreadySolvedText = "Stoppeklokken står stille. Stillheten i rommet føles nesten hellig.",
+                    .solvedText = "Under bordplaten løsner en liten magnetisk nøkkelbrikke eller en ferdigskrevet post-it.",
                     .rewardItems = { "post-it-blokk" },
                     .rewardXp = 15,
                     .sceneryAfter = {
-                        { {"stoppeklokke", "display", "klokke"},
-                        "Displayet viser '00:00:00 – MØTE AVSLUTTET'. Endelig." }
+                        { {"stoppeklokke", "display", "klokke", "timer"},
+                        "Displayet viser '00:00:00 – MØTE AVSLUTTET'. Endelig." },
+                        { {"høybord", "bord"},
+                        "Et ripete ståbord. Klokken er død. Noen har endelig vunnet." }
+                    }
+                },
+                // Enklere interactable nummer 2
+                {
+                    .id = "endless_agenda",
+                    .nouns = { "agenda", "tavle", "whiteboard", "post-it", "punkter" },
+                    .solutions = {
+                        {
+                            .verbs = { "visk", "slett", "stryk", "rens", "kryss" },
+                            .stat = "str",
+                            .dc = 11,
+                            .startText = "Du tar en tusj og prøver å stryke ut de uendelige punktene (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "Du får visket bort tre lag med 'status på status'. Under det nederste laget "
+                                        "ligger en lapp som noen har gjemt: 'Hvis dette møtet aldri tar slutt, er det fordi "
+                                        "ingen tør å si at det er over.'",
+                            .failText = "Tusjen er uttørket. Du lager bare grå streker. Agendaen vinner denne runden."
+                        },
+                        {
+                            .verbs = { "les", "studer", "analyser" },
+                            .stat = "int",
+                            .dc = 12,
+                            .startText = "Du prøver å finne et mønster i den uendelige agendaen (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Du ser det: punktene er rekursive. Hvert punkt genererer to nye. "
+                                        "Den eneste måten å vinne er å slutte å legge til punkter.",
+                            .failText = "Du begynner å formulere et nytt punkt i hodet. Du kjenner det: du er i ferd med å bli en del av møtet."
+                        }
+                    },
+                    .alreadySolvedText = "Agendaen er enten blank eller har gitt opp å utvide seg for denne gangen.",
+                    .solvedText = "En krøllete lapp løsner fra undersiden av tavlen.",
+                    .rewardItems = { "krøllete brosjyre" },   // NEEDS ANOTHER LORE PIECE - krøllete brosjyre is a one time hint item
+                    .rewardXp = 8,
+                    .sceneryAfter = {
+                        { {"agenda", "tavle", "whiteboard", "post-it"},
+                        "En (midlertidig) blank agenda. Den virker nesten truet av stillheten." }
                     }
                 }
             }
-
         },
 
         // Møteromsjungelen – Vest

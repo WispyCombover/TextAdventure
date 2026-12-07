@@ -2,6 +2,144 @@
 #include "Item.h"
 #include "Utils.h"
 
+
+
+std::unique_ptr<NPC> createNightGuard(const player& p) {
+    auto guard = std::make_unique<NPC>();
+    guard->name = "Nattevakt Reidar";
+    guard->description = "En pensjonist-men-ikke-helt i ullgenser og refleksvest som har sittet bak vaktbordet siden før «skyen» ble oppfunnet. "
+                         "Han løser kryssord med kulepenn og har et blikk som har sett fem omorganiseringer og overlevd alle.";
+    guard->isMerchant = false;
+
+    const std::string playerName = p.name.empty() ? "du" : p.name;
+
+    // Node 0: Start
+    guard->dialogueTree.push_back({
+        "*Han ser ikke opp fra kryssordet.* Adgangskort? ...Nivå 5. Hm. *Nå ser han opp, og blikket glir sakte nedover deg som en skanner.* "
+        "Du ser ut som en som har slåss med ting, " + playerName + ". Bra. Datasenteret er nede, vet du. Har vært det siden «hendelsen». "
+        "Jeg har meldt det inn. Fire ganger. Sakene ligger i backloggen.",
+        {
+            { .playerText = "Hva er det egentlig som har skjedd her nede?", .nextNodeIndex = 1 },
+            { .playerText = "Slusen er låst. Hvordan kommer jeg meg videre?", .nextNodeIndex = 2 },
+            { .playerText = "Du ser sulten ut. Jeg har en kald filterkaffe her. (Gi Reidar kaffen)",
+              .nextNodeIndex = 3, .giveItemName = "kastbar kanel-murstein",
+              .requiresItem = "kald filterkaffe", .takesItem = "kald filterkaffe",
+              .requiresState = 0, .setsState = 2, .xpReward = 10 },
+            { .playerText = "Takk for praten. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Lore + rekkefølgen
+    guard->dialogueTree.push_back({
+        "Først gikk kjølingen. Ventilen i vestfløyen har sittet fast siden 2011, så ingen har turt å røre den. Så gikk strømmen, fordi aggregatet "
+        "ikke starter uten kjøling. Så gikk nettet, fordi... vel, nettet går alltid. Og så *våknet* det noe i Stormaskinhallen. Noe som har stått der "
+        "siden 2004. Jeg hører det noen ganger om natten. Det puster i COBOL. *Han rister på hodet.* Vil du gjenopprette ting, må du gjøre det i rekkefølge: "
+        "kjøling, strøm, nett. Alt annet er å be om kernel panic.",
+        {
+            { .playerText = "Ventilen sitter fast. Har du noe jeg kan bruke?", .nextNodeIndex = 4 },
+            { .playerText = "Takk, det var nyttig. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Sluse-koden
+    guard->dialogueTree.push_back({
+        "Koden står på plakaten her i vaktrommet. «Dager siden siste arbeidsulykke.» Jeg har sagt det til alle. *Han sukker.* Ingen leser plakater. "
+        "Tallet er skrevet over med tusj, forresten. Ulykken var kjøleventilen. Men den teller ikke, for ingen så det.",
+        {
+            { .playerText = "Takk. Jeg skal lese plakaten. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Kaffe-belønning (kan bare nås med kaffe i sekken)
+    guard->dialogueTree.push_back({
+        "*Han tar koppen med begge hender, som om det var et nyfødt barn.* Kald. Perfekt. Slik jeg liker den. *Han drikker i ett langt drag og "
+        "kikker mot en pappeske under bordet.* Ta denne. Det er en lefse og en smultring som har slått seg sammen under bordet i fjor. Jeg kaller den «fusjonen». "
+        "Den er blitt hard som betong. Jeg har aldri hatt hjerte til å kaste den, men du kan kaste den på noe annet i stedet.",
+        {
+            { .playerText = "Eh... takk, Reidar. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 4: Kosteskap-hint
+    guard->dialogueTree.push_back({
+        "Se i kosteskapet bak meg. Det ligger et knekt kosteskaft der som ikke har blitt brukt til å koste siden Gjensyn med Brideshead gikk på TV. "
+        "Perfekt brekkstang. Jeg har bare ikke hatt noen å gi det til. *Han ser ned på kryssordet igjen.*",
+        {
+            { .playerText = "Takk, Reidar. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 5: Etter kaffe-oppdraget
+    guard->dialogueTree.push_back({
+        "*Han nikker anerkjennende uten å se opp.* Du igjen. Fortsatt i live? Det er mer enn jeg kan si om uptime-grafen. Husk: kjøling, strøm, nett. I den rekkefølgen.",
+        {
+            { .playerText = "Jeg husker det. (Avslutt samtalen)", .nextNodeIndex = -1 },
+            { .playerText = "Hvordan kommer jeg meg videre igjen? (Slusekoden)", .nextNodeIndex = 2 },
+            { .playerText = "Ventilen sitter fast. Har du noe jeg kan bruke?", .nextNodeIndex = 4 }
+        }
+    });
+
+    guard->startNodeForState = { 0, 0, 5 };    // Etter kaffe-oppdraget (questState 2) åpner samtalen i node 5
+    return guard;
+}
+
+std::unique_ptr<NPC> createExhaustedSre(const player& p) {
+    auto sre = std::make_unique<NPC>();
+    sre->name = "Vakthavende SRE";
+    sre->description = "En kvinne med et ansikt som en uløst on-call-rotasjon. Hun har på seg samme hettegenser som i går. Og i forgårs. "
+                       "Foran henne står tre tomme energidrikkbokser og en iPad med en alarm som aldri slutter å ringe.";
+    sre->isMerchant = false;
+
+    const std::string playerName = p.name.empty() ? "du" : p.name;
+
+    // Node 0: Start
+    sre->dialogueTree.push_back({
+        "*Hun ser ikke opp fra skjermene, men løfter én finger.* Et sekund. *Hun trykker på en knapp. En alarm slutter. En annen starter.* "
+        "Hei. Jeg heter ikke noe. Jeg er «Vakthavende». Har vært det siden torsdag. Hvilken torsdag er et godt spørsmål. Hva vil du, " + playerName + "?",
+        {
+            { .playerText = "Hva må jeg gjøre for å gjenopprette nettverket?", .nextNodeIndex = 1 },
+            { .playerText = "Hva er det som står i Stormaskinhallen?", .nextNodeIndex = 2 },
+            { .playerText = "Hva vet du om Databasehallen?", .nextNodeIndex = 3 },
+            { .playerText = "Ingenting. Sov litt. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Nettverks-hint
+    sre->dialogueTree.push_back({
+        "Kjernesvitsjen står her i NOC-et. Den trenger en ny kabel mellom to porter. Jeg har ikke tid. Jeg har aldri tid. "
+        "I Serverkirkegården i vestfløyen ligger det kabler, både en gammel Cat5 og en piskende patchkabel av nyere dato. "
+        "Patchkabelen er best. Den biter, men den har gode forbindelser. Og husk: svitsjen får ikke strøm før aggregatet går, og aggregatet går ikke før kjølingen er på.",
+        {
+            { .playerText = "Hva er det i Stormaskinhallen? (Tilbake)", .nextNodeIndex = 2 },
+            { .playerText = "Takk. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Legacy Monolith
+    sre->dialogueTree.push_back({
+        "The Legacy Monolith. Seksten millioner linjer COBOL og shell-script fra 2004, uten én eneste kommentar. Ingen har turt å røre den, "
+        "så den har bare fortsatt å vokse. Den tåler ild og lyd dårlig, men bank på den med noe tungt og den bare ... absorberer det. "
+        "*Hun blir stille.* Når den slår deg, føles det som å lese en kodebase du ikke forstår. Du får spagetti-lammelse. Det er faktisk en medisinsk diagnose nå. "
+        "*Hun nikker mot en flaske på pulten.* Der ligger en molotov-dokumentasjon. Isopropanol og avviklingsnotater. Ta den. Ild virker.",
+        {
+            { .playerText = "Hva vet du om Databasehallen? (Tilbake)", .nextNodeIndex = 3 },
+            { .playerText = "Takk for advarselen. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Bobby Tables
+    sre->dialogueTree.push_back({
+        "Bobby. Han har ikke blitt sanitert siden 2007. Han sitter der og bare *dropper* ting. Tabeller, databaser, sjelelivet mitt. "
+        "Skal du slåss mot ham, ta med en regex som kan rense input. Han tåler ikke å bli sanitert. Og pass deg for «DROP TABLE Player_Stats». "
+        "Klarer du ikke å holde hodet kaldt, blir forsvaret ditt svekket, og du tar ekstra skade i et par runder. Det er ikke dødelig. Bare ekstremt pinlig.",
+        {
+            { .playerText = "Takk for tipset. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    return sre;
+}
+
 // ====== ERKE-FASILITATOREN (SYNERGY CULT) ======
 
 std::unique_ptr<NPC> createSynergyLeader(const player& p) {

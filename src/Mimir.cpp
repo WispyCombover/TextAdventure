@@ -82,17 +82,29 @@ const Policy& policyFor(Event ev) {
 
 const std::vector<Line>& lines() {
     static const std::vector<Line> all = {
-        // ----- Første besøk (romspesifikke) -----
+        // ====== Første besøk (romspesifikke) ======
+        // ------ Floor U1 - Postmottak og varemottak
         { Event::FirstVisit, "stairwell_u1",        "v_u1",    0, 0, "Under bakken. Jeg mister dekning her nede. Ikke ta det personlig." },
         { Event::FirstVisit, "mailroom_hub",        "v_mail",  0, 0, "Postmottaket. Tre av pakkene mine bor her et sted. Jeg har aldri mottatt noen av dem." },
         { Event::FirstVisit, "locked_cage",         "v_cage",  0, 0, "Innholdet er bestilt av IT på firmakortet. Jeg har ikke lov til å si hvem. Det var ikke meg." },
+        
+        // ------ Floor U2 - Papirarkivet
         { Event::FirstVisit, "stairwell_u2",        "v_u2",    0, 0, "U2. Dårlig dekning, mye papir. Jeg anbefaler at du ikke leser noe." },
         { Event::FirstVisit, "archive_gate",        "v_gate",  0, 0, "Arkivet har et system. Det vet bare praktikanten, og praktikanten er ikke pålogget." },
         { Event::FirstVisit, "archive_lost",        "v_lost",  0, 0, "Du har gått i ring. Jeg har loggført det som «onboarding»." },
         { Event::FirstVisit, "archive_heart",       "v_heart", 0, 0, "Jeg registrerer en Retention Policy i dette rommet. Den har ikke blitt slettet siden 1998. Det er altså en trussel." },
+        
+        // ------ Floo1 1 - IT ------          
         { Event::FirstVisit, "rubber_duck_sanctum", "v_duck",  0, 0, "Gummianden er en av mine mest verdsatte kolleger. Den lytter, og dømmer aldri." },
         { Event::FirstVisit, "sala_segfault",       "v_sala",  0, 0, "Jeg vil gjerne presisere at jeg ikke har noe forhold til dette rommet. Ikke kommenter navnet." },
 
+        // ------ Floor 2 - Kantine og Møteromsjungel
+        { Event::FirstVisit, "endless_standup", "v_standup", 0, 0, "Dette rommet har eksistert lenger enn noen av deltakerne. Klokken er den eneste som fortsatt orker." },
+
+        // ------ Floor 3 - Datasenter ------
+        { Event::FirstVisit, "server_graveyard", "v_graveyard", 0, 0, "Her ligger maskinene som ingen turte å slå av. Jeg kjenner igjen flere av dem. De gjorde jobben sin lenger enn de fleste mennesker i dette bygget." },
+
+        // ====== GENERELLE ======
         // ----- Nivå opp (nivåspesifikke går foran generiske) -----
         { Event::LevelUp, nullptr, nullptr, 2, 2, "Du er ikke lenger praktikant. Teknisk sett. HR har ikke fått beskjed." },
         { Event::LevelUp, nullptr, nullptr, 3, 3, "Spesialisering registrert. Jeg har allerede oppdatert LinkedIn-profilen din uten å spørre." },

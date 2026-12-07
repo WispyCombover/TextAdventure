@@ -43,13 +43,16 @@ const std::vector<EasterEggDef> kEasterEggs = {
     { "larry",         "Passordet til Lefty's",     "Hvem sendte deg til bakdøren i 1987?", 15 },
     { "teapot",        "RFC 2324",                  "En veldig spesifikk HTTP-statuskode fra 1998.", 15 },
     { "force_push",    "Lever farlig",              "Hvordan man overskriver kollegaenes arbeid på ett sekund.", 20 },
+    { "duck_debug", "Rubber Duck Debugging", "Forklar koden din til en gul gummiand i 1. etasje.", 15 },
 
     // ================= ROM-SPESIFIKKE EASTER EGGS =================
     { "steve_jobs",    "Courage™",                  "Hyllest ved et minimalistisk alter i Frontend-avdelingen.", 15 },
     { "it_crowd",      "Roy & Moss",                "Det eldste trikset i boka hos IT-support.", 15 },
     { "fish_micro",    "Krigserklæring i kantina",  "Det mest forbudte man kan varme opp til lunsj.", 15 },
     { "bikeshedding",  "Parkinsons lov",            "Delta i fargedebatten i The Bikeshed.", 15 },
-    { "git_flush",     "git branch -D",             "Kvitt deg med gamle synder på IT-toalettet.", 15 }
+    { "git_flush",     "git branch -D",             "Kvitt deg med gamle synder på IT-toalettet.", 15 },
+    { "usb_killer_pc", "Curiosity Fried the PC", "Du ignorerte en tydelig advarsel på en ukjent minnepinne.", 25 },
+
 };
 
 
@@ -74,6 +77,7 @@ void printEasterEggLog(const player& p) {
 
     // Hjelpefunksjon som sjekker om et egg tilhører et spesifikt rom
     auto isRoomSpecific = [](const std::string& id) {
+        if (id == "usb_killer_pc") return true; // Utløses via gjenstand i open_office_four
         for (const auto& cmd : eggCommands()) {
             if (cmd.eggId == id && !cmd.requiredRoomId.empty()) {
                 return true;

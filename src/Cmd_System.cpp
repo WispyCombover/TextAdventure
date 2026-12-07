@@ -4,6 +4,7 @@
 #include "Mimir.h"
 #include "Spells.h"
 #include "Utils.h"
+#include "PlayerPC.h"
 #include "saveLoad.h"
 #include <algorithm>
 #include <cstdlib>
@@ -80,44 +81,34 @@ CmdResult cmdLogin(CommandContext& c) {
         return CmdResult::Continue;
     }
 
-    std::string enteredPass = c.args;
-    if (enteredPass.empty()) {
-        std::cout << ui::CYAN << "[MIMIR-OS LOGIN // Bruker: " << p.name << "]" << ui::RESET << "\n";
-        std::cout << "Passord: > ";
-        if (!std::getline(std::cin, enteredPass)) return CmdResult::Continue;
-        enteredPass = trimCopy(enteredPass);
-    }
-
-    const std::string expectedPass = toLowerNorwegian(p.name) + "123!";
-    if (toLowerNorwegian(enteredPass) != expectedPass) {
-        std::cout << ui::RED << "[ACCESS DENIED] Feil passord! " << ui::GRAY
-                  << "(Hint: Kanskje du skrev det ned på en lapp ved skjermen? Stikk i strid med anmodningene fra OpSec...)"
-                  << ui::RESET << "\n";
+    if (p.pcFriedTicks > 0) {
+        std::cout << ui::RED << "[SYSTEM OFFLINE] PC-en din lukter fortsatt svidd ozon og skjermen er kullsvart. "
+                  << "Strømforsyningen trenger ca. " << p.pcFriedTicks << " runder til på å kjøle seg ned." << ui::RESET << "\n";
         return CmdResult::Continue;
     }
 
-    std::cout << "\n" << ui::GREEN << "[ACCESS GRANTED] Velkommen tilbake, " << p.name << "!" << ui::RESET << "\n";
-    p.setFlag("pc_unlocked");
-
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    fs::path home = std::getenv("USERPROFILE") ? std::getenv("USERPROFILE") : (std::getenv("HOME") ? std::getenv("HOME") : ".");
-    fs::path docs = home / "Documents";
-
-    if (fs::exists(docs, ec) && fs::is_directory(docs, ec)) {
-        std::cout << "\n" << ui::CYAN << "[TERMINAL - LOKAL DISK C:/Users/" << p.name << "/Documents]" << ui::RESET << "\n";
-        int count = 0;
-        for (const auto& entry : fs::directory_iterator(docs, ec)) {
-            if (count++ >= 5) break;
-            std::cout << "  - " << entry.path().filename().string()
-                      << ui::RED << "  [STATUS: Ubehandlet Jira-ticket]" << ui::RESET << "\n";
+    // Hvis spilleren allerede har låst opp PC-en tidligere, gå rett inn i terminalen
+    if (!p.hasFlag("pc_unlocked")) {
+        std::string enteredPass = c.args;
+        if (enteredPass.empty()) {
+            std::cout << ui::CYAN << "[MIMIR-OS LOGIN // Bruker: " << p.name << "]" << ui::RESET << "\n";
+            std::cout << "Passord: > ";
+            if (!std::getline(std::cin, enteredPass)) return CmdResult::Continue;
+            enteredPass = trimCopy(enteredPass);
         }
-        if (count == 0) std::cout << "  Mappen er helt tom. Imponerende ryddig!\n";
-    } else {
-        std::cout << "\n" << ui::CYAN << "[TERMINAL - LOKAL DISK]" << ui::RESET << "\n";
-        std::cout << "  Ingen lokale filer funnet. Alt ligger trygt i skyen (sannsynligvis).\n";
+
+        const std::string expectedPass = toLowerNorwegian(p.name) + "123!";
+        if (toLowerNorwegian(enteredPass) != expectedPass) {
+            std::cout << ui::RED << "[ACCESS DENIED] Feil passord! " << ui::GRAY
+                      << "(Hint: Kanskje du skrev det ned på en lapp ved skjermen? Stikk i strid med anmodningene fra OpSec...)"
+                      << ui::RESET << "\n";
+            return CmdResult::Continue;
+        }
+
+        p.setFlag("pc_unlocked");
     }
-    std::cout << "\n";
+
+    openPlayerTerminal(p, c.currentRoom, c.inventory);
     return CmdResult::Continue;
 }
 

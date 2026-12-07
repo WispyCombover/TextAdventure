@@ -42,6 +42,7 @@ void handleFill(const std::string& targetName, Room* currentRoom, ItemList& inve
 void handleCraft(const std::string& targetInput, ItemList& inventory);
 void handleRead(const std::string& itemName, player& p, ItemList& inventory);   // bøker, lore og formelsider
 bool handleReload(const std::string& targetName, std::vector<std::shared_ptr<item>>& inventory);
+bool readLoreBook(const std::string& bookKey, player& p);
 
 // --- Cmd_Social.cpp ---
 void handleTalk(const std::string& targetName, Room* currentRoom, player& p, ItemList& inventory);

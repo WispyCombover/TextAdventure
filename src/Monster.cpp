@@ -140,7 +140,51 @@ namespace {
                         .addedWeakness = "bludgeoning"
                     },
                     .dc = 11
-                }
+                },
+                {
+                    .name = "Kernel Panic",
+                    .description = "En knitrende sky av blå røyksignaler, gnistrende kondensatorer og rå maskinkode som siver ut av det friterte hovedkortet ditt.",
+                    .level = 1,
+                    .hp = 14,
+                    .maxHp = 14,
+                    .attackDamage = 1,
+                    .damageDiceCount = 1,
+                    .damageDiceSides = 6,
+                    .xpReward = 18,
+                    .monsterAC = 11,
+                    .weaknesses = {"cold"}, // Kjøles ned av trykkluft!
+                    .resistances = {"lightning"},
+                    .attackMessage = "Dumper hele kjerneminnet rett i fjeset ditt og fryser systemet!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 400,
+                    .maxDataReward = 1000,
+                    .asciiArt = R"(
+                    .---.   [0x0000007B]
+                    ( x_x )  KERNEL PANIC!
+                    /|~~~|\  not syncing...
+                    ^   ^   (Magic Smoke)
+                    )",
+                    .fieldNote = "Når den magiske røyken først har sluppet ut av elektronikken, er det fysisk umulig å få den tilbake igjen.",
+                    .lootTable = {
+                        { getItem("boks med trykkluft"), 75 },
+                        { getItem("defekt strømforsyning"), 40 },
+                        { getItem("løs side (ctrl+z)"), 25 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "har du prøvd å skru den av og på",
+                        .message = "Du strekker deg ned og holder inne av/på-knappen i fem sekunder!\nSkyen trekker seg brått sammen idet strømmen kuttes (-3 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [POWER BUTTON: HELD 5s]
+                        *KLIKK* ---> System halted.
+                        )",
+                        .mimirComment = "Den eldste og mest effektive feilsøkingsmetoden i menneskehetens historie.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -3,
+                        .xpBonus = 25
+                    },
+                    .dc = 11
+                },
+
             }},
 
             // ================= LEVEL 2 =================

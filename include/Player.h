@@ -100,11 +100,13 @@ struct player {
     Specialization spec = Specialization::None;
 
     int restCooldown = 0;
+    int pcFriedTicks = 0;
     // Generelle verdens- og puzzle-flagg. Lagres i lagringsfilen.
     // Konvensjon: "solved:<interactable-id>" settes automatisk når et puzzle løses.
     std::set<std::string> flags;
     bool hasFlag(const std::string& f) const { return flags.count(f) > 0; }
     void setFlag(const std::string& f) { flags.insert(f); }
+    void clearFlag(const std::string& f) { flags.erase(f); }
 
     void rest(bool isSafeZone);
     void chooseBackground();

@@ -4,6 +4,8 @@
 #include "CommandRegistry.h"
 #include "Spells.h"
 #include "Utils.h"
+#include "Monster.h"
+#include "EasterEggs.h"
 #include <algorithm>
 #include <iostream>
 #include <iterator>
@@ -149,7 +151,33 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 15,
             .psychicDamage = 1,
             .damageText = "De 84 PowerPoint-lysbildene gir deg et lite stikk bak øynene."
+        },
+        // 6. USB-MINNEPINNE (PROD BACKUP 2019)
+        {
+            .itemName = "usb-minnepinne merket 'prod backup 2019'",
+            .header = "README_FØR_DU_GÅR_I_PROD.txt (SIST ENDRET: 29. NOV 2019 KL. 02:47)",
+            .subtitle = "Åpnet direkte fra D:/ (Kingston DataTraveler 4GB) på lokal arbeidsstasjon.",
+            .paragraphs = {
+                "TIL DEN SOM FINNER DENNE MINNEPINNEN:\n"
+                "Hvis du leser dette, betyr det at 'Pikachu' endelig har tatt kvelden. Jeg prøvde å advare ledelsen under hele Q3-sprinten, men ingen ville høre på en utslitt driftstekniker når de hadde en splitter ny PowerPoint-presentasjon å vise frem.",
+
+                "Hva denne minnepinnen egentlig er:\n"
+                "Dette er ikke en vanlig sikkerhetskopi. Dette er den siste fungerende tilstandstabellen for kjerne-monolitten i 3. etasje før konsulentene koblet den til 'Skyen' og kalte det en digital transformasjon. Alle kundedata, lønnskjøringer og kaffekvoter fra 1998 til 2019 ligger hardkodet i en udokumentert binærfil her inne.",
+
+                "VIKTIG ADVARSEL OM STORMASKINHALLEN:\n"
+                "* Ikke prøv å rulle ut denne backupen direkte i produksjon uten å isolere nettverket først – Monolitten vil oppfatte det som en fiendtlig fork og konsumere all tilgjengelig båndbredde.\n"
+                "* Hovednøkkelen ('ROOT') ble låst inn i det Faraday-skjermede hvelvet bak Stormaskinhallen for å hindre at Mimir skulle få tak i den.\n"
+                "* Hvis alt går til helvete: Dra ut strømmen, skyld på DNS, og gå hjem.\n\n"
+                "Lykke til. Jeg sier opp i morgen.\n"
+                "– Bjørn (Senior Drift, 2006–2019)"
+            },
+            .flagName = "read_prod_backup_2019",
+            .insightText = "Du forstår nå hvorfor 'Pikachu' aldri skulle restartes, og hva som skjuler seg i Stormaskinhallen.",
+            .xpReward = 25,
+            .psychicDamage = 2,
+            .damageText = "Synet av Bjørns rå, ufiltrerte tekniske gjeld gir deg frysninger nedover ryggen."
         }
+
     };
     return books;
 }
@@ -455,6 +483,44 @@ void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::v
         readSpellPage(p, inventory, selectedItem->name);
     }
     else if (lowerType == "book") { handleRead(selectedItem->name, p, inventory); }
+    else if (lowerName == "usb-minnepinne merket 'prod backup 2019'")
+    {
+        if (currentRoom->id != "open_office_four") {
+            std::cout << "Du ser ingen ledig PC her å koble minnepinnen til. Prøv ved din egen arbeidsstasjon i 1. etasje.\n";
+        } else if (!p.hasFlag("pc_unlocked")) {
+            std::cout << "Du plugger minnepinnen inn i kabinettet, men skjermen viser bare innloggingsbildet. Du må logge inn på PC-en først ('logg inn').\n";
+        } else {
+            std::cout << "*BIIP-BOOP!* Windows bruker fire sekunder på å installere drivere fra 2011 før en mappe spretter opp på skjermen.\n"
+                      << "Du dobbeltklikker på 'README_FØR_DU_GÅR_I_PROD.txt'...\n\n";
+            readLoreBook(lowerName, p);
+        }
+    }
+        else if (lowerName == "usb-minnepinne merket 'ikke rør'")
+    {
+        if (currentRoom->id != "open_office_four") {
+            std::cout << "Du ser ingen PC her å plugge den inn i. (Og ærlig talt – det står 'IKKE RØR' på den av en grunn.)\n";
+            return;
+        }
+
+        std::cout << ui::RED << ui::BOLD << "\n*BZZZT-KRAAAK!!*" << ui::RESET << "\n";
+        printWrapped("Du ignorerer advarselen og dytter den mistenkelig varme minnepinnen inn i USB-porten på arbeidsstasjonen din. "
+                     "Kondensatorene på innsiden utløser en høyspent puls rett inn i hovedkortet! "
+                     "En stikkflamme skyter ut av USB-porten, skjermen din går i svart med et smell, og brannalarmen piper én gang før den gir opp.");
+
+        p.pcFriedTicks = 15;
+        p.clearFlag("pc_unlocked"); // (Eller fjern flagget slik din player-klasse gjør det)
+
+        p.playerHP = std::max(1, p.playerHP - 3);
+        std::cout << ui::RED << "[ELEKTRISK STØT] Du får 230V gjennom tastaturet (-3 HP). PC-en er ute av drift i 15 runder!\n" << ui::RESET;
+
+        inventory.erase(it);
+
+        triggerEasterEgg(p, "usb_killer_pc");
+
+        monsterManual manual;
+        currentRoom->occupant = manual.getMonsterBlueprint(1, "Kernel Panic"); // Eller f.eks. "Packet Loss Gremlin" / eget navn
+        std::cout << ui::YELLOW << "\nUt av den rykende USB-porten kryper en rasende " << currentRoom->occupant->name << "!\n" << ui::RESET;
+    }
     else
     {
         std::cout << "Du vet ikke helt hvordan du skal bruke " << selectedItem->name << " her.\n";
@@ -500,6 +566,44 @@ void handleFill(const std::string &targetName, Room *currentRoom, std::vector<st
     std::cout << msg << "\n";
 }
 
+bool readLoreBook(const std::string& bookKey, player& p)
+{
+    std::string cleanKey = toLowerNorwegian(bookKey);
+    const auto& books = getLoreBooks();
+    auto bookIt = std::find_if(books.begin(), books.end(), [&cleanKey](const LoreBook& b) {
+        return toLowerNorwegian(b.itemName) == cleanKey;
+    });
+
+    if (bookIt == books.end()) return false;
+
+    const LoreBook& book = *bookIt;
+    ui::printSectionHeader(book.header);
+    std::cout << ui::GRAY << book.subtitle << "\n\n" << ui::RESET;
+
+    for (const auto& para : book.paragraphs) {
+        printWrapped(para);
+        std::cout << "\n";
+    }
+
+    if (!p.hasFlag(book.flagName)) {
+        p.setFlag(book.flagName);
+
+        if (book.psychicDamage > 0) {
+            p.playerHP = std::max(1, p.playerHP - book.psychicDamage);
+            std::cout << ui::RED << "[HODEPINE] " << book.damageText
+                      << " Du tar " << book.psychicDamage << " psychic-skade! (HP: "
+                      << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
+        }
+
+        std::cout << ui::CYAN << "[INNSIKT] " << book.insightText
+                  << " (+" << book.xpReward << " XP)" << ui::RESET << "\n";
+        p.gainXp(book.xpReward);
+    } else {
+        std::cout << ui::GRAY << "(Du har allerede lest dette dokumentet og fått med deg det viktigste.)\n" << ui::RESET;
+    }
+    return true;
+}
+
 void handleRead(const std::string& itemName, player& p, std::vector<std::shared_ptr<item>>& inventory)
 {
     std::string cleanInput = toLowerNorwegian(itemName);
@@ -512,43 +616,16 @@ void handleRead(const std::string& itemName, player& p, std::vector<std::shared_
         return;
     }
 
-    // Sjekk om gjenstanden er en lore-bok
-    const auto& books = getLoreBooks();
-    auto bookIt = std::find_if(books.begin(), books.end(), [&cleanInput](const LoreBook& b) {
-        return toLowerNorwegian(b.itemName) == cleanInput;
-    });
-
-    if (bookIt != books.end()) {
-        const LoreBook& book = *bookIt;
-
-        ui::printSectionHeader(book.header);
-        std::cout << ui::GRAY << book.subtitle << "\n\n" << ui::RESET;
-
-        for (const auto& para : book.paragraphs) {
-            printWrapped(para);
-            std::cout << "\n";
-        }
-
-        if (!p.hasFlag(book.flagName)) {
-            p.setFlag(book.flagName);
-
-            if (book.psychicDamage > 0) {
-                p.playerHP = std::max(1, p.playerHP - book.psychicDamage);
-                std::cout << ui::RED << "[HODEPINE] " << book.damageText
-                          << " Du tar " << book.psychicDamage << " psychic-skade! (HP: "
-                          << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
-            }
-
-            std::cout << ui::CYAN << "[INNSIKT] " << book.insightText
-                      << " (+" << book.xpReward << " XP)" << ui::RESET << "\n";
-            p.gainXp(book.xpReward);
-        } else {
-            std::cout << ui::GRAY << "(Du har allerede lest dette dokumentet og fått med deg det viktigste.)\n" << ui::RESET;
-        }
+    // Hindre at spilleren leser USB-pinnen uten PC
+    if (cleanInput == "usb-minnepinne merket 'prod backup 2019'") {
+        std::cout << "Du myser intenst på den lille metallpluggen, men dessverre mangler du innebygd USB-port i øyeeplet. Du må koble den til PC-en din.\n";
         return;
     }
 
-    // Ellers: sjekk om det er en trylleformel-side
+    if (readLoreBook(cleanInput, p)) {
+        return;
+    }
+
     readSpellPage(p, inventory, itemName);
 }
 

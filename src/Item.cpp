@@ -681,6 +681,8 @@ namespace {
         },
 
         // ====== BOOKS & LORE ======
+        // Bør jeg sette disse til .isQuestItem = true? De fyller jo opp inventaret, og de ER ikke quest-items. Kanskje det bør være mulig
+        // å sette dem i en bokhylle på skrivebordet? Som en slags collectible-display? Kanskje til og med litt ascii-art?
         {
             .name = "synergiens manifest",
             .description = "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET). Innbundet i resirkulert kork, lukter svakt av tørrtusj, røkelse og utgått eplejuice. Skriv 'les synergiens manifest' for å fordype deg i teksten.",
@@ -721,6 +723,15 @@ namespace {
             .type = "book",
             .isQuestItem = false
         },
+        {
+            .name = "usb-minnepinne merket 'prod backup 2019'",
+            .description = "En slitt, grå Kingston-minnepinne med en gulnet teipbit rundt der det står 'IKKE RØR – PROD BACKUP 2019' med falmet sprittusj. Den lukter svakt av varmt støv og dårlig samvittighet. Kanskje den kan leses på din egen PC i 1. etasje?",
+            .value = 0,
+            .currency = "kB",
+            .type = "lore",
+            .isQuestItem = false
+        },
+
 
         // ====== CRAFTING ITEMS ======
 

@@ -99,8 +99,24 @@ const std::vector<Command>& commandTable() {
             { {"utstyr", "status", "stats", "gear", "profil"}, ArgsMode::None, nullptr,
               [done](Ctx& c) { c.p.printStats(); return done; },
               kSystem, "status / stats", "Vis HP, mana, attributes, nivå og utstyrt gear." },
-            { {"bruk", "use", "utstyr", "equip"}, ArgsMode::Required, "Hva vil du bruke?",
-              [done](Ctx& c) { handleUse(c.args, c.p, c.currentRoom, c.inventory); return done; },
+            { {"bruk", "use", "utstyr", "equip", "plugg", "koble"}, ArgsMode::Required, "Hva vil du bruke?",
+              [done](Ctx& c) {
+                  std::string target = c.args;
+                  if (c.argsLower == "usb" || c.argsLower == "minnepinne" || c.argsLower == "inn usb" || c.argsLower == "inn minnepinne") {
+                      auto hasItem = [&](const std::string& name) {
+                          return std::any_of(c.inventory.begin(), c.inventory.end(), [&](const auto& i) {
+                              return toLowerNorwegian(i->name) == name;
+                          });
+                      };
+                      if (hasItem("usb-minnepinne merket 'prod backup 2019'")) {
+                          target = "usb-minnepinne merket 'prod backup 2019'";
+                      } else if (hasItem("usb-minnepinne merket 'ikke rør'")) {
+                          target = "usb-minnepinne merket 'ikke rør'";
+                      }
+                  }
+                  handleUse(target, c.p, c.currentRoom, c.inventory);
+                  return done;
+              },
               kItems, "bruk / utstyr <ting>", "Ta på rustning, utstyr våpen eller bruk en gjenstand." },
             { {"fyll", "fill"}, ArgsMode::Required, "Hva vil du fylle?",
               [done](Ctx& c) { handleFill(c.args, c.currentRoom, c.inventory); return done; },
@@ -134,7 +150,7 @@ const std::vector<Command>& commandTable() {
             { {"logbook", "loggbok", "bestiary", "monstre"}, ArgsMode::Optional, nullptr,
               [done](Ctx& c) { printBestiary(c.p); return done; },
               kSocial, "loggbok", "Se monstrene du har møtt." },
-            { {"logg inn", "sjekk pc"}, ArgsMode::Optional, nullptr, cmdLogin,
+            { {"logg inn", "sjekk pc", "bruk pc"}, ArgsMode::Optional, nullptr, cmdLogin,
               nullptr, "", "" },
 
             // ---------- Karakter & System ----------
@@ -258,6 +274,7 @@ static bool dispatchCommand(
     if (raw.empty()) return true;
 
     if (p.restCooldown > 0) p.restCooldown--;
+    if (p.pcFriedTicks > 0) p.pcFriedTicks--;
     const std::string lower = toLowerNorwegian(raw);
 
     // 1: Puzzle med eksplisitte verb ("slå skriver", "kode 1337") går foran innebygde kommandoer.
