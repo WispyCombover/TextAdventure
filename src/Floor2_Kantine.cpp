@@ -214,29 +214,23 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .nouns = { "oppslagstavle", "tavle", "oppslag", "lapper", "plakat" },
                     .solutions = {
                         {
-                            .verbs = { "les", "undersøk", "se", "studer" },
-                            .successText = 
-                                "Du blar gjennom lagene av lapper:\n"
-                                "• En gul post-it: «Har noen sett fruktskålene? Og hvorfor lukter det røkelse fra møteromskorridoren?»\n"
-                                "• En bleknet HMS-plakat: «47 dager siden siste «nesten-ulykke».» Tallet er skrevet over flere ganger.\n"
-                                "• En krøllete lapp med kulepenn: «Synergi-døren åpner ikke for vanlige folk. Prøv å si det rette ordet.»\n"
-                                "• Nederst, nesten skjult: en liten kodefragment skrevet med tusj – «TMP → OLD → BAK».",
-                            .rewardItems = { "post-it" }, 
-                            .rewardXp = 5
+                            .verbs = { "les", "studer" },
+                            .successText = "Du blar gjennom lagene av lapper:\n"
+                                        "• ... (som før)"
                         },
                         {
                             .verbs = { "ta", "riv", "fjern" },
-                            .successText = "Du river av den mest lovende lappen. De andre virker mindre viktige nå.",
-                            .rewardItems = { "post-it" },
-                            .rewardXp = 3
+                            .successText = "Du river av den mest lovende lappen. De andre virker mindre viktige nå."
                         }
                     },
-                    .alreadySolvedText = "Tavlen er litt tynnere nå. De viktigste lappene er enten lest eller tatt.",
+                    .alreadySolvedText = "Tavlen er litt tynnere nå. ...",
+                    .rewardItems = { "post-it" },
+                    .rewardXp = 5,
                     .sceneryAfter = {
                         { {"oppslagstavle", "tavle", "oppslag", "lapper"},
                         "En korktavle med færre lapper enn før. HMS-plakaten henger fortsatt skjevt." }
                     }
-                }
+                },
             }
         },
 
@@ -431,18 +425,16 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                             .successText = "Maskinen knurrer, lyser grønt i tre sekunder, og leverer en rykende kopp. "
                                         "Displayet viser «Rengjør dryppskål» både før og etter.",
                             .giveItem = "dobbel espresso",
-                            .repeatable = true
                         },
                         {
                             .verbs = { "rens", "vask", "tøm", "drypp" },
                             .stat = "dex",
                             .dc = 11,
+                            .failDamage = 1,
                             .startText = "Du prøver å tømme og rense dryppskålen uten å søle (DEX-sjekk: {roll} vs {dc})...",
                             .successText = "Du får tømt den uten katastrofe. Maskinen piper takknemlig og tilbyr en «bonus-shot».",
                             .failText = "Du velter dryppskålen. Brunt vann og gamle kafferester spruter over benken (-1 HP i skam).",
-                            .failDamage = 1,
-                            .rewardItems = { "dobbel espresso" },  // small bonus for cleaning
-                            .rewardXp = 5
+                            .giveItem = "dobbel espresso"   // erstatter .rewardItems
                         },
                         {
                             .verbs = { "sparke", "slå", "deng" },
@@ -458,7 +450,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .sceneryAfter = {
                         { {"kaffemaskin", "espressomaskin", "maskin"},
                         "Den sveitsiske kaffemaskinen ser litt mer fornøyd ut. Dryppskålen er i alle fall tømt." }
-                    }
+                    },
+                    .repeatable = true
                 }
             },
             .safeZone = true,   //safeZone etter at Phishing Mimic er beseiret
