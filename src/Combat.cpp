@@ -418,6 +418,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             } else if (p.getEffectBonus(StatusType::chrooted) > 0) {
                 std::cout << m->name << " kaster seg mot veggene i chroot-fengselet og kommer ingen vei. Angrepet forsvinner ut i intet.\n";
             } else if (m->specialMove.has_value() && m->specialMove->currentCooldown <= 0) {
+                
                 // === BOSS SPECIAL MOVE ===
                 bossAbility& move = *m->specialMove;
                 std::cout << ui::MAGENTA << "[BOSS-TREKK: " << move.name << "] " << ui::RESET << move.message << "\n";

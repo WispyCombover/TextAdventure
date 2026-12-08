@@ -67,17 +67,17 @@ const std::vector<JunctionDef>& junctions()
             .description =
                 "Gangen åpner seg mot et hjørne der noen har satt opp en flatbedskanner fra tidlig 2000-tall. "
                 "Den står på og viser det samme dokumentet i en evig loop. Rundt den ligger bunker med ferdig "
-                "skannede mapper, alle merket «SKAL MAKULERES ETTER SKANNING». Ingen har makulert noe.",
+                "skannede mapper, alle merket 'SKAL MAKULERES ETTER SKANNING'. Ingen har makulert noe.",
             .scenery = {
                 {
                     {"skanner", "flatbedskanner"},
                     "En Epson-skanner fra 2003. Skjermen viser «Side 1 av 4000. Estimert tid: 11 år.» "
                     "Under skannerlokket finner du en diskett som noen har glemt der.",
-                    "diskett"
+                    "diskett"   //Diskett bør vel også kunne leses, dersom man finner en USB-3.5" diskettstasjon? Legacy basement? Hva skal denne inneholde?
                 },
                 {
                     {"bunker", "mapper"},
-                    "Du blar i en av bunkene. Nederst finner du en dokumentmappe merket «final_v2_NY_ENDELIG». "
+                    "Du blar i en av bunkene. Nederst finner du en dokumentmappe merket 'final_v2_NY_ENDELIG'. "
                     "På innsiden står det med rød tusj: 'Først kladden (TMP), så det gamle (OLD), så backupen (BAK) "
                     "– før noe som helst blir FINAL!'",
                     "dokumentmappe"
@@ -134,20 +134,20 @@ const std::vector<JunctionDef>& junctions()
         {
             .name = "Papirarkivet - Bånd og kassetter",
             .description =
-                "Hyllene her er fylt av bånd, kassetter og VHS-er med navn som «Q3-rapport (kopi)», «Julebord 1994» "
-                "og «IKKE SPILL AV». Det summer svakt fra en båndstasjon i hjørnet som står på, selv om kabelen ikke "
+                "Hyllene her er fylt av bånd, kassetter og VHS-er med navn som 'Q3-rapport (kopi)', 'Julebord 1994' "
+                "og 'IKKE SPILL AV'. Det summer svakt fra en båndstasjon i hjørnet som står på, selv om kabelen ikke "
                 "er koblet til noe.",
             .scenery = {
                 {
                     {"vhs", "kassetter"},
-                    "Blant stablene ligger en VHS merket «Opplæring i brannsikkerhet (1992)». "
+                    "Blant stablene ligger en VHS merket 'Opplæring i brannsikkerhet (1992)'. "
                     "Du føler deg plutselig mistenkelig skyldig i noe.",
-                    "vhs-kassett"
+                    "vhs-kassett"       //Bør denne kunne spilles ved hjelp av noe utstyr fra Legacy Basement?
                 },
                 {
                     {"båndstasjon"},
                     "Båndstasjonen spinner på tomgang uten strøm. Innvendig sitter det en båndkassett merket "
-                    "«BACKUP (IKKE SLETT)». Datoen er 2009.",
+                    "'BACKUP (IKKE SLETT)'. Datoen er 2009.",
                     "sikkerhetskopi"
                 }
             },
@@ -334,7 +334,7 @@ const std::vector<RoomBlueprint>& getFloorU2Rooms()
             heart.scenery.push_back({
                 {"reol", "hylle"},
                 "En tom hylle midt i rommet. Et merke i støvet viser at en bok på størrelse med The Mythical Man-Month "
-                "har stått her. Bak hylla har noe falt ned: en zip-disk merket «Click of Death».",
+                "har stått her. Bak hylla har noe falt ned: en zip-disk merket 'Click of Death'.",
                 "zip-disk"
             });
             heart.scenery.push_back({

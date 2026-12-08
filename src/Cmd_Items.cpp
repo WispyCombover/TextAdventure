@@ -508,7 +508,7 @@ void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::v
                      "En stikkflamme skyter ut av USB-porten, skjermen din går i svart med et smell, og brannalarmen piper én gang før den gir opp.");
 
         p.pcFriedTicks = 15;
-        p.clearFlag("pc_unlocked"); // (Eller fjern flagget slik din player-klasse gjør det)
+        p.clearFlag("pc_unlocked");
 
         p.playerHP = std::max(1, p.playerHP - 3);
         std::cout << ui::RED << "[ELEKTRISK STØT] Du får 230V gjennom tastaturet (-3 HP). PC-en er ute av drift i 15 runder!\n" << ui::RESET;

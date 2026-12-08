@@ -239,7 +239,9 @@ const std::vector<Command>& commandTable() {
                 std::cout << "[DEBUG] Fant ingen rom som matcher '" << c.args << "'.\n";
                 return done;
               },
-              nullptr, "", "" }
+              nullptr, "", "" },
+              //GIVEITEM - ALLITEMS
+              
             // ---------- GODMODE END ----------
         };
 

@@ -70,7 +70,7 @@ void buyFromMerchant(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &in
         int choice;
         if (!(std::cin >> choice))
         {
-            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å løkke for alltid
+            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å loope for alltid
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << ui::RED << "Ugyldig valg. Skriv et tall." << ui::RESET << "\n";
@@ -234,7 +234,7 @@ void handleShop(NPC &npc, player &p, std::vector<std::shared_ptr<item>> &invento
         int choice;
         if (!(std::cin >> choice))
         {
-            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å løkke for alltid
+            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å loope for alltid
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << "Skriv inn 1, 2 eller 0.\n";
@@ -348,7 +348,7 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
         int choice;
         if (!(std::cin >> choice))
         {
-            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å løkke for alltid
+            if (std::cin.eof()) return;   // stdin lukket (Ctrl+D): avslutt menyen i stedet for å loope for alltid
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cout << "Skriv inn et gyldig tall.\n";

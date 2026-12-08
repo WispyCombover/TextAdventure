@@ -47,6 +47,8 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .scenery = {
                 { {"oversikt", "skilt", "etasjer"},
                   "Etasjeoversikt:\n"
+                  "  7. etasje: \n"
+                  "  6. etasje: \n"
                   "  5. etasje: Ledelse\n"
                   "  4. etasje: HR og bedriftshelse\n"
                   "  3. etasje: Datasenter (Du er her)\n"
@@ -456,7 +458,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                     .setsFlags = { "dc_network", "unlock_door" },
                     .sceneryAfter = {
                         { {"skjermer", "dashbord", "overvåking", "statuspanel"}, "Alle linjene er grønne: KJØLING, STRØM, NETT. Alle unntatt MAINFRAME, som nå viser 'UTENFOR KONTROLL (KUN ROOT)'. Den tunge porten mot nord står åpen." },
-                        { {"svitsj", "kjernesvitsj", "patchpanel", "kabler"}, "Svitsjen lyser jevnt grønt. Det er nesten rolig å se på, hvis du ignorerer lyden fra rommet bak porten." }
+                        { {"svitsj", "kjernesvitsj", "patchpanel", "kabler"}, "Svitsjen lyser jevnt grønt. Det er nesten beroligende å se på, hvis du ignorerer lyden fra rommet bak porten." }
                     }
                 }
             }
@@ -498,7 +500,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             },
             .scenery = {
                 { {"monolitt", "kabinett", "kabinetter", "kloss"}, "Seksten millioner linjer COBOL og shell-script fra 2004, uten én eneste kommentar. Den vokser sakte, som en sopp, for hver gang noen forsøker å rydde litt." },
-                { {"etiketter", "vegg"}, "Etiketter på forsvunne språk og vedlikeholdte forhåpninger: «IKKE ENDRE - STØTTER ALT.» «Spør Kjell.» (Kjell døde i 2011.) «Hva gjør denne? - 2004, usignert.»" }
+                { {"etiketter", "vegg"}, "Etiketter på forsvunne språk og vedlikeholdte forhåpninger: «IKKE ENDRE - STØTTER ALT.» «Spør Kjell.» (Kjell har vært på lukket avdeling siden 2011.) «Hva gjør denne? - 2004, usignert.»" }
             },
             .fixedMonsterLevel = 5,
             .fixedMonsterName = "The Legacy Monolith"
