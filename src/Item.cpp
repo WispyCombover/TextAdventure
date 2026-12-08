@@ -117,7 +117,13 @@ namespace {
             .ingredient2 = "utslitt eventhettegenser",
             .resultItem = "bobleplast-forsterket hettegenser",
             .craftText = "Du teiper lag på lag med bobleplast på innsiden av hettegenseren. Du ser ut som en Michelin-mann, men det demper slagene overraskende godt!"
-        }
+        },
+        {
+            .ingredient1 = "piskende patchkabel mk.ii",
+            .ingredient2 = "blålysbriller",
+            .resultItem = "gullbelagt rgb usb-c kabel",
+            .craftText = ""
+        },
 
     };
 
@@ -203,6 +209,20 @@ namespace {
             .extraDamageType = "lightning"
         },
         {
+            .name = "gullbelagt rgb usb-c kabel",
+            .description = "En 24-karats gullbelagt USB-C-kabel med 240W strømgjennomstrømning og 16,8 millioner adresserbare RGB-dioder. Hvert piskeslag sender ut en blendende regnbueeksplosjon som svir netthinnen og gir +30 % FPS (Fysisk Piskeskade). Weapon (whip).",
+            .value = 18,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 10,
+            .damageDiceCount = 1,
+            .damageType = "Slashing",
+            .extraDiceSides = 6,
+            .extraDiceCount = 2,          //Muligens litt OP ... skal være kraftigere enn piskende patchkabel, men dette er kanskje i overkant...må sjekke balansen
+            //.extraDamageType = "Lightning"
+            .extraDamageType = "Dazzling" //Her er jeg i tvil. Jeg lurer på om jeg heller vil ha "lightning" som extraDamage, og "dazzling" som påført status...
+        },
+        {
             .name = "kastbar kanel-murstein",
             .description = "En inntørket vestlandslefse og en forsteinet smultring presset sammen til ett kompakt prosjektil. Utgått på dato i begge endene.",
             .value = 2,
@@ -255,7 +275,12 @@ namespace {
             .damageDiceSides = 6,
             .damageDiceCount = 2,
             .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde? FORGOT ABOUT THIS ONE!
-            .throwable = false
+            .throwable = false,
+            .dotName = "Burning",
+            .dotTurns = 3,
+            .dotDiceCount = 1,
+            .dotDiceSides = 4,
+            .dotDamageType = "fire"
         },
         {
             .name = "boks med trykkluft",
@@ -285,7 +310,12 @@ namespace {
             .throwHitText = "KNUS! Flasken eksploderer i et flammehav av brennende arkitektur-notater!",
             .throwAcReduction = 2,
             .throwAcReductionText = "Fienden er opptatt med å slukke flammene på seg selv!",
-            .destroyOnThrow = true
+            .destroyOnThrow = true,
+            .dotName = "Burning",
+            .dotTurns = 3,
+            .dotDiceCount = 1,
+            .dotDiceSides = 6,
+            .dotDamageType = "fire"
         },
         {
             .name = "debug-septeret",
@@ -311,7 +341,12 @@ namespace {
             .damageType = "Piercing",
             .isRanged = true,
             .ammo = 8,
-            .maxAmmo = 20
+            .maxAmmo = 20,
+            .dotName = "Bleed",
+            .dotTurns = 2,
+            .dotDiceCount = 1,
+            .dotDiceSides = 4,
+            .dotDamageType = "piercing"
         },
 
         // ====== CONSUMABLES ======
@@ -492,6 +527,18 @@ namespace {
             .effectFlatBonus = 4,
             .consumeText = "Du styrter espressoen på én slurk. Pulsen skyter opp i 180!"
         },
+        {
+            .name = "iskaffe",
+            .description = "En boks Tine Iskaffe Caffè Latte som har stått i vareautomaten siden forrige kvartal. Verken kald eller varm, men inneholder teknisk sett koffein (+1d4 + 1 Mana).",
+            .value = 45,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::restoreMana,
+            .effectDiceSides = 4,
+            .effectDiceCount = 1,
+            .effectFlatBonus = 1,
+            .consumeText = "Du styrter den lunkne iskaffen. Den smaker søtt, melkeaktig og svakt av anger, men hjernen våkner til."
+        },
 
         // ====== ARMOUR / SHIELDS ======
         // Light armour
@@ -616,12 +663,12 @@ namespace {
         },
         {
             .name = "nintendo power glove",
-            .description = "",
+            .description = "En legendarisk, grå plasthanske fra 1989 med stive knapper på underarmen og infrarøde sensorer som aldri helt fungerte. Den er så bad at den bøyer både slag og dårlig kode rundt håndleddet ditt. (+3 AC)",
             .value = 7,
             .currency = "MB",
             .type = "armour",
             .acBonus = 3,
-            .equipSlot = 2
+            .equipSlot = 3
         },
 
         // Heavy armour
@@ -671,6 +718,15 @@ namespace {
             .type = "trinket",
             .isQuestItem = false
         },
+        {
+            .name = "talking stick",
+            .description = "En knust, grønn laserpeker i børstet aluminium med en falmet dymo-etikett: 'TALKING STICK – KUN ÉN PERSON SNAKKER OM GANGEN'. Batteriene har lekket for lenge siden, men den gir innehaveren ubestridt autoritet til å avslutte enhver standup.",
+            .value = 150,
+            .currency = "kB",
+            .type = "trinket",
+            .isQuestItem = false
+        },
+
 
         // ====== MISC ======
                 {
@@ -741,6 +797,47 @@ namespace {
             .type = "lore",
             .isQuestItem = false
         },
+                {
+            .name = "gulnet personalmappe",
+            .description = "En slitt pappmappe stemplet 'UNNTATT OFFENTLIGHET – VENTER PÅ SIGNATUR'. På forsiden står navnet 'Sindre' og datoen 14. mars 2009. Skriv 'les gulnet personalmappe' for å lese.",
+            .value = 500,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .name = "svidd sql-utskrift",
+            .description = "Tre sammenstiftede matrikseskriver-ark med røde varselstrekanter og en lukt av varm toner. Skriv 'les svidd sql-utskrift' for å lese.",
+            .value = 750,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .name = "laminert hms-rundskriv",
+            .description = "Et offisielt HMS-rundskriv i tykk plast som omhandler kaffekvoter, mikrobølgeovner og vareautomater. Skriv 'les laminert hms-rundskriv' for å lese.",
+            .value = 400,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .name = "krøllete servicelogg",
+            .description = "En lang, oljete kvitteringsrull fylt med tekniske notater fra innsiden av vareautomaten i 2. etasje. Skriv 'les krøllete servicelogg' for å lese.",
+            .value = 900,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .name = "krøllete møtereferat",
+            .description = "Et svett, sammenbrettet møtereferat fra The Endless Standup, skrevet med stadig mer desperat rød tusj. Skriv 'les krøllete møtereferat' for å lese.",
+            .value = 450,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+
 
 
         // ====== CRAFTING ITEMS ======
@@ -801,6 +898,14 @@ namespace {
             .value = 250,
             .currency = "kB",
             .type = "crafting"
+        },
+        {
+            .name = "kabelstrips",
+            .description = "En pakke med 5 svarte, kraftige kabelstrips i nylon. Perfekt for å temme kabelspagetti eller binde fast løse ender.",
+            .value = 60,
+            .currency = "kB",
+            .type = "crafting",
+            .isQuestItem = false
         },
 
 
@@ -1352,12 +1457,18 @@ bool fillContainer(item& it, const std::string& liquid) {
             it.description = it.emptyDescription + "\n[ADVARSEL] Den er breddfull av overtrykksatt dobbel espresso! Væsken koker uten varme og utgjør en akutt eksplosjonsfare (1d2 bludgeoning + 3d8 Fire/Force-skade ved kast).";
             it.extraDiceCount = 3;
             it.extraDiceSides = 8;
-            it.extraDamageType = "Fire"; //Kan jeg bygge ut med 'FORCE' eller 'EXPLOSIVE'?
+            it.extraDamageType = "Force"; 
             it.throwFilledText = "KABOOM!! Den trykksatte doble espressoen detonerer i en sky av glovarm kaffedamp og porselenssplinter!";
             it.throwAcReduction = 3;
             it.throwAcReductionText = "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!";    //Dette virker som damage over time - basically napalm
             it.destroyOnThrow = true;
             it.breakChancePercent = 100;
+            it.dotName = "Burning";
+            it.dotTurns = 2;
+            it.dotDiceCount = 1;
+            it.dotDiceSides = 6;
+            it.dotDamageType = "fire";
+
         } else {
             it.description = it.emptyDescription + "\nDen er fylt med kruttsterk dobbel espresso! (1d" + std::to_string(it.damageDiceSides) + " bludgeoning + 1d6 acid).";
             it.extraDiceCount = 1;
@@ -1405,4 +1516,14 @@ void emptyContainer(item& it) {
     it.throwFilledText = base.throwFilledText;
     it.throwAcReduction = base.throwAcReduction;
     it.throwAcReductionText = base.throwAcReductionText;
+    it.destroyOnThrow = base.destroyOnThrow;
+    it.breakChancePercent = base.breakChancePercent;
+
+    // Nullstill DoT-felter
+    it.dotName = base.dotName;
+    it.dotTurns = base.dotTurns;
+    it.dotDiceCount = base.dotDiceCount;
+    it.dotDiceSides = base.dotDiceSides;
+    it.dotDamageType = base.dotDamageType;
 }
+

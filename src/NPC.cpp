@@ -837,6 +837,9 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
             {"Jeg er " + playerName + ". Jeg jakter på Deadlinemonsteret™. Har du sett det?", 1, false},
             {"Har du noen overlevelsestips for nettverkskaoset her?", 4, false},
             {"Har du noe utstyr til salgs?", 3, true},
+            { .playerText = "*Du løfter høyrearmen og lar ham se den grå Nintendo Power Gloven.*",
+              .nextNodeIndex = 5,
+              .requiresItem = "nintendo power glove" },
             {"Beklager forstyrrelsen. (Avslutt samtalen)", -1, false}
         }
     });
@@ -876,6 +879,20 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
             {"Notert! Takk for tipset. (Avslutt samtalen)", -1, false}
         }
     });
+
+    // Node 5: Reaksjon på Nintendo Power Glove
+    guru->dialogueTree.push_back({
+        "*Brannmur-Guruen slutter brått å taste. Han tar sakte av seg hodetelefonene, lener seg fremover og stirrer på armen din med ærefrykt.*\n"
+        "«Er det der... en ekte 1989 Mattel Power Glove?! Med infrarøde sensorer og programmerbare makrotaster?!»\n"
+        "*Han tørker bort en usynlig tåre og nikker respektfullt.*\n"
+        "«Den er helt ubrukelig til å styre spill med. Men til å bøye unna null-pekere og blokkere angrep i produksjon? *It's so bad.* Ta denne boksen på huset – en ekte retro-kriger skal ikke gå tom for drivstoff.»",
+        {
+            {"Takk, Guru. (Få en hvit monster)", 0, false, "hvit monster"},
+            {"Har du noe annet utstyr til salgs?", 3, true}
+        }
+    });
+
+
 
     //Legg til varer i butikken her
     guru->shopInventory.push_back(getItem("mekanisk tastatur"));

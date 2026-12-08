@@ -35,6 +35,14 @@ struct StatusEffect {
     int magnitude;          // Styrke på effekt (+2 f.eks)
 };
 
+struct DotEffect {
+    std::string name;       //"Burning", "Poisoned", "Bleed"
+    int turnsRemaining = 0;
+    int diceCount = 1;
+    int diceSides = 4;
+    std::string damageType; //"fire", "poison", "piercing"
+};
+
 struct StatusProfile {
     int attack = 0;         //Treffsjanse - både melee og ranged
     int throwAttack = 0;    //Treffsjanse kun kastevåpen
@@ -127,6 +135,18 @@ struct player {
             }
         }
         activeEffects.push_back({type, name, turns, magnitude});
+    }
+
+    std::vector<DotEffect> activeDots;
+
+    void addDot(const std::string& name, int turns, int diceCount, int diceSides, const std::string& dmgType) {
+        for (auto& d : activeDots) {
+            if (d.name == name) {
+                d.turnsRemaining = (std::max)(d.turnsRemaining, turns);
+                return;
+            }
+        }
+        activeDots.push_back({ name, turns, diceCount, diceSides, dmgType });
     }
 
     //Sjekk om spilleren har en aktiv effekt

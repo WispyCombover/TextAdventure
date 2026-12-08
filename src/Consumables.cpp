@@ -41,9 +41,12 @@ void useConsumable(player& p, const item& it) {
         
         case itemEffect::sugarCrash: {
             p.playerHP = std::max(0, p.playerHP - amount);
-            std::cout << "Du tar " << amount << " poison-damage! (" << p.playerHP << "/" << p.playerMaxHP << ")\n";
+            p.addDot("Poisoned", 3, 1, 4, "poison");
+            std::cout << ui::RED << "Du tar " << amount << " skade og blir [Poisoned] (1d4 skade i 3 runder)! ("
+                      << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
             break;
         }
+
 
         case itemEffect::focusBoost: {
             p.playerMana = std::min(p.playerMaxMana, p.playerMana + amount);

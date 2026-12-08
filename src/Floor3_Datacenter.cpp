@@ -276,8 +276,8 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                             .successText = "Viftene hyler til live i tre sekunder. Et rødt LED-lys blinker «KERNEL PANIC», "
                                         "så dør den igjen. Noe løsnet inne i chassiset da den riste.",
                             .failText = "Du får et solid støt gjennom chassiset (-3 HP). Maskinen er tydeligvis fortsatt koblet til noe den ikke burde være koblet til.",
-                            .failSpawnMonsterName = "Zombie Process",
-                            .failSpawnMonsterLevel = 3
+                            .failSpawnMonsterName = "The Zombie Cronjob",
+                            .failSpawnMonsterLevel = 4
                         },
                         {
                             .verbs = { "rens", "blås", "spray" },

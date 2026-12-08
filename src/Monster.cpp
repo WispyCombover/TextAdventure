@@ -562,6 +562,50 @@ namespace {
                     .dc = 14
                 },
                 {
+                    .name = "The Dark Mode Purist",
+                    .description = "En hettekledd skyggeskikkelse som sitter krøket over tre helsvarte skjermer. Han freser som en vampyr ved synet av hvit bakgrunnsfarge og bruker #000000 på absolutt alt.",
+                    .level = 3,
+                    .hp = 36,
+                    .maxHp = 36,
+                    .attackDamage = 2,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 6,
+                    .xpReward = 28,
+                    .monsterAC = 15,
+                    .weaknesses = {"dazzling", "fire"},
+                    .resistances = {"psychic"},
+                    .attackMessage = "Tvinger gjennom en CSS-oppdatering som gjør all tekst mørkegrå på svart bakgrunn så du ikke ser en eneste ting!",
+                    .minDataReward = 2048,
+                    .maxDataReward = 4500,
+                    .asciiArt = R"(
+                       .---.
+                      / #000\   "Hvem bruker hvit bakgrunn?!"
+
+                     | (■_■) |  <-- Solbriller innendørs
+                      \  ~  /   [OLED: 0% LYSSTYRKE]
+                    )",
+                    .fieldNote = "Har ikke sett dagslys siden 2018. Svært sårbar mot skarpe lyskilder og RGB-belysning.",
+                    .lootTable = {
+                        { getItem("blålysbriller"), 65 },
+                        { getItem("hvit monster"), 50 },
+                        { getItem("løs side (grep)"), 25 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "light mode",
+                        .message = "Du skrur på «Light Mode» med 100 % skjermlysstyrke!\nEn blendende vegg av #FFFFFF treffer puristen midt i ansiktet! Han hyler i smerte og mister solbrillene (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                           background-color: #FFFFFF;
+                           color: #000000;
+                           \  ( >_< )  /  "ØYNENE MINE!!"
+                        )",
+                        .mimirComment = "Kontrastforholdet er nå 21:1. WCAG-godkjent, men dødelig for frontend-purister.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 40
+                    },
+                    .dc = 13
+                },
+                {
                     .name = "The Unread Jira Backlog",
                     .description = "En vaklende søyle av tusenvis av gulnede oppgaver fra 2018 som ingen tør å lukke i tilfelle noen faktisk trenger dem.",
                     .level = 3,

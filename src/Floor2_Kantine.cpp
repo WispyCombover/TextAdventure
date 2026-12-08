@@ -41,10 +41,11 @@ void restockVendingMachines(Room* room) {
         std::string dropText;
     };
     static const std::vector<JackpotReward> jackpotPool = {
-        { "Nintendo Power Glove",   "" },
-        { "dobbel espresso",        "En hermetisk boks med 'MILITÆRGRADERT DOBBEL ESPRESSO' ruller ut fra et hemmelig rom bak kjøleribben!" },
+        { "nintendo power glove",   "Noe tungt og grått fra 1989 dunker ned i luken: en ekte Nintendo Power Glove! It's so bad." },
+        { "gullbelagt rgb usb-c kabel", "En flettet kabel faller ut av luken og lyser opp hele korridoren i 16,8 millioner blendende RGB-farger! Den summer svakt av 240W uhemmet gamer-kraft." },
         { "usb-minnepinne merket 'ikke rør'", "Noe tungt løsner fra baksiden av spiralen: en minnepinne som avgir en svak, radioaktiv summing!" },
-        { "boks med trykkluft",     "En ekstra stor boks med industriell trykkluft faller ned. Den har ikke engang strekkode!" }
+        { "krøllete servicelogg", "En oljete kvitteringsrull ruller ut av myntreturen med et fornøyd *pling*!" }
+
     };
 
     static std::mt19937 rng(std::random_device{}());
@@ -212,23 +213,19 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .nouns = { "oppslagstavle", "tavle", "oppslag", "lapper", "plakat" },
                     .solutions = {
                         {
-                            .verbs = { "les", "studer" },
-                            .successText = "Du blar gjennom lagene av lapper:\n"
-                                        "• ... (som før)"
-                        },
-                        {
-                            .verbs = { "ta", "riv", "fjern" },
-                            .successText = "Du river av den mest lovende lappen. De andre virker mindre viktige nå."
+                            .verbs = { "les", "studer", "ta", "riv", "fjern" },
+                            .successText = "Du blar gjennom lagene av utdaterte lapper ('Husk å tømme kaffegruten', 'Savnet: Blå Tupperware') og finner et laminert HMS-rundskriv som henger på skeive."
                         }
                     },
-                    .alreadySolvedText = "Tavlen er litt tynnere nå. ...",
-                    .rewardItems = { "post-it" },
-                    .rewardXp = 5,
+                    .alreadySolvedText = "Tavlen er ganske ribbet nå. Bare en falmet plakat om riktig sittestilling henger igjen.",
+                    .rewardItems = { "laminert hms-rundskriv" },
+                    .rewardXp = 10,
                     .sceneryAfter = {
                         { {"oppslagstavle", "tavle", "oppslag", "lapper"},
                         "En korktavle med færre lapper enn før. HMS-plakaten henger fortsatt skjevt." }
                     }
                 },
+
             }
         },
 
@@ -542,7 +539,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 "gjøre i dag, og eventuelle blokkere.'" },
                 { {"høybord", "bord"},
                 "Et ripete ståbord uten stoler. På bordplaten er det risset inn streker – "
-                "som tellemerker i en fengselscelle. En knust laserpeker ligger midt på bordet." },
+                "som tellemerker i en fengselscelle. Midt på bordet ligger en knust laserpeker.",
+                "talking stick" },
                 { {"talking stick", "laserpeker", "peker", "stick"},
                 "En knust grønn laserpeker merket 'TALKING STICK – KUN ÉN PERSON SNAKKER OM GANGEN'. "
                 "Batteriene er for lengst døde, men den har tydeligvis sett mye bruk." },
@@ -635,8 +633,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                         }
                     },
                     .alreadySolvedText = "Agendaen er enten blank eller har gitt opp å utvide seg for denne gangen.",
-                    .solvedText = "En krøllete lapp løsner fra undersiden av tavlen.",
-                    .rewardItems = { "krøllete brosjyre" },   // NEEDS ANOTHER LORE PIECE - krøllete brosjyre is a one time hint item
+                    .solvedText = "Et sammenkrøllet møtereferat løsner fra undersiden av tavlen.",
+                    .rewardItems = { "krøllete møtereferat" },
                     .rewardXp = 8,
                     .sceneryAfter = {
                         { {"agenda", "tavle", "whiteboard", "post-it"},

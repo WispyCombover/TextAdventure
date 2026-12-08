@@ -79,6 +79,13 @@ struct item {
     bool isRanged = false;
     int ammo = 0;
     int maxAmmo = 0;
+
+    //Damage over time (DOT)
+    std::string dotName = "";   //"Burning", "Bleed", "Poisoned"...
+    int dotTurns = 0;
+    int dotDiceCount = 0;
+    int dotDiceSides = 0;
+    std::string dotDamageType = ""; //"Fire", "Poison", "Slashing"
 };
 
 const Recipe* findRecipe(const std::string& itemA, const std::string& itemB);

@@ -293,7 +293,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "vest", "it_support", "", "En grå dør uten skilt, ved siden av alteret til Steve Jobs. På døren har noen teipet fast et ark der det står skrevet med sprittusj: 'IT-SUPPORT (Stengt for uplanlagte PEBKAC-hendelser. Opprett en Jira-ticket og ta med sjokolade).'" },
             },
             .scenery = {
-                { {"alter", "steve jobs"}, "En pidestall i børstet aluminium, belyst av én enkelt spot med eksakt 4000K fargetemperatur. Oppå ligger en svart pologenser, et halvt oppspist eple og en AirPods-eske uten ladestatus. Et messingskilt i San Francisco-font sier: 'Du holder den feil."},
+                { {"alter", "steve jobs"}, "En pidestall i børstet aluminium, belyst av én enkelt spot med eksakt 4000K fargetemperatur. Oppå ligger en svart pologenser, et halvt oppspist eple og en AirPods-eske uten ladestatus. Et messingskilt i San Francisco-font sier: 'Du holder den feil.'"},
                 { {"skuff"}, "En minimalistisk hvit skuffeseksjon under en pult. Den står på gløtt.", "blålysbriller" },
                 { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \033[9msjelløs\\033[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"},
                 { {"tavle", "fargeprøver"}, "Ved siden av diskusjonen om 4px vs 6px padding henger et utkast til en GDPR-popup med 47 undermenyer. Med rød tusj har UX-designeren skrevet: 'Ingen kommer noen gang til å finne knappen for avvis alle!' Under henger en sikkerhetsplakat fra SecOps: 'Ser e-posten eller pizzaen for god ut til å være sann? Ikke klikk – rapporter phishing!'" }
@@ -310,7 +310,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             },
             .scenery = {
                 { {"tastatur"}, "Et støvete, mekanisk tastatur som ligger slengt oppå en tom pizzaboks. Det er tungt nok til å brukes som slagvåpen.", "mekanisk tastatur" },
-                { {"skrivebord", "pult", "arbeidsstasjon"}, "" },
+                { {"skrivebord", "pult", "arbeidsstasjon"}, "Et hev-senk-skrivebord som har vært låst i sittende høyde siden 2022, dekket av tomme kaffekopper, en gul post-it under skjermen og en låst skuff under bordplaten." },
                 { {"post-it", "lapp", "gul lapp"}, "På den gule lappen under skjermen står det med slurvete skrift: 'Ny passordpolicy fra SecOps: brukernavnet ditt etterfulgt av 123! (Ikke la lappen henge fremme...)'" },
                 { {"skuff", "elektronisk lås", "lås"}, "En solid skuff under bordplaten med en liten elektronisk lås. Den åpnes ved hjelp av din egen, personlige RFID-brikke ... som du vagt husker at du sist hadde i kantina." },
                 { {"PC", "min PC", "datamaskin", "skjerm"}, "På skjermen lyser en innloggingsboks mot deg: 'BRUKER: LOKAL_ARBEIDSSTASJON // OPPGI PASSORD'. Skriv 'logg inn' for å taste inn passordet." }

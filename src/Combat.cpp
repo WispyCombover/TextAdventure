@@ -35,6 +35,31 @@ static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
     currentRoom->occupant = nullptr;
 }
 
+static void applyItemDot(std::vector<DotEffect>& targetDots, const item& weapon, const std::string& targetName) {
+    if (weapon.dotTurns <= 0 || weapon.dotName.empty()) return;
+
+    for (auto& d : targetDots) {
+        if (d.name == weapon.dotName) {
+            d.turnsRemaining = std::max(d.turnsRemaining, weapon.dotTurns);
+            std::cout << ui::YELLOW << "[DoT] " << targetName << " er fortsatt [" << weapon.dotName
+                      << "] (" << d.turnsRemaining << " runder)!\n" << ui::RESET;
+            return;
+        }
+    }
+
+    targetDots.push_back({
+        weapon.dotName,
+        weapon.dotTurns,
+        weapon.dotDiceCount,
+        weapon.dotDiceSides,
+        weapon.dotDamageType
+    });
+    std::cout << ui::YELLOW << "[DoT] " << targetName << " er nå [" << weapon.dotName
+              << "] (" << weapon.dotDiceCount << "d" << weapon.dotDiceSides << " "
+              << weapon.dotDamageType << " i " << weapon.dotTurns << " runder)!\n" << ui::RESET;
+}
+
+
 //Har spilleren noen consumables?
 static bool hasDrinkable(const std::vector<std::shared_ptr<item>>& inventory) {
     return std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
@@ -66,7 +91,10 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         std::cout << ui::MAGENTA << "[FELTNOTAT]: " << ui::RESET << m->fieldNote << "\n";
     }
 
+    std::vector<DotEffect> monsterDots;
+
     while (m->hp > 0 && p.playerHP > 0) {
+        int monsterDazzledTurns = 0;
         bool monsterStunnedThisTurn = false;
 
         std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
@@ -184,6 +212,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
                 m->hp -= totalDamage;
                 std::cout << "Totalt gjorde kastet " << totalDamage << " skade på " << m->name << ".\n";
+                applyItemDot(monsterDots, *thrownItem, m->name);
 
             } else {
                 std::cout << "\nDu bommet grovt! " << thrownItem->name << " seilte forbi monsteret.\n";
@@ -312,6 +341,18 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 } else {
                     std::cout << "Du traff! Du gjorde " << damageDealt << " skade på " << m->name << ".\n";
                 }
+
+                if (p.equippedWeapon != nullptr &&
+                    toLowerNorwegian(p.equippedWeapon->extraDamageType) == "dazzling") {
+                    monsterDazzledTurns = 1;
+                    std::cout << ui::YELLOW << "[DAZZLING] En eksplosjon av 16,8 millioner RGB-farger blender "
+                              << m->name << "! (-4 på neste angrep)\n" << ui::RESET;
+                }
+
+                else if (p.equippedWeapon != nullptr) {
+                    applyItemDot(monsterDots, *p.equippedWeapon, m->name);
+                }
+
                 if (m->hp <= 0) {
                     p.defeatedMonsters.insert(m->name);
                     std::cout << "Du beseiret " << m->name << "! Veien videre er klar.\n";
@@ -412,6 +453,37 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
             }
+
+            // Tick Damage over Time på monsteret
+            for (auto dotIt = monsterDots.begin(); dotIt != monsterDots.end(); ) {
+                int dotDmg = 0;
+                for (int i = 0; i < dotIt->diceCount; ++i) {
+                    dotDmg += rollDice(dotIt->diceSides);
+                }
+                dotDmg = applyDamageModifiers(dotDmg, dotIt->damageType, *m);
+                m->hp -= dotDmg;
+
+                std::cout << ui::YELLOW << "[" << dotIt->name << "] " << m->name
+                          << " tar " << dotDmg << " " << dotIt->damageType << "-skade!" << ui::RESET << "\n";
+
+                dotIt->turnsRemaining--;
+                if (dotIt->turnsRemaining <= 0) {
+                    std::cout << ui::GRAY << "(" << m->name << " er ikke lenger [" << dotIt->name << "].)\n" << ui::RESET;
+                    dotIt = monsterDots.erase(dotIt);
+                } else {
+                    ++dotIt;
+                }
+
+                if (m->hp <= 0) break;
+            }
+
+            if (m->hp <= 0) {
+                p.defeatedMonsters.insert(m->name);
+                std::cout << m->name << " bukker under for skadene over tid! Veien videre er klar.\n";
+                onMonsterDefeated(m, p, currentRoom);
+                return true;
+            }
+
             
             if (monsterStunnedThisTurn) {
                 std::cout << m->name << " er fortsatt helt satt ut og gjør ingenting denne runden!\n";
@@ -467,6 +539,12 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
                 std::cout << m->name << " " << m->attackMessage << "\n";
 
+                int dazzlePenalty = (monsterDazzledTurns > 0) ? -4 : 0;
+                if (monsterDazzledTurns > 0) {
+                    std::cout << ui::GRAY << "(" << m->name << " myser fortsatt mot det skarpe RGB-lyset: -4 på treff)\n" << ui::RESET;
+                    monsterDazzledTurns--;
+                }
+
                 AttackRoll b = rollToHit(monsterAttackBonus(*m), p.getTotalAC());
 
                 std::cout << m->name << " triller for å treffe deg... Det fikk " << b.total << " mot din AC " << p.getTotalAC() << ".\n";
@@ -499,6 +577,34 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
             std::cout << "\n";
         }
+
+        // Tick Damage over Time på spilleren
+        for (auto dotIt = p.activeDots.begin(); dotIt != p.activeDots.end(); ) {
+            int dotDmg = 0;
+            for (int i = 0; i < dotIt->diceCount; ++i) {
+                dotDmg += rollDice(dotIt->diceSides);
+            }
+            dotDmg = p.adjustIncomingDamage(dotDmg);
+            p.playerHP -= dotDmg;
+
+            std::cout << ui::RED << "[" << dotIt->name << "] Du tar " << dotDmg
+                      << " skade! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
+
+            dotIt->turnsRemaining--;
+            if (dotIt->turnsRemaining <= 0) {
+                std::cout << ui::GRAY << "(Effekten [" << dotIt->name << "] har gitt seg.)\n" << ui::RESET;
+                dotIt = p.activeDots.erase(dotIt);
+            } else {
+                ++dotIt;
+            }
+        }
+
+        if (p.playerHP <= 0) {
+            std::cout << "\n=== GAME OVER ===\n";
+            std::cout << "Du bukket under for etterskjelvene. Mimir logger dette som 'ubehandlet teknisk gjeld'.\n";
+            return false;
+        }
+
         p.tickEffects();
     }
     return true;

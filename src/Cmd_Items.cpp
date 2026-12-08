@@ -176,7 +176,119 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 25,
             .psychicDamage = 2,
             .damageText = "Synet av Bjørns rå, ufiltrerte tekniske gjeld gir deg frysninger nedover ryggen."
+        },
+                // 7. HR-REVISJON & ONBOARDING-LOGG (SINDRE / ARKIVET)
+        {
+            .itemName = "gulnet personalmappe",
+            .header = "HR-NOTAT #09-412: STATUS FOR MIDLERTIDIG RESSURS (SINDRE)",
+            .subtitle = "En slitt pappmappe merket 'UNNTATT OFFENTLIGHET – VENTER PÅ SIGNATUR'. Kaffeflekker fra tre ulike tiår.",
+            .paragraphs = {
+                "1. Bakgrunn for saken\n"
+                "Kandidat Sindre ble ansatt som praktikant 14. mars 2009 for å bistå med en 'rask, to-ukers ryddejobb' i underetasje U2. På grunn av en omorganisering i HR-avdelingen ble saksbehandleren hans flyttet til et tverrfaglig synergi-prosjekt før arbeidskontrakten ble ferdigstilt.",
+
+                "2. Systemteknisk status\n"
+                "I HR-portalen står saken fortsatt som 'Under behandling (Trinn 2 av 3)'. Fordi systemet mangler støtte for å avslutte en onboarding som aldri er fullført, mottar kandidaten verken lønn, feriepenger eller invitasjon til julebord – men har heller aldri blitt sagt opp. Lønnskostnad: 0 kr. Effektivitet: 100 %.",
+
+                "3. Anbefaling fra HR\n"
+                "Ikke rør saken! Hvis vi godkjenner fast stilling nå, vil etterbetalingen med renter fra 2009 velte hele avdelingsbudsjettet. Hvis noen spør etter ham, si at han sitter i et viktig fokusområde i U2.\n\n"
+                "Vedlegg (håndskrevet lapp):\n"
+                "«Jeg leverte søknaden hans til Odd i drift i går. Han lovet å fikse det før helgen. – Mette (HR, sluttet 2009)»"
+            },
+            .flagName = "read_sindre_hr_file",
+            .insightText = "Du forstår nå hvorfor Sindre har sittet i Papirarkivet siden 2009.",
+            .xpReward = 15
+        },
+
+        // 8. DATABASE-HENDELSESLOGG (BOBBY TABLES)
+        {
+            .itemName = "svidd sql-utskrift",
+            .header = "DB-INCIDENT #2007-11: TAP AV PRODUKSJONSTABELLER",
+            .subtitle = "Tre sammenstiftede matrikseskriver-ark med røde varselstrekanter og en lukt av varm toner.",
+            .paragraphs = {
+                "Sammendrag av hendelsen:\n"
+                "Under innføringen av et nytt, brukervennlig skjema for kantineregistrering ble det besluttet å droppe input-validering for å 'spare utviklingstid og redusere time-to-market'. En ekstern bruker registrerte seg med fornavnet: Robert'); DROP TABLE Monsters;--",
+
+                "Konsekvenser:\n"
+                "Hoveddatabasen i 3. etasje utførte kommandoen umiddelbart og med imponerende ytelse. Samtlige tabeller for ansattoversikt, kantinekvoter og brannmurregler forsvant på 0,04 sekunder. Da vi forsøkte å gjenopprette fra backup i U2, oppdaget vi at båndstasjonen fra 1998 hadde spist magnetbåndet.",
+
+                "Lærdom for fremtiden:\n"
+                "1. Sanitér ALL brukerinput. En enkel regex hadde reddet hele kvartalet.\n"
+                "2. Ikke gi web-skjemaet admin-rettigheter mot PROD-REPLIKA.\n"
+                "3. Brukeren 'Bobby' sitter fortsatt innelåst i Databasehallen og nekter å forlate rommet før han får kvittering på lunsjregistreringen."
+            },
+            .flagName = "read_bobby_tables_log",
+            .insightText = "Du vet nå at Bobby Tables er allergisk mot sanitering og regex.",
+            .xpReward = 20
+        },
+
+        // 9. HMS-VEDTAK OM KAFFE OG AUTOMATER (VENDING / KANTINA)
+        {
+            .itemName = "laminert hms-rundskriv",
+            .header = "HMS-RUNDSKRIV #14: RETNINGSLINJER FOR KOFFEIN, FISK OG AUTOMATER",
+            .subtitle = "Hentet fra en knust plastramme. Underskrevet av Verneombudet i 4. etasje (på ubestemt sykemelding).",
+            .paragraphs = {
+                "§ 1. Kaffekopp-kvote og termisk fare\n"
+                "Grunnet gjentatte tilfeller av etseskader på tastaturer og gulvbelegg i 1. etasje, er det strengt forbudt for ansatte å bære mer enn én kaffekopp av gangen. Kaffe som har stått på trakteren i mer enn 48 timer klassifiseres som spesialavfall (syre).",
+
+                "§ 2. Forbud mot varming av sjømat\n"
+                "Etter 'Makrell-hendelsen' i kantina høsten 2019 er all oppvarming av fisk i mikrobølgeovn å regne som kjemisk krigføring etter arbeidsmiljøloven. Brannalarmen er koblet direkte til makuleringsmaskinen i 2. etasje ved utslag.",
+
+                "§ 3. Vareautomatene i 2. etasje\n"
+                "Det er strengt forbudt å riste, sparke eller utøve perkussivt vedlikehold på vareautomatene i transitkorridoren. Selv om det går rykter om at et hemmelig rom bak kjøleribben inneholder militærgradert dobbel espresso og ulovlig lagringsutstyr, vil risting utløse umiddelbart TILT-varsel til HR."
+            },
+            .flagName = "read_hms_circular",
+            .insightText = "Du har fått bekreftet både hva som skjuler seg i vareautomaten og hvorfor du bare kan bære én kaffekopp.",
+            .xpReward = 15,
+            .psychicDamage = 1,
+            .damageText = "Byråkratiet i paragraf 1 gir deg en mild, byråkratisk hodepine."
+        },
+                // 10. SERVICELOGG FOR VAREAUTOMAT #2 (JACKPOT-LOOT F2)
+        {
+            .itemName = "krøllete servicelogg",
+            .header = "VEDLIKEHOLDSLOGG: AUTOMAT-ID #VEND-F2-B (INTERN REVISJON)",
+            .subtitle = "En oljete, sammenbrettet kvitteringsrull fra innsiden av kjøleribben. Datoer fra 2012 til i går.",
+            .paragraphs = {
+                "Merknad fra tekniker (2012):\n"
+                "Automaten er nå bygget om til å ta betalt i kilobyte (kB) i stedet for mynt, etter ønske fra IT-ledelsen. Båndbredden som samles inn rutes direkte til styrerommet i 5. etasje for å strømme kvartalsrapporter i 4K.",
+
+                "Uforklarlige avvik i varelageret:\n"
+                "* 14.08.2017: En boks 'Hvit Monster' satt seg fast i spiral B3. Tre juniorutviklere forsøkte å vippe automaten 45 grader fremover. Resultat: To forstuede håndledd, ett HMS-avvik, og boksen henger der fortsatt.\n"
+                "* 03.11.2021: Noen har koblet kjøleelementet i serie med kaffetrakteren i 1. etasje. Når automaten går i 'TILT'-modus, øker koffeinkonsentrasjonen i hele bygget med 14 %.\n"
+                "* 29.02.2024: En ukjent person i Patagonia-vest låste opp det skjulte servicelageret bak spiralen og la inn en eske med militærgradert espresso og ulovlige USB-enheter merket 'FOR KRISEBRUK VED REVISJON'.",
+
+                "Konklusjon:\n"
+                "Automaten har utviklet mild bevissthet og nekter å gi vekslepenger til folk som ikke fører timer."
+            },
+            .flagName = "read_vending_servicelog",
+            .insightText = "Du har avdekket den mørke sannheten bak byggets båndbreddeøkonomi.",
+            .xpReward = 20
+        },
+                // 11. AGIL RITUAL-PROTOKOLL (THE ENDLESS STANDUP)
+        {
+            .itemName = "krøllete møtereferat",
+            .header = "PROTOKOLL: DAGLIG STANDUP #1 402 – STATUS PÅ STATUS",
+            .subtitle = "Et svett, sammenbrettet A4-ark funnet bak whiteboarden. Skrevet med rød tusj som begynner å gå tom for blekk.",
+            .paragraphs = {
+                "Møtedeltakere:\n"
+                "Trond (Scrum-novise), tre eksterne fasilitatorer og en enslig potteplante som ble tatt inn som 'nøytral observatør' på dag 3.",
+
+                "Loggføring av fremdrift:\n"
+                "* Time 1–14: Alle gikk gjennom hva de gjorde i går (sto i dette møtet) og hva de skal gjøre i dag (fortsette å stå i dette møtet).\n"
+                "* Time 48: Vi oppdaget en kritisk blokker: Ingen husker lenger hva produktet vi bygger egentlig skal gjøre. Opprettet et eget underpunkt for å synkronisere rundt dette.\n"
+                "* Time 112: Trond forsøkte å foreslå at vi kunne sende en e-post i stedet. Forslaget ble nedstemt som 'anti-agilt' og belønnet med en ekstra retrospektiv-runde.",
+
+                "Nødprosedyre (skriblet i margen av Trond):\n"
+                "«Hvis du leser dette, er du vår siste sjanse. Klokken kan ikke stoppes med vanlig folkeskikk. Enten må du oppsummere hele møtet i én nådeløs setning, knuse displayet med rå makt, eller løfte den grønne 'talking stick'-laserpekeren og erklære møtet for over. Hjelp oss.»"
+            },
+            .flagName = "read_endless_standup_log",
+            .insightText = "Du har avslørt både galskapen i The Endless Standup og hvordan stoppeklokken kan stanses.",
+            .xpReward = 15,
+            .psychicDamage = 1,
+            .damageText = "Å lese 142 timer med sirkulær møtestruktur gir deg et lite rykk i venstre øyelokk."
         }
+
+
+
 
     };
     return books;
