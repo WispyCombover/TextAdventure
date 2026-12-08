@@ -355,7 +355,7 @@ void handleLoreArchive(player& p, std::vector<std::shared_ptr<item>>& inventory)
     static const std::vector<ArchiveEntry> entries = {
         { "synergiens manifest",                      "Synergiens Manifest (v4.2)",           "read_synergy_manifest" },
         { "mimir sikkerhetsrevisjon",                 "Mimir Sikkerhetsrevisjon (1999)",      "read_mimir_audit" },
-        { "hendelsesrapport 2016",                    "Post-Mortem Rapport #404 (2016)",      "read_postmortem_2016" },
+        { "hendelsesrapport 2016",                    "Post-Mortem Rapport #404 (2016)",    "read_postmortem_2016" },
         { "hms-manual u3",                            "HMS-instruks for U3 (1988)",           "read_hms_u3" },
         { "krøllete dagbok",                          "Notater fra en mellomleder",           "read_manager_diary" },
         { "usb-minnepinne merket 'prod backup 2019'", "README_FØR_DU_GÅR_I_PROD.txt (2019)",  "read_prod_backup_2019" }
@@ -638,7 +638,7 @@ void openPlayerTerminal(player& p, Room* currentRoom,
             std::getline(std::cin, raw);
         }
         else if (cmd == "format c:" || cmd == "del *.*" || cmd == "rd /s /q c:\\") {
-            std::cout << ui::RED << "\n[MIMIR]: 'Hyggelig forsøk, " << p.name << ". HR er varslet.'\n\n" << ui::RESET << "Trykk ENTER...";
+            std::cout << ui::RED << "\n[MIMIR]: 'Godt forsøk, " << p.name << ". HR er varslet.'\n\n" << ui::RESET << "Trykk ENTER...";
             std::getline(std::cin, raw);
         }
         else if (cmd == "cd.." || cmd == "cd .." || cmd == "cd \\") {

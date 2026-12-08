@@ -2,41 +2,18 @@
 #include "NPC.h"
 #include <memory>
 
-// ============================================================================
-//  ETASJE 3 - DATASENTERET
-//
-//  Idé: Nettet gikk ned, og datasenteret har ligget og ulmet siden. For å nå Stormaskinhallen må spilleren
-//  få skrudd på igjen tre systemer, i riktig rekkefølge (hver puzzle krever flagget fra forrige):
-//
-//      KJØLING (vest)  ->  STRØM (øst)  ->  NETTVERK (NOC)  ->  Stormaskinhallen (The Legacy Monolith)
-//      flagg: dc_cooling    dc_power        dc_network
-//
-//  Valgfri boss: Bobby Tables i Databasehallen (øst for NOC). Gir Brannmur-kappe og spellpages.
-//
-//  Innganger:   elevator_f3 (heis fra 2. etasje, døren krever "adgangskort nivå 5")
-//               stairwell_f3 (trappemenyen i Cmd_World.cpp)
-//
-//  Sluse-koden (4812) står på plakaten i vaktrommet. Kosteskaftet (brekkstang til kjøleventilen) ligger i kosteskapet der.
-// ============================================================================
 
-// ---------------------------------------------------------------------------
 //  DØRER
-// ---------------------------------------------------------------------------
 const std::vector<DoorBlueprint>& getFloor3Doors() {
     static const std::vector<DoorBlueprint> doors = {
-        // Heisdøren deles med elevator_f2 (Floor2_Kantine.cpp). Kortleseren på 2. etasje krever nivå 5.
         { .id = "elevator_f3_door", .locked = true, .keyName = "adgangskort nivå 5" },
-        // Slusen: 4-sifret kode. Står på plakaten i vaktrommet. Låses opp med 'tast <kode>' i slusen.
         { .id = "dc_sluice_door",   .locked = true, .keyName = "4812" },
-        // Stormaskinhallen: låses opp av nettverks-puzzlet i NOC (setsFlags "unlock_door"). Ingen kan åpne den manuelt.
         { .id = "mainframe_door",   .locked = true, .keyName = "kun-root-kan-åpne-denne" }
     };
     return doors;
 }
 
-// ---------------------------------------------------------------------------
 //  ROM
-// ---------------------------------------------------------------------------
 const std::vector<RoomBlueprint>& getFloor3Rooms() {
     static const std::vector<RoomBlueprint> rooms = {
 
@@ -278,7 +255,6 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                     .id = "cursed_server_pikachu",
                     .nouns = { "server", "pikachu", "rack", "maskin", "boks", "led" },
                     .solutions = {
-                        // 1. Gentle investigation (INT)
                         {
                             .verbs = { "undersøk", "se", "les", "studer", "analyser" },
                             .stat = "int",
@@ -289,7 +265,6 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                                         "Du finner en løs side som har ligget klemt mellom harddiskene.",
                             .failText = "Jo mer du leser, jo mindre gir det mening. Det er bare lag på lag med «midlertidige» løsninger."
                         },
-                        // 2. Brute force / power cycle (STR) – risky
                         {
                             .verbs = { "start", "restart", "slå på", "strøm", "knus", "spark" },
                             .stat = "str",
@@ -302,7 +277,6 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                             .failSpawnMonsterName = "Zombie Process",
                             .failSpawnMonsterLevel = 3
                         },
-                        // 3. Item path – use trykkluft or isopropanol
                         {
                             .verbs = { "rens", "blås", "spray" },
                             .requiresItem = "boks med trykkluft",

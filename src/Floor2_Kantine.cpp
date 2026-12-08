@@ -113,13 +113,11 @@ void restockVendingMachines(Room* room) {
     for (const auto& p : rightSel) addProduct(p);
     menuText += "\nSkriv f.eks. 'kjøp 1' eller 'kjøp " + leftSel[0].aliases[0] + "'.";
 
-    // Fallback hvis spilleren skriver 'kjøp automat' uten vare
     InteractSolution fallback;
     fallback.verbs = { "kjøp", "kjøpe", "bestill" };
     fallback.successText = "Automaten blinker rødt. Spesifiser hva du vil ha (f.eks. 'kjøp 1').";
     buyMachine.solutions.push_back(fallback);
 
-    // Legg shakeMachine FØRST slik at 'rist automat' treffer før buyMachine avviser den med noSolutionText
     room->interactables = { shakeMachine, buyMachine };
 
     for (const auto& key : { "vending maskin", "vending", "maskin", "automat", "automaten" }) {

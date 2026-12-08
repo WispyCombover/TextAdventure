@@ -254,7 +254,7 @@ namespace {
             .type = "weapon",
             .damageDiceSides = 6,
             .damageDiceCount = 2,
-            .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde?
+            .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde? FORGOT ABOUT THIS ONE!
             .throwable = false
         },
         {
@@ -280,7 +280,7 @@ namespace {
             .type = "weapon",
             .damageDiceSides = 6,
             .damageDiceCount = 2,
-            .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde?
+            .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde? FORGOT ABOUT THIS ONE!
             .throwable = true,
             .throwHitText = "KNUS! Flasken eksploderer i et flammehav av brennende arkitektur-notater!",
             .throwAcReduction = 2,
@@ -683,6 +683,7 @@ namespace {
         // ====== BOOKS & LORE ======
         // Bør jeg sette disse til .isQuestItem = true? De fyller jo opp inventaret, og de ER ikke quest-items. Kanskje det bør være mulig
         // å sette dem i en bokhylle på skrivebordet? Som en slags collectible-display? Kanskje til og med litt ascii-art?
+        // THIS HAS BEEN FIXED.
         {
             .name = "synergiens manifest",
             .description = "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET). Innbundet i resirkulert kork, lukter svakt av tørrtusj, røkelse og utgått eplejuice. Skriv 'les synergiens manifest' for å fordype deg i teksten.",

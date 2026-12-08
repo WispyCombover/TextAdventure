@@ -28,6 +28,9 @@
 
 //TO-DO AND WISHLIST:
 // GODMODE CHEAT: må rigges for release når spiller er klart. Mimir kan droppe et kryptisk hint for å gjøre spilleren oppmerksom på at det finnes.
+// GODMODE må bli skikkelig GODMODE! 20 på alle stats...må også ha GIVEITEM...
+// Damage state over time: burning, bleed? (eller blir bleed for groteskt?) Poisoned bør inn
+// Damage type: force / explosive
 // -Sub-quests og quest-givers. WIP
 // C: -Sjekk balansen på nytt
 // -Bør monstre få regenerere dersom man flykter fra dem?

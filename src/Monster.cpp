@@ -478,7 +478,7 @@ namespace {
                     .lootTable = {
                         { getItem("gammel smultring"), 65 },
                         { getItem("blålysbriller"), 35 },
-                        { getItem("løs side (regex sanitize)"), 40 } // Fin kobling hvis spilleren ikke har den ennå!
+                        { getItem("løs side (regex sanitize)"), 40 } 
                     },
                     .specialMove = bossAbility{
                         .name = "Haster: Bekreft Passordet Ditt",
@@ -493,7 +493,7 @@ namespace {
                         .saveDC = 13,
                         .saveSuccessText = "Du ser med én gang at avsenderen er 'it-support@gmai1-sikkerhet.ru' og avviser angrepet!",
                         .saveFailText = "Du får panikk og taster inn passordet ditt i et falskt skjema! Selvtilliten (og forsvaret) ditt får en knekk.",
-                        .statusType = StatusType::sqlInjected, // Gjenbruker eksisterende debuff (-3 AC), eller lag en egen!
+                        .statusType = StatusType::sqlInjected, 
                         .statusName = "Kompromittert",
                         .statusTurns = 2,
                         .statusMagnitude = -2
