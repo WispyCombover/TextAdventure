@@ -41,7 +41,7 @@ void restockVendingMachines(Room* room) {
         std::string dropText;
     };
     static const std::vector<JackpotReward> jackpotPool = {
-        { "gullbelagt usb-kabel",   "En tung, gullbelagt USB-C-kabel med RGB-lys løsner fra øverste hylle og smeller ned i luken!" },
+        { "Nintendo Power Glove",   "" },
         { "dobbel espresso",        "En hermetisk boks med 'MILITÆRGRADERT DOBBEL ESPRESSO' ruller ut fra et hemmelig rom bak kjøleribben!" },
         { "usb-minnepinne merket 'ikke rør'", "Noe tungt løsner fra baksiden av spiralen: en minnepinne som avgir en svak, radioaktiv summing!" },
         { "boks med trykkluft",     "En ekstra stor boks med industriell trykkluft faller ned. Den har ikke engang strekkode!" }

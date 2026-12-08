@@ -43,20 +43,20 @@ bool player::wearsPatagoniaVest() const {
 const StatusProfile* statusProfile(StatusType type) {
     static const std::map<StatusType, StatusProfile> table = {
         // Spillerens egne buffs/debuffs
-        { StatusType::caffeineRush,    { .attack = 2, .damage = 2 } },      // +2 angrep og skade
-        { StatusType::focused,         { .spell = 2 } },                    // +2 på magi
-        { StatusType::sugarCrash,      { .attack = 2 } },                   // -2 angrep
-        { StatusType::firewalled,      { .ac = 2 } },                       // +2 AC
+        { StatusType::caffeineRush,    { .attack = 2, .damage = 2 } },         // +2 angrep og skade
+        { StatusType::focused,         { .spell = 2 } },                       // +2 på magi
+        { StatusType::sugarCrash,      { .attack = 2 } },                      // -2 angrep
+        { StatusType::firewalled,      { .ac = 2 } },                          // +2 AC
         // Boss-debuffs (magnitude er negativ)
-        { StatusType::kpiEvaluated,    { .attack = 4, .ac = 2 } },          // Erke-Fasilitatoren:   -2 angrep, -1 AC
-        { StatusType::segfaulted,      { .ac = 2 } },                       // Rogue Pointer:        -2 AC
-        { StatusType::paperCut,        { .damage = 1 } },                   // The Paper Jam:        -1 skade
-        { StatusType::tangled,         { .throwAttack = 2, .ac = 2 } },     // Stale Backup Tape:    -2 kastangrep, -2 AC
-        { StatusType::scopeCreeped,    { .spell = 2 } },                    // final_v3_ENDELIG:     -2 magi
-        { StatusType::buriedInPaper,   { .attack = 2, .ac = 2 } },          // Retention Policy:     -2 angrep, -2 AC
-        { StatusType::sqlInjected,     { .ac = 1, .damageTaken = 1 } },     // Bobby Tables (-3):    -1 AC, +1 skade tatt
-        { StatusType::spaghettiLocked, { .attack = 2 } },                   // Legacy Monolith:      -3 angrep
-        { StatusType::crunchPanicked,  { .attack = 2, .spell = 2, .ac = 2 } }, // Deadline Monster:  -2 angrep, magi og AC
+        { StatusType::kpiEvaluated,    { .attack = 4, .ac = 2 } },             // Erke-Fasilitatoren:   -2 angrep, -1 AC
+        { StatusType::segfaulted,      { .ac = 2 } },                          // Rogue Pointer:        -2 AC
+        { StatusType::paperCut,        { .damage = 1 } },                      // The Paper Jam:        -1 skade
+        { StatusType::tangled,         { .throwAttack = 2, .ac = 2 } },        // Stale Backup Tape:    -2 kastangrep, -2 AC
+        { StatusType::scopeCreeped,    { .spell = 2 } },                       // final_v3_ENDELIG:     -2 magi
+        { StatusType::buriedInPaper,   { .attack = 2, .ac = 2 } },             // Retention Policy:     -2 angrep, -2 AC
+        { StatusType::sqlInjected,     { .ac = 1, .damageTaken = 1 } },        // Bobby Tables (-3):    -1 AC, +1 skade tatt
+        { StatusType::spaghettiLocked, { .attack = 2 } },                      // Legacy Monolith:      -3 angrep
+        { StatusType::crunchPanicked,  { .attack = 2, .spell = 2, .ac = 2 } }, // Deadline Monster:     -2 angrep, magi og AC
     };
     auto it = table.find(type);
     return it == table.end() ? nullptr : &it->second;

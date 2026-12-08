@@ -614,6 +614,15 @@ namespace {
             .acBonus = 3,
             .equipSlot = 2
         },
+        {
+            .name = "nintendo power glove",
+            .description = "",
+            .value = 7,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 3,
+            .equipSlot = 2
+        },
 
         // Heavy armour
         {

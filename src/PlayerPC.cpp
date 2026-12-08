@@ -272,7 +272,18 @@ const std::vector<Email>& getEmails() {
             "All tilgang til Stormaskinhallen i 3. etasje er underlagt streng overvåkning.\n"
             "Ikke prøv å leke helt.",
             "read_prod_backup_2019"
-        }
+        },
+        {
+            "mail_secops_unlocked",
+            "SecOps <secops@bedriften.no>",
+            "AVVIK #8841: Ulåst arbeidsstasjon i 1. etasje",
+            "Hei,\n\n" 
+            "Våre sensorer registrerte at du forlot pulten din uten å låse skjermen (Win+L).\n"
+            "I henhold til sikkerhetspolicy §4.2 er dette et alvorlig brudd på informasjonssikkerheten.\n\n"
+            "Som straff har vi senket kaffekvoten din med 12 % og tildelt deg et obligatorisk e-læringskurs i personvern.\n\n"
+            "Mvh,\nSecOps",
+            "left_pc_unlocked"
+        },
     };
     return emails;
 }
@@ -481,7 +492,7 @@ void handleLocalDisk(const player& p) {
                 fileCount++;
                 uintmax_t sz = entry.file_size(ec);
                 totalBytes += sz;
-                // std::cout << "  " << std::setw(12) << sz << "   " << name << ui::GRAY << "  [JIRA: Ubehandlet]" << ui::RESET << "\n";
+                std::cout << "  " << std::setw(12) << sz << "   " << name << ui::GRAY << "  [JIRA: Ubehandlet]" << ui::RESET << "\n";
             }
         }
     }
@@ -599,9 +610,9 @@ void openPlayerTerminal(player& p, Room* currentRoom,
 
         std::string cmd = toLowerNorwegian(trimCopy(raw));
 
-        if (cmd == "0" || cmd == "exit" || cmd == "quit" ||
-            cmd == "logg ut" || cmd == "avslutt") {
-            std::cout << "Du logger ut av arbeidsstasjonen.\n";
+       if (cmd == "0" || cmd == "exit" || cmd == "quit" || cmd == "logg ut" || cmd == "avslutt") {
+            p.setFlag("left_pc_unlocked");
+            std::cout << "Du reiser deg og går fra arbeidsstasjonen – uten å trykke Win+L.\n";
             return;
         }
         else if (cmd == "1" || cmd == "mail" || cmd == "epost" || cmd == "innboks") {

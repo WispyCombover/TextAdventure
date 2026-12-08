@@ -22,23 +22,31 @@ static void printPlayerDeskDescription(const player& p) {
 
     switch (p.background) {
         case Background::SelfTaught:
-            desc += "På pulten ligger en hjemmelaget ... ett eller annet ... drevet av en Raspberry Pi og en skog av kabler og blinkende lysdioder, et mekanisk tastatur uten bokstaver på tastene, og en kaffekopp dekket av klistremerker fra obskure Linux-distroer. Skjermen til PC-en din viser 'LOGG INN'.";
+            desc += "På pulten ligger en hjemmelaget ... ett eller annet ... drevet av en Raspberry Pi og en skog av kabler og blinkende lysdioder, et mekanisk tastatur uten bokstaver på tastene, og en kaffekopp dekket av klistremerker fra obskure Linux-distroer.";
             break;
         case Background::Support:
-            desc += "Arbeidsstasjonen din er utstyrt med en Dymo label-maker, buntbånd i tre størrelser, et krus med teksten 'Har du prøvd å skru den av og på?' og en pent stablet haug med patchekabler. Skjermen til PC-en din viser 'LOGG INN'.";
+            desc += "Arbeidsstasjonen din er utstyrt med en Dymo label-maker, buntbånd i tre størrelser, et krus med teksten 'Har du prøvd å skru den av og på?' og en pent stablet haug med patchekabler.";
             break;
         case Background::Student:
-            desc += "Halve pulten er dekket av tunge pensumbøker i algoritmer og datastrukturer, en kopp med hurtignudler og en utskrift av en øving med rød tusj i margen. Skjermen til PC-en din viser 'LOGG INN'.";
+            desc += "Halve pulten er dekket av tunge pensumbøker i algoritmer og datastrukturer, en kopp med hurtignudler og en utskrift av en øving med rød tusj i margen.";
             break;
         case Background::NepotismHire:
-            desc += "Pulten er mistenkelig strøken. Tastaturet ser ut til å være helt ubrukt, ved siden av ligger et innrammet bilde av styrelederen på golftur, og en gullforgylt kaffekopp med teksten 'Verdens beste nevø' står midt på skriveunderlaget. Skjermen til PC-en din viser 'LOGG INN'.";
+            desc += "Pulten er mistenkelig strøken. Tastaturet ser ut til å være helt ubrukt, ved siden av ligger et innrammet bilde av styrelederen på golftur, og en gullforgylt kaffekopp med teksten 'Verdens beste nevø' står midt på skriveunderlaget.";
             break;
         case Background::VibeCoder:
-            desc += "På skrivebordet ligger tre ark med utskrevne prompt-maler, på tastaturet er Ctrl-, C- og V-tastene slitt helt ned til plastikken, og ved siden av ligger en notatblokk der det bare står 'Be KI-en fikse det' med store bokstaver. Skjermen til PC-en din viser 'LOGG INN'.";
+            desc += "På skrivebordet ligger tre ark med utskrevne prompt-maler, på tastaturet er Ctrl-, C- og V-tastene slitt helt ned til plastikken, og ved siden av ligger en notatblokk der det bare står 'Be KI-en fikse det' med store bokstaver.";
             break;
         default:
             desc += "Pulten er dekket av kabler, halvtomme kaffekopper og uåpnede Jira-tickets.";
             break;
+    }
+
+    if (p.pcFriedTicks > 0) {
+        desc += " Skjermen til PC-en din er kullsvart, og det stiger en tynn stripe grå røyk opp fra USB-porten.";
+    } else if (p.hasFlag("pc_unlocked")) {
+        desc += " PC-en din står fremdeles vidåpen og ulåst med skrivebordet fremme – stikk i strid med samtlige instrukser fra SecOps.";
+    } else {
+        desc += " Skjermen til PC-en din viser 'LOGG INN'.";
     }
 
     desc += "\n\nUnder skjermen henger en gul post-it-lapp, og en skuff under bordplaten er låst med en RFID-leser.";

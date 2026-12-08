@@ -35,7 +35,6 @@
 // Bytt ut reward_item for endless_agenda med en ny Lore-book
 // Spillbar VHS fra U2?    -> Med utstyr fra U3?
 // Lesbar diskett fra U2?  -> Med utstyr fra U3?
-// Hver gang spilleren kommer tilbake til PC-en etter å ha låst den opp/logget inn for første gang vil den stå som ulåst. Dette må kommenteres på en måte...
 // -Sub-quests og quest-givers. WIP
 // C: -Sjekk balansen på nytt
 // -Bør monstre få regenerere dersom man flykter fra dem?
