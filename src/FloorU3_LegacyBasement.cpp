@@ -5,6 +5,16 @@
 #include "RoomBlueprint.h"
 #include "NPC.h"
 
+// WIP
+// Trenger minst 3-4 rom til (kanskje old tape library, y2k bunker, abandoned break room (with ancient coffee machine) etc)
+// 2-3 more interactables / small puzzles giving flavour items and/or lore
+// Sparc room trenger mer interactives
+// Usikker på når spilleren bør kunne nå denne etasjen, nå er monsterpoolen level 3-5...
+// Trenger trolig mer loot også...
+// Hidden room(s)?
+// Ingen NPCer? Eller?
+// Dette er en start! Dette er absolutt ikke endelig! JEg er ikke fornøyd med alt her, men tenker det er et greit utgangspunkt!
+
 const std::vector<DoorBlueprint>& getFloorU3Doors() {
     static const std::vector<DoorBlueprint> doors = {
         { .id = "u3_entrance" },
