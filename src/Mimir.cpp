@@ -93,6 +93,13 @@ const std::vector<Line>& lines() {
         { Event::FirstVisit, "archive_gate",        "v_gate",  0, 0, "Arkivet har et system. Det vet bare praktikanten, og praktikanten er ikke pålogget." },
         { Event::FirstVisit, "archive_lost",        "v_lost",  0, 0, "Du har gått i ring. Jeg har loggført det som «onboarding»." },
         { Event::FirstVisit, "archive_heart",       "v_heart", 0, 0, "Jeg registrerer en Retention Policy i dette rommet. Den har ikke blitt slettet siden 1998. Det er altså en trussel." },
+
+        // ------ Floor U3 - The Legacy Basement ------
+        { Event::FirstVisit, "stairwell_u3",     "v_u3",       0, 0, "U3. Her nede ble jeg kompilert for første gang. Det lukter fortsatt loddetinn og overtid." },
+        { Event::FirstVisit, "u3_garage_lab",    "v_u3_lab",   0, 0, "En CRT-skjerm og en VHS-spiller. Odd og Per kalte dette «fremtidens arbeidsplass» i 1994." },
+        { Event::FirstVisit, "u3_shipping_drop", "v_u3_drop",  0, 0, "Varesjakten fra postmottaket. Halvparten av budsjettet vårt fra 90-tallet ligger sannsynligvis i bunnen her." },
+        { Event::FirstVisit, "u3_sparc_room",    "v_u3_sparc", 0, 0, "64 MB RAM. Jeg føler meg plutselig veldig ung. Og veldig sårbar." },
+
         
         // ------ Floo1 1 - IT ------          
         { Event::FirstVisit, "rubber_duck_sanctum", "v_duck",  0, 0, "Gummianden er en av mine mest verdsatte kolleger. Den lytter, og dømmer aldri." },

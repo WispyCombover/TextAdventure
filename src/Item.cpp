@@ -218,7 +218,7 @@ namespace {
             .damageDiceCount = 1,
             .damageType = "Slashing",
             .extraDiceSides = 6,
-            .extraDiceCount = 2,          //Muligens litt OP ... skal være kraftigere enn piskende patchkabel, men dette er kanskje i overkant...må sjekke balansen
+            .extraDiceCount = 1,          //Muligens litt OP ... skal være kraftigere enn piskende patchkabel, men dette er kanskje i overkant...må sjekke balansen
             //.extraDamageType = "Lightning"
             .extraDamageType = "Dazzling" //Her er jeg i tvil. Jeg lurer på om jeg heller vil ha "lightning" som extraDamage, og "dazzling" som påført status...
         },
@@ -347,6 +347,19 @@ namespace {
             .dotDiceCount = 1,
             .dotDiceSides = 4,
             .dotDamageType = "piercing"
+        },
+        {
+            .name = "ibm model m tastatur",
+            .description = "Et 2,5 kilo tungt tastatur i stål fra 1989 med buckling-spring-brytere. Hvert tastetrykk høres ut som et pistolskudd og knuser både bugs og kranier (2d6 Bludgeoning + 1d4 Sonic).",
+            .value = 18,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 6,
+            .damageDiceCount = 2,
+            .damageType = "Bludgeoning",
+            .extraDiceSides = 4,
+            .extraDiceCount = 1,
+            .extraDamageType = "Sonic"
         },
 
         // ====== CONSUMABLES ======
@@ -1012,6 +1025,14 @@ namespace {
             .value = 0,
             .currency = "kB",
             .type = "key",
+            .isQuestItem = true
+        },
+        {
+            .name = "usb-diskettstasjon",
+            .description = "En beige, ekstern 3.5-tommers diskettstasjon med USB-kabel. Et arkeologisk funn fra overgangen mellom to årtusener. Kan kobles til PC-en din i 1. etasje for å lese disketter.",
+            .value = 500,
+            .currency = "kB",
+            .type = "quest",
             .isQuestItem = true
         },
 

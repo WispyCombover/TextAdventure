@@ -40,6 +40,7 @@
 // -Respawning monsters...bortsett fra bossene? Kanskje?
 // -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
 // -Puzzles! Klart vi må ha puzzles! WIP
+// -Hva med et lite minigame på PC-en? 
 // -Flere lore-books WIP
 //....
 

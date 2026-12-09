@@ -285,7 +285,36 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 15,
             .psychicDamage = 1,
             .damageText = "Å lese 142 timer med sirkulær møtestruktur gir deg et lite rykk i venstre øyelokk."
+        },
+                // 12. 3.5" DISKETT FRA U2 (PRIVAT - IKKE SLETT)
+        // 7. 3.5" DISKETT FRA U2 (PRIVAT - IKKE SLETT)
+        {
+            .itemName = "diskett",
+            .header = "A:\\HEMMELIG_LOGG_1999.TXT (1,44 MB FAT12)",
+            .subtitle = "Lest via ekstern USB-diskettstasjon. Sektor 0x14 er skadet, men teksten er lesbar.",
+            .paragraphs = {
+                "PERSONLIG LOGG – PER (DRIFT), 19. DESEMBER 1999:\n"
+                "Odd og jeg ble sittende nede i U3 til klokken tre i natt for å sikre systemet mot Y2K. "
+                "Men mens vi gikk gjennom regnearkene til ledelsen i 5. etasje, fant vi noe som ikke stemmer.",
+
+                "Dotcom-budsjettet og 'Informasjonsmotorveien':\n"
+                "Ledelsen har ikke bygget noen 'helintegrert e-business-portal på World Wide Web' i det hele tatt. "
+                "De har brukt hele IT-budsjettet på fleecevester, gullkort og en 400-siders konsulentrapport om "
+                "'synergi i cyberspace'. For å dekke over at ingenting ble levert før årtusenskiftet, koblet "
+                "styrelederen Mimir direkte til møtekalenderen – stikk i strid med advarslene våre!",
+
+                "Siste notat:\n"
+                "Hvis Mimir noen gang mister kontrollen over tidsfristene, vil kalendersystemet manifestere seg "
+                "som en fysisk anomali i toppen av bygget. Og husk: skulle du noen gang trenge å overstyre Mimir "
+                "direkte i terminalen, så glemte Odd å fjerne 'godmode' før julebordet. Passordet er sitatet fra "
+                "Conan the Barbarian. – Per"
+            },
+            .flagName = "read_floppy_1999",
+            .insightText = "Du har avslørt sannheten om ledelsen i 5. etasje og fått et hint til Mimirs godmode!",
+            .xpReward = 35,
+            .psychicDamage = 0
         }
+
 
 
 

@@ -84,11 +84,11 @@ std::string describeEffect(const StatusEffect& e) {
 
 int xpNeededForLevel(int currentLvl) {
     switch (currentLvl) {
-        case 1: return 35;
-        case 2: return 65;
-        case 3: return 95;
-        case 4: return 115;
-        default: return 150 + (currentLvl - 5) * 40;
+        case 1: return 40;
+        case 2: return 70;
+        case 3: return 100;
+        case 4: return 130;
+        default: return 160 + (currentLvl - 5) * 35;
     }
 }
 

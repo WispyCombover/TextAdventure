@@ -58,8 +58,8 @@ namespace {
                     .name = "The Cookie Banner",
                     .description = "En vegg av uleselig juridisk tekst som blokkerer utsikten din. Den nekter å forsvinne.",
                     .level = 1,
-                    .hp = 8,
-                    .maxHp = 8,
+                    .hp = 12,
+                    .maxHp = 12,
                     .attackDamage = 0,
                     .damageDiceCount = 1,
                     .damageDiceSides = 4,
@@ -101,8 +101,8 @@ namespace {
                     .name = "The Missing Semicolon",
                     .description = "En mikroskopisk skapning som gjemmer seg i skyggene. Umulig å se med det blotte øyet.",
                     .level = 1,
-                    .hp = 5,
-                    .maxHp = 5,
+                    .hp = 10,
+                    .maxHp = 10,
                     .attackDamage = 0,
                     .damageDiceCount = 1,
                     .damageDiceSides = 6,
@@ -159,10 +159,10 @@ namespace {
                     .minDataReward = 400,
                     .maxDataReward = 1000,
                     .asciiArt = R"(
-                    .---.   [0x0000007B]
+                     .---.   [0x0000007B]
                     ( x_x )  KERNEL PANIC!
                     /|~~~|\  not syncing...
-                    ^   ^   (Magic Smoke)
+                     ^   ^   (Magic Smoke)
                     )",
                     .fieldNote = "Når den magiske røyken først har sluppet ut av elektronikken, er det fysisk umulig å få den tilbake igjen.",
                     .lootTable = {
@@ -283,7 +283,7 @@ namespace {
                     .damageDiceCount = 1,
                     .damageDiceSides = 6,
                     .xpReward = 15,
-                    .monsterAC = 15,
+                    .monsterAC = 14,
                     .weaknesses = {"fire"},
                     .attackMessage = "Oppretter tre nye sub-tasks som du MÅ løse med én gang!",
                     .minDataReward = 800,
@@ -320,8 +320,8 @@ namespace {
                     .name = "Rogue Pointer",
                     .description = "En glitrende, ustabil anomali av rå minnedata og løse pekere som peker rett ut i intet. Den flimrer inn og ut av eksistens med en skarp, statisk knitring.",
                     .level = 2,
-                    .hp = 14,
-                    .maxHp = 14,
+                    .hp = 19,
+                    .maxHp = 19,
                     .attackDamage = 1,
                     .damageDiceCount = 1,
                     .damageDiceSides = 6,
@@ -1097,7 +1097,7 @@ namespace {
                     .damageDiceCount = 2,
                     .damageDiceSides = 8,
                     .xpReward = 70,
-                    .monsterAC = 19,
+                    .monsterAC = 17,
                     .weaknesses = {"lightning", "fire"},
                     .attackMessage = "Kjører samme angrep om og om og om igjen uten noen utgangsbetingelse!",
                     .minDataReward = 2200,
@@ -1180,7 +1180,140 @@ namespace {
                         .statusMagnitude = -3 // Gir -3 på alle angrep
                     },
                     .dc = 15
-                }
+                },
+                {
+                    .name = "The Y2K Bug",
+                    .description = "En gigantisk, klikkende skarabé laget av rustne hovedkort, BIOS-batterier og to-sifrede datofelt som desperat prøver å rulle klokken tilbake til 1. januar 1900.",
+                    .level = 5,
+                    .hp = 68,
+                    .maxHp = 68,
+                    .attackDamage = 3,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 8,
+                    .xpReward = 72,
+                    .monsterAC = 18,
+                    .weaknesses = {"lightning", "bludgeoning"},
+                    .resistances = {"psychic"},
+                    .attackMessage = "Setter systemklokken til 00:00:00 (1900) så alle sertifikatene dine utløper med et øredøvende smell!",
+                    .minDataReward = 2400,
+                    .maxDataReward = 5000,
+                    .asciiArt = R"(
+                      \   |   /
+                    ( [99]->[00] )  *TIKK-TAKK*
+                     /|========|\    1900-01-01
+                      /  |  |  \
+                    )",
+                    .fieldNote = "Overlevde nyttårsaften 1999 ved å gjemme seg i et uoppgradert lønnssystem i kjelleren. Livredd for moderne datoformater.",
+                    .lootTable = {
+                        { getItem("diskett"), 60 },
+                        { getItem("boks med trykkluft"), 45 },
+                        { getItem("løs side (sudo)"), 25 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "iso 8601",
+                        .message = "Du roper ut den hellige standarden: «YYYY-MM-DD!»\nInsektets to-sifrede datofelt får buffer overflow av fire siffer og sprekker opp i panikk (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [2026-12-09] ---> FORMAT: VALID!
+                            \  ( x_x )  /  "FIRE SIFFER?! ULOGISK!"
+                        )",
+                        .mimirComment = "ISO 8601. Den eneste måten å skrive datoer på uten å starte en verdenskrig.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 60
+                    },
+                    .dc = 15
+                },
+                {
+                    .name = "Blue Screen of Death",
+                    .description = "En monolittisk, knitrende vegg av blendende #0000AA-lys og hvite heksadesimale feilkoder som fyller hele synsfeltet. Luften rundt den lukter av svidd silisium og uventet omstart.",
+                    .level = 5,
+                    .hp = 72,
+                    .maxHp = 72,
+                    .attackDamage = 3,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 6,
+                    .xpReward = 75,
+                    .monsterAC = 17,
+                    .weaknesses = {"dazzling", "fire"},
+                    .resistances = {"cold", "sonic"},
+                    .attackMessage = "Utløser en 'IRQL_NOT_LESS_OR_EQUAL'-sjokkbølge som dumper hele det fysiske minnet ditt ut på gulvet!",
+                    .minDataReward = 2500,
+                    .maxDataReward = 5200,
+                    .asciiArt = R"(
+                    +--------------------------+
+                    | :(                       |
+                    | STOP: 0x000000D1         |
+                    | MEMORY_MANAGEMENT        |
+                    | Dumping physical memory  |
+                    +--------------------------+
+                    )",
+                    .fieldNote = "Har ødelagt flere usikrede Word-dokumenter enn strømbrudd og kaffesøl til sammen. Kan ikke klikkes bort.",
+                    .lootTable = {
+                        { getItem("blålysbriller"), 50 },
+                        { getItem("hvit monster"), 65 },
+                        { getItem("løs side (ctrl+z)"), 35 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "sikkermodus",
+                        .message = "Du tvinger systemet til å boote opp i «Sikkermodus med nettverk»!\nDen blå veggen flimrer, mister alle tredjepartsdrivere og krymper til 640x480 oppløsning (-3 AC, blir svak mot bludgeoning)!",
+                        .asciiArt = R"(
+                        [SAFE MODE]  640x480
+                        +-------------------+
+                        |  Minimal drivere  |
+                        +-------------------+
+                        )",
+                        .mimirComment = "Lav oppløsning, null grafikkakselerasjon, men i det minste er vi oppe igjen.",
+                        .effect = TriggerEffect::Vulnerable,
+                        .acMod = -3,
+                        .xpBonus = 60,
+                        .addedWeakness = "bludgeoning"
+                    },
+                    .dc = 15
+                },
+                {
+                    .name = "Token Ring Ghost",
+                    .description = "Et blekt, flimrende gjenferd innhyllet i tykke, svarte koaksialkabler og BNC-T-kontakter. Det svever i en streng, lukket sirkel og hvisker bittert om hvordan 4 Mbit/s var mer enn nok for alle.",
+                    .level = 5,
+                    .hp = 62,
+                    .maxHp = 62,
+                    .attackDamage = 2,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 6,
+                    .xpReward = 70,
+                    .monsterAC = 19,
+                    .weaknesses = {"lightning", "slashing"},
+                    .resistances = {"bludgeoning", "psychic"},
+                    .attackMessage = "Strammer en tung koaksialkabel rundt deg og nekter deg å utføre handlinger fordi du ikke eier det digitale tokenet!",
+                    .minDataReward = 2200,
+                    .maxDataReward = 4800,
+                    .asciiArt = R"(
+                         .---[BNC]---.
+                        /             \
+                       (   ( o_o )     )  "Vent på tur!"
+                        \   /|#|\     /
+                         '---[TOKEN]-'
+                    )",
+                    .fieldNote = "Dersom én enkelt kabel i ringen kuttes, kollapser hele spøkelset øyeblikkelig. Tapte krigen mot Ethernet i 1995, men har aldri godtatt nederlaget.",
+                    .lootTable = {
+                        { getItem("gammel cat5-kabel"), 70 },
+                        { getItem("zip-disk"), 40 },
+                        { getItem("løs side (nmap)"), 30 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "ethernet",
+                        .message = "Du nevner «Ethernet» og CSMA/CD!\nSpøkelset hyler i utdatert raseri, bryter den lukkede ringen sin og kaster seg hodeløst mot deg uten dekning (+2 skade, -4 AC)!",
+                        .asciiArt = R"(
+                        [RING BROKEN!] ---> COLLISION DETECTED!
+                            \  ( >皿< )  /  "DET VAR EN PROPRIETÆR STANDARD!!"
+                        )",
+                        .mimirComment = "IEEE 802.3 vant krigen for tretti år siden. På tide å gi slipp.",
+                        .effect = TriggerEffect::Enrage,
+                        .damageMod = 2,
+                        .acMod = -4,
+                        .xpBonus = 55
+                    },
+                    .dc = 16
+                },
             }},
             // ================= LEVEL 6 =================
             { 6, {

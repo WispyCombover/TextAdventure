@@ -510,6 +510,8 @@ bool handleUsbPort(player& p, Room* currentRoom,
                    std::vector<std::shared_ptr<item>>& inventory) {
     const std::string backupUsb = "usb-minnepinne merket 'prod backup 2019'";
     const std::string killerUsb = "usb-minnepinne merket 'ikke rør'";
+    const std::string floppyDrive = "usb-diskettstasjon";
+    const std::string floppyDisk = "diskett";
 
     auto findItem = [&](const std::string& name) {
         return std::find_if(inventory.begin(), inventory.end(),
@@ -520,6 +522,8 @@ bool handleUsbPort(player& p, Room* currentRoom,
 
     auto itBackup = findItem(backupUsb);
     auto itKiller = findItem(killerUsb);
+    auto itDrive = findItem(floppyDrive);
+    auto itDisk = findItem(floppyDisk);
 
     std::cout << "\n" << ui::CYAN << ui::BOLD
               << "=== USB-PORT (FRONT) ==="
@@ -540,6 +544,10 @@ bool handleUsbPort(player& p, Room* currentRoom,
     }
     if (itKiller != inventory.end()) {
         std::cout << "  [2] Plugg inn: " << (*itKiller)->name << "\n";
+    }
+    if (itDrive != inventory.end()) {
+        std::cout << "  [3] Stasjon A:\\ (USB-diskettstasjon)"
+              << (itDisk != inventory.end() ? " - Les 'diskett'" : " - [Ingen diskett i sekken]") << "\n";
     }
     std::cout << "  [0] Avbryt\n> ";
 
@@ -581,6 +589,19 @@ bool handleUsbPort(player& p, Room* currentRoom,
                   << ui::RESET;
 
         return true; // Kast spilleren ut av terminalen og rett i kamp!
+    }
+
+    if (choice == "3" && itDrive != inventory.end()) {
+        if (itDisk == inventory.end()) {
+            std::cout << "\nDrive A: is not ready. Sett inn en 3.5\" diskett først! Trykk ENTER...";
+            std::getline(std::cin, choice);
+            return false;
+        }
+        std::cout << "\n*KRRRR-TIKK-TIKK-TIKK!* Diskettstasjonen leser sektorer fra 1999...\n\n";
+        readLoreBook(floppyDisk, p);
+        std::cout << "\nTrykk ENTER for å gå tilbake...";
+        std::getline(std::cin, choice);
+        return false;
     }
 
     return false;

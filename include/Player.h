@@ -80,15 +80,15 @@ struct player {
     std::string name;  //Trenger en start game funksjon som ber om spillerens navn
     int playerLvl = 1;
     int playerXP = 0;
-    int playerHP = 20;  //Man starter på level 1, men kanskje 20HP er lavt?
-    int playerMaxHP = 20;
-    long long dataBalanceKB = 1024;  //Spilleren starter med 1MB (om det er for lite/mye kan vi justere)
+    int playerHP = 26;  //Man starter på level 1, men kanskje 20HP er lavt?
+    int playerMaxHP = 26;
+    long long dataBalanceKB = 1536;  //Spilleren starter med 1.5MB (om det er for lite/mye kan vi justere)
     int playerBaseDamage = 2;
     int xpToNextLevel = 35;
     int playerAC = 10;
 
-    int playerMana = 10;
-    int playerMaxMana = 10;
+    int playerMana = 12;
+    int playerMaxMana = 12;
     int caffeineTurns = 0;
     bool sudoActive = false;   //Settes av sudo, forbrukes av spell
     std::shared_ptr<item> equippedWeapon = nullptr;
@@ -211,7 +211,6 @@ struct player {
     int getTotalAC() const;
 
     bool wearsPatagoniaVest() const;
-
 
     std::string getBackgroundName() const;
     std::string getSpecializationName() const;
