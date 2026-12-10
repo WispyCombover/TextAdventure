@@ -1035,6 +1035,22 @@ namespace {
             .type = "quest",
             .isQuestItem = true
         },
+        {
+            .name = "kalkfilter #404",
+            .description = "Et sylindrisk vannfilter fra Jura Service Norge. Etiketten sier: 'Fjerner 99 % kalk, tungmetaller og passiv-aggressive feilmeldinger.'",
+            .value = 0,
+            .currency = "kB",
+            .type = "quest",
+            .isQuestItem = true
+        },
+        {
+            .name = "vakuumpakket spesialbønne-pose",
+            .description = "En tung, sølvfarget pose med mørkbrente importbønner, stemplet 'TILBAKEHOLDT AV HR – KAFFEKVOTE OVERSKREDET'. Det dufter himmelsk gjennom ventilen.",
+            .value = 0,
+            .currency = "kB",
+            .type = "quest",
+            .isQuestItem = true
+        },
 
 
         // ====== SPELLBOOK PAGES ======

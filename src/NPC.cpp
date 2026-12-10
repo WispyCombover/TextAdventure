@@ -13,7 +13,7 @@ std::unique_ptr<NPC> createNightGuard(const player& p) {
 
     const std::string playerName = p.name.empty() ? "du" : p.name;
 
-    // Node 0: Start
+        // Node 0: Start
     guard->dialogueTree.push_back({
         "*Han ser ikke opp fra kryssordet.* Adgangskort? ...Nivå 5. Hm. *Nå ser han opp, og blikket glir sakte nedover deg som en skanner.* "
         "Du ser ut som en som har slåss med ting, " + playerName + ". Bra. Datasenteret er nede, vet du. Har vært det siden «hendelsen». "
@@ -21,13 +21,27 @@ std::unique_ptr<NPC> createNightGuard(const player& p) {
         {
             { .playerText = "Hva er det egentlig som har skjedd her nede?", .nextNodeIndex = 1 },
             { .playerText = "Slusen er låst. Hvordan kommer jeg meg videre?", .nextNodeIndex = 2 },
-            { .playerText = "Du ser sulten ut. Jeg har en kald filterkaffe her. (Gi Reidar kaffen)",
+            
+            // --- DYNAMISKE VALG BASERT PÅ SEKK ---
+            { .playerText = "Du ser ut som du trenger en oppkvikker. Vil du ha denne kalde filterkaffen? (Gi kald filterkaffe)",
               .nextNodeIndex = 3, .giveItemName = "kastbar kanel-murstein",
               .requiresItem = "kald filterkaffe", .takesItem = "kald filterkaffe",
+              .requiresState = 0, .setsState = 2, .xpReward = 15 },
+
+            { .playerText = "Trenger du litt koffein? Jeg har en hvit Monster her. (Gi hvit monster)",
+              .nextNodeIndex = 6, .giveItemName = "kastbar kanel-murstein",
+              .requiresItem = "hvit monster", .takesItem = "hvit monster",
               .requiresState = 0, .setsState = 2, .xpReward = 10 },
+
+            { .playerText = "Du ser sulten ut. Vil du ha en... eh, 'moden' smultring? (Gi gammel smultring)",
+              .nextNodeIndex = 7, .giveItemName = "kastbar kanel-murstein",
+              .requiresItem = "gammel smultring", .takesItem = "gammel smultring",
+              .requiresState = 0, .setsState = 2, .xpReward = 10 },
+
             { .playerText = "Takk for praten. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
+
 
     // Node 1: Lore + rekkefølgen
     guard->dialogueTree.push_back({
@@ -78,6 +92,27 @@ std::unique_ptr<NPC> createNightGuard(const player& p) {
             { .playerText = "Ventilen sitter fast. Har du noe jeg kan bruke?", .nextNodeIndex = 4 }
         }
     });
+
+        // Node 6: Reidar får energidrikk
+    guard->dialogueTree.push_back({
+        "*Han myser skeptisk på den hvite boksen, tar en forsiktig slurk og grøsser.* «Smaker som batterisyre og oppvaskmiddel. "
+        "Men den gjør jobben.» *Han bøyer seg ned under pulten.* «Ta denne i bytte. En lefse og en smultring som har fusjonert "
+        "siden i fjor. Den er hard som betong, men fin å kaste på ting som bråker.»",
+        {
+            { .playerText = "Eh... takk, Reidar. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 7: Reidar får gammel smultring
+    guard->dialogueTree.push_back({
+        "*Han tar imot smultringen, banker den to ganger i bordplaten så det smeller som en hammer, og nikker anerkjennende.* "
+        "«Endelig noen som setter pris på skikkelig bakverk. Den passer perfekt til den her.» *Han drar frem en hard klump under bordet.* "
+        "«Ta den. Det er restene fra julebordet i fjor. God som kastevåpen.»",
+        {
+            { .playerText = "Flott, takk! (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
 
     guard->startNodeForState = { 0, 0, 5 };    // Etter kaffe-oppdraget (questState 2) åpner samtalen i node 5
     return guard;
@@ -262,13 +297,14 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
     guy->name = "Nervøs Backend-utvikler";
     guy->description = "En utvikler med mørke ringer under øynene som står og tviholder på en rykende varm dobbel espresso. Han kaster stadig nervøse blikk mot døren ut til transitkorridoren.";
     guy->isMerchant = false;
+    guy->startNodeForState = { 0, 4, 5, 6, 8 }; // 0=ny, 1=aktiv, 2=kun filter, 3=kun bønner, 4=ferdig
 
     guy->vestReaction = "*Han skvetter voldsomt til og søler nesten dobbel-espressoen over hele seg når han ser Patagonia-vesten og gullkortet ditt.*\n"
                         "«Åh herregud! En fra Sirkelen! Nei takk, jeg er allerede onboardet i et annet paradigme! Jeg må løpe!»";
 
     std::string playerName = p.name.empty() ? "du" : p.name;
 
-    // Node 0: Start
+    // Node 0: Start (state 0)
     guy->dialogueTree.push_back({
         "*Han skvetter til når du nærmer deg, men puster lettet ut når han ser at du ikke har på deg fleecevest.* Åh, det er bare deg, " + playerName + ". Jeg snek meg bare opp for å hente en dobbel espresso før jeg løper ned i 1. etasje igjen. Ikke bli stående her for lenge.",
         {
@@ -277,6 +313,7 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
               .nextNodeIndex = 2,
               .requiresItem = "krøllete brosjyre",
               .xpReward = 10, .forbidsVest = true },
+            { .playerText = "Den kaffemaskinen der borte ser ut til å slite. Trenger du hjelp?", .nextNodeIndex = 3, .forbidsVest = true },
             { .playerText = "Greit, jeg skal la deg drikke i fred. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -286,6 +323,7 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
         "Verre enn monstre. Det er en gjeng mellomledere og eksterne konsulenter som har låst seg inne i møteromsjungelen mot vest. Etter at nettet gikk ned fikk de helt panikk og begynte å holde 'krise-workshops' uten stans.\n"
         "Hvis du blir fanget i et møte der oppe, er den eneste redningen å reise seg og si **'jeg må hoppe videre til et annet møte'**. Og uansett hva du gjør foran Jira-tavla: Aldri – og da mener jeg ALDRI – si at **'det burde være en smal sak'**!",
         {
+            { .playerText = "Den kaffemaskinen der borte ser ut til å slite. Trenger du hjelp?", .nextNodeIndex = 3 },
             { .playerText = "Jeg fant faktisk denne brosjyren i søppelbøtta... (vis krøllete brosjyre)",
               .nextNodeIndex = 2,
               .requiresItem = "krøllete brosjyre",
@@ -299,13 +337,93 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
         "*Han senker stemmen til en hvisking og ser seg over skulderen.* Hysj! Ikke vift med den der! Det er rekrutteringsmateriellet deres. De har dannet en slags snål sekt der inne – de kaller seg 'Sirkelen' og tilber en gullforgylt flipover. De prøvde å tvangs-onboarde meg ved salatbaren i går!\n"
         "Hvis du absolutt må inn dit, så har de barrikadert den innerste døren i vestfløyen. De slipper bare inn folk som banker på og sier 'synergi'. Men seriøst – gjør deg selv en tjeneste og hold deg langt unna dem!",
         {
+            { .playerText = "Den kaffemaskinen der borte ser ut til å slite. Trenger du hjelp?", .nextNodeIndex = 3 },
             { .playerText = "Takk for tipset. Jeg skal være forsiktig.", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 3: Oppdragsstart (Kaffekrisen)
+    guy->dialogueTree.push_back({
+        "*Han ser bort på den sveitsiske kaffemaskinen med ren panikk i blikket.*\n"
+        "«Slite?! Den er ett sekund unna total nedsmelting! Kalkfilteret er helt tett, og vi er tomme for bønner. Hvis kaffetilførselen i 2. etasje stanser, kommer Mimir til å tolke det som null produktivitet og sette hele bygget i kriseberedskap!\n"
+        "Hvis du klarer å hente to ting nede i **U1 (Post- og varemottaket)**, redder du hele avdelingen: Et nytt **kalkfilter** fra pakkereolene, og **kaffeklubbens nødrasjon med mørkbrente bønner** som HR har satt i karantene innenfor lasterampen!»",
+        {
+            { .playerText = "Jeg tar turen ned til U1 og skaffer begge deler!", .nextNodeIndex = -1, .setsState = 1 },
+            { .playerText = "Høres risikabelt ut. Jeg får se hva jeg rekker.", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 4: Oppdrag pågår - ingen deler levert ennå (state 1)
+    guy->dialogueTree.push_back({
+        "*Han trommer nervøst med fingrene på espressokoppen.* «Har du funnet delene til kaffemaskinen nede i U1 ennå? Jeg trenger både **kalkfilteret** og **spesialbønnene** før maskinen låser seg helt!»",
+        {
+            { .playerText = "Jeg fant kalkfilteret i pakkereolene! (gi kalkfilter #404)",
+              .nextNodeIndex = 5,
+              .requiresItem = "kalkfilter #404",
+              .takesItem = "kalkfilter #404",
+              .setsState = 2,
+              .xpReward = 15, .forbidsVest = true },
+            { .playerText = "Jeg har fått tak i spesialbønnene fra karantenelageret! (gi vakuumpakket spesialbønne-pose)",
+              .nextNodeIndex = 6,
+              .requiresItem = "vakuumpakket spesialbønne-pose",
+              .takesItem = "vakuumpakket spesialbønne-pose",
+              .setsState = 3,
+              .xpReward = 15, .forbidsVest = true },
+            { .playerText = "Ikke ennå, jeg er på vei nedover.", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 5: Kun filteret er levert - mangler spesialbønner (state 2)
+    guy->dialogueTree.push_back({
+        "*Han snapper til seg kalkfilteret og smetter det inn i vanntanken på maskinen. En rød varsellampe slukker.*\n"
+        "«Puh, filteret er på plass! Nå mangler vi bare de **mørkbrente spesialbønnene** fra karantenelageret innenfor lasterampen i U1!»",
+        {
+            { .playerText = "Jeg har spesialbønnene her også! (gi vakuumpakket spesialbønne-pose)",
+              .nextNodeIndex = 7,
+              .giveItemName = "svart hull-brygg",
+              .requiresItem = "vakuumpakket spesialbønne-pose",
+              .takesItem = "vakuumpakket spesialbønne-pose",
+              .setsState = 4,
+              .xpReward = 35, .forbidsVest = true },
+            { .playerText = "Jeg drar og henter bønnene nå.", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 6: Kun bønnene er levert - mangler kalkfilter (state 3)
+    guy->dialogueTree.push_back({
+        "*Han river opp vakuumposen og heller de blanke, mørkbrente bønnene ned i bønnebeholderen.*\n"
+        "«Fantastisk! Bønnene er i kvernen, men maskinen nekter å brygge før vi bytter ut det tette **kalkfilteret**! Fant du det i pakkereolene i U1?»",
+        {
+            { .playerText = "Jepp, her er kalkfilteret! (gi kalkfilter #404)",
+              .nextNodeIndex = 7,
+              .giveItemName = "svart hull-brygg",
+              .requiresItem = "kalkfilter #404",
+              .takesItem = "kalkfilter #404",
+              .setsState = 4,
+              .xpReward = 35, .forbidsVest = true },
+            { .playerText = "Jeg drar ned og leter etter filteret nå.", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 7: Begge deler levert! (Fullførelse og belønning)
+    guy->dialogueTree.push_back({
+        "*Maskinen maler med en dyp, tilfreds brumming, og en himmelsk duft av nybrygget kaffe fyller hele kantina!*\n"
+        "«Åh, endelig... Kaffekvoten er reddet! Her, ta dette spesialbrygget jeg lagde av de første dråpene – det får hjernen til å overklokke på null komma niks. Og et lite tips fra systemloggene før du går videre: Hvis du møter på et gjenferd fra morgenmøtet i gangen her oppe, så bare si **'vi tar det offline'** – da mister det helt fotfestet!»",
+        {
+            { .playerText = "Takk for brygget og tipset! (Avslutt samtalen)", .nextNodeIndex = -1, .forbidsVest = true }
+        }
+    });
+
+    // Node 8: Oppdrag fullført (state 4)
+    guy->dialogueTree.push_back({
+        "*Han nipper fornøyd til en fersk dobbel espresso med et salig smil.* «Maskinen maler som en katt nå, og Mimir har roet ned kaffekvote-varslene. Husk: **'vi tar det offline'** mot møtegjenferdene, og hold deg unna vestfløyen!»",
+        {
+            { .playerText = "Den er god. Ta vare på deg selv!", .nextNodeIndex = -1, .forbidsVest = true }
         }
     });
 
     return guy;
 }
-
 
 // ====== POST-PER ======
 

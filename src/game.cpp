@@ -30,8 +30,6 @@
 // GODMODE CHEAT: må rigges for release når spiller er klart. Mimir kan droppe et kryptisk hint for å gjøre spilleren oppmerksom på at det finnes.
 // GODMODE må bli skikkelig GODMODE! 20 på alle stats...må også ha GIVEITEM...
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
-// Spillbar VHS fra U2?    -> Med utstyr fra U3?
-// Lesbar diskett fra U2?  -> Med utstyr fra U3?
 // -Sub-quests og quest-givers. WIP
 // C: -Sjekk balansen på nytt
 // -Bør monstre få regenerere dersom man flykter fra dem?
@@ -41,7 +39,20 @@
 // -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
 // -Puzzles! Klart vi må ha puzzles! WIP
 // -Hva med et lite minigame på PC-en? 
+// -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
+// -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+// -Etasjeoversikt:
+// -Floor U3 - WIP
+// -Floor U2 - done (I think ... unless)
+// -Floor U1 - done (I think)
+// -Floor 1 - IT - done (I think)
+// -Floor 2 - Kantine og møteromjungel (probably done)
+// -Floor 3 - Datacenter (probably done)
+// -Floor 4 - HR & Bedriftshelse  (Deadlinemonster showdown late Floor 4?)
+// -Floor 5 - Økonomi, Controlling & Juridisk (Deadlinemonster showdown early Floor 5?)
+// -Floor 6 - Ledelse
+// -Floor 7 - Styret/The Process/Mimir Core
 //....
 
 namespace {

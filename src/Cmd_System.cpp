@@ -88,29 +88,28 @@ CmdResult cmdLogin(CommandContext& c) {
     }
 
     // Hvis spilleren allerede har låst opp PC-en tidligere, gå rett inn i terminalen
-    if (!p.hasFlag("pc_unlocked")) {
-        if (p.hasFlag("pc_unlocked")) {
-            mimir::say("Arbeidsstasjonen din står fremdeles ulåst. Hvem som helst kunne ha sendt en e-post til hele avdelingen om gratis vafler. Jeg har loggført avviket hos SecOps.");
-        } else {
-            std::string enteredPass = c.args;
-            if (enteredPass.empty()) {
-                std::cout << ui::CYAN << "[MIMIR-OS LOGIN // Bruker: " << p.name << "]" << ui::RESET << "\n";
-                std::cout << "Passord: > ";
-                if (!std::getline(std::cin, enteredPass)) return CmdResult::Continue;
-                enteredPass = trimCopy(enteredPass);
-            }
-
-            const std::string expectedPass = toLowerNorwegian(p.name) + "123!";
-            if (toLowerNorwegian(enteredPass) != expectedPass) {
-                std::cout << ui::RED << "[ACCESS DENIED] Feil passord! " << ui::GRAY
-                        << "(Hint: Kanskje du skrev det ned på en lapp ved skjermen? Stikk i strid med anmodningene fra OpSec...)"
-                        << ui::RESET << "\n";
-                return CmdResult::Continue;
-            }
-
-            p.setFlag("pc_unlocked");
+    if (p.hasFlag("pc_unlocked")) {
+        mimir::say("Arbeidsstasjonen din står fremdeles ulåst. Hvem som helst kunne ha sendt en e-post til hele avdelingen om gratis vafler. Jeg har loggført avviket hos SecOps.");
+    } else {
+        std::string enteredPass = c.args;
+        if (enteredPass.empty()) {
+            std::cout << ui::CYAN << "[MIMIR-OS LOGIN // Bruker: " << p.name << "]" << ui::RESET << "\n";
+            std::cout << "Passord: > ";
+            if (!std::getline(std::cin, enteredPass)) return CmdResult::Continue;
+            enteredPass = trimCopy(enteredPass);
         }
+
+        const std::string expectedPass = toLowerNorwegian(p.name) + "123!";
+        if (toLowerNorwegian(enteredPass) != expectedPass) {
+            std::cout << ui::RED << "[ACCESS DENIED] Feil passord! " << ui::GRAY
+                      << "(Hint: Kanskje du skrev det ned på en lapp ved skjermen? Stikk i strid med anmodningene fra OpSec...)"
+                      << ui::RESET << "\n";
+            return CmdResult::Continue;
+        }
+
+        p.setFlag("pc_unlocked");
     }
+
     openPlayerTerminal(p, c.currentRoom, c.inventory);
     return CmdResult::Continue;
 }

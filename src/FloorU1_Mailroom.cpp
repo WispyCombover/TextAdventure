@@ -6,6 +6,12 @@ const std::vector<DoorBlueprint>& getFloorU1Doors() {
         { .id = "u1_main" },
         { .id = "u1_cage", .locked = true, .keyName = "7331" }
     };
+
+    static const std::vector<DoorBlueprint> doors = {
+        { .id = "u1_main" },
+        { .id = "u1_cage", .locked = true, .keyName = "7331" },
+        { .id = "u1_depot_door" }
+    };
     return doors;
 }
 
@@ -40,7 +46,7 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
             },
             .npcFactories = { createMailroomClerk }
         },
-        {
+                {
             .id = "parcel_shelves",
             .name = "Pakkereolene",
             .description = "Lange rader med metallhyller stappet fulle av pappesker i alle størrelser, teipruller og konvolutter merket 'KONFIDENSIELT'. Mot NORD ser du et solid gitterbur med et elektronisk kodepanel på døren. Ekspedisjonen ligger tilbake mot ØST.",
@@ -51,11 +57,12 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
             },
             .scenery = {
                 { {"kodepanel"}, "Et digitalt kodepanel ved siden av gitterdøren. Displayet ber om en 4-sifret sikkerhetskode." },
-                { {"esker", "fraktseddel", "reoler"}, "Du blar gjennom en bunt med krøllete fraktsedler som henger på en clipboard. På en rød lapp merket 'VERDIBUR' står koden: 7331." }
+                { {"esker", "fraktseddel", "reoler"}, "Du blar gjennom en bunt med krøllete fraktsedler som henger på en clipboard. På en rød lapp merket 'VERDIBUR' står koden: 7331. Under clipboarden ligger en uåpnet eske fra 'Jura Service Norge'.", "kalkfilter #404" }
             },
             .monsterChancePercent = 60,
             .monsterPool = { {2, "Packet Loss Gremlin"}, {2, "The Cookie Banner"} }
         },
+
         {
             .id = "locked_cage",
             .name = "Sikkerhetsburet",
@@ -72,19 +79,79 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
         {
             .id = "loading_bay",
             .name = "Varemottaket & Lasterampen",
-            .description = "Et kaldt betongrom med en stor, lukket kjøreport ut mot bakgården. Langs veggene står europaller stablet i høyden, en rusten pallejekk og ruller med bobleplast. I hjørnet mellom to paller knurrer noe illevarslende over en åpnet pappeske. Ekspedisjonen ligger tilbake mot VEST.",
+            .description = "Et kaldt betongrom med en stor, lukket kjøreport ut mot bakgården. Langs veggene står europaller stablet i høyden, en rusten pallejekk og ruller med bobleplast. Mot NORD fører en tung skyvedør med gul-svarte varselstriper inn til et mørkt lagerrom. Ekspedisjonen ligger tilbake mot VEST.",
             .discoveryXP = 10,
             .exits = {
-                { "vest", "mailroom_hub" }
+                { "vest", "mailroom_hub" },
+                { "nord", "u1_coffee_depot", "u1_depot_door", "En tung skyvedør i stål merket 'KARANTENELAGER – TILBAKEHOLDT AV HR & INN-KJØP'." }
             },
             .items = { "rekommandert pakke" },
             .scenery = {
                 { {"pallejekk"}, "En gul pallejekk med ett flatt hjul. Den ser ut som et effektivt, men svært upraktisk nærkampvåpen." },
-                { {"bobleplast"}, "En halvfull rull med bobleplast. Det kribler i fingrene etter å smelle et par bobler. Tykk nok til å fore en jakke eller hettegenser med!" }
+                { {"bobleplast"}, "En halvfull rull med bobleplast. Det kribler i fingrene etter å smelle et par bobler. Tykk nok til å fore en jakke eller hettegenser med!" },
+                { {"skyvedør", "dør", "varselstriper"}, "På døren mot nord henger et laminert vedtak: 'Alt importgods som bryter med kaffekvoten i HMS-rundskriv #14 oppbevares her til neste budsjettår.'" }
             },
             .fixedMonsterLevel = 3,
             .fixedMonsterName = "Packet Loss Gremlin"
-        }
+        },
+        {
+            .id = "u1_coffee_depot",
+            .name = "Karantenelageret & Tørrvaredepotet",
+            .description = "Et mørkt, støvete lagerrom uten vinduer, der luftfuktigheten lukter av papp, mugg og knuste drømmer fra innkjøpsavdelingen. Høye pallereoler ruver i halvmørket, fulle av feilbestilte ergonomi-puter og konfiskerte varer. Innerst i rommet står en europall pakket inn i tre lag svart krympeplast, voktet av en vaklende søyle med gamle innkjøpsordre. Utgangen er tilbake mot SØR.",
+            .discoveryXP = 15,
+            .exits = {
+                { "sør", "loading_bay", "u1_depot_door", "Skyvedøren tilbake ut til lasterampen." }
+            },
+            .scenery = {
+                { {"pall", "europall", "krympeplast", "varer"},
+                  "En tung europall surret inn i tykk, svart industriplast og ståltråd. Gjennom en rift skimter du en sølvfarget vakuumpose merket 'KAFFEKLUBBENS NØDRASJON – 100% ARABICA (MØRKBRENT)'. Du må skjære, rive eller brenne opp plasten for å få den ut." },
+                { {"reoler", "pallereoler", "esker"},
+                  "Hyller fulle av feilbestillinger: 400 venstrehendte datamus, en kasse med 'Y2K-sikre' musematter og et skilt hvor det står 'Kaffekvote 2019: OVERSKREDET'." }
+            },
+            .fixedMonsterLevel = 3,
+            .fixedMonsterName = "The Unread Jira Backlog",
+            .interactables = {
+                {
+                    .id = "u1_coffee_pallet",
+                    .nouns = { "pall", "europall", "krympeplast", "plast", "kaffe", "kaffebønner" },
+                    .solutions = {
+                        {
+                            .verbs = { "riv", "bryt", "slit", "tving", "åpne" },
+                            .stat = "str",
+                            .dc = 13,
+                            .failDamage = 2,
+                            .startText = "Du tar tak i den tykke krympeplasten med bare hendene og drar til (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KRRRRK! Plasten gir etter med et smell, og du river opp en åpning inn til pallen!",
+                            .failText = "Ståltråden rundt pallen skjærer deg i håndflaten (-2 HP). Den plasten er tykkere enn budsjettrapporten."
+                        },
+                        {
+                            .verbs = { "brenn", "tenn", "smelt", "bruk" },
+                            .requiresItem = "deodorant og lighter",
+                            .consumesItem = false,
+                            .successText = "Du fyrer opp en kontrollert stikkflamme med deodoranten og lighteren! Krympeplasten krøller seg sammen og smelter bort på sekunder."
+                        },
+                        {
+                            .verbs = { "skjær", "kutt", "stikk", "åpne", "bruk" },
+                            .requiresItem = "liten gummiand", // eller et slashing-våpen hvis du heller vil bruke det!
+                            .stat = "dex",
+                            .dc = 11,
+                            .startText = "Du bruker nøklene dine til å lirke og sage deg gjennom den stramme plasten (DEX-sjekk: {roll} vs {dc})...",
+                            .successText = "Med tålmodig pirking får du laget en flenge stor nok til å dra ut innholdet!"
+                        }
+                    },
+                    .noSolutionText = "Pallen er surret inn i armert krympeplast. Du må rive den opp med rå makt eller smelte den bort.",
+                    .alreadySolvedText = "Den opprevne europallen står halvtom igjen i mørket.",
+                    .solvedText = "Inne blant pallens innerste esker drar du frem en tung, vakuumpakket pose med mørkbrente kaffebønner!",
+                    .rewardItems = { "vakuumpakket spesialbønne-pose" },
+                    .rewardText = "[FUNNET] Du sikret deg 'vakuumpakket spesialbønne-pose'!",
+                    .rewardXp = 25,
+                    .sceneryAfter = {
+                        { {"pall", "europall", "krympeplast", "varer"},
+                          "Europallen er revet opp, og den hemmelige kaffeleveransen er hentet ut." }
+                    }
+                }
+            }
+        },
     };
     return rooms;
 }

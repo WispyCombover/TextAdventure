@@ -3,6 +3,7 @@
 #include "NPC.h"
 #include "Spells.h"
 #include "Interactable.h"
+#include "RoomBlueprint.h"
 #include "Utils.h"
 #include <algorithm>
 #include <filesystem>
@@ -16,8 +17,8 @@ namespace {
 
 constexpr const char* kSaveFile  = "savefile.txt";
 constexpr const char* kSaveMagic = "MIMIRSAVE";
-constexpr int kSaveVersion = 10;     // Versjonering
-constexpr int kArmourSlots = 5;     // slot 1..5 - se ArmourSlot i Item.h
+constexpr int kSaveVersion = 11;     // Versjonering
+constexpr int kArmourSlots = 5;      // slot 1..5 - se ArmourSlot i Item.h
 
 // ===================== LAGRINGSFIL DATA  =====================
 
@@ -29,12 +30,13 @@ struct ItemSave {
     int bonusMana = 0;
     int damageDiceSides = 0;
     int value = 0;
-    bool isExplosiveCup = false;         
+    int ammo = -1;
+    bool isExplosiveCup = false;
 };
 
 struct NpcSave {
     std::string name;
-    std::string given;              
+    std::string given;
     std::vector<ItemSave> shop;
     int questState = 0;
 };
@@ -86,9 +88,11 @@ struct SaveData {
 
     std::vector<std::string> flags;         // Player::flags
     int restCooldown = 0;
+    int pcFriedTicks = 0;
 
     std::vector<std::string> seenMonsters;
     std::vector<std::string> defeatedMonsters;
+    std::vector<std::string> discoveredTriggers;
 };
 
 // ===================== LASTING =====================
@@ -146,7 +150,8 @@ ItemSave readItem(Reader& r) {
     s.bonusMana = static_cast<int>(r.num());
     s.damageDiceSides = static_cast<int>(r.num());
     s.value = static_cast<int>(r.num());
-    s.isExplosiveCup = (r.num() !=0);
+    s.ammo = static_cast<int>(r.num());
+    s.isExplosiveCup = (r.num() != 0);
     return s;
 }
 
@@ -156,43 +161,54 @@ bool readSave(std::istream& in, SaveData& d) {
     if (r.line() != kSaveMagic) return false;
     if (r.num() != kSaveVersion) return false;
 
-    d.name       = r.line();
-    d.level      = static_cast<int>(r.num());
-    d.xp         = static_cast<int>(r.num());
-    d.xpToNext   = static_cast<int>(r.num());
-    d.hp         = static_cast<int>(r.num());
-    d.maxHp      = static_cast<int>(r.num());
-    d.mana       = static_cast<int>(r.num());
-    d.maxMana    = static_cast<int>(r.num());
-    d.baseDamage = static_cast<int>(r.num());
-    d.ac         = static_cast<int>(r.num());
-    d.dataKB     = r.num();
-    d.str        = static_cast<int>(r.num());
-    d.dex        = static_cast<int>(r.num());
-    d.con        = static_cast<int>(r.num());
-    d.intel      = static_cast<int>(r.num());
-    d.background = static_cast<int>(r.num());
-    d.spec       = static_cast<int>(r.num());
+    d.name         = r.line();
+    d.level        = static_cast<int>(r.num());
+    d.xp           = static_cast<int>(r.num());
+    d.xpToNext     = static_cast<int>(r.num());
+    d.hp           = static_cast<int>(r.num());
+    d.maxHp        = static_cast<int>(r.num());
+    d.mana         = static_cast<int>(r.num());
+    d.maxMana      = static_cast<int>(r.num());
+    d.baseDamage   = static_cast<int>(r.num());
+    d.ac           = static_cast<int>(r.num());
+    d.dataKB       = r.num();
+    d.str          = static_cast<int>(r.num());
+    d.dex          = static_cast<int>(r.num());
+    d.con          = static_cast<int>(r.num());
+    d.intel        = static_cast<int>(r.num());
+    d.background   = static_cast<int>(r.num());
+    d.spec         = static_cast<int>(r.num());
     d.restCooldown = static_cast<int>(r.num());
-    d.room       = r.line();
-    
+    d.pcFriedTicks = static_cast<int>(r.num());
+    d.room         = r.line();
+
     size_t spellCount = r.count();
-    for (size_t i = 0; i < spellCount && r.ok(); ++i) d.spells.push_back(r.line());
+    for (size_t i = 0; i < spellCount && r.ok(); ++i)
+        d.spells.push_back(r.line());
 
     size_t flagCount = r.count();
-    for (size_t i = 0; i < flagCount && r.ok(); ++i) d.flags.push_back(r.line());
+    for (size_t i = 0; i < flagCount && r.ok(); ++i)
+        d.flags.push_back(r.line());
 
     size_t seenCount = r.count();
-    for (size_t i = 0; i < seenCount && r.ok(); ++i) d.seenMonsters.push_back(r.line());
+    for (size_t i = 0; i < seenCount && r.ok(); ++i)
+        d.seenMonsters.push_back(r.line());
 
     size_t defeatedCount = r.count();
-    for (size_t i = 0; i < defeatedCount && r.ok(); ++i) d.defeatedMonsters.push_back(r.line());
+    for (size_t i = 0; i < defeatedCount && r.ok(); ++i)
+        d.defeatedMonsters.push_back(r.line());
+
+    size_t triggerCount = r.count();
+    for (size_t i = 0; i < triggerCount && r.ok(); ++i)
+        d.discoveredTriggers.push_back(r.line());
 
     size_t invCount = r.count();
-    for (size_t i = 0; i < invCount && r.ok(); ++i) d.inventory.push_back(readItem(r));
+    for (size_t i = 0; i < invCount && r.ok(); ++i)
+        d.inventory.push_back(readItem(r));
 
     d.weaponIdx = static_cast<int>(r.num());
-    for (int i = 0; i < kArmourSlots; ++i) d.armourIdx[i] = static_cast<int>(r.num());
+    for (int i = 0; i < kArmourSlots; ++i)
+        d.armourIdx[i] = static_cast<int>(r.num());
 
     size_t doorCount = r.count();
     for (size_t i = 0; i < doorCount && r.ok(); ++i) {
@@ -217,10 +233,12 @@ bool readSave(std::istream& in, SaveData& d) {
         }
 
         size_t n = r.count();
-        for (size_t k = 0; k < n && r.ok(); ++k) rs.items.push_back(readItem(r));
+        for (size_t k = 0; k < n && r.ok(); ++k)
+            rs.items.push_back(readItem(r));
 
         n = r.count();
-        for (size_t k = 0; k < n && r.ok(); ++k) rs.hiddenKeys.push_back(r.line());
+        for (size_t k = 0; k < n && r.ok(); ++k)
+            rs.hiddenKeys.push_back(r.line());
 
         n = r.count();
         for (size_t k = 0; k < n && r.ok(); ++k) {
@@ -229,19 +247,20 @@ bool readSave(std::istream& in, SaveData& d) {
             ns.given = r.line();
             ns.questState = static_cast<int>(r.num());
             size_t shopCount = r.count();
-            for (size_t s = 0; s < shopCount && r.ok(); ++s) ns.shop.push_back(readItem(r));
+            for (size_t s = 0; s < shopCount && r.ok(); ++s)
+                ns.shop.push_back(readItem(r));
             rs.npcs.push_back(ns);
         }
 
         d.rooms.push_back(rs);
     }
 
-    if (r.line() != "END") return false;   
+    if (r.line() != "END") return false;
     return r.ok();
 }
 
-
-int findItemIndex(const std::vector<std::shared_ptr<item>>& inventory, const std::shared_ptr<item>& target) {
+int findItemIndex(const std::vector<std::shared_ptr<item>>& inventory,
+                  const std::shared_ptr<item>& target) {
     if (!target) return -1;
     for (size_t i = 0; i < inventory.size(); ++i) {
         if (inventory[i] == target) return static_cast<int>(i);
@@ -285,6 +304,10 @@ item makeItem(const ItemSave& s) {
         it.isExplosiveCup = s.isExplosiveCup;
     }
 
+    if (it.maxAmmo > 0 && s.ammo >= 0) {
+        it.ammo = std::clamp(s.ammo, 0, it.maxAmmo);
+    }
+
     if (!s.contents.empty()) {
         fillContainer(it, s.contents);
     }
@@ -302,14 +325,15 @@ void writeItem(std::ostream& out, const item& it) {
         << it.bonusMana << "\n"
         << it.damageDiceSides << "\n"
         << it.value << "\n"
+        << it.ammo << "\n"
         << (it.isExplosiveCup ? 1 : 0) << "\n";
 }
-
 
 std::string givenFlags(const NPC& npc) {
     std::string s;
     for (const auto& node : npc.dialogueTree) {
-        for (const auto& opt : node.options) s += opt.itemGiven ? '1' : '0';
+        for (const auto& opt : node.options)
+            s += opt.itemGiven ? '1' : '0';
     }
     return s;
 }
@@ -318,7 +342,8 @@ void applyGivenFlags(NPC& npc, const std::string& flags) {
     size_t i = 0;
     for (auto& node : npc.dialogueTree) {
         for (auto& opt : node.options) {
-            if (i < flags.size()) opt.itemGiven = (flags[i] == '1');
+            if (i < flags.size())
+                opt.itemGiven = (flags[i] == '1');
             ++i;
         }
     }
@@ -337,10 +362,8 @@ void writeSave(std::ostream& out,
                const player& p,
                const Room* currentRoom,
                const std::vector<std::unique_ptr<Room>>& allRooms,
-               const std::vector<std::shared_ptr<item>>& inventory)
-{
+               const std::vector<std::shared_ptr<item>>& inventory) {
     out << kSaveMagic << "\n" << kSaveVersion << "\n";
-
     out << p.name << "\n";
     out << p.playerLvl << "\n";
     out << p.playerXP << "\n";
@@ -359,21 +382,32 @@ void writeSave(std::ostream& out,
     out << static_cast<int>(p.background) << "\n";
     out << static_cast<int>(p.spec) << "\n";
     out << p.restCooldown << "\n";
+    out << p.pcFriedTicks << "\n";
     out << currentRoom->id << "\n";
+
     out << p.knownSpells.size() << "\n";
-    for (const auto& s : p.knownSpells) out << s << "\n";
+    for (const auto& s : p.knownSpells)
+        out << s << "\n";
 
     out << p.flags.size() << "\n";
-    for (const auto& f : p.flags) out << f << "\n";
+    for (const auto& f : p.flags)
+        out << f << "\n";
 
     out << p.seenMonsters.size() << "\n";
-    for (const auto& m : p.seenMonsters) out << m << "\n";
+    for (const auto& m : p.seenMonsters)
+        out << m << "\n";
 
     out << p.defeatedMonsters.size() << "\n";
-    for (const auto& m : p.defeatedMonsters) out << m << "\n";
+    for (const auto& m : p.defeatedMonsters)
+        out << m << "\n";
+
+    out << p.discoveredTriggers.size() << "\n";
+    for (const auto& t : p.discoveredTriggers)
+        out << t << "\n";
 
     out << inventory.size() << "\n";
-    for (const auto& itemPtr : inventory) writeItem(out, *itemPtr);
+    for (const auto& itemPtr : inventory)
+        writeItem(out, *itemPtr);
 
     out << findItemIndex(inventory, p.equippedWeapon) << "\n";
     for (int slot = 1; slot <= kArmourSlots; ++slot) {
@@ -384,7 +418,9 @@ void writeSave(std::ostream& out,
     auto doors = collectDoors(allRooms);
     out << doors.size() << "\n";
     for (const auto& [id, door] : doors) {
-        out << id << "\n" << (door->isOpen ? 1 : 0) << "\n" << (door->isLocked ? 1 : 0) << "\n";
+        out << id << "\n"
+            << (door->isOpen ? 1 : 0) << "\n"
+            << (door->isLocked ? 1 : 0) << "\n";
     }
 
     out << allRooms.size() << "\n";
@@ -393,23 +429,30 @@ void writeSave(std::ostream& out,
         out << (room->visited ? 1 : 0) << "\n";
 
         if (room->occupant) {
-            out << 1 << "\n" << room->occupant->name << "\n"
-                << room->occupant->level << "\n" << room->occupant->hp << "\n";
+            out << 1 << "\n"
+                << room->occupant->name << "\n"
+                << room->occupant->level << "\n"
+                << room->occupant->hp << "\n";
         } else {
             out << 0 << "\n";
         }
 
         out << room->items.size() << "\n";
-        for (const auto& it : room->items) writeItem(out, it);
+        for (const auto& it : room->items)
+            writeItem(out, it);
 
         out << room->hiddenItems.size() << "\n";
-        for (const auto& [key, itemName] : room->hiddenItems) out << key << "\n";
+        for (const auto& [key, itemName] : room->hiddenItems)
+            out << key << "\n";
 
         out << room->npcs.size() << "\n";
         for (const auto& npc : room->npcs) {
-            out << npc->name << "\n" << givenFlags(*npc) << "\n" << npc->questState << "\n";
+            out << npc->name << "\n"
+                << givenFlags(*npc) << "\n"
+                << npc->questState << "\n";
             out << npc->shopInventory.size() << "\n";
-            for (const auto& it : npc->shopInventory) writeItem(out, it);
+            for (const auto& it : npc->shopInventory)
+                writeItem(out, it);
         }
     }
 
@@ -421,9 +464,7 @@ void writeSave(std::ostream& out,
 void saveGame(const player& p,
               const Room* currentRoom,
               const std::vector<std::unique_ptr<Room>>& allRooms,
-              const std::vector<std::shared_ptr<item>>& inventory)
-{
-    // Skriv til en midlertidig fil først. Krasjer noe underveis, er forrige lagring intakt.
+              const std::vector<std::shared_ptr<item>>& inventory) {
     const std::string tmpFile = std::string(kSaveFile) + ".tmp";
     {
         std::ofstream out(tmpFile);
@@ -437,11 +478,11 @@ void saveGame(const player& p,
             std::cout << "Feil: Klarte ikke å skrive hele lagringsfilen.\n";
             return;
         }
-    }   
+    }
 
     std::error_code ec;
     std::filesystem::rename(tmpFile, kSaveFile, ec);
-    if (ec) {   
+    if (ec) {
         std::filesystem::remove(kSaveFile, ec);
         std::filesystem::rename(tmpFile, kSaveFile, ec);
     }
@@ -449,15 +490,13 @@ void saveGame(const player& p,
         std::cout << "Feil: Kunne ikke fullføre lagringen (" << ec.message() << ").\n";
         return;
     }
-
     std::cout << " Spillet og inventaret ditt ble lagret!\n";
 }
 
 bool loadGame(player& p,
               Room*& currentRoom,
               const std::vector<std::unique_ptr<Room>>& allRooms,
-              std::vector<std::shared_ptr<item>>& inventory)
-{
+              std::vector<std::shared_ptr<item>>& inventory) {
     std::ifstream in(kSaveFile);
     if (!in.is_open()) {
         std::cout << "Fant ingen lagringsfil.\n";
@@ -478,66 +517,76 @@ bool loadGame(player& p,
         return false;
     }
 
-
     // Spiller
-    p.name           = d.name;
-    p.playerLvl      = d.level;
-    p.playerXP       = d.xp;
-    p.xpToNextLevel  = xpNeededForLevel(d.level);
-    p.playerHP       = d.hp;
-    p.playerMaxHP    = d.maxHp;
-    p.playerMana     = d.mana;
-    p.playerMaxMana  = d.maxMana;
+    p.name             = d.name;
+    p.playerLvl        = d.level;
+    p.playerXP         = d.xp;
+    p.xpToNextLevel    = xpNeededForLevel(d.level);
+    p.playerHP         = d.hp;
+    p.playerMaxHP      = d.maxHp;
+    p.playerMana       = d.mana;
+    p.playerMaxMana    = d.maxMana;
     p.playerBaseDamage = d.baseDamage;
-    p.playerAC       = d.ac;
-    p.dataBalanceKB  = d.dataKB;
-    p.str            = d.str;
-    p.dex            = d.dex;
-    p.con            = d.con;
-    p.intel          = d.intel;
-    p.background     = static_cast<Background>(d.background);
-    p.spec           = static_cast<Specialization>(d.spec);
-    p.restCooldown   = d.restCooldown;
-    
+    p.playerAC         = d.ac;
+    p.dataBalanceKB    = d.dataKB;
+    p.str              = d.str;
+    p.dex              = d.dex;
+    p.con              = d.con;
+    p.intel            = d.intel;
+    p.background       = static_cast<Background>(d.background);
+    p.spec             = static_cast<Spec>(d.spec);
+    p.restCooldown     = d.restCooldown;
+    p.pcFriedTicks     = d.pcFriedTicks;
+
     p.knownSpells.clear();
-    for (const auto& s : d.spells) if (findSpell(s)) p.knownSpells.insert(s);
-    
+    for (const auto& s : d.spells)
+        if (findSpell(s)) p.knownSpells.insert(s);
+
     p.flags.clear();
-    for (const auto& f : d.flags) p.flags.insert(f);
-    
+    for (const auto& f : d.flags)
+        p.flags.insert(f);
+
     p.seenMonsters.clear();
-    for (const auto& m : d.seenMonsters) p.seenMonsters.insert(m);
+    for (const auto& m : d.seenMonsters)
+        p.seenMonsters.insert(m);
 
     p.defeatedMonsters.clear();
-    for (const auto& m : d.defeatedMonsters) p.defeatedMonsters.insert(m);
+    for (const auto& m : d.defeatedMonsters)
+        p.defeatedMonsters.insert(m);
 
+    p.discoveredTriggers.clear();
+    for (const auto& t : d.discoveredTriggers)
+        p.discoveredTriggers.insert(t);
 
-    // Midlertidig tilstand lagres ikke
+    // Midlertidig tilstand lagres ikke, men lastRoom settes til savedRoom så flukt virker rett etter load
     p.activeEffects.clear();
+    p.activeDots.clear();
     p.sudoActive = false;
-    p.lastRoom = nullptr;
+    p.lastRoom = savedRoom;
 
     // Inventar og utstyr
     inventory.clear();
-    for (const auto& is : d.inventory) {
+    for (const auto& is : d.inventory)
         inventory.push_back(std::make_shared<item>(makeItem(is)));
-    }
 
     auto itemAt = [&inventory](int idx) -> std::shared_ptr<item> {
-        if (idx >= 0 && static_cast<size_t>(idx) < inventory.size()) return inventory[idx];
+        if (idx >= 0 && static_cast<size_t>(idx) < inventory.size())
+            return inventory[idx];
         return nullptr;
     };
+
     p.equippedWeapon = itemAt(d.weaponIdx);
     p.equippedArmour.clear();
     for (int slot = 1; slot <= kArmourSlots; ++slot) {
-        if (auto piece = itemAt(d.armourIdx[slot - 1])) p.equippedArmour[slot] = piece;
+        if (auto piece = itemAt(d.armourIdx[slot - 1]))
+            p.equippedArmour[slot] = piece;
     }
 
     // Dører
     auto doors = collectDoors(allRooms);
     for (const auto& ds : d.doors) {
         auto it = doors.find(ds.id);
-        if (it == doors.end()) continue;        
+        if (it == doors.end()) continue;
         it->second->isOpen = ds.isOpen;
         it->second->isLocked = ds.isLocked;
     }
@@ -561,33 +610,42 @@ bool loadGame(player& p,
         }
 
         room->items.clear();
-        for (const auto& is : rs.items) room->items.push_back(makeItem(is));
+        for (const auto& is : rs.items)
+            room->items.push_back(makeItem(is));
 
         for (auto it = room->hiddenItems.begin(); it != room->hiddenItems.end(); ) {
-            bool stillHidden = std::find(rs.hiddenKeys.begin(), rs.hiddenKeys.end(), it->first) != rs.hiddenKeys.end();
+            bool stillHidden = std::find(rs.hiddenKeys.begin(), rs.hiddenKeys.end(), it->first)
+                               != rs.hiddenKeys.end();
             it = stillHidden ? std::next(it) : room->hiddenItems.erase(it);
         }
 
         auto& npcs = room->npcs;
         npcs.erase(
-            std::remove_if(npcs.begin(), npcs.end(), [&rs](const std::unique_ptr<NPC>& npc) {
-                return findNpcSave(rs, npc->name) == nullptr;   // NPC-en var borte da du lagret
-            }),
+            std::remove_if(npcs.begin(), npcs.end(),
+                [&rs](const std::unique_ptr<NPC>& npc) {
+                    return findNpcSave(rs, npc->name) == nullptr;
+                }),
             npcs.end()
         );
+
         for (auto& npc : npcs) {
             const NpcSave* ns = findNpcSave(rs, npc->name);
             applyGivenFlags(*npc, ns->given);
             npc->questState = ns->questState;
             if (npc->isMerchant) {
                 npc->shopInventory.clear();
-                for (const auto& is : ns->shop) npc->shopInventory.push_back(makeItem(is));
+                for (const auto& is : ns->shop)
+                    npc->shopInventory.push_back(makeItem(is));
             }
         }
     }
 
     // Scenery som puzzles har endret må gjenskapes etter lasting
-    for (const auto& room : allRooms) applySolvedState(*room, p);
+    for (const auto& room : allRooms)
+        applySolvedState(*room, p);
+
+    // Gjenopprett vareautomater dersom spilleren lastet inn i transitkorridoren i 2. etasje
+    restockVendingMachines(savedRoom);
 
     savedRoom->visited = true;
     currentRoom = savedRoom;

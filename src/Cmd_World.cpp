@@ -252,6 +252,7 @@ void arriveInRoom(player& p, Room*& currentRoom, Room* destination, const ItemLi
 
     //Håndterer respawns for items - og kanskje monstre dersom jeg vil introdusere muligheten for farming
     handleRoomRespawns(currentRoom, inventory);
+    restockVendingMachines(currentRoom);
     printRoomDescription(currentRoom);
 
     //Exploration XP og Mimir-kommentar - kun første gang rommet oppdages/besøkes
@@ -343,7 +344,7 @@ bool handleStairwell(
     const std::vector<FloorOption> floors = {
         { "5. etasje - Ledelse",          "stairwell_f5", "root-adgangskort", "LÅST: Krever Root-adgangskort" },
         { "4. etasje - HR og bedriftshelse", "stairwell_f4", "", "" },
-        { "3. etasje - Datasenter",          "stairwell_f3", "Adgangskort nivå-5", "LÅST: Krever Adgangskort nivå-5" },
+        { "3. etasje - Datasenter",          "stairwell_f3", "Adgangskort nivå 5", "LÅST: Krever Adgangskort nivå 5" },
         { "2. etasje - Kantina & Møterom",   "stairwell_f2", "",                 "" },
         { "1. etasje - IT-avdelingen",       "stairwell_f1", "",                 "" },
         { "U1 - Postmottaket",               "stairwell_u1", "",                 "" },
