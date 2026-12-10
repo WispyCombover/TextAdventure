@@ -504,7 +504,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "nord", "open_office_four", "stairs" }
             },
             .scenery = {
-                { {"oversikt", "skilt", "etasjer"}, "Etasjeoversikt:\n  5. Ledelse\n 4. etasje: HR og bedriftshelse\n 3. etasje: Datasenter (Adgangskort nivå 5)\n  2. etasje: Kantina & Møterommene\n  1. etasje: IT-avdelingen\n  U1: Postmottaket\n  U2: Papirarkivet\n  U3: The Legacy Basement (Ståldør-nøkkel)" }
+                { {"oversikt", "skilt", "etasjer"}, "Etasjeoversikt:\n7.  Styret/The Process/Mimir Core\n  6. Ledelse\n  5. Økonomi, Controlling & Juridisk\n 4. etasje: HR og bedriftshelse\n 3. etasje: Datasenter (Adgangskort nivå 5)\n  2. etasje: Kantina & Møterommene\n  1. etasje: IT-avdelingen\n  U1: Postmottaket\n  U2: Papirarkivet\n  U3: The Legacy Basement (Ståldør-nøkkel)" }
             }
         },
         {

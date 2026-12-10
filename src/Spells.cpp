@@ -587,12 +587,16 @@ castResult castSpell(
     }
 
     if (s->targetDamageBoost != 0 && target) {
-        target->attackDamage += s->targetDamageBoost;
-        if (s->targetDamageBoost > 0)
+        if (s->targetDamageBoost > 0) {
+            target->attackDamage += s->targetDamageBoost;
             std::cout << target->name << " slår nå " << s->targetDamageBoost << " hardere. Det der var kanskje ikke så lurt.\n";
-        else
-            std::cout << target->name << " slår nå " << -s->targetDamageBoost << " svakere. Anda nikker anerkjennende.\n";
+        } else {
+            // Lagrer debuffen midlertidig på monsteret, og lar Combat.cpp telle ned rundene!
+            target->attackDamage += s->targetDamageBoost;
+            std::cout << target->name << " mister fatningen og slår " << -s->targetDamageBoost << " svakere i 3 runder. Anda nikker anerkjennende.\n";
+        }
     }
+
 
     if (s->statusTurns > 0) {
         p.addEffect(s->statusType, s->statusName, s->statusTurns, s->statusMagnitude);

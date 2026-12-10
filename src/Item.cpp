@@ -122,7 +122,7 @@ namespace {
             .ingredient1 = "piskende patchkabel mk.ii",
             .ingredient2 = "blålysbriller",
             .resultItem = "gullbelagt rgb usb-c kabel",
-            .craftText = ""
+            .craftText = "Du kombinerer stålfjær-pisken med optikken fra blålysbrillene til en flettet gamer-kabel i 24-karats gull. Den har null praktisk funksjon for dataoverføring, men den lyser i 16,8 millioner blendende farger og gir +30 % FPS (Fysisk Piskeskade)!"
         },
 
     };
@@ -218,7 +218,7 @@ namespace {
             .damageDiceCount = 1,
             .damageType = "Slashing",
             .extraDiceSides = 6,
-            .extraDiceCount = 1,          //Muligens litt OP ... skal være kraftigere enn piskende patchkabel, men dette er kanskje i overkant...må sjekke balansen
+            .extraDiceCount = 1,          
             //.extraDamageType = "Lightning"
             .extraDamageType = "Dazzling" //Her er jeg i tvil. Jeg lurer på om jeg heller vil ha "lightning" som extraDamage, og "dazzling" som påført status...
         },

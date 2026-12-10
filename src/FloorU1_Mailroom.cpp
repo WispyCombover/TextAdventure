@@ -4,11 +4,6 @@
 const std::vector<DoorBlueprint>& getFloorU1Doors() {
     static const std::vector<DoorBlueprint> doors = {
         { .id = "u1_main" },
-        { .id = "u1_cage", .locked = true, .keyName = "7331" }
-    };
-
-    static const std::vector<DoorBlueprint> doors = {
-        { .id = "u1_main" },
         { .id = "u1_cage", .locked = true, .keyName = "7331" },
         { .id = "u1_depot_door" }
     };

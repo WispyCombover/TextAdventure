@@ -93,8 +93,12 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
     std::vector<DotEffect> monsterDots;
 
+    int monsterDazzledTurns = 0;
+    int monsterDemoralizedTurns = 0;
+    const int baseMonsterAttackDamage = m->attackDamage;
+
+
     while (m->hp > 0 && p.playerHP > 0) {
-        int monsterDazzledTurns = 0;
         bool monsterStunnedThisTurn = false;
 
         std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
@@ -280,6 +284,11 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 continue;
             }
             castResult r = castSpell(p, combatInput.substr(5), m, currentRoom, inventory);
+
+            if (toLowerNorwegian(combatInput.substr(5)) == "rubber duck debugging" && r == castResult::Cast) {
+                m->attackDamage = std::max(0, baseMonsterAttackDamage - 3);
+                monsterDemoralizedTurns = 3;
+            }
 
             if (!spellUsedTurn(r)) continue;   //Feil input gjør ikke at man mister runden
             
@@ -545,7 +554,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     monsterDazzledTurns--;
                 }
 
-                AttackRoll b = rollToHit(monsterAttackBonus(*m), p.getTotalAC());
+                AttackRoll b = rollToHit(monsterAttackBonus(*m)+ dazzlePenalty, p.getTotalAC());
 
                 std::cout << m->name << " triller for å treffe deg... Det fikk " << b.total << " mot din AC " << p.getTotalAC() << ".\n";
 
@@ -605,6 +614,13 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             return false;
         }
 
+        if (monsterDemoralizedTurns > 0) {
+            monsterDemoralizedTurns--;
+            if (monsterDemoralizedTurns == 0) {
+                m->attackDamage = baseMonsterAttackDamage;
+                std::cout << ui::GRAY << "(" << m->name << " har ristet av seg tvilen og slår med full styrke igjen.)\n" << ui::RESET;
+            }
+        }
         p.tickEffects();
     }
     return true;

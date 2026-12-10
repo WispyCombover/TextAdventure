@@ -165,7 +165,9 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .scenery = {
                 { {"oversikt", "skilt", "etasjer"},
                   "Etasjeoversikt:\n"
-                  "  5. etasje: Ledelse\n"
+                  "  7. etasje: Styret/The Process/Mimir Core\n"
+                  "  6. etasje: Ledelse\n"
+                  "  5. etasje: Økonomi, Controlling & Juridisk\n"
                   "  4. etasje: HR og bedriftshelse\n"
                   "  3. etasje: Datasenter (Adgangskort nivå 5)\n"       //Denne er jeg usikker på. Føles prematurt.
                   "  2. etasje: Kantina & Møterommene (Du er her)\n"

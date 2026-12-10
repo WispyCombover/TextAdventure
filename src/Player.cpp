@@ -54,7 +54,7 @@ const StatusProfile* statusProfile(StatusType type) {
         { StatusType::tangled,         { .throwAttack = 2, .ac = 2 } },        // Stale Backup Tape:    -2 kastangrep, -2 AC
         { StatusType::scopeCreeped,    { .spell = 2 } },                       // final_v3_ENDELIG:     -2 magi
         { StatusType::buriedInPaper,   { .attack = 2, .ac = 2 } },             // Retention Policy:     -2 angrep, -2 AC
-        { StatusType::sqlInjected,     { .ac = 1, .damageTaken = 1 } },        // Bobby Tables (-3):    -1 AC, +1 skade tatt
+        { StatusType::sqlInjected,     { .ac = 2, .damageTaken = 2 } },        // Bobby Tables (-3):    -1 AC, +1 skade tatt
         { StatusType::spaghettiLocked, { .attack = 2 } },                      // Legacy Monolith:      -3 angrep
         { StatusType::crunchPanicked,  { .attack = 2, .spell = 2, .ac = 2 } }, // Deadline Monster:     -2 angrep, magi og AC
     };

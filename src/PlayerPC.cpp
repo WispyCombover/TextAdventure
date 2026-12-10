@@ -678,7 +678,7 @@ void openPlayerTerminal(player& p, Room* currentRoom,
             std::getline(std::cin, raw);
         }
         else if (cmd == "hjelp" || cmd == "help" || cmd == "?") {
-            std::cout << "Tilgjengelige kommandoer: 1/mail, 2/lore, 3/trofeer, 4/dir, 5/usb, 0/logg ut\n";
+            std::cout << "Tilgjengelige kommandoer: 1/mail, 2/lore, 3/trofeer, 4/jira, 5/usb, 0/logg ut\n";
             std::cout << "Trykk ENTER...";
             std::getline(std::cin, raw);
         }

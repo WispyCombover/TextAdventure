@@ -1359,6 +1359,24 @@ namespace {
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 på alle angrep OG -2 AC
                     },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "vi utsetter lanseringen",
+                        .message = "DU UTFORDRER SKJEBNEN! «VI UTSETTER LANSERINGEN?!»\n"
+                                "Hele kalendersystemet rister i grunnvollene! The Deadline Monster eksploderer i et blendende "
+                                "rødt raseri idet tre nye styringsgruppemøter og en hastepresentasjon mater det med ren panikk "
+                                "(+3 skade, -3 AC)!",
+                        .asciiArt = R"(
+                        [STATUS: DELAYED -> Q3 NEXT YEAR]
+                            \   \   |   /   /
+                            ==== ( >皿< ) ====  "STYRET ER INFORMERT!!"
+                            /   /   |   \   \
+                        )",
+                        .mimirComment = "Fascinerende. Du valgte å kaste bensin på en kalenderbrann. Jeg loggfører dette under «modige, men tvilsomme avgjørelser».",
+                        .effect = TriggerEffect::Enrage,
+                        .damageMod = 3,
+                        .acMod = -3,
+                        .xpBonus = 75
+                    },
                     .dc = 18
                 }
             }}
