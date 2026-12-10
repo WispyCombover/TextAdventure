@@ -1314,6 +1314,133 @@ namespace {
                     },
                     .dc = 16
                 },
+                {
+                    .name = "The Ergonomic Inquisitor",
+                    .description = "En nidkjær HMS-spesialist bevæpnet med et stålmålebånd, en ergonomisk korsryggpute og en dømmende holdning til hvordan du sitter ved pulten.",
+                    .level = 5,
+                    .hp = 66,
+                    .maxHp = 66,
+                    .attackDamage = 2,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 8,
+                    .xpReward = 70,
+                    .monsterAC = 18,
+                    .weaknesses = {"bludgeoning", "acid"},
+                    .resistances = {"piercing"},
+                    .attackMessage = "Smeller et stålmålebånd over knokene dine og justerer kontorstolen din til en uutholdelig 90-graders vinkel!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 2500,
+                    .maxDataReward = 5000,
+                    .asciiArt = R"(
+                     ( o_O )  "90 GRADER I HOFTEN!"
+                    /| [|] |\  <-- Korsryggpute (+2 AC)
+                    / \ | / \  ---[ målebånd ]---
+                    )",
+                    .fieldNote = "Kan oppdage en dårlig sittestilling gjennom tre lag med gipsvegger. Kaffesøl på ergonomisk mesh-stoff er dens eneste svakhet.",
+                    .lootTable = {
+                        { getItem("taktisk cargobukse"), 50 },
+                        { getItem("ørepropper i skum"), 75 },
+                        { getItem("løs side (chroot)"), 40 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Tvungen Sittestillings-kontroll",
+                        .message = "The Ergonomic Inquisitor kaster seg frem og låser ryggstøtten din i en smertefullt oppreist vinkel mens han måler avstanden til skjermen med millimeterpresisjon!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 2,
+                        .damageType = "bludgeoning",
+                        .saveStat = "dex",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du ruller smidig unna på kontorstolen og beholder din behagelige, lutende holdning!",
+                        .saveFailText = "Du sitter fastlåst som en tinnsoldat! Korsryggen stivner helt til.",
+                        .statusType = StatusType::crunchPanicked, // Eller en ny StatusType::ergonomicStrain
+                        .statusName = "Tvungen 90-graders vinkel",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "jeg har hev-senk-pult",
+                        .message = "«DU HAR HEV-SENK-PULT?!» Inkvisitoren stopper opp i ærefrykt og måler bordhøyden med tårer i øynene.\n"
+                                "Han senker målebåndet og mister helt kampviljen (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [HEV-SENK: GODKJENT]
+                        ( T_T )  "Endelig... noen som tar HMS på alvor..."
+                        )",
+                        .mimirComment = "Pulten din har riktignok stått i samme høyde siden 2022, men han trenger ikke vite det.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 55
+                    },
+                    .dc = 15
+                },
+                {
+                    .name = "The Anonymous Pulse Survey",
+                    .description = "En ruvende, ansiktsløs monolitt av Likert-skalaer og avkrysningsbokser som livnærer seg på passiv-aggressiv tilbakemelding og påtvunget trivsel.",
+                    .level = 5,
+                    .hp = 95,
+                    .maxHp = 95,
+                    .attackDamage = 3,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 6,
+                    .xpReward = 110,
+                    .monsterAC = 17,
+                    .weaknesses = {"fire", "sanitize"},
+                    .resistances = {"psychic", "bludgeoning"},
+                    .attackMessage = "Tvinger deg til å rangere din egen livsglede fra 1 til 5 og bruker svaret mot deg!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 3500,
+                    .maxDataReward = 6500,
+                    .asciiArt = R"(
+                    +-------------------------+
+                    | TRIVES DU PÅ JOBB?      |
+                    | [ ] 1  [ ] 2  [X] 3     |
+                    | (100% ANONYM* )         |
+                    +-------------------------+
+                    )",
+                    .fieldNote = "Påstår å være 100 % anonym, men spør samtidig om avdeling, skostørrelse og nøyaktig fødselsdato.",
+                    .lootTable = {
+                        { getItem("ritalin-resept"), 60 },
+                        { getItem("utbetalingsbilag"), 50 },
+                        { getItem("løs side (git revert)"), 50 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Oppfølgingsmøte med Nærmeste Leder",
+                        .message = "Monolitten blinker rødt: 'LAV SCORE REGISTRERT!' Den kobler dine 'anonyme' svar direkte til personalmappen din og innkaller til en obligatorisk trivselssamtale!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 3,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du fyller ut fritekstfeltet med meningsløse floskler om 'god takhøyde' og slipper unna!",
+                        .saveFailText = "Du krysset av på 'Litt uenig'! En bølge av eksistensiell HR-angst skyller over deg!",
+                        .statusType = StatusType::kpiEvaluated,
+                        .statusName = "Innkalt til 1-til-1",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "alt er bra, ingen kommentarer",
+                        .message = "Du krysser av på '5 - Svært enig' på alle punkter og skriver: «Alt er bra, ingen kommentarer.»\n"
+                                "Monolitten kortslutter av mangel på handlingsplaner og aksjonspunkter (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [SCORE: 5.0 / 5.0] -> INGEN TILTAK NØDVENDIG
+                        +-----------------------------------------+
+                        |  HR-SYSTEMET HAR INGENTING Å JOBBE MED  |
+                        +-----------------------------------------+
+                        )",
+                        .mimirComment = "En klassisk overlevelsesstrategi. HR-avdelingen er nå helt maktesløs.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 65
+                    },
+                    .dc = 16
+                },
+
             }},
             // ================= LEVEL 6 =================
             { 6, {
@@ -1378,7 +1505,136 @@ namespace {
                         .xpBonus = 75
                     },
                     .dc = 18
-                }
+                },
+                {
+                    .name = "The Phantom Invoice",
+                    .description = "Et nålestripet gjenferd innhyllet i kilometervis med spesifiserte konsulentfakturaer for 'Strategisk Forankring' og 'Pre-Workshop'.",
+                    .level = 6,
+                    .hp = 90,
+                    .maxHp = 90,
+                    .attackDamage = 3,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 6,
+                    .xpReward = 115,
+                    .monsterAC = 18,
+                    .weaknesses = {"fire", "lightning"},
+                    .resistances = {"slashing"},
+                    .attackMessage = "Fakturerer deg for tre påbegynte timer bare for at du så på den!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 4000,
+                    .maxDataReward = 7500,
+                    .asciiArt = R"(
+                     .-------.
+                    (  $ _ $  )  FAKTURA #90412
+                    /|=======|\  Timepris: 3 450,- eks. mva
+                     |  | |  |   [PURREGEBYR PÅLØPT]
+                    )",
+                    .fieldNote = "Forsøker du å kutte i den, deler den seg bare i to nye tilleggsfakturaer. Kan kun stoppes med byråkratisk motstand.",
+                    .lootTable = {
+                        { getItem("utbetalingsbilag"), 100 },
+                        { getItem("svart hull-brygg"), 60 },
+                        { getItem("løs side (iptables -j drop)"), 50 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Løpende Timepris (15 min påbegynt)",
+                        .message = "The Phantom Invoice vifter med en gulnet timeliste og krever umiddelbar dekning for 'Uforutsett Kaffeprat i Korridoren'!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 3,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 16,
+                        .saveSuccessText = "Du bestrider timelisten med henvisning til rammeavtalen og halverer skaden!",
+                        .saveFailText = "Du godkjenner bilaget i panikk! Kostnadsstedet ditt blør båndbredde.",
+                        .statusType = StatusType::scopeCreeped,
+                        .statusName = "Budsjettsprekk",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "mangler po-nummer",
+                        .message = "«DENNE MANGLER PO-NUMMER!»\n"
+                                "Spøkelset fryser til is midt i luften! Uten et godkjent innkjøpsordrenummer fra økonomiavdelingen er det helt forsvarsløst (-4 AC, blir svak mot bludgeoning)!",
+                        .asciiArt = R"(
+                        [STATUS: AVVIST I SAP]
+                        ( O_O )  "Men... styringsgruppen sa vi skulle bare kjøre på?!"
+                        )",
+                        .mimirComment = "Ingen PO-nummer, ingen utbetaling. Selv spøkelser må følge innkjøpsreglementet.",
+                        .effect = TriggerEffect::Vulnerable,
+                        .acMod = -4,
+                        .xpBonus = 70,
+                        .addedWeakness = "bludgeoning"
+                    },
+                    .dc = 16
+                },
+                {
+                    .name = "The Spreadsheet Lich",
+                    .description = "En eldgammel, mumifisert controller som har smeltet sammen med en ultrabred skjerm. Rundt ham svever 400 sammenlenkede Excel-ark fulle av skjulte makroer.",
+                    .level = 6,
+                    .hp = 130,
+                    .maxHp = 130,
+                    .attackDamage = 4,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 8,
+                    .xpReward = 160,
+                    .monsterAC = 18,
+                    .weaknesses = {"lightning", "sonic"},
+                    .resistances = {"cold", "psychic"},
+                    .attackMessage = "Slynger en korrupt VLOOKUP-formel som gjør alle verdiene dine om til '#N/A'!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 5000,
+                    .maxDataReward = 9000,
+                    .asciiArt = R"(
+                         .---.
+                        ( X_X )   Budsjett_2026_FINAL_v9.xlsx
+                       /|#####|\  [412 FANER | MAKROER AKTIVERT]
+                        /  |  \   "HVEM HAR ENDRET CELLE B42?!"
+                    )",
+                    .fieldNote = "Har ikke lagret arbeidsboken siden tirsdag. En enkelt sirkulær referanse kan få hele eksistensen hans til å krasje.",
+                    .lootTable = {
+                        { getItem("Zero-Trust Rustning"), 60 },
+                        { getItem("svart hull-brygg"), 80 },
+                        { getItem("løs side (fork bomb)"), 75 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Kvartalsavslutning & Kostnadskutt",
+                        .message = "The Spreadsheet Lich løfter sine knoklete fingre over F9-tasten og kjører en global rekalkulering som kutter samtlige kaffe- og helsebudsjetter med 80 %!",
+                        .cooldown = 3,
+                        .currentCooldown = 0,
+                        .damageDiceCount = 4,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 3,
+                        .damageType = "cold",
+                        .saveStat = "con",
+                        .saveDC = 16,
+                        .saveSuccessText = "Du gjemmer unna en nødrasjon i et skjult regneark og motstår kuttene!",
+                        .saveFailText = "Budsjettet ditt er frosset! Forsvaret ditt svekkes av ekstrem innstramming.",
+                        .statusType = StatusType::buriedInPaper,
+                        .statusName = "Kostnadskutt",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "#ref!",
+                        .message = "Du peker på celle Z994 og hvisker: «#REF!»\n"
+                                "En kjedereaksjon av sirkulære referanser raser gjennom alle 412 fanene! Excel fryser, blir hvitt, og krasjer uten å lagre (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [Microsoft Excel svarer ikke]
+                        +-----------------------------------+
+                        |  #REF!  #VALUE!  #NAME?  #DIV/0!  |
+                        |  [ Lukk programmet ]              |
+                        +-----------------------------------+
+                        )",
+                        .mimirComment = "412 faner tapt. Han hadde selvfølgelig skrudd av AutoSave fordi 'det gjorde filen treg'.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 80
+                    },
+                    .dc = 17
+                },
+
             }}
         };
     return db;

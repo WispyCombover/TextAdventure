@@ -254,6 +254,47 @@ const std::vector<spell> spellDatabase = {
         .castMessage = "Du setter anda på bakken og forklarer monsteret koden linje for linje. Midt i en setning innser det at logikken ikke holder. Anda nikker anerkjennende.",
         .fizzleMessage = "Anda venter tålmodig. Du har ikke nok mana til å forklare det."
     },
+
+        // ====== LEVEL 6 ======
+    {
+        .name = "kill -STOP",
+        .description = "Sender SIGSTOP til selve virkeligheten. Fryser fienden fullstendig i tiden i 2 runder mens du henter deg inn.",
+        .level = 6,
+        .manaCost = 14,
+        .needsTarget = true,
+        .special = spellSpecial::KillStop,
+        .castMessage = "Du sender SIGSTOP til fiendens prosess-ID. Alt i rommet fryser midt i luften!",
+        .fizzleMessage = "kill: Operation not permitted. (Ikke nok mana til å stanse tiden.)"
+    },
+
+    // ====== LEVEL 7 ======
+    {
+        .name = "drop database prod;",
+        .description = "Den ultimate destruktive spørringen. Sletter fiendens tabeller fra eksistensen, men koster 1 500 kB i nød-gjenoppretting.",
+        .level = 7,
+        .manaCost = 16,
+        .damageDiceCount = 8,
+        .damageDiceSides = 6,
+        .acReduction = 5,
+        .damageType = "sanitize",
+        .needsTarget = true,
+        .special = spellSpecial::DropDatabase,
+        .castMessage = "Du trykker Enter på en ufiltrert 'DROP DATABASE PROD;'. Et blendende lys av ren data-utslettelse sluker rommet!",
+        .fizzleMessage = "ERROR 1044 (42000): Access denied. (Ikke nok mana.)"
+    },
+    {
+        .name = "sudo !!",
+        .description = "Tvinger universet til å kjøre din forrige kommando med absolutte root-privilegier. Kan kun brukes ÉN gang per gjennomspilling.",
+        .level = 7,
+        .manaCost = 20,
+        .damageDiceCount = 6,
+        .damageDiceSides = 8,
+        .needsTarget = true,
+        .special = spellSpecial::SudoWish,
+        .castMessage = "Du slår hardt i Enter-tasten og brøler: 'SUDO !!' Selve kildekoden til kontorbygget bøyer seg etter din vilje!",
+        .fizzleMessage = "sudo: a password is required. (Du mangler mana til å omskrive virkeligheten.)"
+    }
+
 };
 
 const std::vector<std::string> kStarterSpells = { "ls -la" };
@@ -531,6 +572,48 @@ castResult castSpell(
             }
             if (!foundAny) std::cout << " Ingen treff.\n";
             return castResult::Cast;
+        }
+
+                case spellSpecial::KillStop: {
+            p.setFlag("combat_timestop_2"); // Fanger dette opp i Combat.cpp!
+            int manaBack = rollDamage(2, 4);
+            p.playerMana = std::min(p.playerMaxMana, p.playerMana + manaBack);
+            std::cout << target->name << " henger frosset i luften (SIGSTOP)! Du får 2 gratis runder og gjenvinner "
+                      << manaBack << " Mana.\n";
+            return castResult::Cast;
+        }
+
+        case spellSpecial::DropDatabase: {
+            long long cloudCost = 1500;
+            if (p.dataBalanceKB >= cloudCost) {
+                p.dataBalanceKB -= cloudCost;
+                std::cout << "[SKY-REGNING] AWS fakturerer deg umiddelbart " << cloudCost << " kB for nød-gjenoppretting!\n";
+            } else {
+                p.dataBalanceKB = 0;
+                std::cout << "[KONKURS] Hele båndbredde-saldoen din ble slukt av skyregningen!\n";
+            }
+            break; // Faller gjennom til standard skade (8d6 sanitize) og -5 AC!
+        }
+
+        case spellSpecial::SudoWish: {
+            if (p.hasFlag("used_sudo_wish")) {
+                std::cout << "[MIMIR]: 'Kernel-kvoten for mirakler er oppbrukt for denne sesjonen. Du kan ikke bruke sudo !! to ganger.'\n";
+                return castResult::Cast;
+            }
+            p.setFlag("used_sudo_wish");
+
+            // 1. Full heal + rens alle debuffs og DoTs
+            p.playerHP = p.playerMaxHP;
+            p.activeDots.clear();
+            p.activeEffects.clear();
+
+            // 2. Guddommelige buffs i 3 runder
+            p.addEffect(StatusType::caffeineRush, "ROOT-OVERSTYRING", 3, 4);
+            p.addEffect(StatusType::firewalled, "KERNEL-IMMUNITET", 3, 4);
+
+            std::cout << "All skade og alle feilmeldinger rulles tilbake! Du har FULL HP (" << p.playerHP << "/" << p.playerMaxHP
+                      << "), +4 AC, +4 angrep og +4 skade i 3 runder!\n";
+            break; // Faller gjennom til 6d8 ren skade på target!
         }
 
         case spellSpecial::KillNine:

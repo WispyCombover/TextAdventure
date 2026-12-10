@@ -79,6 +79,7 @@ static bool canReload(const std::vector<std::shared_ptr<item>>& inventory) {
 }
 
 bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
+    p.clearFlag("combat_timestop_1"); p.clearFlag("combat_timestop_2");
     monster* m = currentRoom->occupant.get();
     if (!m) return true; //Ingen monstre her, spillet fortsetter
 
@@ -100,6 +101,14 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
     while (m->hp > 0 && p.playerHP > 0) {
         bool monsterStunnedThisTurn = false;
+        if (p.hasFlag("combat_timestop_2")) {
+            p.clearFlag("combat_timestop_2");
+            p.setFlag("combat_timestop_1");
+            monsterStunnedThisTurn = true;
+        } else if (p.hasFlag("combat_timestop_1")) {
+            p.clearFlag("combat_timestop_1");
+            monsterStunnedThisTurn = true;
+        }
 
         std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
         if (hasDrinkable(inventory)) prompt += " / drikk <gjenstand>";

@@ -19,8 +19,12 @@ enum class spellSpecial {
     Nmap,           //Monstre i nabo-rom + skjulte ting her
     Locate,         //Gjenstander i nabo-rom
     Sandwich,       //Heler kun hvis sudo er aktiv
-    ForkBomb        //Legger ut en skadelig hazard i rommet
+    ForkBomb,       //Legger ut en skadelig hazard i rommet
+    KillStop,       //Time Stop (stuns target for 2 turns + restores mana)
+    DropDatabase,   //Meteor Swarm (massive damage + strips AC + costs kB)
+    SudoWish        //Wish (once per game full heal, buffs, massive damage, post-combat hangover)
 };
+
 
 struct spell {
     std::string name;
