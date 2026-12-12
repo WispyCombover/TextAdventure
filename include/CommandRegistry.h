@@ -7,6 +7,7 @@
 #include "Item.h"
 #include "Player.h"
 #include "Room.h"
+#include "Utils.h"
 
 enum class ArgsMode {
     None,       // Matcher kun når hele input er kommandonavnet ("status")
@@ -38,13 +39,6 @@ struct Command {
 };
 
 const std::vector<Command>& commandTable();
-
-inline std::string trimCopy(const std::string& s) {
-    const size_t a = s.find_first_not_of(" \t\r\n");
-    if (a == std::string::npos) return "";
-    const size_t b = s.find_last_not_of(" \t\r\n");
-    return s.substr(a, b - a + 1);
-}
 
 // Handlere for systemkommandoer (Cmd_System.cpp)
 CmdResult cmdQuit(CommandContext& c);

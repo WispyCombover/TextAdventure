@@ -516,7 +516,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "vest", "corridor", "", "Du ser tilbake ned korridoren mot vest. Der ligger møterommet 'Kaffekoppens Krypt', og veien videre mot rekvisitalageret" },
                 { "nord", "copy_room_one", "copy" },
                 { "kopirom", "copy_room_one", "copy" },
-                { "the bikeshed", "sør", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne.", true }
+                { "the bikeshed", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne.", true }
             },
             .items = {
                 { "kaffekopp" }
@@ -542,7 +542,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .description = "En klaustrofobisk boks dominert av en gigantisk multifunksjonsskriver som blinker illevarslende med 'PC LOAD LETTER'. Hyllene langs veggen er fulle av A4-ark og makuleringsposer. Utgangen er tilbake mot SØR.",
             .discoveryXP = 10,
             .exits = {
-                { "dør", "sør", "corridor_east", "copy", "Døren ut igjen til kaffekroken. På denne siden henger det en lapp der det står: 'Døren kan kun låses opp utenfra'." }
+                { "dør", "corridor_east", "copy", "Døren ut igjen til kaffekroken. På denne siden henger det en lapp der det står: 'Døren kan kun låses opp utenfra'." }
             },
             .scenery = {
                 { {"skriver", "printer", "kopimaskin"}, "En gigant av en kontorprinter. Den lager en lav, truende brummelyd, og det sitter et fastkjørt ark dypt inne i innvollene dens." },

@@ -534,7 +534,7 @@ bool loadGame(player& p,
     p.con              = d.con;
     p.intel            = d.intel;
     p.background       = static_cast<Background>(d.background);
-    p.spec             = static_cast<Spec>(d.spec);
+    p.spec             = static_cast<Specialization>(d.spec);
     p.restCooldown     = d.restCooldown;
     p.pcFriedTicks     = d.pcFriedTicks;
 

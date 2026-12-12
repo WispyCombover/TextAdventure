@@ -4,6 +4,7 @@
 #include "Interactable.h"
 #include "Mimir.h"
 #include "Room.h"
+#include "RoomBlueprint.h"
 #include "Utils.h"
 #include <algorithm>
 #include <iostream>

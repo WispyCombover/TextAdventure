@@ -29,6 +29,13 @@ std::string formatDataCurrency(long long kb);
 std::string wordWrap(const std::string& text, size_t width = 78, const std::string& indent = "");
 void printWrapped(const std::string& text, size_t width = 78, const std::string& indent = "");
 
+inline std::string trimCopy(const std::string& s) {
+    size_t start = s.find_first_not_of(" \t\r\n");
+    if (start == std::string::npos) return "";
+    size_t end = s.find_last_not_of(" \t\r\n");
+    return s.substr(start, end - start + 1);
+}
+
 inline std::string toLowerNorwegian(std::string text) {
     //Standard ASCII A-Z
     for (char& c : text) {

@@ -13,6 +13,17 @@
 #include <memory>
 #include <iomanip>
 
+#include <thread>
+#include <chrono>
+
+#ifdef _WIN32
+#include <conio.h>
+#else
+#include <termios.h>
+#include <unistd.h>
+#include <fcntl.h>
+#endif
+
 struct JiraTicket {
     std::string key;
     std::string title;
@@ -46,6 +57,16 @@ const std::vector<JiraTicket>& getJiraTickets() {
             "Rogue Pointer",
             30,
             750
+        },
+        {
+            "JIRA-1337",
+            "Ta over tronen i Offline Runner",
+            "Per fra drift har hatt kontorrekorden (1337 poeng) i Offline Runner siden 2018. Slå rekorden hans på arbeidsstasjonen din.",
+            "runner_beat_per",
+            "",
+            "",
+            50,
+            1337
         },
 
         // --- 2. ETASJE ---
@@ -299,7 +320,8 @@ void printTerminalHeader(const player& p, int unreadCount) {
               << "[ONLINE]   |\n"
               << "+----------------------------------------------------------------------+\n"
               << "|  [1] E-post (" << unreadCount << " uleste)   [2] Lore & Arkiv    [3] Trofeer & Stats  |\n"
-              << "|  [4] Jira-board     [5] USB-port          [0] Logg ut            |\n"
+              << "|  [4] Jira-board     [5] USB-port          [6] Timeføring |\n"
+              << "|  [7] Offline-spill  [0] Logg ut            |\n"
               << "+----------------------------------------------------------------------+\n"
               << ui::RESET << "\n";
 }
@@ -614,6 +636,256 @@ bool handleUsbPort(player& p, Room* currentRoom,
     return false;
 }
 
+// --- Plattformuavhengig tastatur-input uten ENTER ---
+char getNonBlockingKey() {
+#ifdef _WIN32
+    if (_kbhit()) {
+        return static_cast<char>(_getch());
+    }
+    return 0;
+#else
+    struct termios oldt, newt;
+    tcgetattr(STDIN_FILENO, &oldt);
+    newt = oldt;
+    newt.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+    int oldf = fcntl(STDIN_FILENO, F_GETFL, 0);
+    fcntl(STDIN_FILENO, F_SETFL, oldf | O_NONBLOCK);
+
+    int ch = getchar();
+
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+    fcntl(STDIN_FILENO, F_SETFL, oldf);
+
+    if (ch != EOF) return static_cast<char>(ch);
+    return 0;
+#endif
+}
+
+struct RunnerEntity {
+    int x;
+    int y;          // 0 = bakken, 1-3 = i lufta
+    char symbol;    // 'J' = Jira-bug (fiende), 'C' = Kaffekopp (pickup)
+    bool isEnemy;
+};
+
+void printRunnerScoreboard(const player& p, int currentScore, int personalBest) {
+    struct ScoreEntry {
+        std::string name;
+        int score;
+        std::string comment;
+        bool isPlayer;
+    };
+
+    int bestToDisplay = std::max(currentScore, personalBest);
+
+    // Faste rekorder fra diverse kolleger i bygget
+    std::vector<ScoreEntry> board = {
+        { "Per (Drift)",           1337, "Mens han egentlig skulle patche PROD", false },
+        { "Brannmur-Guruen",        950, "Spilt med én hånd og hvit Monster",    false },
+        { "Trond (Scrum)",          620, "Under 'The Endless Standup'",          false },
+        { "Sindre (U2)",            410, "Funnet på en diskett fra 1999",        false },
+        { "Erke-Fasilitatoren",     180, "Avbrutt av obligatorisk synergi-møte", false },
+        { p.name,         bestToDisplay, "Din personlige rekord",                true  }
+    };
+
+    // Sorter fra høyest til lavest poengsum (spilleren vinner ved poenglikhet)
+    std::sort(board.begin(), board.end(), [](const ScoreEntry& a, const ScoreEntry& b) {
+        if (a.score != b.score) return a.score > b.score;
+        return a.isPlayer && !b.isPlayer;
+    });
+
+    std::cout << "\n" << ui::CYAN << ui::BOLD
+              << "=== LOKAL HIGH-SCORE (KONTORET) ==="
+              << ui::RESET << "\n";
+
+    for (size_t i = 0; i < board.size(); ++i) {
+        const auto& entry = board[i];
+        std::string color = entry.isPlayer ? (std::string(ui::GREEN) + ui::BOLD) : "";
+        std::string reset = entry.isPlayer ? ui::RESET : "";
+
+        std::cout << "  " << color
+                  << "#" << (i + 1) << "  "
+                  << std::left << std::setw(22) << entry.name
+                  << std::right << std::setw(5) << entry.score << " p  "
+                  << reset << ui::GRAY << "(" << entry.comment << ")"
+                  << (entry.isPlayer ? std::string(ui::YELLOW) + " <-- DEG" : "")
+                  << ui::RESET << "\n";
+    }
+}
+
+void playDeadlineRunner(player& p) {
+    const int WIDTH = 56;
+    const int HEIGHT = 7;
+    const int PLAYER_X = 6;
+
+    // Fysikk-variabler (bruker float for jevn hoppebue)
+    float playerY = 0.0f;
+    float velY = 0.0f;
+    const float GRAVITY = -0.35f;
+    const float JUMP_FORCE = 1.25f;
+
+    int score = 0;
+    int highScore = 0;
+    // Hent tidligere rekord fra player-flagg hvis den finnes
+    for (const auto& f : p.flags) {
+        if (f.rfind("runner_hi_", 0) == 0) {
+            try { highScore = std::max(highScore, std::stoi(f.substr(10))); } catch (...) {}
+        }
+    }
+
+    std::vector<RunnerEntity> entities;
+    int spawnCooldown = 10;
+    bool gameOver = false;
+
+    ui::clearScreen();
+    std::cout << "\033[?25l"; // Skjul blinkende tekstmarkør
+
+    while (!gameOver) {
+        // 1. INPUT
+        char key = getNonBlockingKey();
+        if (key == 'q' || key == 'Q' || key == 27) { // Q eller ESC avslutter
+            break;
+        }
+        if ((key == ' ' || key == 'w' || key == 'W') && playerY <= 0.01f) {
+            velY = JUMP_FORCE;
+        }
+
+        // 2. SPILLERFYSIKK
+        playerY += velY;
+        if (playerY > 0.0f) {
+            velY += GRAVITY;
+        } else {
+            playerY = 0.0f;
+            velY = 0.0f;
+        }
+        int py = static_cast<int>(playerY + 0.5f);
+
+        // 3. PROSEDYRISK GENERERING
+        if (--spawnCooldown <= 0) {
+            if (rollRange(1, 100) <= 65) {
+                // Spawn fiende ('B' = Bug) på bakken
+                entities.push_back({ WIDTH - 2, 0, 'B', true });
+            } else {
+                // Spawn pickup ('C' = Coffee) på bakken eller i hoppehøyde
+                int spawnY = static_cast<int>(rollRange(0, 2));
+                entities.push_back({ WIDTH - 2, spawnY, 'C', false });
+            }
+            // Øk tempoet gradvis jo høyere poengsum
+            int minGap = std::max(8, 16 - (score / 150));
+            spawnCooldown = static_cast<int>(rollRange(minGap, minGap + 8));
+        }
+
+        // 4. OPPDATER ENTITETER & KOLLISJONER
+        for (size_t i = 0; i < entities.size(); ) {
+            entities[i].x--;
+
+            // Sjekk kollisjon med spilleren
+            if (entities[i].x == PLAYER_X && entities[i].y == py) {
+                if (!entities[i].isEnemy) {
+                    // Plukket opp kaffekopp!
+                    score += 50;
+                    entities.erase(entities.begin() + i);
+                    continue;
+                } else {
+                    // Traff en fiende: Hopper vi PÅ den (på vei ned), eller kræsjer vi?
+                    if (velY < 0.0f) {
+                        score += 100;
+                        velY = JUMP_FORCE * 0.8f; // Liten sprett!
+                        entities.erase(entities.begin() + i);
+                        continue;
+                    } else {
+                        gameOver = true;
+                    }
+                }
+            }
+
+            if (entities[i].x < 0) {
+                entities.erase(entities.begin() + i);
+            } else {
+                ++i;
+            }
+        }
+
+        score += 1; // Poeng for overlevelse
+
+        // 5. TEGN FRAME (Overskriv fra topp-venstre uten å tømme skjermen)
+        std::string frame = "\033[H";
+        frame += ui::CYAN + std::string(ui::BOLD) + "=== MIMIR OFFLINE RUNNER v1.0 (NO INTERNET) ===\n" + ui::RESET;
+        frame += "Poeng: " + std::string(ui::YELLOW) + std::to_string(score) + ui::RESET +
+                 "   Rekord: " + std::to_string(std::max(score, highScore)) +
+                 ui::GRAY + "   [SPACE/W] Hopp  [Q] Avslutt\n\n" + ui::RESET;
+
+        for (int row = HEIGHT - 1; row >= 0; --row) {
+            std::string line(WIDTH, ' ');
+            // Tegn entiteter på denne raden
+            for (const auto& e : entities) {
+                if (e.y == row && e.x >= 0 && e.x < WIDTH) {
+                    line[e.x] = e.symbol;
+                }
+            }
+            // Tegn spilleren
+            if (row == py) {
+                line[PLAYER_X] = '@';
+            }
+
+            // Fargelegg symbolene for penere ASCII-grafikk
+            frame += " |";
+            for (char c : line) {
+                if (c == '@') frame += std::string(ui::GREEN) + ui::BOLD + "@" + ui::RESET;
+                else if (c == 'B') frame += std::string(ui::RED) + "B" + ui::RESET;
+                else if (c == 'C') frame += std::string(ui::YELLOW) + "C" + ui::RESET;
+                else frame += c;
+            }
+            frame += "|\n";
+        }
+        frame += " +" + std::string(WIDTH, '=') + "+\n";
+        frame += std::string(ui::GRAY) + "  @ = Deg   " + ui::RED + "B = Bug (Hopp på!)   " + ui::YELLOW + "C = Kaffe (+50p)\n" + ui::RESET;
+
+        std::cout << frame << std::flush;
+
+        // ~18 FPS (juster ned for raskere spill)
+        std::this_thread::sleep_for(std::chrono::milliseconds(55));
+    }
+
+    std::cout << "\033[?25h"; // Vis tekstmarkøren igjen
+
+        // 6. SCOREBOARD & LAGRING AV REKORD
+    std::cout << "\n" << ui::RED << ui::BOLD << "=== SEGMENTATION FAULT // GAME OVER ===" << ui::RESET << "\n";
+    std::cout << "  Din poengsum denne runden: " << ui::YELLOW << score << " poeng" << ui::RESET << "\n";
+
+    if (score > highScore) {
+        std::cout << ui::GREEN << "  NY PERSONLIG REKORD!\n" << ui::RESET;
+        for (auto it = p.flags.begin(); it != p.flags.end(); ) {
+            if (it->rfind("runner_hi_", 0) == 0) it = p.flags.erase(it);
+            else ++it;
+        }
+        highScore = score;
+        p.setFlag("runner_hi_" + std::to_string(highScore));
+    }
+
+    // Vis hele kontorets toppliste
+    printRunnerScoreboard(p, score, highScore);
+
+    // Flagg som kan brukes til Jira-tickets eller kommentarer fra Mimir!
+    if (highScore >= 500)  p.setFlag("runner_500_pts");
+    if (highScore > 1337)  p.setFlag("runner_beat_per"); // Slo Per fra drift!
+
+    // Liten båndbredde-bonus for innsatsen
+    long long bwEarned = score / 10;
+    if (bwEarned > 0) {
+        p.dataBalanceKB += bwEarned;
+        std::cout << ui::GRAY << "  (Du minet " << formatDataCurrency(bwEarned) << " båndbredde mens du spilte!)\n" << ui::RESET;
+    }
+
+    // Tøm eventuelle ekstra tastetrykk i bufferen før std::getline
+    while (getNonBlockingKey() != 0) {}
+
+    std::cout << "\nTrykk ENTER for å gå tilbake til skrivebordet...";
+    std::string dummy;
+    std::getline(std::cin, dummy);
+}
+
 } // namespace
 
 void handleJiraApp(player& p, const std::vector<std::shared_ptr<item>>& inventory);
@@ -658,6 +930,11 @@ void openPlayerTerminal(player& p, Room* currentRoom,
         else if (cmd == "5" || cmd == "usb" || cmd == "minnepinne") {
             if (handleUsbPort(p, currentRoom, inventory)) return;
         }
+
+        else if (cmd == "7" || cmd == "spill" || cmd == "dino" || cmd == "runner") {
+            playDeadlineRunner(p);
+        }
+
         // --- Skjulte DOS-kommandoer ---
         else if (cmd == "dir" || cmd == "dir /w" || cmd == "dir /p" || cmd == "ls" || cmd == "ls -la") {
             handleLocalDisk(p);
