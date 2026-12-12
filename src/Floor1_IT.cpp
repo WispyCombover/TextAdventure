@@ -113,7 +113,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .exits = {
                 { "dør", "corridor_west", "supply" }
             },
-            .items = { "kopipapir" },
+            .items = { "kopipapir", "gaffateip" },
             .scenery = {
                 { {"kabler"}, "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'." },
                 { {"post-it"}, "Tårn på tårn med gule og rosa lapper. Den ultimate formen for agil prosjektstyring. Med litt rensevæske kunne disse blitt skikkelig brannfarlige." },
@@ -260,7 +260,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .items = { "gammel cat5-kabel" },
             .scenery = {
                 { {"servere"}, "Tårn på tårn med blinkende dioder. En av serverne har en gul post-it-lapp klistret over strømknappen med teksten: 'HVIS DENNE SKRUS AV, SLUTTER LØNNSUTBETALINGENE Å VIRKE'. På skjermen ved siden av spinner en `while(true)`-løkke løpsk uten et eneste `break;` i koden." },
-                { {"kabelkveil"}, "En floke av gamle nettverkskabler slengt i et hjørne. Den øverste ser ut til å ha akkurat passe lengde og snert.", "gammel cat5-kabel" }
+                { {"kabelkveil"}, "En floke av gamle nettverkskabler slengt i et hjørne. Den øverste ser ut til å ha akkurat passe lengde og snert." }
             }
         },
         {
@@ -295,7 +295,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .scenery = {
                 { {"alter", "steve jobs"}, "En pidestall i børstet aluminium, belyst av én enkelt spot med eksakt 4000K fargetemperatur. Oppå ligger en svart pologenser, et halvt oppspist eple og en AirPods-eske uten ladestatus. Et messingskilt i San Francisco-font sier: 'Du holder den feil.'"},
                 { {"skuff"}, "En minimalistisk hvit skuffeseksjon under en pult. Den står på gløtt.", "blålysbriller" },
-                { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \033[9msjelløs\\033[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"},
+                { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \033[9msjelløs\033[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"},
                 { {"tavle", "fargeprøver"}, "Ved siden av diskusjonen om 4px vs 6px padding henger et utkast til en GDPR-popup med 47 undermenyer. Med rød tusj har UX-designeren skrevet: 'Ingen kommer noen gang til å finne knappen for avvis alle!' Under henger en sikkerhetsplakat fra SecOps: 'Ser e-posten eller pizzaen for god ut til å være sann? Ikke klikk – rapporter phishing!'" }
             }
         },
@@ -516,7 +516,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "vest", "corridor", "", "Du ser tilbake ned korridoren mot vest. Der ligger møterommet 'Kaffekoppens Krypt', og veien videre mot rekvisitalageret" },
                 { "nord", "copy_room_one", "copy" },
                 { "kopirom", "copy_room_one", "copy" },
-                { "the bikeshed", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne.", true }
+                { "the bikeshed", "sør", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne.", true }
             },
             .items = {
                 { "kaffekopp" }
@@ -542,7 +542,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .description = "En klaustrofobisk boks dominert av en gigantisk multifunksjonsskriver som blinker illevarslende med 'PC LOAD LETTER'. Hyllene langs veggen er fulle av A4-ark og makuleringsposer. Utgangen er tilbake mot SØR.",
             .discoveryXP = 10,
             .exits = {
-                { "dør", "corridor_east", "copy", "Døren ut igjen til kaffekroken. På denne siden henger det en lapp der det står: 'Døren kan kun låses opp utenfra'." }
+                { "dør", "sør", "corridor_east", "copy", "Døren ut igjen til kaffekroken. På denne siden henger det en lapp der det står: 'Døren kan kun låses opp utenfra'." }
             },
             .scenery = {
                 { {"skriver", "printer", "kopimaskin"}, "En gigant av en kontorprinter. Den lager en lav, truende brummelyd, og det sitter et fastkjørt ark dypt inne i innvollene dens." },

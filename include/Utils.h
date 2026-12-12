@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <utility>
+#include <optional>
 
 struct player;
 struct Room;
@@ -59,7 +60,7 @@ inline std::string toUpperNorwegian(std::string text) {
             c = static_cast<char>(c + ('a' - 'A'));
         }
     }
-    //Erstatter ÆØÅ med æøå
+    //Erstatter æøå med ÆØÅ
     const std::pair<std::string, std::string> norwegianChars[] = {
         {"æ", "Æ"},
         {"ø", "Ø"},
@@ -75,6 +76,8 @@ inline std::string toUpperNorwegian(std::string text) {
     }
     return text;
 }
+
+bool promptInt(const std::string& promptText, int& outValue, const std::string& errorMsg = "Ugyldig valg. Skriv et tall.");
 
 namespace ui {
     inline constexpr const char* RESET       = "\033[0m";

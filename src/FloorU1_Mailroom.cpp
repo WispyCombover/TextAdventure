@@ -127,7 +127,6 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
                         },
                         {
                             .verbs = { "skjær", "kutt", "stikk", "åpne", "bruk" },
-                            .requiresItem = "liten gummiand", // eller et slashing-våpen hvis du heller vil bruke det!
                             .stat = "dex",
                             .dc = 11,
                             .startText = "Du bruker nøklene dine til å lirke og sage deg gjennom den stramme plasten (DEX-sjekk: {roll} vs {dc})...",

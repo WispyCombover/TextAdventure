@@ -388,14 +388,11 @@ bool handleStairwell(
     std::cout << "  0. Avbryt\n";
     std::cout << "Velg etasje (tall): > ";
 
-    int choice;
-    if (!(std::cin >> choice))
-    {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Ugyldig valg.\n";
-        return true;
+    int choice = 0;
+    if (!promptInt("Velg etasje (tall): > ", choice)) {
+        return true; // Returnerer true fordi trappe-kommandoen ble håndtert
     }
+
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     if (choice == 0)
@@ -510,8 +507,15 @@ void handleLook(const std::string &targetName, Room *currentRoom, const std::vec
     {
         if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
         {
-            //std::cout << desc << "\n";
             printWrapped(desc);
+
+            // Sjekk om det ligger noe gjemt her, uten å plukke det opp automatisk
+            if (currentRoom->hiddenItems.find(key) != currentRoom->hiddenItems.end())
+            {
+                std::cout << ui::YELLOW 
+                          << "(Det ser ut til å ligge noe her som krever at du 'undersøker' nærmere...)" 
+                          << ui::RESET << "\n";
+            }
             return;
         }
     }

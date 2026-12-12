@@ -364,13 +364,20 @@ void handleLoreArchive(player& p, std::vector<std::shared_ptr<item>>& inventory)
     };
 
     static const std::vector<ArchiveEntry> entries = {
-        { "synergiens manifest",                      "Synergiens Manifest (v4.2)",           "read_synergy_manifest" },
-        { "mimir sikkerhetsrevisjon",                 "Mimir Sikkerhetsrevisjon (1999)",      "read_mimir_audit" },
-        { "hendelsesrapport 2016",                    "Post-Mortem Rapport #404 (2016)",    "read_postmortem_2016" },
-        { "hms-manual u3",                            "HMS-instruks for U3 (1988)",           "read_hms_u3" },
-        { "krøllete dagbok",                          "Notater fra en mellomleder",           "read_manager_diary" },
-        { "usb-minnepinne merket 'prod backup 2019'", "README_FØR_DU_GÅR_I_PROD.txt (2019)",  "read_prod_backup_2019" }
+        { "synergiens manifest",                      "Synergiens Manifest (v4.2)",               "read_synergy_manifest" },
+        { "mimir sikkerhetsrevisjon",                 "Mimir Sikkerhetsrevisjon (1999)",          "read_mimir_audit" },
+        { "hendelsesrapport 2016",                    "Post-Mortem Rapport #404 (2016)",        "read_postmortem_2016" },
+        { "hms-manual u3",                            "HMS-instruks for U3 (1988)",               "read_hms_u3" },
+        { "krøllete dagbok",                          "Notater fra en mellomleder",               "read_manager_diary" },
+        { "usb-minnepinne merket 'prod backup 2019'", "README_FØR_DU_GÅR_I_PROD.txt (2019)",      "read_prod_backup_2019" },
+        { "gulnet personalmappe",                     "HR-notat #09-412: Sindre (2009)",          "read_sindre_hr_file" },
+        { "svidd sql-utskrift",                       "DB-Incident #2007-11 (Bobby Tables)",      "read_bobby_tables_log" },
+        { "laminert hms-rundskriv",                   "HMS-rundskriv #14: Kaffe og automater",    "read_hms_circular" },
+        { "krøllete servicelogg",                     "Vedlikeholdslogg: Vareautomat #2",         "read_vending_servicelog" },
+        { "krøllete møtereferat",                     "Protokoll: Daglig Standup #1 402",         "read_endless_standup_log" },
+        { "diskett",                                  "A:\\HEMMELIG_LOGG_1999.TXT (Diskett)",      "read_floppy_1999" }
     };
+
 
     while (true) {
         std::cout << "\n" << ui::CYAN << ui::BOLD
@@ -529,7 +536,7 @@ bool handleUsbPort(player& p, Room* currentRoom,
               << "=== USB-PORT (FRONT) ==="
               << ui::RESET << "\n";
 
-    if (itBackup == inventory.end() && itKiller == inventory.end()) {
+    if (itBackup == inventory.end() && itKiller == inventory.end() && itDrive == inventory.end()) {
         std::cout << ui::GRAY
                   << "Du har ingen USB-minnepinner i sekken å koble til.\n"
                   << ui::RESET;

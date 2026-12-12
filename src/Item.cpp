@@ -305,7 +305,7 @@ namespace {
             .type = "weapon",
             .damageDiceSides = 6,
             .damageDiceCount = 2,
-            .damageType = "Fire",       //Setter fyr på ting i 1d/4? runder for 1d6/1d4? dmg hver runde? FORGOT ABOUT THIS ONE!
+            .damageType = "Fire",       
             .throwable = true,
             .throwHitText = "KNUS! Flasken eksploderer i et flammehav av brennende arkitektur-notater!",
             .throwAcReduction = 2,
@@ -361,11 +361,21 @@ namespace {
             .extraDiceCount = 1,
             .extraDamageType = "Sonic"
         },
+        {
+            .name = "Nokia 3310 (98% batteri)",
+            .description = "En uknuselig murstein av en mobiltelefon med Snake II installert. Den har ligget og samlet støv siden 2001 og har fortsatt nesten fullt batteri.",
+            .value = 15,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 10,
+            .damageDiceCount = 1,
+            .damageType = "Bludgeoning",
+        },
 
         // ====== CONSUMABLES ======
         {
             .name = "rød monster",
-            .description = "En lunken boks med sukker of koffein. Gir deg ny giv.",
+            .description = "En lunken boks med sukker og koffein. Gir deg ny giv.",
             .value = 75,
             .currency = "kB",
             .type = "consumable",
@@ -736,6 +746,14 @@ namespace {
             .description = "En knust, grønn laserpeker i børstet aluminium med en falmet dymo-etikett: 'TALKING STICK – KUN ÉN PERSON SNAKKER OM GANGEN'. Batteriene har lekket for lenge siden, men den gir innehaveren ubestridt autoritet til å avslutte enhver standup.",
             .value = 150,
             .currency = "kB",
+            .type = "trinket",
+            .isQuestItem = false
+        },
+        {
+            .name = "Tamagotchi fra 1997 (Utsultet)",
+            .description = "En gjennomsiktig lilla nøkkelring som fortsatt piper svakt etter 29 år. Den er så full av digitalt sinne og omsorgssvikt at den avgir en øredøvende høyfrekvent lyd.",
+            .value = 2,
+            .currency = "MB",
             .type = "trinket",
             .isQuestItem = false
         },
@@ -1223,6 +1241,15 @@ namespace {
             .type = "spellpage",
             .teachesSpell = "regex sanitize"
         },
+        {
+            .name = "løs side (nice -n -20)",
+            .description = "En gulnet man-page som har ligget sammenkrøllet bak spiralen i vareautomaten siden 1998. I margen har en utslitt sysadmin skrevet: «Når CPU-en er full og kalenderen koker, er det bare én prosess som får slippe foran i køen.»",
+            .value = 10,
+            .currency = "MB",
+            .type = "spellpage",
+            .teachesSpell = "nice -n -20"
+        },
+
 
         // ====== ARKIV-SKROT ======
         { 

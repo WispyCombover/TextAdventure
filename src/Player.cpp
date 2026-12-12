@@ -169,6 +169,11 @@ void player::chooseSpecialization() {
     if (std::cin.rdbuf()->in_avail() > 0) {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     }
+
+    // 1. Lagre gamle modifikatorer før spesialisering velges
+    int oldConMod = getModifier(con);
+    int oldIntMod = getModifier(intel);
+
     std::cout << "\n====================================================================\n";
     std::cout << "   DU HAR NÅDD LEVEL 3! TID FOR Å VELGE FAGRETNING\n";
     std::cout << "====================================================================\n";
@@ -218,6 +223,22 @@ void player::chooseSpecialization() {
         }
         std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
+
+    // 2. Regn ut differansen og oppdater HP og Mana
+    int conDiff = getModifier(con) - oldConMod;
+    if (conDiff != 0) {
+        int hpBonus = conDiff * 2; 
+        playerMaxHP += hpBonus;
+        playerHP = std::max(1, playerHP + hpBonus);
+    }
+
+    int intDiff = getModifier(intel) - oldIntMod;
+    if (intDiff != 0) {
+        int manaBonus = intDiff * 2;
+        playerMaxMana += manaBonus;
+        playerMana = std::max(0, playerMana + manaBonus);
+    }
+
     std::cout << "\nTrykk ENTER for å fortsette...";
     std::string dummy;
     std::getline(std::cin, dummy);

@@ -177,7 +177,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .psychicDamage = 2,
             .damageText = "Synet av Bjørns rå, ufiltrerte tekniske gjeld gir deg frysninger nedover ryggen."
         },
-                // 7. HR-REVISJON & ONBOARDING-LOGG (SINDRE / ARKIVET)
+        // 7. HR-REVISJON & ONBOARDING-LOGG (SINDRE / ARKIVET)
         {
             .itemName = "gulnet personalmappe",
             .header = "HR-NOTAT #09-412: STATUS FOR MIDLERTIDIG RESSURS (SINDRE)",
@@ -242,7 +242,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .psychicDamage = 1,
             .damageText = "Byråkratiet i paragraf 1 gir deg en mild, byråkratisk hodepine."
         },
-                // 10. SERVICELOGG FOR VAREAUTOMAT #2 (JACKPOT-LOOT F2)
+        // 10. SERVICELOGG FOR VAREAUTOMAT #2 (JACKPOT-LOOT F2)
         {
             .itemName = "krøllete servicelogg",
             .header = "VEDLIKEHOLDSLOGG: AUTOMAT-ID #VEND-F2-B (INTERN REVISJON)",
@@ -263,7 +263,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .insightText = "Du har avdekket den mørke sannheten bak byggets båndbreddeøkonomi.",
             .xpReward = 20
         },
-                // 11. AGIL RITUAL-PROTOKOLL (THE ENDLESS STANDUP)
+        // 11. AGIL RITUAL-PROTOKOLL (THE ENDLESS STANDUP)
         {
             .itemName = "krøllete møtereferat",
             .header = "PROTOKOLL: DAGLIG STANDUP #1 402 – STATUS PÅ STATUS",
@@ -286,8 +286,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .psychicDamage = 1,
             .damageText = "Å lese 142 timer med sirkulær møtestruktur gir deg et lite rykk i venstre øyelokk."
         },
-                // 12. 3.5" DISKETT FRA U2 (PRIVAT - IKKE SLETT)
-        // 7. 3.5" DISKETT FRA U2 (PRIVAT - IKKE SLETT)
+        // 12. 3.5" DISKETT FRA U2 (PRIVAT - IKKE SLETT)
         {
             .itemName = "diskett",
             .header = "A:\\HEMMELIG_LOGG_1999.TXT (1,44 MB FAT12)",

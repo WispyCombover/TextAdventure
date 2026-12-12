@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 
 namespace {
     // Den ene og eneste tilfeldighetsgeneratoren i spillet.
@@ -142,6 +143,35 @@ void printWrapped(const std::string& text, size_t width, const std::string& inde
     std::cout << wordWrap(text, width, indent) << "\n";
 }
 
+bool promptInt(const std::string& promptText, int& outValue, const std::string& errorMsg) {
+    while (true) {
+        std::cout << promptText;
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            return false;   //EOF (ctrl+z/ctrl+d) eller brutt strøm
+        }
+
+        line = trimCopy(line);
+        if (line.empty()) {
+            std::cout << ui::RED << errorMsg << ui::RESET << "\n";
+            continue;
+        }
+
+        try {
+            size_t pos = 0;
+            int val = std::stoi(line, &pos);
+            if (pos != line.size()) {
+                std::cout << ui::RED << errorMsg << ui::RESET << "\n";
+                continue;
+            }
+            outValue = val;
+            return true;
+        } catch (const std::exception&) {
+            std::cout << ui::RED << errorMsg << ui::RESET << "\n";
+        }
+    }
+}
+
 namespace ui {
     void printDivider(char ch, size_t width) {
         std::cout << GRAY << std::string(width, ch) << RESET << "\n";
@@ -161,7 +191,7 @@ namespace ui {
                   << GREEN << "HP: " << p.playerHP << "/" << p.playerMaxHP << GRAY << " | "
                   << MAGENTA << "MP: " << p.playerMana << "/" << p.playerMaxMana << GRAY << " | "
                   << YELLOW << "BW: " << formatDataCurrency(p.dataBalanceKB) << RESET << "\n";
-        std::cout << BOLD << "Hva vil du gjøre? > " << RESET;
+        std::cout << BOLD << "\nHva vil du gjøre? > " << RESET;
     }
 
     void clearScreen() {
@@ -170,6 +200,8 @@ namespace ui {
         // \033[H moves cursor to top-left
     std::cout << "\033[2J\033[3J\033[H" << std::flush;
     }
+
+
 
     GameOverChoice showGameOverScreen(const std::string& causeOfDeath) {
         std::cout << "\n";

@@ -43,9 +43,8 @@ void restockVendingMachines(Room* room) {
     static const std::vector<JackpotReward> jackpotPool = {
         { "nintendo power glove",   "Noe tungt og grått fra 1989 dunker ned i luken: en ekte Nintendo Power Glove! It's so bad." },
         { "gullbelagt rgb usb-c kabel", "En flettet kabel faller ut av luken og lyser opp hele korridoren i 16,8 millioner blendende RGB-farger! Den summer svakt av 240W uhemmet gamer-kraft." },
-        { "usb-minnepinne merket 'ikke rør'", "Noe tungt løsner fra baksiden av spiralen: en minnepinne som avgir en svak, radioaktiv summing!" },
+        { "løs side (nice -n -20)", "Et gulnet, krøllete ark som har sittet kilt fast bak en pose potetgull siden 1998 daler ned i luken!" },
         { "krøllete servicelogg", "En oljete kvitteringsrull ruller ut av myntreturen med et fornøyd *pling*!" }
-
     };
 
     static std::mt19937 rng(std::random_device{}());

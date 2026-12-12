@@ -2,9 +2,6 @@
 #include "NPC.h"
 #include <string>
 
-#include "RoomBlueprint.h"
-#include "NPC.h"
-
 // WIP
 // Trenger minst 3-4 rom til (kanskje old tape library, y2k bunker, abandoned break room (with ancient coffee machine) etc)
 // 2-3 more interactables / small puzzles giving flavour items and/or lore
@@ -12,6 +9,7 @@
 // Usikker på når spilleren bør kunne nå denne etasjen, nå er monsterpoolen level 3-5...
 // Trenger trolig mer loot også...
 // Hidden room(s)?
+// u3_parcel_drop krever "rekommandert pakke" - det må være noe annet som spilleren finner et annet sted!
 // Ingen NPCer? Eller?
 // Dette er en start! Dette er absolutt ikke endelig! JEg er ikke fornøyd med alt her, men tenker det er et greit utgangspunkt!
 

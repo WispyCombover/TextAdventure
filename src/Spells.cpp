@@ -160,6 +160,16 @@ const std::vector<spell> spellDatabase = {
         .castMessage = R"(Du slynger et regulært uttrykk mot fienden: 's/['";--]//g!' Alle uautoriserte spesialtegn blir strippet bort i et gnistregn av syntaksvalidering!)",
         .fizzleMessage = "Regex compilation failed: Ikke nok mana."
     },
+    {
+        .name = "nice -n -20",
+        .description = "Gir prosessen din absolutt høyeste prioritet i kjernen. Alt annet i bygget må vike, og du får +3 på angrep, skade og magi i 3 runder.",
+        .level = 3,
+        .manaCost = 5,
+        .needsTarget = false,
+        .special = spellSpecial::Nice,
+        .castMessage = "Du tvinger gjennom 'sudo renice -n -20'. Kjernen setter alt annet på vent – du eier nå 100 % av CPU-syklusene!",
+        .fizzleMessage = "renice: failed to set priority: Permission denied. (Ikke nok mana.)"
+    },
 
     // ====== LEVEL 4 ======
     {
@@ -593,6 +603,13 @@ castResult castSpell(
                 std::cout << "[KONKURS] Hele båndbredde-saldoen din ble slukt av skyregningen!\n";
             }
             break; // Faller gjennom til standard skade (8d6 sanitize) og -5 AC!
+        }
+
+        case spellSpecial::Nice: {
+            p.addEffect(StatusType::caffeineRush, "Høyeste prioritet (CPU)", 3, 3);
+            p.addEffect(StatusType::focused, "Høyeste prioritet (Fokus)", 3, 3);
+            std::cout << ui::CYAN << "[Status] Du har nå absolutt høyeste prioritet! (+3 angrep, +3 skade og +3 på magi i 3 runder)\n" << ui::RESET;
+            return castResult::Cast;
         }
 
         case spellSpecial::SudoWish: {

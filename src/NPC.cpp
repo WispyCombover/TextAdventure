@@ -658,7 +658,7 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
 
     // Node 3: oppdraget er akseptert
     vet->dialogueTree.push_back(dialogueNode{
-        "Bra. Ta trappen. Heisen har vært ute av drift siden 2014, og det er den eneste tingen i bygget med en nøyaktig oppetidslogg. Og husk: papir brenner, og ingenting får et arkiv til å gulne fortere enn syre. Kaffe, for eksempel. Ikke les noe av det du finner på veien. Det smitter.",
+        "Bra. Ta trappen. Heisen har gått i loop mellom andre og tredje siden 2014, og det er den eneste tingen i bygget med en nøyaktig oppetidslogg. Og husk: papir brenner, og ingenting får et arkiv til å gulne fortere enn syre. Kaffe, for eksempel. Ikke les noe av det du finner på veien. Det smitter.",
         {
             {.playerText = "Har du noe jeg kan ha med meg ned?", .nextNodeIndex = 6, .giveItemName = "gammel cat5-kabel"},
             {.playerText = "Jeg er på vei! (Avslutt samtalen)", .nextNodeIndex = -1}
@@ -787,7 +787,7 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
 std::unique_ptr<NPC> createLockedInSecopsVoice(const player& p) {
     auto voice = std::make_unique<NPC>();
     voice->name = "Stemme fra kopirommet";
-    voice->description = "Du kan ikke se hvem det er gjennom døren, men basert på den desperate bankinen er det noen som har vært sperret inne alt for lenge.";
+    voice->description = "Du kan ikke se hvem det er gjennom døren, men basert på den desperate bankingen er det noen som har vært sperret inne alt for lenge.";
     voice->isMerchant = false;
 
     std::string playerName = p.name.empty() ? "Du der ute" : p.name;
