@@ -1040,7 +1040,6 @@ void openPlayerTerminal(player& p, Room* currentRoom,
             handleTimeTrackingApp(p);
         }
 
-
         else if (cmd == "7" || cmd == "spill" || cmd == "dino" || cmd == "runner") {
             playDeadlineRunner(p);
         }
