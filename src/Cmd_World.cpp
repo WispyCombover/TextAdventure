@@ -276,6 +276,11 @@ void handleMove(const std::string &direction, player &p, Room *&currentRoom, con
     if (currentRoom->exits.count(cleanDir))
     {
         Room::Exit &exit = currentRoom->exits[cleanDir];
+        if (exit.hidden)
+        {
+            std::cout << "Du kan ikke gå den veien.\n";
+            return;
+        }
         if (exit.door)
         {
             if (exit.door->id == "lift")
@@ -480,7 +485,7 @@ void handleLook(const std::string &targetName, Room *currentRoom, const std::vec
         }
     }
     //Sjekk utganger
-    if (currentRoom->exits.count(cleanTarget))
+    if (currentRoom->exits.count(cleanTarget) && !currentRoom->exits[cleanTarget].hidden)
     {
         const Room::Exit &exit = currentRoom->exits[cleanTarget];
         if (!exit.description.empty())

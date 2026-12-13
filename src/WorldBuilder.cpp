@@ -143,7 +143,7 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
                 desc += getMemoryAddress(dest);
             }
 
-            current->exits[ex.direction] = { dest, door, desc };
+            current->exits[ex.direction] = { dest, door, desc, ex.hidden };
         }
     }
 

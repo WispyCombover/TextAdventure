@@ -139,7 +139,9 @@ const std::vector<DoorBlueprint>& getFloor2Doors() {
         { .id = "works_machine_door" },
         { .id = "nda_bunker_door" },
         { .id = "reply_all_door" },
-        { .id = "synergy_cult_door", .locked = true, .keyName = "synergi" } // Låses opp med passord/rykter
+        { .id = "synergy_cult_door", .locked = true, .keyName = "synergi" },
+        { .id = "room_404_door", .locked = true, .keyName = "404" }
+
     };
     return doors;
 }
@@ -254,14 +256,14 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
 
 
         // Møteromsjungelen – Øst
-        {
+                {
             .id = "meeting_room_area_f2",
             .name = "Møteromsjungelen - Øst",
             .description =
                 "Du trår inn i en labyrint av glassvegger, matte folieringer og uendelige "
-                "rekker med møterom. Luften her inne er tung av resirkulert oksygen og "
-                "passiv-aggressive Outlook-innkallinger. Mot NORD ligger 'SCOPE CREEP LOUNGE', "
-                "og mot SØR ligger 'THE ENDLESS STANDUP'. Korridoren fortsetter videre mot "
+                "rekker med møterom. Dørene langs veggen er merket med messingskilt: "
+                "'M-401', 'M-402', 'M-403' og 'M-405'. Mot NORD ligger 'SCOPE CREEP LOUNGE' (M-403), "
+                "og mot SØR ligger 'THE ENDLESS STANDUP' (M-405). Korridoren fortsetter videre mot "
                 "VEST, eller tilbake til transitkorridoren mot ØST.",
             .discoveryXP = 5,
             .exits = {
@@ -277,22 +279,50 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 { "sør",                 "endless_standup",      "endless_standup_door",
                   "Dør merket 'The Endless Standup' ({ADDR}).", true },
                 { "the endless standup", "endless_standup",      "endless_standup_door",
-                  "Dør merket 'The Endless Standup' ({ADDR}).", true }
+                  "Dør merket 'The Endless Standup' ({ADDR}).", true },
+                { .direction = "404",
+                  .targetRoomId = "room_404",
+                  .doorId = "room_404_door",
+                  .inspectText = "En flimrende, uferdig dørkarm mellom M-403 og M-405 merket 'HTTP 404'.",
+                  .hidden = true }
             },
-            //.items = { },
             .scenery = {
                 { {"skjerm", "bookingskjerm", "panel", "ipad"},
-                "En liten touchskjerm på veggen viser møteromsoversikten. Alle rom er booket "
-                "til 2029 av 'Styringsgruppen' med tittelen 'Synk rundt synk'." },
+                  "En liten touchskjerm på veggen viser møteromsoversikten: M-401, M-402, M-403, M-405. "
+                  "Alle rom er booket til 2029 av 'Styringsgruppen' med tittelen 'Synk rundt synk'." },
+                { {"romnummer", "romnumre", "romnumrene", "skilt", "messingskilt", "404", "vegg"},
+                  "Messingskiltene på veggen hopper rett fra 'M-403' til 'M-405'. Mellom dem er det "
+                  "et merkelig, tomt veggfelt på nøyaktig én dørbredde der gipsen flimrer svakt som statisk støy." },
                 { {"glassvegg", "glassvegger", "foliering"},
-                "Frostet glass med prikkemønster i øyehøyde. Gjennom glipene ser du tomme "
-                "kontorstoler som står vendt mot hverandre som i en seanse." },
+                  "Frostet glass med prikkemønster i øyehøyde. Gjennom glipene ser du tomme "
+                  "kontorstoler som står vendt mot hverandre som i en seanse." },
                 { {"plante", "plastplante", "monstera"},
-                "En støvete plastplante i en selvvannende potte. Noen har likevel helt "
-                "kafferester oppi den." }
+                  "En støvete plastplante i en selvvannende potte. Noen har likevel helt "
+                  "kafferester oppi den." }
             },
-            .randomMonsterLevel = 2
-
+            .randomMonsterLevel = 2,
+            .interactables = {
+                {
+                    .id = "find_room_404",
+                    .nouns = { "romnummer", "romnumre", "romnumrene", "skilt", "messingskilt", "404", "vegg", "veggfelt" },
+                    .solutions = {
+                        {
+                            .verbs = { "sjekk", "tell", "søk", "let", "bank", "trykk", "ta", "finn" },
+                            .successText = "Du teller skiltene på nytt: 401, 402, 403... og banker hardt på det tomme veggfeltet før 405.\n"
+                                           "*BZZZT!* Gipsveggen løser seg opp i grønne rutenett-linjer, og en flimrende dørkarm "
+                                           "merket '404: ROOM NOT FOUND' materialiserer seg midt på veggen!"
+                        }
+                    },
+                    .alreadySolvedText = "Den flimrende dørkarmen til rom '404' står allerede åpen på veggen mellom M-403 og M-405.",
+                    .solvedText = "Du kan nå gå inn ved å skrive '404'!",
+                    .rewardXp = 20,
+                    .setsFlags = { "found_room_404", "unlock_door" },
+                    .sceneryAfter = {
+                        { {"romnummer", "romnumre", "romnumrene", "skilt", "messingskilt", "404", "vegg"},
+                          "Mellom M-403 og M-405 står nå den halvferdige inngangen til rom '404' og flimrer svakt." }
+                    }
+                }
+            }
         },
 
         {
@@ -518,6 +548,38 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             }
 
         },
+        {
+            .id = "room_404",
+            .name = "404: Room Not Found",
+            .description =
+                "Du står i et rom som ble slettet i en omorganisering i 2018, men som noen glemte å fjerne "
+                "referansen til. Veggene mangler teksturer og består av grått rutenett med flytende "
+                "'MISSING TEXTURE'-etiketter. Midt i rommet svever en halvrendret kontorstol en halvmeter "
+                "over gulvet. En flimrende utgang leder tilbake til korridoren (UT / SØR).",
+            .discoveryXP = 25,
+            .exits = {
+                { "sør", "meeting_room_area_f2", "room_404_door" },
+                { "ut",  "meeting_room_area_f2", "room_404_door" },
+                { "dør", "meeting_room_area_f2", "room_404_door" }
+            },
+            .items = { "løs side (kill -STOP)" },
+            .scenery = {
+                { {"stol", "kontorstol", "møbler"},
+                  "En grå wireframe-stol som svever i løse luften. På setet blinker en rød kommentar: "
+                  "'// TODO: Legg til kollisjonsboks før produksjon (2018)'." },
+                { {"vegg", "vegger", "tekstur", "rutenett"},
+                  "Veggene består av lilla og svarte sjakkruter. Et sted i bakgrunnen hører du lyden av "
+                  "en e-post som aldri kom frem." },
+                { {"eske", "pappeske", "kasse", "gjenstander"},
+                  "I hjørnet ligger en støvete pappeske merket 'UBRUKTE ASSETS & SLETTEDE PROSJEKTER'. "
+                  "Oppi ligger en glinsende kaffekopp og en krøllete lapp med en prosjektkode!",
+                  "kaffekopp" },
+                { {"lapp", "prosjektkode", "kode"},
+                  "På lappen står det med falmet blekk: 'Prosjektkode for skjult vedlikehold: PRJ-404. "
+                  "Bruk den i timeføringen for å hente ut uavhentet båndbredde-budsjett.'" }
+            },
+            .safeZone = true
+        },
 
         {
             .id = "endless_standup",
@@ -526,8 +588,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 "Et klaustrofobisk rom helt uten stoler. Midt på gulvet står et høybord "
                 "med et digitalt stoppeklokke-display som teller oppover: '142:18:09'. "
                 "Teppet rundt bordet har dype slitemerker etter folk som har stått og "
-                "tråkket i dagevis. På bordet ligger en knust laserpeker som engang var "
-                "en 'talking stick'. Utgangen er tilbake mot NORD.",
+                "tråkket i dagevis. Ved bordet står en utslitt utvikler og vugger fra fot til fot. "
+                "Utgangen er tilbake mot NORD.",
             .discoveryXP = 10,
             .exits = {
                 { "nord", "meeting_room_area_f2", "endless_standup_door" },
@@ -535,46 +597,42 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             },
             .scenery = {
                 { {"stoppeklokke", "display", "klokke", "timer"},
-                "Klokken tikker ubønnhørlig videre: '142:18:09'. Under den henger en lapp: "
-                "'Husk: Maks 15 minutter! Bare nevn hva du gjorde i går, hva du skal "
-                "gjøre i dag, og eventuelle blokkere.'" },
+                  "Klokken tikker ubønnhørlig videre: '142:18:09'. Under den henger en lapp: "
+                  "'Husk: Maks 15 minutter! Bare nevn hva du gjorde i går, hva du skal "
+                  "gjøre i dag, og eventuelle blokkere.'" },
                 { {"høybord", "bord"},
-                "Et ripete ståbord uten stoler. På bordplaten er det risset inn streker – "
-                "som tellemerker i en fengselscelle. Midt på bordet ligger en knust laserpeker.",
-                "talking stick" },
+                  "Et ripete ståbord uten stoler. På bordplaten er det risset inn streker – "
+                  "som tellemerker i en fengselscelle. Midt på bordet ligger en knust laserpeker.",
+                  "talking stick" },
                 { {"talking stick", "laserpeker", "peker", "stick"},
-                "En knust grønn laserpeker merket 'TALKING STICK – KUN ÉN PERSON SNAKKER OM GANGEN'. "
-                "Batteriene er for lengst døde, men den har tydeligvis sett mye bruk." },
-                { {"gulv", "teppe", "navnelapp"},
-                "På gulvet ligger en mistet navnelapp: 'Hei, jeg heter Trond (Scrum-novise)'. "
-                "Et svakt spor av kaffekapsler og knust kjeks leder ut i korridoren og "
-                "videre mot vest." },
+                  "En knust grønn laserpeker merket 'TALKING STICK – KUN ÉN PERSON SNAKKER OM GANGEN'. "
+                  "Batteriene er for lengst døde, men den har tydeligvis sett mye bruk." },
                 { {"agenda", "tavle", "whiteboard", "post-it"},
-                "En liten whiteboard på veggen er dekket av en evig agenda. De tre øverste punktene "
-                "er krysset ut med tusj, men det dukker stadig opp nye under: 'Synkronisering av "
-                "synkronisering', 'Status på status', 'Blokkere for å fjerne blokkere'." }
+                  "En liten whiteboard på veggen er dekket av en evig agenda. De tre øverste punktene "
+                  "er krysset ut med tusj, men det dukker stadig opp nye under: 'Synkronisering av "
+                  "synkronisering', 'Status på status', 'Blokkere for å fjerne blokkere'." }
             },
             .randomMonsterLevel = 2,
+            .npcFactories = { createStandupTrond },
             .interactables = {
-                // Main puzzle - the timer
                 {
                     .id = "endless_standup_timer",
                     .nouns = { "stoppeklokke", "display", "klokke", "timer", "høybord", "bord" },
                     .solutions = {
-                        // Clever path – end the meeting properly
                         {
                             .verbs = { "stopp", "avslutt", "nullstill", "reset", "oppsummer", "konkluder" },
                             .stat = "int",
                             .dc = 13,
                             .startText = "Du prøver å oppsummere hele møtet i én konsis setning (INT-sjekk: {roll} vs {dc})...",
                             .successText = "'Ingen blokkere. Vi tar resten på Slack.' Du trykker på den røde knappen. "
-                                        "Klokken stanser på '142:18:44' med et nesten menneskelig sukk.",
+                                           "Klokken stanser på '142:18:44' med et nesten menneskelig sukk.",
                             .failText = "Du begynner å forklare en edge-case fra forrige sprint. "
-                                        "Klokken tikker bare raskere, og du kjenner en kjent, byråkratisk tilstedeværelse materialisere seg bak deg.",
+                                        "Klokken tikker raskere, knærne dine stivner til (-2 HP), og en kjent, "
+                                        "byråkratisk tilstedeværelse materialiserer seg bak deg!",
+                            .failDamage = 2,
                             .failSpawnMonsterName = "The Jira Ticket Overlord",
                             .failSpawnMonsterLevel = 3
                         },
-                        // Brute force path
                         {
                             .verbs = { "knus", "slå", "spark", "ødelegg", "deng" },
                             .stat = "str",
@@ -582,13 +640,12 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                             .failDamage = 2,
                             .startText = "Du løfter knyttneven mot det digitale displayet (STR-sjekk: {roll} vs {dc})...",
                             .successText = "KRASJ! Glasset sprekker, tallene fryser, og et lite stykke plast "
-                                        "med 'MØTE AVSLUTTET' blinker én gang før det dør. Møtet er offisielt over.",
+                                           "med 'MØTE AVSLUTTET' blinker én gang før det dør. Møtet er offisielt over.",
                             .failText = "Displayet er laget av panserglass. Knokene dine får gjennomgå (-2 HP). "
-                                        "Klokken tikker videre, nå med en nevø-aktig tilfredshet.",
+                                        "Klokken tikker videre.",
                             .failSpawnMonsterName = "The Jira Ticket Overlord",
                             .failSpawnMonsterLevel = 3
                         },
-                        // Optional item path – use the talking stick
                         {
                             .verbs = { "bruk", "pek", "vis" },
                             .requiresItem = "talking stick",
@@ -598,17 +655,16 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                         }
                     },
                     .alreadySolvedText = "Stoppeklokken står stille. Stillheten i rommet føles nesten hellig.",
-                    .solvedText = "Under bordplaten løsner en liten magnetisk nøkkelbrikke eller en ferdigskrevet post-it.",
+                    .solvedText = "Displayet logger sluttidspunktet i Jira (JIRA-201 klar for levering!), og en ferdigskrevet post-it løsner under bordplaten.",
                     .rewardItems = { "post-it-blokk" },
-                    .rewardXp = 15,
+                    .rewardXp = 20,
                     .sceneryAfter = {
                         { {"stoppeklokke", "display", "klokke", "timer"},
-                        "Displayet viser '00:00:00 – MØTE AVSLUTTET'. Endelig." },
+                          "Displayet viser '00:00:00 – MØTE AVSLUTTET'. Endelig." },
                         { {"høybord", "bord"},
-                        "Et ripete ståbord. Klokken er død. Noen har endelig vunnet." }
+                          "Et ripete ståbord. Klokken er død. Noen har endelig vunnet." }
                     }
                 },
-                // Enklere interactable nummer 2
                 {
                     .id = "endless_agenda",
                     .nouns = { "agenda", "tavle", "whiteboard", "post-it", "punkter" },
@@ -619,8 +675,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                             .dc = 11,
                             .startText = "Du tar en tusj og prøver å stryke ut de uendelige punktene (STR-sjekk: {roll} vs {dc})...",
                             .successText = "Du får visket bort tre lag med 'status på status'. Under det nederste laget "
-                                        "ligger en lapp som noen har gjemt: 'Hvis dette møtet aldri tar slutt, er det fordi "
-                                        "ingen tør å si at det er over.'",
+                                           "ligger en lapp som noen har gjemt: 'Hvis dette møtet aldri tar slutt, er det fordi "
+                                           "ingen tør å si at det er over.'",
                             .failText = "Tusjen er uttørket. Du lager bare grå streker. Agendaen vinner denne runden."
                         },
                         {
@@ -629,21 +685,22 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                             .dc = 12,
                             .startText = "Du prøver å finne et mønster i den uendelige agendaen (INT-sjekk: {roll} vs {dc})...",
                             .successText = "Du ser det: punktene er rekursive. Hvert punkt genererer to nye. "
-                                        "Den eneste måten å vinne er å slutte å legge til punkter.",
+                                           "Den eneste måten å vinne er å slutte å legge til punkter.",
                             .failText = "Du begynner å formulere et nytt punkt i hodet. Du kjenner det: du er i ferd med å bli en del av møtet."
                         }
                     },
                     .alreadySolvedText = "Agendaen er enten blank eller har gitt opp å utvide seg for denne gangen.",
                     .solvedText = "Et sammenkrøllet møtereferat løsner fra undersiden av tavlen.",
                     .rewardItems = { "krøllete møtereferat" },
-                    .rewardXp = 8,
+                    .rewardXp = 10,
                     .sceneryAfter = {
                         { {"agenda", "tavle", "whiteboard", "post-it"},
-                        "En (midlertidig) blank agenda. Den virker nesten truet av stillheten." }
+                          "En (midlertidig) blank agenda. Den virker nesten truet av stillheten." }
                     }
                 }
             }
         },
+
 
         // Møteromsjungelen – Vest
         {

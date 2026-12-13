@@ -60,3 +60,4 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p);
 std::unique_ptr<NPC> createSynergyLeader(const player& p);
 std::unique_ptr<NPC> createNightGuard(const player& p);
 std::unique_ptr<NPC> createExhaustedSre(const player& p);
+std::unique_ptr<NPC> createStandupTrond(const player& p);

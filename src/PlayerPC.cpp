@@ -305,6 +305,19 @@ const std::vector<Email>& getEmails() {
             "Mvh,\nSecOps",
             "left_pc_unlocked"
         },
+        {
+            "mail_controlling_audit",
+            "Controlling & Økonomi <controlling@bedriften.no>",
+            "AVVIK: Uautorisert timeføring på kostnadssted",
+            "Hei,\n\n"
+            "Vårt automatiske SAP-filter har fanget opp at du forsøkte å føre overtid uten godkjent "
+            "prosjektkode, eller at du overskred 100 % faktureringsgrad.\n\n"
+            "Vi minner om at kun godkjente prosjektkoder (f.eks. PRJ-1337 eller internt forankrede koder) "
+            "gir utbetaling i båndbredde.\n\n"
+            "Mvh,\nØkonomiavdelingen",
+            "time_audit_warning"
+        },
+
     };
     return emails;
 }
@@ -886,6 +899,98 @@ void playDeadlineRunner(player& p) {
     std::getline(std::cin, dummy);
 }
 
+void handleTimeTrackingApp(player& p) {
+    while (true) {
+        int closedTickets = 0;
+        for (const auto& t : getJiraTickets()) {
+            if (p.hasFlag("closed_" + t.key)) closedTickets++;
+        }
+
+        // Beregn hvor mange nye "timer" (milestones) spilleren har opptjent siden forrige føring
+        int totalMilestones = static_cast<int>(p.defeatedMonsters.size()) + (closedTickets * 2);
+        int claimedMilestones = 0;
+        for (const auto& f : p.flags) {
+            if (f.rfind("time_claimed_", 0) == 0) {
+                try { claimedMilestones = std::max(claimedMilestones, std::stoi(f.substr(13))); } catch (...) {}
+            }
+        }
+        int unbilledUnits = std::max(0, totalMilestones - claimedMilestones);
+
+        std::cout << "\n" << ui::CYAN << ui::BOLD
+                  << "=== VISMA / SAP TIMEFØRING v9.1 ==="
+                  << ui::RESET << "\n";
+        std::cout << "  Ansatt:              " << p.name << "\n";
+        std::cout << "  Saldo:               " << formatDataCurrency(p.dataBalanceKB) << "\n";
+        std::cout << "  Ufakturerte enheter: " << ui::YELLOW << unbilledUnits << " timer" << ui::RESET
+                  << ui::GRAY << " (Beseirede anomalier + lukkede Jira-tickets)\n\n" << ui::RESET;
+
+        std::cout << "  [1] Før fakturerbare timer (Kode: PRJ-1337 - Kritisk Feilretting)\n";
+        std::cout << "  [2] Før interntid / kaffepause (Kode: INT-000 - Uproduktiv Tid)\n";
+        std::cout << "  [3] Skriv inn manuell prosjektkode\n";
+        std::cout << "  [0] Tilbake til skrivebord\n> ";
+
+        std::string input;
+        if (!std::getline(std::cin, input)) return;
+        input = trimCopy(input);
+
+        if (input == "0" || toLowerNorwegian(input) == "tilbake") return;
+
+        if (input == "1") {
+            if (unbilledUnits <= 0) {
+                std::cout << ui::RED << "\n[SAP-FEIL] Du har ingen nye utførte oppgaver å føre timer på! "
+                          << "Beseire flere anomalier eller lukk Jira-tickets først.\n" << ui::RESET;
+            } else {
+                long long payout = static_cast<long long>(unbilledUnits) * 250;
+                p.dataBalanceKB += payout;
+
+                // Oppdater lagret teller i flags
+                for (auto it = p.flags.begin(); it != p.flags.end(); ) {
+                    if (it->rfind("time_claimed_", 0) == 0) it = p.flags.erase(it);
+                    else ++it;
+                }
+                p.setFlag("time_claimed_" + std::to_string(totalMilestones));
+
+                std::cout << ui::GREEN << "\n[GODKJENT] Du førte " << unbilledUnits
+                          << " timer på PRJ-1337! Utbetalt: +" << formatDataCurrency(payout) << ".\n" << ui::RESET;
+                p.gainXp(unbilledUnits * 5);
+            }
+            std::cout << "\nTrykk ENTER...";
+            std::getline(std::cin, input);
+        }
+        else if (input == "2") {
+            std::cout << ui::YELLOW << "\n[ADVARSEL] Interntid gir 0 kB i utbetaling, og Controlling har sendt deg en e-post.\n" << ui::RESET;
+            p.setFlag("time_audit_warning");
+            std::cout << "\nTrykk ENTER...";
+            std::getline(std::cin, input);
+        }
+        else if (input == "3") {
+            std::cout << "\nSkriv inn prosjektkode (f.eks. PRJ-XXX): > ";
+            std::string code;
+            if (!std::getline(std::cin, code)) return;
+            code = toUpperNorwegian(trimCopy(code));
+
+            if (code == "PRJ-404") {
+                if (p.hasFlag("claimed_prj_404")) {
+                    std::cout << ui::GRAY << "\n[SAP] Budsjettet på PRJ-404 er allerede tømt.\n" << ui::RESET;
+                } else {
+                    p.setFlag("claimed_prj_404");
+                    p.dataBalanceKB += 1500;
+                    std::cout << ui::GREEN << "\n[JACKPOT] Skjult restbudsjett fra 2018 funnet på PRJ-404! "
+                              << "Du får overført +1 500 kB og +25 XP!\n" << ui::RESET;
+                    p.gainXp(25);
+                }
+            } else {
+                p.setFlag("time_audit_warning");
+                std::cout << ui::RED << "\n[AVVIST] Prosjektkode '" << code
+                          << "' finnes ikke i SAP. Avvik er rapportert til Controlling.\n" << ui::RESET;
+            }
+            std::cout << "\nTrykk ENTER...";
+            std::getline(std::cin, input);
+        }
+    }
+}
+
+
 } // namespace
 
 void handleJiraApp(player& p, const std::vector<std::shared_ptr<item>>& inventory);
@@ -930,6 +1035,11 @@ void openPlayerTerminal(player& p, Room* currentRoom,
         else if (cmd == "5" || cmd == "usb" || cmd == "minnepinne") {
             if (handleUsbPort(p, currentRoom, inventory)) return;
         }
+
+        else if (cmd == "6" || cmd == "timer" || cmd == "timeføring") {
+            handleTimeTrackingApp(p);
+        }
+
 
         else if (cmd == "7" || cmd == "spill" || cmd == "dino" || cmd == "runner") {
             playDeadlineRunner(p);

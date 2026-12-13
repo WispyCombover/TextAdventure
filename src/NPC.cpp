@@ -2,6 +2,72 @@
 #include "Item.h"
 #include "Utils.h"
 
+// ====== TROND (THE ENDLESS STANDUP) ======
+std::unique_ptr<NPC> createStandupTrond(const player& p) {
+    auto trond = std::make_unique<NPC>();
+    trond->name = "Trond (Scrum-novise)";
+    trond->description = "En blek utvikler med voldsomme poser under øynene. Han vugger mekanisk fra hæl til tå for å holde blodsirkulasjonen i gang ved ståbordet.";
+    trond->isMerchant = false;
+
+    std::string playerName = p.name.empty() ? "du" : p.name;
+
+    if (!p.hasFlag("endless_standup_timer")) {
+        // FØR MØTET ER STOPPET
+        trond->dialogueTree.push_back({
+            "*Han ser på deg med glassaktige øyne uten å slutte å vugge fra fot til fot.*\n"
+            "«...og på torsdag i forrige sprint oppdaterte jeg en avhengighet, som blokkerte en PR, som vi skal synke rundt etter...» "
+            "*Han gispet etter luft.* «Vær så snill, " + playerName + ". Jeg kan ikke kjenne tærne mine lenger. "
+            "Vi mangler en **talking stick** for å avslutte formelt, eller noen som tør å bare **stoppe** den forbanna klokka!»",
+            {
+                { .playerText = "Hvor lenge har dere stått her inne?!", .nextNodeIndex = 1 },
+                { .playerText = "Hva skjedde med de andre på teamet?", .nextNodeIndex = 2 },
+                { .playerText = "Hold ut, jeg skal få stoppet møtet. (Avslutt samtalen)", .nextNodeIndex = -1 }
+            }
+        });
+
+        trond->dialogueTree.push_back({
+            "«Skulle bare være en kjapp 15-minutters synk på tirsdag. Men hver gang noen nevner en blokker, oppretter Scrum-masteren et nytt aksjonspunkt. "
+            "Hvis du knuser eller stopper displayet, eller bruker den knekte **talking stick**-en på bordet, er vi endelig fri!»",
+            {
+                { .playerText = "Skjønner. Jeg ordner det. (Avslutt samtalen)", .nextNodeIndex = -1 }
+            }
+        });
+
+        trond->dialogueTree.push_back({
+            "«De andre besvimte av lavt blodsukker rundt time 80 og ble båret ut til kaffemaskinen. "
+            "Jeg er den eneste som husker hva vi egentlig skulle bygge. Det var... tror det var en knapp. Eller en mikrotjeneste. Jeg husker ikke lenger.»",
+            {
+                { .playerText = "Jeg skal få deg ut herfra. (Avslutt samtalen)", .nextNodeIndex = -1 }
+            }
+        });
+    } else {
+        // ETTER MØTET ER STOPPET
+        trond->startNodeForState = { 0, 1 };
+        trond->dialogueTree.push_back({
+            "*Trond har dratt inn en kontorstol fra gangen og sunket ned i den som en sekk med poteter.*\n"
+            "«Stillheten... den er helt nydelig. Jeg trodde aldri jeg skulle få sette meg igjen, " + playerName + ". "
+            "Ta denne løse siden jeg fant under bordet mens jeg prøvde å holde meg våken. Og et lite tips fra før systemet krasjet: "
+            "Hvis du teller dørene i møteromskorridoren her ute, mangler ett av romnumrene. Prøv å **sjekke romnumrene** på skiltene der ute!»",
+            {
+                { .playerText = "Takk for både siden og tipset, Trond! (Motta belønning)",
+                  .nextNodeIndex = 1,
+                  .giveItemName = "løs side (ssh)",
+                  .setsState = 1,
+                  .xpReward = 20 },
+                { .playerText = "Hvil ut nå. (Avslutt samtalen)", .nextNodeIndex = -1 }
+            }
+        });
+
+        trond->dialogueTree.push_back({
+            "*Trond puster tungt ut i kontorstolen.* «Ingen blokkere. Ingen oppfølgingsmøter. Bare ren, ufiltrert hvile.»",
+            {
+                { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
+            }
+        });
+    }
+
+    return trond;
+}
 
 
 std::unique_ptr<NPC> createNightGuard(const player& p) {

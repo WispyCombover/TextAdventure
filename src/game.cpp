@@ -36,9 +36,7 @@
 // -Recipe-book, i samme stil som bestiary og spellbook.
 // -Randomiserte item drops på utvalgte steder. Faste items utplasseres manuelt
 // -Respawning monsters...bortsett fra bossene? Kanskje?
-// -Det må være et poeng ved å logge inn på PC-en annet enn å vise /Documents-folderen...
 // -Puzzles! Klart vi må ha puzzles! WIP
-// -Hva med et lite minigame på PC-en? Bullshit-bingo? Et enkelt run-and-jump sidescroller? Asteroids-klone?
 // -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
 // -Ståldørnøkkel fås fra Post-Per og løst fra gulvet i 3. etasje. Bør være en nøkkel til et annet låst rom dersom spilleren allerede har "ståldørnøkkel"

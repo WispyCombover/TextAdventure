@@ -22,6 +22,7 @@ public:
         Room* destination = nullptr;
         std::shared_ptr<Door> door;
         std::string description = "";
+        bool hidden = false;
     };
 
     struct Hazard {

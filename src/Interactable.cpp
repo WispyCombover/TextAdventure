@@ -106,6 +106,7 @@ namespace {
 
         if (std::find(it.setsFlags.begin(), it.setsFlags.end(), "unlock_door") != it.setsFlags.end()) {
             for (auto& [dir, ex] : room.exits) {
+                ex.hidden = false;
                 if (ex.door && ex.door->isLocked) {
                     ex.door->isLocked = false;
                     ex.door->isOpen = true;
@@ -180,6 +181,15 @@ void applySolvedState(Room& room, const player& p) {
         if (!p.hasFlag(it.solvedFlagName())) continue;
         for (const auto& change : it.sceneryAfter) {
             for (const auto& alias : change.aliases) room.scenery[alias] = change.text;
+        }
+        if (std::find(it.setsFlags.begin(), it.setsFlags.end(), "unlock_door") != it.setsFlags.end()) {
+            for (auto& [dir, ex] : room.exits) {
+                ex.hidden = false;
+                if (ex.door && ex.door->isLocked) {
+                    ex.door->isLocked = false;
+                    ex.door->isOpen = true;
+                }
+            }
         }
     }
 }

@@ -15,6 +15,7 @@ struct ExitBlueprint {
     std::string doorId = "";            //Shared door ID (empty = no door)
     std::string inspectText = "";       //Optional. Flavourtext
     bool appendTargetAddress = false;   //Automatically sets memory address
+    bool hidden = false;
 };
 
 struct DoorBlueprint {
