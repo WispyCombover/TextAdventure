@@ -623,13 +623,13 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                             .verbs = { "stopp", "avslutt", "nullstill", "reset", "oppsummer", "konkluder" },
                             .stat = "int",
                             .dc = 13,
+                            .failDamage = 2, // <-- Flyttet hit, før startText/failText
                             .startText = "Du prøver å oppsummere hele møtet i én konsis setning (INT-sjekk: {roll} vs {dc})...",
                             .successText = "'Ingen blokkere. Vi tar resten på Slack.' Du trykker på den røde knappen. "
-                                           "Klokken stanser på '142:18:44' med et nesten menneskelig sukk.",
+                                        "Klokken stanser på '142:18:44' med et nesten menneskelig sukk.",
                             .failText = "Du begynner å forklare en edge-case fra forrige sprint. "
                                         "Klokken tikker raskere, knærne dine stivner til (-2 HP), og en kjent, "
                                         "byråkratisk tilstedeværelse materialiserer seg bak deg!",
-                            .failDamage = 2,
                             .failSpawnMonsterName = "The Jira Ticket Overlord",
                             .failSpawnMonsterLevel = 3
                         },
