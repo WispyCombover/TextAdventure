@@ -7,11 +7,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure CMake
-        run: cmake -B build -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
       - name: Build
         run: cmake --build build --config Release
       - name: Upload Binary
         uses: actions/upload-artifact@v4
         with:
-          name: MyApp-macOS
-          path: build/MyApp
+          name: MimirOS-macOS
+          path: build/mimir
