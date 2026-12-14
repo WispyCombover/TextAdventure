@@ -7,18 +7,17 @@ namespace {
 
 // Odd, systemarkitekten fra VHS-kassetten og diskett-loggen. Han ble aldri helt sikker på at Y2K var over.
 // (Lokal for denne etasjen. Flytt gjerne til NPC.cpp/NPC.h når du vil, som med Floor 3-NPC-ene.)
-std::unique_ptr<NPC> createOdd(const player& p) {
+std::unique_ptr<NPC> createOdd() {
     auto odd = std::make_unique<NPC>();
     odd->name = "Odd (Systemarkitekt, siden 1988)";
     odd->description = "En mager mann i brun cardigan og kassettbånd-briller teipet i stagen. Han sitter på en campingstol med en lodde-kolbe i den ene hånden "
                        "og en kopp kaffe i den andre. Kaffen har en tynn hinne av hundre år gammel mugg. Han virker ikke bekymret.";
     odd->isMerchant = false;
-    const std::string playerName = p.name.empty() ? "du" : p.name;
 
     // Node 0: Start
     odd->dialogueTree.push_back({
         "*Han snur seg sakte fra en CRT-skjerm og myser.* Er det... nyttår? Per skulle bare hente pizza. *Han teller på fingrene.* Det var i 1999. "
-        "Du er ikke Per. Du er heller ikke fra IT-revisjonen, for de ville ha banket på. Hvem er du, " + playerName + "? Og viktigere: har du med deg en dato?",
+        "Du er ikke Per. Du er heller ikke fra IT-revisjonen, for de ville ha banket på. Hvem er du, {name}? Og viktigere: har du med deg en dato?",
         {
             { .playerText = "Hvem er du egentlig?", .nextNodeIndex = 1 },
             { .playerText = "Hva er Mimir, og hva skjedde med kalenderen?", .nextNodeIndex = 2 },

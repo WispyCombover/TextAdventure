@@ -33,7 +33,6 @@
 // -Sub-quests og quest-givers. WIP
 // C: -Sjekk balansen på nytt
 // -Bør monstre få regenerere dersom man flykter fra dem?
-// -Recipe-book, i samme stil som bestiary og spellbook.
 // -Randomiserte item drops på utvalgte steder. Faste items utplasseres manuelt
 // -Respawning monsters...bortsett fra bossene? Kanskje?
 // -Puzzles! Klart vi må ha puzzles! WIP
@@ -42,7 +41,7 @@
 // -Ståldørnøkkel fås fra Post-Per og løst fra gulvet i 3. etasje. Bør være en nøkkel til et annet låst rom dersom spilleren allerede har "ståldørnøkkel"
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 // -Etasjeoversikt:
-// -Floor U3 - WIP
+// -Floor U3 - WIP...jeg vil ikke ha Odd her likevel. Han hører hjemme i 1.
 // -Floor U2 - done (I think ... unless)
 // -Floor U1 - done (I think)
 // -Floor 1 - IT - done (I think)
