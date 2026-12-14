@@ -3,111 +3,128 @@
 #include "Utils.h"
 
 // ====== TROND (THE ENDLESS STANDUP) ======
-std::unique_ptr<NPC> createStandupTrond(const player& p) {
+std::unique_ptr<NPC> createStandupTrond() {
     auto trond = std::make_unique<NPC>();
     trond->name = "Trond (Scrum-novise)";
     trond->description = "En blek utvikler med voldsomme poser under øynene. Han vugger mekanisk fra hæl til tå for å holde blodsirkulasjonen i gang ved ståbordet.";
     trond->isMerchant = false;
+    trond->startNodeForState = { 0, 3 };
 
-    std::string playerName = p.name.empty() ? "du" : p.name;
+    // Node 0: Felles inngangsnode (filtrerer alternativer på flagget "endless_standup_timer")
+    trond->dialogueTree.push_back({
+        "*Trond gnir seg i de blodsprengte øynene og pröver å fokusere blikket på deg.*",
+        {
+            { .playerText = "Hvor lenge har dere stått her inne?! (Snakk om møtet)",
+              .nextNodeIndex = 1,
+              .forbidsFlag = "endless_standup_timer" },
+            { .playerText = "Hva skjedde med de andre på teamet?",
+              .nextNodeIndex = 2,
+              .forbidsFlag = "endless_standup_timer" },
+            { .playerText = "Møtet er over! Hvordan går det med deg nå?",
+              .nextNodeIndex = 3,
+              .requiresFlag = "endless_standup_timer" },
+            { .playerText = "Jeg lar deg være i fred. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
 
-    if (!p.hasFlag("endless_standup_timer")) {
-        // FØR MØTET ER STOPPET
-        trond->dialogueTree.push_back({
-            "*Han ser på deg med glassaktige øyne uten å slutte å vugge fra fot til fot.*\n"
-            "«...og på torsdag i forrige sprint oppdaterte jeg en avhengighet, som blokkerte en PR, som vi skal synke rundt etter...» "
-            "*Han gispet etter luft.* «Vær så snill, " + playerName + ". Jeg kan ikke kjenne tærne mine lenger. "
-            "Vi mangler en **talking stick** for å avslutte formelt, eller noen som tør å bare **stoppe** den forbanna klokka!»",
-            {
-                { .playerText = "Hvor lenge har dere stått her inne?!", .nextNodeIndex = 1 },
-                { .playerText = "Hva skjedde med de andre på teamet?", .nextNodeIndex = 2 },
-                { .playerText = "Hold ut, jeg skal få stoppet møtet. (Avslutt samtalen)", .nextNodeIndex = -1 }
-            }
-        });
+    // Node 1: Før møtet er stoppet - status og hint
+    trond->dialogueTree.push_back({
+        "*Han ser på deg med glassaktige øyne uten å slutte å vugge fra fot til fot.*\n"
+        "«...og på torsdag i forrige sprint oppdaterte jeg en avhengighet, som blokkerte en PR, som vi skal synke rundt etter...» "
+        "*Han gispet etter luft.* «Vær så snill, {name}. Jeg kan ikke kjenne tærne mine lenger. "
+        "Skulle bare være en kjapp 15-minutters synk på tirsdag, men hver gang noen nevner en blokker, oppretter Scrum-masteren et nytt aksjonspunkt. "
+        "Hvis du knuser eller stopper displayet, eller bruker den knekte **talking stick**-en på bordet, er vi endelig fri!»",
+        {
+            { .playerText = "Hva skjedde med de andre på teamet?", .nextNodeIndex = 2 },
+            { .playerText = "Hold ut, jeg skal få stoppet møtet. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
 
-        trond->dialogueTree.push_back({
-            "«Skulle bare være en kjapp 15-minutters synk på tirsdag. Men hver gang noen nevner en blokker, oppretter Scrum-masteren et nytt aksjonspunkt. "
-            "Hvis du knuser eller stopper displayet, eller bruker den knekte **talking stick**-en på bordet, er vi endelig fri!»",
-            {
-                { .playerText = "Skjønner. Jeg ordner det. (Avslutt samtalen)", .nextNodeIndex = -1 }
-            }
-        });
+    // Node 2: Før møtet er stoppet - teamet
+    trond->dialogueTree.push_back({
+        "«De andre besvimte av lavt blodsukker rundt time 80 og ble båret ut til kaffemaskinen. "
+        "Jeg er den eneste som husker hva vi egentlig skulle bygge. Det var... tror det var en knapp. Eller en mikrotjeneste. Jeg husker ikke lenger.»",
+        {
+            { .playerText = "Jeg skal få deg ut herfra. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
 
-        trond->dialogueTree.push_back({
-            "«De andre besvimte av lavt blodsukker rundt time 80 og ble båret ut til kaffemaskinen. "
-            "Jeg er den eneste som husker hva vi egentlig skulle bygge. Det var... tror det var en knapp. Eller en mikrotjeneste. Jeg husker ikke lenger.»",
-            {
-                { .playerText = "Jeg skal få deg ut herfra. (Avslutt samtalen)", .nextNodeIndex = -1 }
-            }
-        });
-    } else {
-        // ETTER MØTET ER STOPPET
-        trond->startNodeForState = { 0, 1 };
-        trond->dialogueTree.push_back({
-            "*Trond har dratt inn en kontorstol fra gangen og sunket ned i den som en sekk med poteter.*\n"
-            "«Stillheten... den er helt nydelig. Jeg trodde aldri jeg skulle få sette meg igjen, " + playerName + ". "
-            "Ta denne løse siden jeg fant under bordet mens jeg prøvde å holde meg våken. Og et lite tips fra før systemet krasjet: "
-            "Hvis du teller dørene i møteromskorridoren her ute, mangler ett av romnumrene. Prøv å **sjekke romnumrene** på skiltene der ute!»",
-            {
-                { .playerText = "Takk for både siden og tipset, Trond! (Motta belønning)",
-                  .nextNodeIndex = 1,
-                  .giveItemName = "løs side (ssh)",
-                  .setsState = 1,
-                  .xpReward = 20 },
-                { .playerText = "Hvil ut nå. (Avslutt samtalen)", .nextNodeIndex = -1 }
-            }
-        });
+    // Node 3: Etter møtet er stoppet (reward)
+    trond->dialogueTree.push_back({
+        "*Trond har dratt inn en kontorstol fra gangen og sunket ned i den som en sekk med poteter.*\n"
+        "«Stillheten... den er helt nydelig. Jeg trodde aldri jeg skulle få sette meg igjen, {name}. "
+        "Ta denne løse siden jeg fant under bordet mens jeg prøvde å holde meg våken. Og et lite tips fra før systemet krasjet: "
+        "Hvis du teller dørene i møteromskorridoren her ute, mangler ett av romnumrene. Prøv å **sjekke romnumrene** på skiltene der ute!»",
+        {
+            { .playerText = "Takk for både siden og tipset, Trond! (Motta belønning)",
+              .nextNodeIndex = 4,
+              .giveItemName = "løs side (ssh)",
+              .setsState = 1,
+              .xpReward = 20 },
+            { .playerText = "Hvil ut nå. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
 
-        trond->dialogueTree.push_back({
-            "*Trond puster tungt ut i kontorstolen.* «Ingen blokkere. Ingen oppfølgingsmøter. Bare ren, ufiltrert hvile.»",
-            {
-                { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
-            }
-        });
-    }
+    // Node 4: Etter belønning er mottatt (state 1)
+    trond->dialogueTree.push_back({
+        "*Trond puster tungt ut i kontorstolen.* «Ingen blokkere. Ingen oppfølgingsmøter. Bare ren, ufiltrert hvile.»",
+        {
+            { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
 
     return trond;
 }
 
 
-std::unique_ptr<NPC> createNightGuard(const player& p) {
+// ====== NATTEVAKT REIDAR ======
+std::unique_ptr<NPC> createNightGuard() {
     auto guard = std::make_unique<NPC>();
     guard->name = "Nattevakt Reidar";
     guard->description = "En pensjonist-men-ikke-helt i ullgenser og refleksvest som har sittet bak vaktbordet siden før «skyen» ble oppfunnet. "
                          "Han løser kryssord med kulepenn og har et blikk som har sett fem omorganiseringer og overlevd alle.";
     guard->isMerchant = false;
 
-    const std::string playerName = p.name.empty() ? "du" : p.name;
-
-        // Node 0: Start
+    // Node 0: Start
     guard->dialogueTree.push_back({
         "*Han ser ikke opp fra kryssordet.* Adgangskort? ...Nivå 5. Hm. *Nå ser han opp, og blikket glir sakte nedover deg som en skanner.* "
-        "Du ser ut som en som har slåss med ting, " + playerName + ". Bra. Datasenteret er nede, vet du. Har vært det siden «hendelsen». "
+        "Du ser ut som en som har slåss med ting, {name}. Bra. Datasenteret er nede, vet du. Har vært det siden «hendelsen». "
         "Jeg har meldt det inn. Fire ganger. Sakene ligger i backloggen.",
         {
             { .playerText = "Hva er det egentlig som har skjedd her nede?", .nextNodeIndex = 1 },
             { .playerText = "Slusen er låst. Hvordan kommer jeg meg videre?", .nextNodeIndex = 2 },
-            
+
             // --- DYNAMISKE VALG BASERT PÅ SEKK ---
             { .playerText = "Du ser ut som du trenger en oppkvikker. Vil du ha denne kalde filterkaffen? (Gi kald filterkaffe)",
-              .nextNodeIndex = 3, .giveItemName = "kastbar kanel-murstein",
-              .requiresItem = "kald filterkaffe", .takesItem = "kald filterkaffe",
-              .requiresState = 0, .setsState = 2, .xpReward = 15 },
+              .nextNodeIndex = 3,
+              .giveItemName = "kastbar kanel-murstein",
+              .requiresItem = "kald filterkaffe",
+              .takesItem = "kald filterkaffe",
+              .requiresState = 0,
+              .setsState = 2,
+              .xpReward = 15 },
 
             { .playerText = "Trenger du litt koffein? Jeg har en hvit Monster her. (Gi hvit monster)",
-              .nextNodeIndex = 6, .giveItemName = "kastbar kanel-murstein",
-              .requiresItem = "hvit monster", .takesItem = "hvit monster",
-              .requiresState = 0, .setsState = 2, .xpReward = 10 },
+              .nextNodeIndex = 6,
+              .giveItemName = "kastbar kanel-murstein",
+              .requiresItem = "hvit monster",
+              .takesItem = "hvit monster",
+              .requiresState = 0,
+              .setsState = 2,
+              .xpReward = 10 },
 
             { .playerText = "Du ser sulten ut. Vil du ha en... eh, 'moden' smultring? (Gi gammel smultring)",
-              .nextNodeIndex = 7, .giveItemName = "kastbar kanel-murstein",
-              .requiresItem = "gammel smultring", .takesItem = "gammel smultring",
-              .requiresState = 0, .setsState = 2, .xpReward = 10 },
+              .nextNodeIndex = 7,
+              .giveItemName = "kastbar kanel-murstein",
+              .requiresItem = "gammel smultring",
+              .takesItem = "gammel smultring",
+              .requiresState = 0,
+              .setsState = 2,
+              .xpReward = 10 },
 
             { .playerText = "Takk for praten. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
-
 
     // Node 1: Lore + rekkefølgen
     guard->dialogueTree.push_back({
@@ -159,7 +176,7 @@ std::unique_ptr<NPC> createNightGuard(const player& p) {
         }
     });
 
-        // Node 6: Reidar får energidrikk
+    // Node 6: Reidar får energidrikk
     guard->dialogueTree.push_back({
         "*Han myser skeptisk på den hvite boksen, tar en forsiktig slurk og grøsser.* «Smaker som batterisyre og oppvaskmiddel. "
         "Men den gjør jobben.» *Han bøyer seg ned under pulten.* «Ta denne i bytte. En lefse og en smultring som har fusjonert "
@@ -179,24 +196,23 @@ std::unique_ptr<NPC> createNightGuard(const player& p) {
         }
     });
 
-
-    guard->startNodeForState = { 0, 0, 5 };    // Etter kaffe-oppdraget (questState 2) åpner samtalen i node 5
+    guard->startNodeForState = { 0, 0, 5 };  // Etter kaffe-oppdraget (questState 2) åpner samtalen i node 5
     return guard;
 }
 
-std::unique_ptr<NPC> createExhaustedSre(const player& p) {
+
+// ====== VAKTHAVENDE SRE ======
+std::unique_ptr<NPC> createExhaustedSre() {
     auto sre = std::make_unique<NPC>();
     sre->name = "Vakthavende SRE";
     sre->description = "En kvinne med et ansikt som en uløst on-call-rotasjon. Hun har på seg samme hettegenser som i går. Og i forgårs. "
                        "Foran henne står tre tomme energidrikkbokser og en iPad med en alarm som aldri slutter å ringe.";
     sre->isMerchant = false;
 
-    const std::string playerName = p.name.empty() ? "du" : p.name;
-
     // Node 0: Start
     sre->dialogueTree.push_back({
-        "*Hun ser ikke opp fra skjermene, men løfter én finger.* Et sekund. *Hun trykker på en knapp. En alarm slutter. En annen starter.* "
-        "Hei. Jeg heter ikke noe. Jeg er «Vakthavende». Har vært det siden torsdag. Hvilken torsdag er et godt spørsmål. Hva vil du, " + playerName + "?",
+        "Hun ser ikke opp fra skjermene, men løfter én finger. Et sekund. Hun trykker på en knapp. En alarm slutter. En annen starter. "
+        "Hei. Jeg heter ikke noe. Jeg er «Vakthavende». Har vært det siden torsdag. Hvilken torsdag er et godt spørsmål. Hva vil du, {name}?",
         {
             { .playerText = "Hva må jeg gjøre for å gjenopprette nettverket?", .nextNodeIndex = 1 },
             { .playerText = "Hva er det som står i Stormaskinhallen?", .nextNodeIndex = 2 },
@@ -220,8 +236,8 @@ std::unique_ptr<NPC> createExhaustedSre(const player& p) {
     sre->dialogueTree.push_back({
         "The Legacy Monolith. Seksten millioner linjer COBOL og shell-script fra 2004, uten én eneste kommentar. Ingen har turt å røre den, "
         "så den har bare fortsatt å vokse. Den tåler ild og lyd dårlig, men bank på den med noe tungt og den bare ... absorberer det. "
-        "*Hun blir stille.* Når den slår deg, føles det som å lese en kodebase du ikke forstår. Du får spagetti-lammelse. Det er faktisk en medisinsk diagnose nå. "
-        "*Hun nikker mot en flaske på pulten.* Der ligger en molotov-dokumentasjon. Isopropanol og avviklingsnotater. Ta den. Ild virker.",
+        "Hun blir stille. Når den slår deg, føles det som å lese en kodebase du ikke forstår. Du får spagetti-lammelse. Det er faktisk en medisinsk diagnose nå. "
+        "Hun nikker mot en flaske på pulten. Der ligger en molotov-dokumentasjon. Isopropanol og avviklingsnotater. Ta den. Ild virker.",
         {
             { .playerText = "Hva vet du om Databasehallen? (Tilbake)", .nextNodeIndex = 3 },
             { .playerText = "Takk for advarselen. (Tilbake)", .nextNodeIndex = 0 }
@@ -230,7 +246,7 @@ std::unique_ptr<NPC> createExhaustedSre(const player& p) {
 
     // Node 3: Bobby Tables
     sre->dialogueTree.push_back({
-        "Bobby. Han har ikke blitt sanitert siden 2007. Han sitter der og bare *dropper* ting. Tabeller, databaser, sjelelivet mitt. "
+        "Bobby. Han har ikke blitt sanitert siden 2007. Han sitter der og bare dropper ting. Tabeller, databaser, sjelelivet mitt. "
         "Skal du slåss mot ham, ta med en regex som kan rense input. Han tåler ikke å bli sanitert. Og pass deg for «DROP TABLE Player_Stats». "
         "Klarer du ikke å holde hodet kaldt, blir forsvaret ditt svekket, og du tar ekstra skade i et par runder. Det er ikke dødelig. Bare ekstremt pinlig.",
         {
@@ -241,40 +257,45 @@ std::unique_ptr<NPC> createExhaustedSre(const player& p) {
     return sre;
 }
 
-// ====== ERKE-FASILITATOREN (SYNERGY CULT) ======
 
-std::unique_ptr<NPC> createSynergyLeader(const player& p) {
+// ====== ERKE-FASILITATOREN (SYNERGY CULT) ======
+std::unique_ptr<NPC> createSynergyLeader() {
     auto leader = std::make_unique<NPC>();
     leader->name = "Erke-Fasilitatoren";
     leader->description = "En mann i strøken, mørkeblå Patagonia-vest over en krøllete skjorte. Han holder en rød laserpeker som et septer og smiler et så bredt, innøvd smil at det ser smertefullt ut.";
     leader->isMerchant = false;
-    leader->startNodeForState = { 0, 6 }; // 0 = ikke innviet, 6 = innviet/ferdig
-
-    std::string playerName = p.name.empty() ? "nykommer" : p.name;
+    leader->startNodeForState = { 0, 6 };  // 0 = ikke innviet, 6 = innviet/ferdig
 
     // Node 0: Første møte
     leader->dialogueTree.push_back({
-        "*Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.*\n"
-        "«Velkommen til vår safe space, " + playerName + ". Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
+        "Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.\n"
+        "«Velkommen til vår safe space, {name}. Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
         {
             { .playerText = "[Patagonia-vest] Jeg kommer direkte fra styret i 5. etasje for å inspisere synergi-KPI-ene deres.",
-              .nextNodeIndex = 8, .giveItemName = "adgangskort nivå 5",
-              .setsState = 1, .xpReward = 50, .requiresVest = true },
-            { .playerText = "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)", .nextNodeIndex = 1 },
+              .nextNodeIndex = 8,
+              .giveItemName = "adgangskort nivå 5",
+              .setsState = 1,
+              .xpReward = 50,
+              .requiresVest = true },
+            { .playerText = "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)",
+              .nextNodeIndex = 1 },
             { .playerText = "[Gummiand] Kan du forklare denne 'verdiskapingen' til anda mi? (vis liten gummiand)",
-              .nextNodeIndex = 5, .giveItemName = "adgangskort nivå 5", .requiresItem = "liten gummiand",
-              .setsState = 1, .xpReward = 50 },
+              .nextNodeIndex = 5,
+              .giveItemName = "adgangskort nivå 5",
+              .requiresItem = "liten gummiand",
+              .setsState = 1,
+              .xpReward = 50 },
             { .playerText = "Kutt ut det tullet der. Gi meg adgangskortet til 3. etasje før jeg refaktorerer deg! (Angrip)",
-              .nextNodeIndex = 7 }, // Trigger kamp!
+              .nextNodeIndex = 7 },  // Trigger kamp!
             { .playerText = "Jeg gikk visst feil. (Trekk deg rolig tilbake)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 1: Spørsmål 1 i Bullshit Bingo
     leader->dialogueTree.push_back({
-        "*Han klapper hendene begeistret sammen.* «Fantastisk energi! Før vi kan gi deg tilgang til skyen – altså 3. etasje – må vi kalibrere ditt mindset. Si meg: Hvordan håndterer vi en kritisk systemfeil i produksjon?»",
+        "Han klapper hendene begeistret sammen. «Fantastisk energi! Før vi kan gi deg tilgang til skyen – altså 3. etasje – må vi kalibrere ditt mindset. Si meg: Hvordan håndterer vi en kritisk systemfeil i produksjon?»",
         {
-            { .playerText = "Vi finner feilen i koden, fikser den og ruller ut en patch.", .nextNodeIndex = 7 }, // Feil svar -> avlsørt!
+            { .playerText = "Vi finner feilen i koden, fikser den og ruller ut en patch.", .nextNodeIndex = 7 },  // Feil svar -> avslørt!
             { .playerText = "Vi omdefinerer det til en 'uplanlagt læringsmulighet' og oppretter en tverrfaglig arbeidsgruppe.", .nextNodeIndex = 2 },
             { .playerText = "Vi skylder på DNS og tar helg.", .nextNodeIndex = 7 }
         }
@@ -282,31 +303,39 @@ std::unique_ptr<NPC> createSynergyLeader(const player& p) {
 
     // Node 2: Spørsmål 2 i Bullshit Bingo
     leader->dialogueTree.push_back({
-        "*Han nikker energisk med hodet.* «Neste spørsmål: Hva gjør vi når utviklerne sier at prosjektet er umulig å rekke?»",
+        "Han nikker energisk med hodet. «Neste spørsmål: Hva gjør vi når utviklerne sier at prosjektet er umulig å rekke?»",
         {
-            { .playerText = "Vi kutter ned på omfanget og fjerner unødvendige funksjoner.", .nextNodeIndex = 7 }, // Feil svar -> avslørt!
-            { .playerText = "Vi gir dem arbeidsro og utsetter lanseringsdatoen med to uker.", .nextNodeIndex = 7 }, // Feil svar -> avslørt!
+            { .playerText = "Vi kutter ned på omfanget og fjerner unødvendige funksjoner.", .nextNodeIndex = 7 },  // Feil svar -> avslørt!
+            { .playerText = "Vi gir dem arbeidsro og utsetter lanseringsdatoen med to uker.", .nextNodeIndex = 7 },  // Feil svar -> avslørt!
             { .playerText = "Vi bruker energi-kort og minner dem på at vi må tenke utenfor boksen for å nå våre KPI-er.", .nextNodeIndex = 3 }
         }
     });
 
     // Node 3: Spørsmål 3 + krav om offer
     leader->dialogueTree.push_back({
-        "*Følgegruppen nikker anerkjennende og knipser med fingrene i stedet for å klappe.* «Spot on! Du snakker vår dialekt. For det siste steget i din onboarding krever alteret et symbolsk offer av ren kontor-energi. Hva har du med til Sirkelen?»",
+        "Følgegruppen nikker anerkjennende og knipser med fingrene i stedet for å klappe. «Spot on! Du snakker vår dialekt. For det siste steget i din onboarding krever alteret et symbolsk offer av ren kontor-energi. Hva har du med til Sirkelen?»",
         {
             { .playerText = "Jeg ofrer denne blokken med neongule post-it-lapper! (gi post-it-blokk)",
-              .nextNodeIndex = 4, .giveItemName = "adgangskort nivå 5",
-              .requiresItem = "post-it-blokk", .takesItem = "post-it-blokk", .setsState = 1, .xpReward = 40 },
+              .nextNodeIndex = 4,
+              .giveItemName = "adgangskort nivå 5",
+              .requiresItem = "post-it-blokk",
+              .takesItem = "post-it-blokk",
+              .setsState = 1,
+              .xpReward = 40 },
             { .playerText = "Jeg har dette organisasjonskartet der alle rapporterer til seg selv! (gi organisasjonskart)",
-              .nextNodeIndex = 4, .giveItemName = "adgangskort nivå 5",
-              .requiresItem = "organisasjonskart", .takesItem = "organisasjonskart", .setsState = 1, .xpReward = 40 },
+              .nextNodeIndex = 4,
+              .giveItemName = "adgangskort nivå 5",
+              .requiresItem = "organisasjonskart",
+              .takesItem = "organisasjonskart",
+              .setsState = 1,
+              .xpReward = 40 },
             { .playerText = "Jeg har dessverre ingenting å ofre akkurat nå. (Kom tilbake senere)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 4: Infiltrasjon vellykket!
     leader->dialogueTree.push_back({
-        "*Erke-Fasilitatoren legger offeret ditt på flipover-alteret med ærefrykt.* «Magnifikt! Du er nå en sertifisert Synergi-Partner. Ta dette adgangskortet til 3. etasje – gå opp og spre det glade budskap til ledelsen!»",
+        "Erke-Fasilitatoren legger offeret ditt på flipover-alteret med ærefrykt. «Magnifikt! Du er nå en sertifisert Synergi-Partner. Ta dette adgangskortet til 3. etasje – gå opp og spre det glade budskap til ledelsen!»",
         {
             { .playerText = "Takk for tilliten! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
@@ -314,10 +343,10 @@ std::unique_ptr<NPC> createSynergyLeader(const player& p) {
 
     // Node 5: Gummiand-sabotasje
     leader->dialogueTree.push_back({
-        "*Du setter den lille gummianden på bordet. Erke-Fasilitatoren blunker, kremter og begynner:* «Vel, lille and, vi synergiserer kjerneleveransene for å... eh... levere verdi til...» *Han stopper. Stilheten i rommet er øredøvende. Laserpekeren faller i gulvet.*\n"
-        "«Herregud. Det betyr jo ingenting. Jeg er egentlig utdannet gartner! Hva har jeg holdt på med?!» *Han river av seg fleecevesten, kaster adgangskortet på bordet og løper gråtende ut av rommet.*",
+        "Du setter den lille gummianden på bordet. Erke-Fasilitatoren blunker, kremter og begynner: «Vel, lille and, vi synergiserer kjerneleveransene for å... eh... levere verdi til...» Han stopper. Stilheten i rommet er øredøvende. Laserpekeren faller i gulvet.\n"
+        "«Herregud. Det betyr jo ingenting. Jeg er egentlig utdannet gartner! Hva har jeg holdt på med?!» Han river av seg fleecevesten, kaster adgangskortet på bordet og løper gråtende ut av rommet.",
         {
-            { .playerText = "Anda leverer igjen. (Plukk opp kortet og avslutt)", 
+            { .playerText = "Anda leverer igjen. (Plukk opp kortet og avslutt)",
               .nextNodeIndex = -1,
               .removesNpc = true }
         }
@@ -333,7 +362,7 @@ std::unique_ptr<NPC> createSynergyLeader(const player& p) {
 
     // Node 7: Murder hobo / Avslørt -> Kamp!
     leader->dialogueTree.push_back({
-        "*Smilet hans forsvinner på et millisekund. Øynene smalner.* 'KJETTER! Du har et giftig, silobasert mindset! Sirkelen – VI TAR DETTE OFFLINE!' De fire andre i ringen ser nervøst på hverandre. 'Oj, se på klokka, jeg har visst en dobbeltbooking,' mumler en av dem før hele følget løper i panikk ut døren og etterlater Erke-Fasilitatoren alene mot deg!",
+        "Smilet hans forsvinner på et millisekund. Øynene smalner. 'KJETTER! Du har et giftig, silobasert mindset! Sirkelen – VI TAR DETTE OFFLINE!' De fire andre i ringen ser nervøst på hverandre. 'Oj, se på klokka, jeg har visst en dobbeltbooking,' mumler en av dem før hele følget løper i panikk ut døren og etterlater Erke-Fasilitatoren alene mot deg!",
         {
             { .playerText = "(Gjør deg klar til kamp!)",
               .nextNodeIndex = -1,
@@ -344,41 +373,37 @@ std::unique_ptr<NPC> createSynergyLeader(const player& p) {
 
     // Node 8: Styre-bløff med Patagonia-vest vellykket!
     leader->dialogueTree.push_back({
-        "*Erke-Fasilitatoren stivner i ærefrykt og gjør en stram honnør med den røde laserpekeren. De fire mellomlederne i ringen retter seg øyeblikkelig opp i ryggen.*\n"
+        "Erke-Fasilitatoren stivner i ærefrykt og gjør en stram honnør med den røde laserpekeren. De fire mellomlederne i ringen retter seg øyeblikkelig opp i ryggen.\n"
         "«Fra styret?! En ære! Vi er 110 % aligned med den strategiske retningen og leverer maksimal synergi på alle vertikaler! Her er adgangskortet til 3. etasje – rapporten ligger klar på skyen!»",
         {
             { .playerText = "Fortsett det gode arbeidet. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
-
     return leader;
 }
 
 
 // ====== KAFFEFYR I KANTINA ======
-
-std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
+std::unique_ptr<NPC> createCanteenCoffeeGuy() {
     auto guy = std::make_unique<NPC>();
     guy->name = "Nervøs Backend-utvikler";
     guy->description = "En utvikler med mørke ringer under øynene som står og tviholder på en rykende varm dobbel espresso. Han kaster stadig nervøse blikk mot døren ut til transitkorridoren.";
     guy->isMerchant = false;
-    guy->startNodeForState = { 0, 4, 5, 6, 8 }; // 0=ny, 1=aktiv, 2=kun filter, 3=kun bønner, 4=ferdig
-
-    guy->vestReaction = "*Han skvetter voldsomt til og søler nesten dobbel-espressoen over hele seg når han ser Patagonia-vesten og gullkortet ditt.*\n"
+    guy->startNodeForState = { 0, 4, 5, 6, 8 };  // 0=ny, 1=aktiv, 2=kun filter, 3=kun bønner, 4=ferdig
+    guy->vestReaction = "Han skvetter voldsomt til og søler nesten dobbel-espressoen over hele seg når han ser Patagonia-vesten og gullkortet ditt.\n"
                         "«Åh herregud! En fra Sirkelen! Nei takk, jeg er allerede onboardet i et annet paradigme! Jeg må løpe!»";
-
-    std::string playerName = p.name.empty() ? "du" : p.name;
 
     // Node 0: Start (state 0)
     guy->dialogueTree.push_back({
-        "*Han skvetter til når du nærmer deg, men puster lettet ut når han ser at du ikke har på deg fleecevest.* Åh, det er bare deg, " + playerName + ". Jeg snek meg bare opp for å hente en dobbel espresso før jeg løper ned i 1. etasje igjen. Ikke bli stående her for lenge.",
+        "Han skvetter til når du nærmer deg, men puster lettet ut når han ser at du ikke har på deg fleecevest. Åh, det er bare deg, {name}. Jeg snek meg bare opp for å hente en dobbel espresso før jeg løper ned i 1. etasje igjen. Ikke bli stående her for lenge.",
         {
             { .playerText = "Hvorfor har du det så travelt? Er det monstre her oppe?", .nextNodeIndex = 1, .forbidsVest = true },
             { .playerText = "Jeg fant denne brosjyren i søppelbøtta... Vet du hva dette er? (vis krøllete brosjyre)",
               .nextNodeIndex = 2,
               .requiresItem = "krøllete brosjyre",
-              .xpReward = 10, .forbidsVest = true },
+              .xpReward = 10,
+              .forbidsVest = true },
             { .playerText = "Den kaffemaskinen der borte ser ut til å slite. Trenger du hjelp?", .nextNodeIndex = 3, .forbidsVest = true },
             { .playerText = "Greit, jeg skal la deg drikke i fred. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
@@ -387,7 +412,7 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
     // Node 1: Generell advarsel
     guy->dialogueTree.push_back({
         "Verre enn monstre. Det er en gjeng mellomledere og eksterne konsulenter som har låst seg inne i møteromsjungelen mot vest. Etter at nettet gikk ned fikk de helt panikk og begynte å holde 'krise-workshops' uten stans.\n"
-        "Hvis du blir fanget i et møte der oppe, er den eneste redningen å reise seg og si **'jeg må hoppe videre til et annet møte'**. Og uansett hva du gjør foran Jira-tavla: Aldri – og da mener jeg ALDRI – si at **'det burde være en smal sak'**!",
+        "Hvis du blir fanget i et møte der oppe, er den eneste redningen å reise seg og si 'jeg må hoppe videre til et annet møte'. Og uansett hva du gjør foran Jira-tavla: Aldri – og da mener jeg ALDRI – si at 'det burde være en smal sak'!",
         {
             { .playerText = "Den kaffemaskinen der borte ser ut til å slite. Trenger du hjelp?", .nextNodeIndex = 3 },
             { .playerText = "Jeg fant faktisk denne brosjyren i søppelbøtta... (vis krøllete brosjyre)",
@@ -400,7 +425,7 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
 
     // Node 2: Bekrefter kulten og gir hint til døren
     guy->dialogueTree.push_back({
-        "*Han senker stemmen til en hvisking og ser seg over skulderen.* Hysj! Ikke vift med den der! Det er rekrutteringsmateriellet deres. De har dannet en slags snål sekt der inne – de kaller seg 'Sirkelen' og tilber en gullforgylt flipover. De prøvde å tvangs-onboarde meg ved salatbaren i går!\n"
+        "Han senker stemmen til en hvisking og ser seg over skulderen. Hysj! Ikke vift med den der! Det er rekrutteringsmateriellet deres. De har dannet en slags snål sekt der inne – de kaller seg 'Sirkelen' og tilber en gullforgylt flipover. De prøvde å tvangs-onboarde meg ved salatbaren i går!\n"
         "Hvis du absolutt må inn dit, så har de barrikadert den innerste døren i vestfløyen. De slipper bare inn folk som banker på og sier 'synergi'. Men seriøst – gjør deg selv en tjeneste og hold deg langt unna dem!",
         {
             { .playerText = "Den kaffemaskinen der borte ser ut til å slite. Trenger du hjelp?", .nextNodeIndex = 3 },
@@ -410,9 +435,9 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
 
     // Node 3: Oppdragsstart (Kaffekrisen)
     guy->dialogueTree.push_back({
-        "*Han ser bort på den sveitsiske kaffemaskinen med ren panikk i blikket.*\n"
+        "Han ser bort på den sveitsiske kaffemaskinen med ren panikk i blikket.\n"
         "«Slite?! Den er ett sekund unna total nedsmelting! Kalkfilteret er helt tett, og vi er tomme for bønner. Hvis kaffetilførselen i 2. etasje stanser, kommer Mimir til å tolke det som null produktivitet og sette hele bygget i kriseberedskap!\n"
-        "Hvis du klarer å hente to ting nede i **U1 (Post- og varemottaket)**, redder du hele avdelingen: Et nytt **kalkfilter** fra pakkereolene, og **kaffeklubbens nødrasjon med mørkbrente bønner** som HR har satt i karantene innenfor lasterampen!»",
+        "Hvis du klarer å hente to ting nede i U1 (Post- og varemottaket), redder du hele avdelingen: Et nytt kalkfilter fra pakkereolene, og kaffeklubbens nødrasjon med mørkbrente bønner som HR har satt i karantene innenfor lasterampen!»",
         {
             { .playerText = "Jeg tar turen ned til U1 og skaffer begge deler!", .nextNodeIndex = -1, .setsState = 1 },
             { .playerText = "Høres risikabelt ut. Jeg får se hva jeg rekker.", .nextNodeIndex = -1 }
@@ -421,28 +446,30 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
 
     // Node 4: Oppdrag pågår - ingen deler levert ennå (state 1)
     guy->dialogueTree.push_back({
-        "*Han trommer nervøst med fingrene på espressokoppen.* «Har du funnet delene til kaffemaskinen nede i U1 ennå? Jeg trenger både **kalkfilteret** og **spesialbønnene** før maskinen låser seg helt!»",
+        "Han trommer nervøst med fingrene på espressokoppen. «Har du funnet delene til kaffemaskinen nede i U1 ennå? Jeg trenger både kalkfilteret og spesialbønnene før maskinen låser seg helt!»",
         {
             { .playerText = "Jeg fant kalkfilteret i pakkereolene! (gi kalkfilter #404)",
               .nextNodeIndex = 5,
               .requiresItem = "kalkfilter #404",
               .takesItem = "kalkfilter #404",
               .setsState = 2,
-              .xpReward = 15, .forbidsVest = true },
+              .xpReward = 15,
+              .forbidsVest = true },
             { .playerText = "Jeg har fått tak i spesialbønnene fra karantenelageret! (gi vakuumpakket spesialbønne-pose)",
               .nextNodeIndex = 6,
               .requiresItem = "vakuumpakket spesialbønne-pose",
               .takesItem = "vakuumpakket spesialbønne-pose",
               .setsState = 3,
-              .xpReward = 15, .forbidsVest = true },
+              .xpReward = 15,
+              .forbidsVest = true },
             { .playerText = "Ikke ennå, jeg er på vei nedover.", .nextNodeIndex = -1 }
         }
     });
 
     // Node 5: Kun filteret er levert - mangler spesialbønner (state 2)
     guy->dialogueTree.push_back({
-        "*Han snapper til seg kalkfilteret og smetter det inn i vanntanken på maskinen. En rød varsellampe slukker.*\n"
-        "«Puh, filteret er på plass! Nå mangler vi bare de **mørkbrente spesialbønnene** fra karantenelageret innenfor lasterampen i U1!»",
+        "Han snapper til seg kalkfilteret og smetter det inn i vanntanken på maskinen. En rød varsellampe slukker.\n"
+        "«Puh, filteret er på plass! Nå mangler vi bare de mørkbrente spesialbønnene fra karantenelageret innenfor lasterampen i U1!»",
         {
             { .playerText = "Jeg har spesialbønnene her også! (gi vakuumpakket spesialbønne-pose)",
               .nextNodeIndex = 7,
@@ -450,15 +477,16 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
               .requiresItem = "vakuumpakket spesialbønne-pose",
               .takesItem = "vakuumpakket spesialbønne-pose",
               .setsState = 4,
-              .xpReward = 35, .forbidsVest = true },
+              .xpReward = 35,
+              .forbidsVest = true },
             { .playerText = "Jeg drar og henter bønnene nå.", .nextNodeIndex = -1 }
         }
     });
 
     // Node 6: Kun bønnene er levert - mangler kalkfilter (state 3)
     guy->dialogueTree.push_back({
-        "*Han river opp vakuumposen og heller de blanke, mørkbrente bønnene ned i bønnebeholderen.*\n"
-        "«Fantastisk! Bønnene er i kvernen, men maskinen nekter å brygge før vi bytter ut det tette **kalkfilteret**! Fant du det i pakkereolene i U1?»",
+        "Han river opp vakuumposen og heller de blanke, mørkbrente bønnene ned i bønnebeholderen.\n"
+        "«Fantastisk! Bønnene er i kvernen, men maskinen nekter å brygge før vi bytter ut det tette kalkfilteret! Fant du det i pakkereolene i U1?»",
         {
             { .playerText = "Jepp, her er kalkfilteret! (gi kalkfilter #404)",
               .nextNodeIndex = 7,
@@ -466,15 +494,16 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
               .requiresItem = "kalkfilter #404",
               .takesItem = "kalkfilter #404",
               .setsState = 4,
-              .xpReward = 35, .forbidsVest = true },
+              .xpReward = 35,
+              .forbidsVest = true },
             { .playerText = "Jeg drar ned og leter etter filteret nå.", .nextNodeIndex = -1 }
         }
     });
 
     // Node 7: Begge deler levert! (Fullførelse og belønning)
     guy->dialogueTree.push_back({
-        "*Maskinen maler med en dyp, tilfreds brumming, og en himmelsk duft av nybrygget kaffe fyller hele kantina!*\n"
-        "«Åh, endelig... Kaffekvoten er reddet! Her, ta dette spesialbrygget jeg lagde av de første dråpene – det får hjernen til å overklokke på null komma niks. Og et lite tips fra systemloggene før du går videre: Hvis du møter på et gjenferd fra morgenmøtet i gangen her oppe, så bare si **'vi tar det offline'** – da mister det helt fotfestet!»",
+        "Maskinen maler med en dyp, tilfreds brumming, og en himmelsk duft av nybrygget kaffe fyller hele kantina!\n"
+        "«Åh, endelig... Kaffekvoten er reddet! Her, ta dette spesialbrygget jeg lagde av de første dråpene – det får hjernen til å overklokke på null komma niks. Og et lite tips fra systemloggene før du går videre: Hvis du møter på et gjenferd fra morgenmøtet i gangen her oppe, så bare si 'vi tar det offline' – da mister det helt fotfestet!»",
         {
             { .playerText = "Takk for brygget og tipset! (Avslutt samtalen)", .nextNodeIndex = -1, .forbidsVest = true }
         }
@@ -482,7 +511,7 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
 
     // Node 8: Oppdrag fullført (state 4)
     guy->dialogueTree.push_back({
-        "*Han nipper fornøyd til en fersk dobbel espresso med et salig smil.* «Maskinen maler som en katt nå, og Mimir har roet ned kaffekvote-varslene. Husk: **'vi tar det offline'** mot møtegjenferdene, og hold deg unna vestfløyen!»",
+        "Han nipper fornøyd til en fersk dobbel espresso med et salig smil. «Maskinen maler som en katt nå, og Mimir har roet ned kaffekvote-varslene. Husk: 'vi tar det offline' mot møtegjenferdene, og hold deg unna vestfløyen!»",
         {
             { .playerText = "Den er god. Ta vare på deg selv!", .nextNodeIndex = -1, .forbidsVest = true }
         }
@@ -491,9 +520,9 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p) {
     return guy;
 }
 
-// ====== POST-PER ======
 
-std::unique_ptr<NPC> createMailroomClerk(const player& p) {
+// ====== POST-PER ======
+std::unique_ptr<NPC> createMailroomClerk() {
     auto per = std::make_unique<NPC>();
     per->name = "Post-Per";
     per->isMerchant = false;
@@ -510,12 +539,16 @@ std::unique_ptr<NPC> createMailroomClerk(const player& p) {
                 { .playerText = "Hva slags pakke er det snakk om?", .nextNodeIndex = 1 },
                 { .playerText = "Jeg kan hente den for deg. Hvor så du den sist?", .nextNodeIndex = 2, .setsState = 1 },
                 { .playerText = "Jeg fant denne pakken ute på lasterampen! (gi ham rekommandert pakke)",
-                  .nextNodeIndex = 4, .giveItemName = "ståldørnøkkel",
-                  .requiresItem = "rekommandert pakke", .takesItem = "rekommandert pakke",
-                  .setsState = 2, .xpReward = 30 },
+                  .nextNodeIndex = 4,
+                  .giveItemName = "ståldørnøkkel",
+                  .requiresItem = "rekommandert pakke",
+                  .takesItem = "rekommandert pakke",
+                  .setsState = 2,
+                  .xpReward = 30 },
                 { .playerText = "Jeg har ikke tid til postsortering akkurat nå.", .nextNodeIndex = -1 }
             }
         },
+
         // Node 1: Forklaring om U3 og pakken
         {
             .npcText = "Den er adressert til driftsgjengen nede i U3 – The Legacy Basement. Det ligger en tung "
@@ -526,6 +559,7 @@ std::unique_ptr<NPC> createMailroomClerk(const player& p) {
                 { .playerText = "Høres ut som et HMS-avvik. Lykke til med det.", .nextNodeIndex = -1 }
             }
         },
+
         // Node 2: Oppdrag startet
         {
             .npcText = "Tusen takk! Gå østover ut til Varemottaket og Lasterampen. Pass deg for udyret som "
@@ -534,26 +568,32 @@ std::unique_ptr<NPC> createMailroomClerk(const player& p) {
                 { .playerText = "Jeg er på saken.", .nextNodeIndex = -1 }
             }
         },
+
         // Node 3: Oppdrag pågår (questState = 1)
         {
             .npcText = "Har du funnet den rekommanderte pakken på lasterampen ennå? Den er merket 'HASTER: U3'!",
             .options = {
                 { .playerText = "Ja, her er den! (gi ham rekommandert pakke)",
-                  .nextNodeIndex = 4, .giveItemName = "ståldørnøkkel",
-                  .requiresItem = "rekommandert pakke", .takesItem = "rekommandert pakke",
-                  .setsState = 2, .xpReward = 30 },
+                  .nextNodeIndex = 4,
+                  .giveItemName = "ståldørnøkkel",
+                  .requiresItem = "rekommandert pakke",
+                  .takesItem = "rekommandert pakke",
+                  .setsState = 2,
+                  .xpReward = 30 },
                 { .playerText = "Ikke ennå, jeg skal ut og lete nå.", .nextNodeIndex = -1 }
             }
         },
+
         // Node 4: Leverer pakken
         {
-            .npcText = "Endelig! *KLASK!* Sånn, der var den stemplet og kvittert ut i tre eksemplarer. "
+            .npcText = "Endelig! KLASK! Sånn, der var den stemplet og kvittert ut i tre eksemplarer. "
                        "Som takk kan du ta selve ståldørnøkkelen som lå oppi – driftsgjengen nede i U3 "
                        "har visst ikke vært oppe til lunsj siden 2019 uansett.",
             .options = {
                 { .playerText = "Takk! Da tar jeg turen nedover.", .nextNodeIndex = -1 }
             }
         },
+
         // Node 5: Oppdrag fullført (questState = 2)
         {
             .npcText = "Alt er under kontroll her i postmottaket nå! Husk å bruke ståldørnøkkelen hvis du skal "
@@ -567,100 +607,110 @@ std::unique_ptr<NPC> createMailroomClerk(const player& p) {
     return per;
 }
 
-// ====== PRAKTIKANTEN ======
 
-std::unique_ptr<NPC> createPraktikant(const player& p) {
+// ====== PRAKTIKANTEN ======
+std::unique_ptr<NPC> createPraktikant() {
     auto intern = std::make_unique<NPC>();
     intern->name = "Praktikanten (siden 2009)";
     intern->description = "En blek, tynn ung mann i en falmet «Velkommen til teamet!»-t-skjorte. Det ligger støv på skuldrene hans, og han blinker sjeldnere enn det er trygt.";
     intern->isMerchant = true;
-    intern->startNodeForState = {0, 8};   // ikke ansatt / ansatt
-
-    intern->vestReaction = "*Praktikanten stivner helt når han ser Patagonia-vesten og gullkortet ditt.*\n"
+    intern->startNodeForState = { 0, 8 };  // ikke ansatt / ansatt
+    intern->vestReaction = "Praktikanten stivner helt når han ser Patagonia-vesten og gullkortet ditt.\n"
                            "«Er... er du fra HR eller ledelsen? Jeg lover at jeg ikke har tatt mer enn fem minutters pause siden 2014! Vær så snill, ikke omorganiser meg!»";
 
-    std::string playerName = p.name.empty() ? "du" : p.name;
-
     // Node 0
-    intern->dialogueTree.push_back(dialogueNode{
-        "*Praktikanten ser opp fra en skjerm som viser en e-post.* Er du fra HR? ... Nei? ... Åh. Det er greit. Jeg har ventet så lenge at jeg har begynt å like det.",
+    intern->dialogueTree.push_back({
+        "Praktikanten ser opp fra en skjerm som viser en e-post. Er du fra HR? ... Nei? ... Åh. Det er greit. Jeg har ventet så lenge at jeg har begynt å like det.",
         {
-            {.playerText = "Hvem er du?", .nextNodeIndex = 1},
-            {.playerText = "Hva venter du på?", .nextNodeIndex = 2},
-            {.playerText = "Kjøper du noe av det jeg finner her nede?", .nextNodeIndex = 3, .opensShop = true},
-            {.playerText = "Jeg har et brev til deg fra Odd.", .nextNodeIndex = 7,
-             .giveItemName = "utbetalingsbilag",
-             .requiresItem = "anbefalingsbrev", .takesItem = "anbefalingsbrev", .setsState = 1},
-            {.playerText = "Jeg må videre. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Hvem er du?", .nextNodeIndex = 1 },
+            { .playerText = "Hva venter du på?", .nextNodeIndex = 2 },
+            { .playerText = "Kjøper du noe av det jeg finner her nede?", .nextNodeIndex = 3, .opensShop = true },
+            { .playerText = "Jeg har et brev til deg fra Odd.",
+              .nextNodeIndex = 7,
+              .giveItemName = "utbetalingsbilag",
+              .requiresItem = "anbefalingsbrev",
+              .takesItem = "anbefalingsbrev",
+              .setsState = 1 },
+            { .playerText = "Jeg må videre. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 1
-    intern->dialogueTree.push_back(dialogueNode{
+    intern->dialogueTree.push_back({
         "Jeg er praktikanten. Jeg heter egentlig Sindre, men alle har glemt det, inkludert meg. Jeg kom ned i 2009 for å hente én mappe. Så fikk jeg en e-post fra HR: «Vent her, vi kommer tilbake til deg.»",
         {
-            {.playerText = "Og så?", .nextNodeIndex = 2},
-            {.playerText = "Det var lenge siden. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Og så?", .nextNodeIndex = 2 },
+            { .playerText = "Det var lenge siden. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 2
-    intern->dialogueTree.push_back(dialogueNode{
+    intern->dialogueTree.push_back({
         "Svar på søknaden min om fast stilling. Jeg sendte den 14. mars 2009. På portalen står det fortsatt «Under behandling». Jeg har begynt å tro at det er en prosess, ikke et utfall.",
         {
-            {.playerText = "Jeg kan nevne det for noen hvis jeg ser dem.", .nextNodeIndex = 4, .giveItemName = "veteranens nødtermos"},
-            {.playerText = "Kanskje det er på tide å gi opp?", .nextNodeIndex = 5},
-            {.playerText = "Lykke til. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Jeg kan nevne det for noen hvis jeg ser dem.", .nextNodeIndex = 4, .giveItemName = "veteranens nødtermos" },
+            { .playerText = "Kanskje det er på tide å gi opp?", .nextNodeIndex = 5 },
+            { .playerText = "Lykke til. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 3: butikk
-    intern->dialogueTree.push_back(dialogueNode{
+    intern->dialogueTree.push_back({
         "Papir, mapper, alt som lukter arkiv? Jeg betaler i det jeg har. Det vil si kaffe, og litt tid.",
-        {{.playerText = "(Avslutt samtale)", .nextNodeIndex = -1}}
+        {
+            { .playerText = "(Avslutt samtale)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 4: termosen
-    intern->dialogueTree.push_back(dialogueNode{
-        "*Han blir stille, så trekker han en militærgrønn termos frem fra under pulten.* Den tilhører Odd, ham med genseren. Han glemte den her i 2011. Ta den, " + playerName + ". ... Du, du kjenner ham? Kan du ta med søknaden min opp til ham? Jeg gav den til ham i 2009. Han lovet å ta seg av den.",
+    intern->dialogueTree.push_back({
+        "Han blir stille, så trekker han en militærgrønn termos frem fra under pulten. Den tilhører Odd, ham med genseren. Han glemte den her i 2011. Ta den, {name}. ... Du, du kjenner ham? Kan du ta med søknaden min opp til ham? Jeg gav den til ham i 2009. Han lovet å ta seg av den.",
         {
-            {.playerText = "Gi meg søknaden, så skal jeg levere den.", .nextNodeIndex = 6, .giveItemName = "sindres søknad"},
-            {.playerText = "Det skal jeg si fra om. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Gi meg søknaden, så skal jeg levere den.", .nextNodeIndex = 6, .giveItemName = "sindres søknad" },
+            { .playerText = "Det skal jeg si fra om. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 5: ikke gi opp
-    intern->dialogueTree.push_back(dialogueNode{
+    intern->dialogueTree.push_back({
         "Gi opp? Og hva skal jeg si til mamma? At jeg ikke fikk fast stilling fordi jeg sluttet å vente? Nei. Jeg har kommet så langt at jeg nå er best på å vente.",
-        {{.playerText = "Det er faktisk ganske imponerende. (Avslutt samtalen)", .nextNodeIndex = -1}}
+        {
+            { .playerText = "Det er faktisk ganske imponerende. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 6: søknaden
-    intern->dialogueTree.push_back(dialogueNode{
-        "*Han trekker en gulnet utskrift ut av skuffen. Den er brettet i fire og strøket flat så mange ganger at den har fått hull i brettene.* Ta den. Han vil kjenne den igjen. Alle som noen gang har glemt en søknad kjenner den igjen.",
-        {{.playerText = "Jeg skal levere den. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    intern->dialogueTree.push_back({
+        "Han trekker en gulnet utskrift ut av skuffen. Den er brettet i fire og strøket flat så mange ganger at den har fått hull i brettene. Ta den. Han vil kjenne den igjen. Alle som noen gang har glemt en søknad kjenner den igjen.",
+        {
+            { .playerText = "Jeg skal levere den. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 7: brevet fra Odd
-    intern->dialogueTree.push_back(dialogueNode{
-        "*Han leser brevet to ganger. Så en tredje. Hendene hans skjelver.* «Anbefales på det sterkeste.» Odd ... Odd har skrevet det med sin egen hånd. Fast stilling? Jeg må ringe mamma. Men jeg har ikke telefon. Jeg har ikke hatt telefon siden Nokia 3310. Her, ta denne. HR sendte den i fjor, i tilfelle jeg noen gang fikk stilling. De var så sikre. Jeg tror det var en feil, men den ser offisiell ut.",
-        {{.playerText = "Gratulerer, Sindre. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    intern->dialogueTree.push_back({
+        "Han leser brevet to ganger. Så en tredje. Hendene hans skjelver. «Anbefales på det sterkeste.» Odd ... Odd har skrevet det med sin egen hånd. Fast stilling? Jeg må ringe mamma. Men jeg har ikke telefon. Jeg har ikke hatt telefon siden Nokia 3310. Her, ta denne. HR sendte den i fjor, i tilfelle jeg noen gang fikk stilling. De var så sikre. Jeg tror det var en feil, men den ser offisiell ut.",
+        {
+            { .playerText = "Gratulerer, Sindre. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 8: ansatt
-    intern->dialogueTree.push_back(dialogueNode{
-        "*Sindre har fått et splitter nytt navneskilt: «Sindre – Junior Arkivar (fast!)». Han sitter ved den samme pulten, men nå med rett rygg.* Hva kan Arkivets nyeste ansatte gjøre for deg?",
+    intern->dialogueTree.push_back({
+        "Sindre har fått et splitter nytt navneskilt: «Sindre – Junior Arkivar (fast!)». Han sitter ved den samme pulten, men nå med rett rygg. Hva kan Arkivets nyeste ansatte gjøre for deg?",
         {
-            {.playerText = "Kjøper du noe av det jeg finner her nede?", .nextNodeIndex = 3, .opensShop = true},
-            {.playerText = "Hvordan går det?", .nextNodeIndex = 9},
-            {.playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Kjøper du noe av det jeg finner her nede?", .nextNodeIndex = 3, .opensShop = true },
+            { .playerText = "Hvordan går det?", .nextNodeIndex = 9 },
+            { .playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 9
-    intern->dialogueTree.push_back(dialogueNode{
+    intern->dialogueTree.push_back({
         "Fantastisk! Jeg fikk en e-post fra HR i går: «Velkommen om bord. Vi kommer tilbake til deg angående onboarding.» Jeg regner med at jeg blir her en stund til. Men nå med lønn.",
-        {{.playerText = "Det høres ut som en god plan. (Avslutt samtalen)", .nextNodeIndex = -1}}
+        {
+            { .playerText = "Det høres ut som en god plan. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     intern->shopInventory.push_back(getItem("lunken kaffe fra i går"));
@@ -668,171 +718,192 @@ std::unique_ptr<NPC> createPraktikant(const player& p) {
     intern->shopInventory.push_back(getItem("taktisk cargobukse"));
     intern->shopInventory.push_back(getItem("løs side (grep)"));
 
-
     return intern;
 }
 
-// ====== GAMMEL VISMANN =======
 
-std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
+// ====== GAMMEL VISMANN ======
+std::unique_ptr<NPC> createOldWiseVeteran() {
     auto vet = std::make_unique<NPC>();
     vet->name = "Odd, den gamle systemarkitekten";
     vet->description = "En gråsprengt mann i hjemmestrikket genser, med en Nokia på pulten, en termos på størrelse med en brannslukker og en skjerm som fortsatt viser grønn tekst på svart bunn. Rundt ham ligger høye stabler med utskrevne RFC-er.";
     vet->isMerchant = false;
-    vet->startNodeForState = {0, 5, 8};   // ny / pågår / fullført
-
-    vet->vestReaction = "*Odd stopper opp, drar brilleglassene ned på nesetippen og stirrer vantro på Patagonia-vesten og gullkortet ditt.*\n"
+    vet->startNodeForState = { 0, 5, 8 };  // ny / pågår / fullført
+    vet->vestReaction = "Odd stopper opp, drar brilleglassene ned på nesetippen og stirrer vantro på Patagonia-vesten og gullkortet ditt.\n"
                         "«Herregud. De kloner dere i 5. etasje nå. Jeg har sett tre omorganiseringer og to konsulenthus i den vesten der – ingen av dem overlevde en fredagsdeploy.»";
 
-
-
-    std::string playerName = p.name.empty() ? "junior" : p.name;
-
     // Node 0: første møte
-    vet->dialogueTree.push_back(dialogueNode{
-        "*Den gamle ser opp fra skjermen, uten å se særlig overrasket ut.* En ny en. Du har samme blikket som jeg hadde i 1987, rett før jeg forsto at «midlertidig løsning» er det mest permanente uttrykket i IT. Kom inn, " + playerName + ". Ikke rør stolen. Den har vært «midlertidig» siden 1996.",
+    vet->dialogueTree.push_back({
+        "Den gamle ser opp fra skjermen, uten å se særlig overrasket ut. En ny en. Du har samme blikket som jeg hadde i 1987, rett før jeg forsto at «midlertidig løsning» er det mest permanente uttrykket i IT. Kom inn, {name}. Ikke rør stolen. Den har vært «midlertidig» siden 1996.",
         {
-            {.playerText = "Hei, du gamle og vise! Har du tips til hvordan jeg kan nedkjempe Deadlinemonsteret™?", .nextNodeIndex = 1},
-            {.playerText = "Hvem er du egentlig?", .nextNodeIndex = 4},
-            {.playerText = "Jeg fant tilfeldigvis dette nede i arkivet ... (gi ham The Mythical Man-Month)", .nextNodeIndex = 7,
-            .giveItemName = "løs side (chroot)",
-            .requiresItem = "the mythical man-month", .takesItem = "the mythical man-month", .setsState = 2, .xpReward = 25},
-            {.playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.", .nextNodeIndex = 12,
-             .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
-            {.playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Hei, du gamle og vise! Har du tips til hvordan jeg kan nedkjempe Deadlinemonsteret™?", .nextNodeIndex = 1 },
+            { .playerText = "Hvem er du egentlig?", .nextNodeIndex = 4 },
+            { .playerText = "Jeg fant tilfeldigvis dette nede i arkivet ... (gi ham The Mythical Man-Month)",
+              .nextNodeIndex = 7,
+              .giveItemName = "løs side (chroot)",
+              .requiresItem = "the mythical man-month",
+              .takesItem = "the mythical man-month",
+              .setsState = 2,
+              .xpReward = 25 },
+            { .playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.",
+              .nextNodeIndex = 12,
+              .requiresItem = "sindres søknad",
+              .takesItem = "sindres søknad" },
+            { .playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 1
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Kanskje. Jeg har sett det beistet før. Den gang kalte det seg «sprintslutt». Men jeg gir ikke bort kunnskap gratis. Du må først gjøre noe for meg ...",
         {
-            {.playerText = "Hvordan kan jeg hjelpe deg?", .nextNodeIndex = 2},
-            {.playerText = "Ikke akkurat nå. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Hvordan kan jeg hjelpe deg?", .nextNodeIndex = 2 },
+            { .playerText = "Ikke akkurat nå. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 2: oppdraget
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Du må ned i nederste etasje. Papirarkivet. Ingen har vært der siden siste revisjon, og de som gikk inn for å rydde kom ut som mellomledere. Vandre gjennom labyrinten, overvinn det som bor i midten, og hent tilbake mitt eksemplar av The Mythical Man-Month. Første utgave, 1975. Noen på servicedesk syntes det var morsomt å sende den til arkivering, merket «utgått». Det er ikke utgått. Det er den eneste boken i bygget som har rett.",
         {
-            {.playerText = "Jeg tar den jobben.", .nextNodeIndex = 3, .setsState = 1},
-            {.playerText = "Hva er så spesielt med akkurat den boken?", .nextNodeIndex = 10},
-            {.playerText = "Det høres farlig ut. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Jeg tar den jobben.", .nextNodeIndex = 3, .setsState = 1 },
+            { .playerText = "Hva er så spesielt med akkurat den boken?", .nextNodeIndex = 10 },
+            { .playerText = "Det høres farlig ut. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 3: oppdraget er akseptert
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Bra. Ta trappen. Heisen har gått i loop mellom andre og tredje siden 2014, og det er den eneste tingen i bygget med en nøyaktig oppetidslogg. Og husk: papir brenner, og ingenting får et arkiv til å gulne fortere enn syre. Kaffe, for eksempel. Ikke les noe av det du finner på veien. Det smitter.",
         {
-            {.playerText = "Har du noe jeg kan ha med meg ned?", .nextNodeIndex = 6, .giveItemName = "gammel cat5-kabel"},
-            {.playerText = "Jeg er på vei! (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Har du noe jeg kan ha med meg ned?", .nextNodeIndex = 6, .giveItemName = "gammel cat5-kabel" },
+            { .playerText = "Jeg er på vei! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 4: hvem er du
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Jeg var med på å bygge denne plassen. Jeg skrev det du kaller «COBOL-Leviathanen» i 1983. Den skulle bare være midlertidig. Beklager det. Og ja, jeg satt i teamet som skrev Mimir v0.1 også. Ikke spør om det.",
         {
-            {.playerText = "Hva skjedde med Mimir?", .nextNodeIndex = 11, .requiresState = 2},
-            {.playerText = "Har du tips mot Deadlinemonsteret™?", .nextNodeIndex = 1},
-            {.playerText = "Interessant. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Hva skjedde med Mimir?", .nextNodeIndex = 11, .requiresState = 2 },
+            { .playerText = "Har du tips mot Deadlinemonsteret™?", .nextNodeIndex = 1 },
+            { .playerText = "Interessant. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 5: oppdraget pågår
-    vet->dialogueTree.push_back(dialogueNode{
-        "Nå, " + playerName + ". Har du boken? Jeg kjenner på meg at den er i nærheten. Det er en av de få tingene i verden som fortsatt får meg til å tro at noe er riktig.",
+    vet->dialogueTree.push_back({
+        "Nå, {name}. Har du boken? Jeg kjenner på meg at den er i nærheten. Det er en av de få tingene i verden som fortsatt får meg til å tro at noe er riktig.",
         {
-            {.playerText = "Jeg har The Mythical Man-Month!", .nextNodeIndex = 7,
-             .giveItemName = "løs side (chroot)",
-             .requiresItem = "the mythical man-month", .takesItem = "the mythical man-month", .setsState = 2, .xpReward = 25},
-            {.playerText = "Kan du gjenta tipset om labyrinten?", .nextNodeIndex = 6},
-            {.playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.", .nextNodeIndex = 12,
-             .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
-            {.playerText = "Ikke ennå. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Jeg har The Mythical Man-Month!",
+              .nextNodeIndex = 7,
+              .giveItemName = "løs side (chroot)",
+              .requiresItem = "the mythical man-month",
+              .takesItem = "the mythical man-month",
+              .setsState = 2,
+              .xpReward = 25 },
+            { .playerText = "Kan du gjenta tipset om labyrinten?", .nextNodeIndex = 6 },
+            { .playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.",
+              .nextNodeIndex = 12,
+              .requiresItem = "sindres søknad",
+              .takesItem = "sindres søknad" },
+            { .playerText = "Ikke ennå. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 6: hint om labyrinten
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Ta denne kabelen. Bind den fast ved inngangen og rull den ut mens du går, som en moderne Ariadne. Arkivet er sortert etter filnavn, og ingen har noen gang skjønt systemet. Jeg tror det er: tmp, old, bak, final, final2, final_endelig. Alltid i den rekkefølgen. Alltid.",
-        {{.playerText = "Takk. (Avslutt samtalen)", .nextNodeIndex = -1}}
+        {
+            { .playerText = "Takk. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 7: levert
-    vet->dialogueTree.push_back(dialogueNode{
-        "*Veteranen tar imot boken som om den var nyfødt.* Marginnotatene er der. Og kaffeflekken fra 1994. Takk, " + playerName + ". Du har gjort mer for dette bygget enn hele ledergruppen. Her, denne siden tok jeg med meg ut av en ... la oss kalle det «gammel prosjektmappe». Den kan komme godt med mot det beistet.",
+    vet->dialogueTree.push_back({
+        "Veteranen tar imot boken som om den var nyfødt. Marginnotatene er der. Og kaffeflekken fra 1994. Takk, {name}. Du har gjort mer for dette bygget enn hele ledergruppen. Her, denne siden tok jeg med meg ut av en ... la oss kalle det «gammel prosjektmappe». Den kan komme godt med mot det beistet.",
         {
-            {.playerText = "Takk! Nå vil jeg ha tipsene dine.", .nextNodeIndex = 9},
-            {.playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Takk! Nå vil jeg ha tipsene dine.", .nextNodeIndex = 9 },
+            { .playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 8: etter oppdraget
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Å, deg igjen. Boken står i hyllen hvor den hører hjemme. Hva kan en gammel mann hjelpe med?",
         {
-            {.playerText = "Hvordan slår jeg Deadlinemonsteret™?", .nextNodeIndex = 9},
-            {.playerText = "Hva visste du egentlig om Mimir?", .nextNodeIndex = 11},
-            {.playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.", .nextNodeIndex = 12,
-             .requiresItem = "sindres søknad", .takesItem = "sindres søknad"},
-            {.playerText = "Jeg fant denne boken hos en merkelig kult i 2. etasje... (vis Synergiens Manifest)", .nextNodeIndex = 15,
-             .giveItemName = "løs side (locate)", .requiresItem = "synergiens manifest", .xpReward = 15 },
-            {.playerText = "Har du noen gamle triks mot løpske prosesser og merkelig kode?", .nextNodeIndex = 16},
-            {.playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Hvordan slår jeg Deadlinemonsteret™?", .nextNodeIndex = 9 },
+            { .playerText = "Hva visste du egentlig om Mimir?", .nextNodeIndex = 11 },
+            { .playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.",
+              .nextNodeIndex = 12,
+              .requiresItem = "sindres søknad",
+              .takesItem = "sindres søknad" },
+            { .playerText = "Jeg fant denne boken hos en merkelig kult i 2. etasje... (vis Synergiens Manifest)",
+              .nextNodeIndex = 15,
+              .giveItemName = "løs side (locate)",
+              .requiresItem = "synergiens manifest",
+              .xpReward = 15 },
+            { .playerText = "Har du noen gamle triks mot løpske prosesser og merkelig kode?", .nextNodeIndex = 16 },
+            { .playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 9: tipsene
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Hør nå godt etter. Ett: Deadlinemonsteret er allerede en zombie-prosess. Prøver du kill -9, ser det bare lei seg på deg. To: ta med varm kaffe. Det er det eneste i dette bygget det virkelig misliker. Tre: sudo først, deretter det dyreste du har. Fire: legg aldri flere folk på prosjektet. Det er det boken sier.",
-        {{.playerText = "Takk, Odd. (Avslutt samtalen)", .nextNodeIndex = -1}}
+        {
+            { .playerText = "Takk, Odd. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 10: om boken
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Brooks' lov: å sette flere folk på et forsinket prosjekt gjør det bare mer forsinket. Alle i ledelsen har hørt om den. Ingen har lest den. Mitt eksemplar har marginnotater fra Brooks selv ... nei, ikke fra Brooks. Fra meg. Men jeg hadde rett hver gang.",
         {
-            {.playerText = "Greit, jeg henter den.", .nextNodeIndex = 3, .setsState = 1},
-            {.playerText = "Jeg tenker over det. (Avslutt samtalen)", .nextNodeIndex = -1}
+            { .playerText = "Greit, jeg henter den.", .nextNodeIndex = 3, .setsState = 1 },
+            { .playerText = "Jeg tenker over det. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 11: Mimir-frø
-    vet->dialogueTree.push_back(dialogueNode{
+    vet->dialogueTree.push_back({
         "Vi la inn en kommentar i v0.1: «TODO: fjern debug-bakdør før produksjon.» Det er 27 år siden. Ingen fjernet den. Og spør deg selv hvorfor et system som kan rulle tilbake hele produksjonsmiljøet trenger en tilfeldig ansatt til å gjøre jobben.",
-        {{.playerText = "Hm. Det skal jeg huske. (Avslutt samtalen)", .nextNodeIndex = -1}}
+        {
+            { .playerText = "Hm. Det skal jeg huske. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 12: Odd får søknaden
-    vet->dialogueTree.push_back(dialogueNode{
-        "*Odd tar imot arket. Det blir helt stille. Selv Nokiaen på pulten virker å holde pusten.* Sindre ... Er han fortsatt der nede? *Han setter seg tungt ned på den midlertidige stolen.* Han kom opp til meg med denne i 2009. Jeg skulle videresende den til HR. Jeg la den i «utkast» fordi jeg ville ha den helt riktig. Så ... gikk det noen år. Og noen til.",
+    vet->dialogueTree.push_back({
+        "Odd tar imot arket. Det blir helt stille. Selv Nokiaen på pulten virker å holde pusten. Sindre ... Er han fortsatt der nede? Han setter seg tungt ned på den midlertidige stolen. Han kom opp til meg med denne i 2009. Jeg skulle videresende den til HR. Jeg la den i «utkast» fordi jeg ville ha den helt riktig. Så ... gikk det noen år. Og noen til.",
         {
-            {.playerText = "Du kan fikse det nå.", .nextNodeIndex = 13, .giveItemName = "anbefalingsbrev"},
-            {.playerText = "Det var ikke pent gjort.", .nextNodeIndex = 14}
+            { .playerText = "Du kan fikse det nå.", .nextNodeIndex = 13, .giveItemName = "anbefalingsbrev" },
+            { .playerText = "Det var ikke pent gjort.", .nextNodeIndex = 14 }
         }
     });
 
     // Node 13: anbefalingsbrevet
-    vet->dialogueTree.push_back(dialogueNode{
-        "*Odd river et ark ut av en blokk og skriver med to fingre og stor alvor.* «Anbefales på det sterkeste. Har ventet lenger enn de fleste har jobbet her.» Ta det med ned. Si at han kan slutte å vente. Og si ... si at jeg beklager.",
-        {{.playerText = "Det skal jeg si. (Avslutt samtalen)", .nextNodeIndex = -1}}
+    vet->dialogueTree.push_back({
+        "Odd river et ark ut av en blokk og skriver med to fingre og stor alvor. «Anbefales på det sterkeste. Har ventet lenger enn de fleste har jobbet her.» Ta det med ned. Si at han kan slutte å vente. Og si ... si at jeg beklager.",
+        {
+            { .playerText = "Det skal jeg si. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
 
     // Node 14: skyld
-    vet->dialogueTree.push_back(dialogueNode{
-        "Jeg vet det. Jeg har levd med det. Det og sikkerhetskopien fra 2009 jeg heller aldri tok. *Han stirrer inn i den grønne skjermen.* Hva kan jeg gjøre?",
-        {{.playerText = "Skriv et anbefalingsbrev til ham.", .nextNodeIndex = 13, .giveItemName = "anbefalingsbrev"}}
+    vet->dialogueTree.push_back({
+        "Jeg vet det. Jeg har levd med det. Det og sikkerhetskopien fra 2009 jeg heller aldri tok. Han stirrer inn i den grønne skjermen. Hva kan jeg gjøre?",
+        {
+            { .playerText = "Skriv et anbefalingsbrev til ham.", .nextNodeIndex = 13, .giveItemName = "anbefalingsbrev" }
+        }
     });
 
-        // Node 15: Odd leser Synergiens Manifest
-    vet->dialogueTree.push_back(dialogueNode{
-        "*Odd tar boken mellom tommel og pekefinger som om den var radioaktiv, myser på omslaget gjennom brilleglassene og blar raskt gjennom sidene.*\n"
+    // Node 15: Odd leser Synergiens Manifest
+    vet->dialogueTree.push_back({
+        "Odd tar boken mellom tommel og pekefinger som om den var radioaktiv, myser på omslaget gjennom brilleglassene og blar raskt gjennom sidene.\n"
         "«McKinsley & Co... Herregud. De var her i '98 også. Den gangen kalte de det 'Business Process Re-engineering' og overbeviste ledelsen om at vi skulle outsource hele driftsavdelingen til en fax-maskin i Sveits.»\n"
-        "*Han legger boken forsiktig ned på bordet og dytter den bort med en kulepenn.*\n"
-        "«Ta vare på den, " + playerName + ". Ikke for å lese den – men hvis du noen gang går tom for opptenningsved nede i arkivet, brenner resirkulert kork som bare faen. Her, ta denne gamle sikkerhetskopien av en søkeindeks jeg fant bak radiatoren. Den er i det minste skrevet av folk som visste hvordan en datamaskin virker.»",
+        "Han legger boken forsiktig ned på bordet og dytter den bort med en kulepenn.\n"
+        "«Ta vare på den, {name}. Ikke for å lese den – men hvis du noen gang går tom for opptenningsved nede i arkivet, brenner resirkulert kork som bare faen. Her, ta denne gamle sikkerhetskopien av en søkeindeks jeg fant bak radiatoren. Den er i det minste skrevet av folk som visste hvordan en datamaskin virker.»",
         {
             { .playerText = "Takk, Odd. Alltid betryggende å høre. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
@@ -840,133 +911,127 @@ std::unique_ptr<NPC> createOldWiseVeteran(const player& p) {
 
     // Node 16: Hint til Regex og Infinite Loop
     vet->dialogueTree.push_back({
-        "*Odd drar seg i skjegget og myser mot taket.* «Hvis du møter på regulære uttrykk fra 2013, så vis respekt. Si **'ikke rør, dette virker'** og rygg unna. Og skulle du havne midt i en løpsk `while(true)`-sverm i korridoren... vel, enhver programmerer med respekt for seg selv vet at et velplassert **`break;`** stopper det meste.»",
-        {{.playerText = "Kloke ord, Odd. (Avslutt samtalen)", .nextNodeIndex = -1}}
+        "Odd drar seg i skjegget og myser mot taket. «Hvis du møter på regulære uttrykk fra 2013, så vis respekt. Si 'ikke rør, dette virker' og rygg unna. Og skulle du havne midt i en løpsk while(true)-sverm i korridoren... vel, enhver programmerer med respekt for seg selv vet at et velplassert break; stopper det meste.»",
+        {
+            { .playerText = "Kloke ord, Odd. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
     });
-
 
     return vet;
 }
 
-// ====== STEMMEN FRA KOPIROMMET ======
 
-std::unique_ptr<NPC> createLockedInSecopsVoice(const player& p) {
+// ====== STEMMEN FRA KOPIROMMET ======
+std::unique_ptr<NPC> createLockedInSecopsVoice() {
     auto voice = std::make_unique<NPC>();
     voice->name = "Stemme fra kopirommet";
     voice->description = "Du kan ikke se hvem det er gjennom døren, men basert på den desperate bankingen er det noen som har vært sperret inne alt for lenge.";
     voice->isMerchant = false;
 
-    std::string playerName = p.name.empty() ? "Du der ute" : p.name;
-
-    //Node 0: første kontakt gjennom døren
+    // Node 0: første kontakt gjennom døren
     voice->dialogueTree.push_back({
-        "*BANK! BANK! BANK!* Hallo?! Er det noen der ute?! For guds skyld, du må slippe meg ut! Døren smalt igjen da jeg gikk inn for å bytte toner, og denne døren kan bare åpnes fra utsiden! Trolig et brudd på flere HMS-forskrifter!",
+        "BANK! BANK! BANK! Hallo?! Er det noen der ute?! For guds skyld, du må slippe meg ut! Døren smalt igjen da jeg gikk inn for å bytte toner, og denne døren kan bare åpnes fra utsiden! Trolig et brudd på flere HMS-forskrifter!",
         {
-            {"Hvem er du, og hvordan havnet du der inne?", 1, false},
-            {"Hvordan får jeg opp døren?", 2, false},
-            {"Hold ut, jeg skal finne en vei inn! (Avslutt samtalen)", -1, false}
+            { .playerText = "Hvem er du, og hvordan havnet du der inne?", .nextNodeIndex = 1 },
+            { .playerText = "Hvordan får jeg opp døren?", .nextNodeIndex = 2 },
+            { .playerText = "Hold ut, jeg skal finne en vei inn! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
-    //Node 1: Hvem og hvorfor (og hint til adgangskort)
+    // Node 1: Hvem og hvorfor (og hint til adgangskort)
     voice->dialogueTree.push_back({
         "Jeg jobber i SecOps! Jeg burde visst bedre enn noen, men jeg la igjen adgangskortet mitt på pulten da jeg løp for å hente utskrifter. Smekk – Zero-Trust-politikken slo inn! Nå har jeg sittet her med en skriver som piper 'PC LOAD LETTER' hvert tredje minutt. Jeg holder på å miste forstanden!",
         {
-            {"Greit, hvordan får jeg låst opp døren?", 2, false},
-            {"Jeg skal se hva jeg kan gjøre. (Avslutt samtalen)", -1, false}
+            { .playerText = "Greit, hvordan får jeg låst opp døren?", .nextNodeIndex = 2 },
+            { .playerText = "Jeg skal se hva jeg kan gjøre. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
-    //Node 2: konklusjon...
+    // Node 2: konklusjon...
     voice->dialogueTree.push_back({
-        "Du må finne et gyldig adgangskort og bruke det på kortleseren ved siden av døren! Som sagt la jeg igjen mitt på pulten min i SecOps-avdelingen, ellers hørte jeg skrik og brak borte ved Sala Segfault tidligere i dag ... kanskje en av utviklerne mistet kortet sitt der inne? Vær så snill, " + playerName + ", finn et kort og slipp meg ut før skriveren vinner!",
+        "Du må finne et gyldig adgangskort og bruke det på kortleseren ved siden av døren! Som sagt la jeg igjen mitt på pulten min i SecOps-avdelingen, ellers hørte jeg skrik og brak borte ved Sala Segfault tidligere i dag ... kanskje en av utviklerne mistet kortet sitt der inne? Vær så snill, {name}, finn et kort og slipp meg ut før skriveren vinner!",
         {
-            {"Jeg går for å finne et adgangskort med én gang! (Avslutt samtalen)", -1, false}
+            { .playerText = "Jeg går for å finne et adgangskort med én gang! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     return voice;
 }
 
-// ====== SECOPS-ANALYTIKEREN ======
 
-std::unique_ptr<NPC> createFreedSecops(const player& p) {
+// ====== SECOPS-ANALYTIKEREN ======
+std::unique_ptr<NPC> createFreedSecops() {
     auto secops = std::make_unique<NPC>();
     secops->name = "Utslitt SecOps-analytiker";
     secops->description = "En blek sikkerhetsanalytiker i sort hettegenser med en halvdrukket termos og et lettet blikk. Hun ser ut som om hun nettopp har overlevd en gisselsituasjon med en HP LaserJet.";
     secops->isMerchant = false;
 
-    std::string playerName = p.name.empty() ? "helt" : p.name;
-
-    //Node 0: takk og belønning
+    // Node 0: takk og belønning
     secops->dialogueTree.push_back({
-        "Du klarte det! Endelig frisk luft ... vel, resirkulert kontorluft, men likevel! Tusen takk, " + playerName + "! Hadde jeg måttet høre på den skriveren ett minutt til, hadde jeg revet ut strømkabelen med tennene.",
+        "Du klarte det! Endelig frisk luft ... vel, resirkulert kontorluft, men likevel! Tusen takk, {name}! Hadde jeg måttet høre på den skriveren ett minutt til, hadde jeg revet ut strømkabelen med tennene.",
         {
-            {"Bare hyggelig! Hva gjorde du egentlig her inne?", 1, false, "laminert GDPR-skjold"},
-            {"Vet du hva som foregår på kontoret i dag? Alt virker helt kaos.", 2, false},
-            {"Godt å se deg i live. Jeg må videre! (Avslutt samtalen)", -1, false}
+            { .playerText = "Bare hyggelig! Hva gjorde du egentlig her inne?", .nextNodeIndex = 1, .giveItemName = "laminert GDPR-skjold" },
+            { .playerText = "Vet du hva som foregår på kontoret i dag? Alt virker helt kaos.", .nextNodeIndex = 2 },
+            { .playerText = "Godt å se deg i live. Jeg må videre! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
-    //Node 1: Lore
+    // Node 1: Lore
     secops->dialogueTree.push_back({
         "Jeg skulle bare skrive ut en fysisk backup av brannmur-reglene. Ironisk nok ble jeg stengt inne av min egen tilgangskontroll. Forresten ... jeg fant et laminert GDPR-skjold bak makuleringsmaskinen mens jeg lette etter en nødutgang. Ta det, du trenger det nok mer enn meg!",
         {
-            {"Hva skjer egentlig på resten av kontoret?", 2, false},
-            {"Takk for skjoldet! Ta vare på deg selv. (Avslutt samtalen)", -1, false}
+            { .playerText = "Hva skjer egentlig på resten av kontoret?", .nextNodeIndex = 2 },
+            { .playerText = "Takk for skjoldet! Ta vare på deg selv. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
-    //Node 2: Hint for videre gameplay
+    // Node 2: Hint for videre gameplay
     secops->dialogueTree.push_back({
         "Hele systemet gikk i vranglås da Deadlinemonsteret™ brøt seg inn i produksjonsmiljøet. Hvis du skal stoppe det, bør du stikke innom Brannmur-Guruen i kontorlandskapet mot nordvest for å skaffe deg skikkelig utstyr først!",
         {
-            {"Noen andre sikkerhetsavvik jeg bør passe meg for på veien?", 3, false}, 
-            {"Notert! Takk for hjelpen. (Avslutt samtalen)", -1, false}
+            { .playerText = "Noen andre sikkerhetsavvik jeg bør passe meg for på veien?", .nextNodeIndex = 3 },
+            { .playerText = "Notert! Takk for hjelpen. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 3: Hint til mikrofon og cookie-banner
     secops->dialogueTree.push_back({
-        "«Ja, styr unna fellessamtalene hvis du kan. Folk glemmer at **'du er ikke mutet'** er det mest effektive ordet for å få folk til å koble ut i ren skam. Og hvis du støter på de aggressive personvern-popupene i gangen: Ikke gi etter for 'Godta alle' – let til du finner **'avvis alle'**!»",
+        "«Ja, styr unna fellessamtalene hvis du kan. Folk glemmer at 'du er ikke mutet' er det mest effektive ordet for å få folk til å koble ut i ren skam. Og hvis du støter på de aggressive personvern-popupene i gangen: Ikke gi etter for 'Godta alle' – let til du finner 'avvis alle'!»",
         {
-            {"Gode råd! Takk igjen. (Avslutt samtalen)", -1, false}
+            { .playerText = "Gode råd! Takk igjen. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     return secops;
 }
 
-// ====== SLITEN SENIOR ======
 
-std::unique_ptr<NPC> createSlitenSenior(const player& p) {
+// ====== SLITEN SENIOR ======
+std::unique_ptr<NPC> createSlitenSenior() {
     auto senior = std::make_unique<NPC>();
     senior->name = "Gretten Seniorutvikler";
-    senior->description ="En utslitt seniorutvikler med mørke ringer under øynene, bustete hår og en falmet hettegenser. Han stirrer oppgitt på deg mens han tviholder på et halvt oppspist knekkebrød med brunost.";
+    senior->description = "En utslitt seniorutvikler med mørke ringer under øynene, bustete hår og en falmet hettegenser. Han stirrer oppgitt på deg mens han tviholder på et halvt oppspist knekkebrød med brunost.";
     senior->isMerchant = false;
-
-    senior->vestReaction = "*Han myser på den mørkeblå Patagonia-vesten din og det glinsende gullkortet i brystlommen, og tar en demonstrativt lang bit av knekkebrødet.*\n"
+    senior->vestReaction = "Han myser på den mørkeblå Patagonia-vesten din og det glinsende gullkortet i brystlommen, og tar en demonstrativt lang bit av knekkebrødet.\n"
                            "«Flott vest. Skal du 'synergisere' koden min nå, eller har onkelen din i styret sendt deg ned for å spørre hvorfor vi ikke bare bruker blockchain?»";
 
-    std::string playerName = p.name.empty() ? "junior" : p.name;
-
-    // Node 0: Start på diaolg
+    // Node 0: Start på dialog
     senior->dialogueTree.push_back({
-        "Hallooo?! Så du ikke lappen på døren?! Jeg var ETT sekund unna å forklare Anda hvorfor den pekeren ble null etter refaktoreringen! Hva vil du, " + playerName + "?",
+        "Hallooo?! Så du ikke lappen på døren?! Jeg var ETT sekund unna å forklare Anda hvorfor den pekeren ble null etter refaktoreringen! Hva vil du, {name}?",
         {
-            {"Beklager! Jeg prøver å komme meg inn på rekvisitarommet. Vet du koden?", 1, false},
-            {"Hva er greia med den store gummianda på bordet?", 2, false},
-            {"Hva slags feil er det du egentlig feilsøker?", 4, false},
-            {"Unnskyld forstyrrelsen, jeg skal gå nå. (Avslutt samtalen)", -1, false}
+            { .playerText = "Beklager! Jeg prøver å komme meg inn på rekvisitarommet. Vet du koden?", .nextNodeIndex = 1 },
+            { .playerText = "Hva er greia med den store gummianda på bordet?", .nextNodeIndex = 2 },
+            { .playerText = "Hva slags feil er det du egentlig feilsøker?", .nextNodeIndex = 4 },
+            { .playerText = "Unnskyld forstyrrelsen, jeg skal gå nå. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 1: Hint til koden til rekvisita (1357)
     senior->dialogueTree.push_back({
-        "*Sukk*... Hør her. Ledelsen bytter aldri passord, men de tror de er smarte. Koden til rekvisita er de fire første oddetallene – i strengt stigende rekkefølge. Klarer du å regne ut det selv, eller trenger du en stackoverflow-tråd for det også?",
+        "Sukk... Hør her. Ledelsen bytter aldri passord, men de tror de er smarte. Koden til rekvisita er de fire første oddetallene – i strengt stigende rekkefølge. Klarer du å regne ut det selv, eller trenger du en stackoverflow-tråd for det også?",
         {
-            {"Takk! Hva med den lille gummianda som ligger på bordet der?", 3, false},
-            {"Skjønner. Lykke til med feilsøkingen! (Avslutt samtalen)", -1, false}
+            { .playerText = "Takk! Hva med den lille gummianda som ligger på bordet der?", .nextNodeIndex = 3 },
+            { .playerText = "Skjønner. Lykke til med feilsøkingen! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
@@ -974,8 +1039,8 @@ std::unique_ptr<NPC> createSlitenSenior(const player& p) {
     senior->dialogueTree.push_back({
         "Det er Sjefsarkitekten. Hun sier ingenting, dømmer deg ikke når koden din ser ut som spagetti, og finner flere bugs enn hele QA-avdelingen til sammen. Vis litt respekt.",
         {
-            {"Fair enough. Du, vet du tilfeldigvis koden til rekvisitarommet?", 1, false},
-            {"Jeg lar dere jobbe i fred. (Avslutt samtalen)", -1, false}
+            { .playerText = "Fair enough. Du, vet du tilfeldigvis koden til rekvisitarommet?", .nextNodeIndex = 1 },
+            { .playerText = "Jeg lar dere jobbe i fred. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
@@ -983,58 +1048,53 @@ std::unique_ptr<NPC> createSlitenSenior(const player& p) {
     senior->dialogueTree.push_back({
         "Den lille? Ta den hvis du vil. Det er en reise-and. Kjekk å ha i lomma hvis du møter på uforklarlige feil ute i kontorlandskapet. Bare lukk døren etter deg når du går!",
         {
-            {"Takk for hjelpen! (Avslutt samtalen)", -1, false}
+            { .playerText = "Takk for hjelpen! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 4: Hint til linje 402 og delete[]
     senior->dialogueTree.push_back({
-        "*Han peker oppgitt på terminalen.* «Kompilatoren spytter ut 94 feilmeldinger, men hele skiten skyldes ett usselt manglende semikolon på **linje 402**! Og som om ikke det var nok, glemte juniorutvikleren å kjøre **`delete[]`** etter seg i heapen. Nå spiser minnelekkasjen opp hele kontorlandskapet!»",
+        "Han peker oppgitt på terminalen. «Kompilatoren spytter ut 94 feilmeldinger, men hele skiten skyldes ett usselt manglende semikolon på linje 402! Og som om ikke det var nok, glemte juniorutvikleren å kjøre delete[] etter seg i heapen. Nå spiser minnelekkasjen opp hele kontorlandskapet!»",
         {
-            {"Au da. Vet du koden til rekvisitarommet forresten?", 1, false},
-            {"Lykke til med oppryddingen! (Avslutt samtalen)", -1, false}
+            { .playerText = "Au da. Vet du koden til rekvisitarommet forresten?", .nextNodeIndex = 1 },
+            { .playerText = "Lykke til med oppryddingen! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
-    return senior;    
+    return senior;
 }
 
-// ====== BRANNMUR-GURUEN ======
 
-std::unique_ptr<NPC> createFirewallGuru(const player& p) {
+// ====== BRANNMUR-GURUEN ======
+std::unique_ptr<NPC> createFirewallGuru() {
     auto guru = std::make_unique<NPC>();
     guru->name = "Brannmur-Guruen";
     guru->description = "En småtrøtt seniorutvikler med tre skjermer og en tom boks hvit Monster™.";
     guru->isMerchant = true;
-
-    guru->vestReaction = "*Brannmur-Guruen lar blikket hvile på Patagonia-vesten og firma-Amex-kortet ditt, og sukker tungt.*\n"
+    guru->vestReaction = "Brannmur-Guruen lar blikket hvile på Patagonia-vesten og firma-Amex-kortet ditt, og sukker tungt.\n"
                          "«Å nei. Ikke en til fra lederetasjen med gullkort. Hvis du er her for å be om 'raskere WiFi i styrerommet', kan du snu i døra. Og skal du handle, gjelder styrehonorar-priser.»";
-
-
-
-    std::string playerName = p.name.empty() ? "Utvikler" : p.name;
 
     // Node 0: Start på dialog
     guru->dialogueTree.push_back({
         "Hvem der? Jeg holder på å patche en zero-day i kaffetrakteren. Hva vil du?",
         {
-            {"Jeg er " + playerName + ". Jeg jakter på Deadlinemonsteret™. Har du sett det?", 1, false},
-            {"Har du noen overlevelsestips for nettverkskaoset her?", 4, false},
-            {"Har du noe utstyr til salgs?", 3, true},
-            { .playerText = "*Du løfter høyrearmen og lar ham se den grå Nintendo Power Gloven.*",
+            { .playerText = "Jeg er {name}. Jeg jakter på Deadlinemonsteret™. Har du sett det?", .nextNodeIndex = 1 },
+            { .playerText = "Har du noen overlevelsestips for nettverkskaoset her?", .nextNodeIndex = 4 },
+            { .playerText = "Har du noe utstyr til salgs?", .nextNodeIndex = 3, .opensShop = true },
+            { .playerText = "Du løfter høyrearmen og lar ham se den grå Nintendo Power Gloven.",
               .nextNodeIndex = 5,
               .requiresItem = "nintendo power glove" },
-            {"Beklager forstyrrelsen. (Avslutt samtalen)", -1, false}
+            { .playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
-    // Node 1: Montserinfo
+    // Node 1: Monsterinfo
     guru->dialogueTree.push_back({
         "Det beistet stjal produksjonsnøklene og løp mot øst! Men du trenger bedre gear enn det der for å bekjempe noe sånt, unge eventyrer!",
         {
-            {"Vet du noe om hva som skjer oppe i 2. etasje?", 2, false},
-            {"Hva har du å selge?", 3, true},
-            {"Takk for tipset! (Avslutt samtalen)", -1, false}
+            { .playerText = "Vet du noe om hva som skjer oppe i 2. etasje?", .nextNodeIndex = 2 },
+            { .playerText = "Hva har du å selge?", .nextNodeIndex = 3, .opensShop = true },
+            { .playerText = "Takk for tipset! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
@@ -1042,8 +1102,8 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
     guru->dialogueTree.push_back({
         "Hold deg unna den vestre møteromsfløyen. Noen mellomledere og eksterne konsulenter gikk inn for en 'kort idémyldring' før systemkrasjet og kom aldri ut. Nå hører man bare lavmælt messing om 'lavthengende frukter' gjennom ventilasjonsanlegget. Ryktene sier at de tok med seg Adgangskortet til 3. etasje, og at de ikke slipper inn noen uten det riktige 'mindsettet'.",
         {
-            {"Har du noe utstyr til salgs?", 3, true},
-            {"(Avslutt samtale)", -1, false}
+            { .playerText = "Har du noe utstyr til salgs?", .nextNodeIndex = 3, .opensShop = true },
+            { .playerText = "(Avslutt samtale)", .nextNodeIndex = -1 }
         }
     });
 
@@ -1051,34 +1111,32 @@ std::unique_ptr<NPC> createFirewallGuru(const player& p) {
     guru->dialogueTree.push_back({
         "Ta en titt på det jeg har liggende. Alt betales i ren båndbredde!",
         {
-            {"(Avslutt samtale)", -1, false}
+            { .playerText = "(Avslutt samtale)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 4: Hint til DNS og Phishing
     guru->dialogueTree.push_back({
-        "«To regler hvis du skal overleve denne dagen, " + playerName + ": For det første, hvis alt stopper opp, ikke hør på dem som sier det ikke er DNS – si høyt at **'det var dns'**, så avslører problemet seg selv. For det andre: Ikke åpne mistenkelige tilbud eller gratis lunsj-lenker. Bare si **'rapporter phishing'** og send svineriet rett i karantene!»",
+        "«To regler hvis du skal overleve denne dagen, {name}: For det første, hvis alt stopper opp, ikke hør på dem som sier det ikke er DNS – si høyt at 'det var dns', så avslører problemet seg selv. For det andre: Ikke åpne mistenkelige tilbud eller gratis lunsj-lenker. Bare si 'rapporter phishing' og send svineriet rett i karantene!»",
         {
-            {"Har du noe utstyr til salgs?", 3, true},
-            {"Notert! Takk for tipset. (Avslutt samtalen)", -1, false}
+            { .playerText = "Har du noe utstyr til salgs?", .nextNodeIndex = 3, .opensShop = true },
+            { .playerText = "Notert! Takk for tipset. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 5: Reaksjon på Nintendo Power Glove
     guru->dialogueTree.push_back({
-        "*Brannmur-Guruen slutter brått å taste. Han tar sakte av seg hodetelefonene, lener seg fremover og stirrer på armen din med ærefrykt.*\n"
+        "Brannmur-Guruen slutter brått å taste. Han tar sakte av seg hodetelefonene, lener seg fremover og stirrer på armen din med ærefrykt.\n"
         "«Er det der... en ekte 1989 Mattel Power Glove?! Med infrarøde sensorer og programmerbare makrotaster?!»\n"
-        "*Han tørker bort en usynlig tåre og nikker respektfullt.*\n"
-        "«Den er helt ubrukelig til å styre spill med. Men til å bøye unna null-pekere og blokkere angrep i produksjon? *It's so bad.* Ta denne boksen på huset – en ekte retro-kriger skal ikke gå tom for drivstoff.»",
+        "Han tørker bort en usynlig tåre og nikker respektfullt.\n"
+        "«Den er helt ubrukelig til å styre spill med. Men til å bøye unna null-pekere og blokkere angrep i produksjon? It's so bad. Ta denne boksen på huset – en ekte retro-kriger skal ikke gå tom for drivstoff.»",
         {
-            {"Takk, Guru. (Få en hvit monster)", 0, false, "hvit monster"},
-            {"Har du noe annet utstyr til salgs?", 3, true}
+            { .playerText = "Takk, Guru. (Få en hvit monster)", .nextNodeIndex = 0, .giveItemName = "hvit monster" },
+            { .playerText = "Har du noe annet utstyr til salgs?", .nextNodeIndex = 3, .opensShop = true }
         }
     });
 
-
-
-    //Legg til varer i butikken her
+    // Legg til varer i butikken
     guru->shopInventory.push_back(getItem("mekanisk tastatur"));
     guru->shopInventory.push_back(getItem("kevlar-forsterket laptopsekk"));
     guru->shopInventory.push_back(getItem("brannmur-kappe (enterprise firewall)"));

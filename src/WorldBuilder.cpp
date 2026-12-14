@@ -33,7 +33,7 @@ static void appendAll(std::vector<T>& dest, const std::vector<T>& src) {
     dest.insert(dest.end(), src.begin(), src.end());
 }
 
-Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) {
+Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     std::unordered_map<std::string, Room*> roomLookup;
     std::unordered_map<std::string, std::shared_ptr<Room::Door>> doorLookup;
     monsterManual manual;
@@ -111,7 +111,7 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
         }
 
         for (const auto& makeNpc : bp.npcFactories) {
-            room->npcs.push_back(makeNpc(p));
+            room->npcs.push_back(makeNpc());
         }
 
         roomLookup[bp.id] = room.get();
@@ -164,5 +164,4 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms, const player& p) 
         }
     }
     return roomLookup.at("spawn");
-    
 }

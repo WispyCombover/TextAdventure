@@ -11,8 +11,16 @@
 
 namespace {
 
-static void printNpcDialogue(const std::string& npcName, const std::string& text) {
+static void printNpcDialogue(const std::string& npcName, std::string text, const std::string& playerName) {
     std::cout << "\n" << ui::CYAN << ui::BOLD << "[" << npcName << "]:" << ui::RESET << "\n";
+
+    // Erstatt {name} FØR wordWrap slik at linjelengden beregnes med det faktiske navnet
+    const std::string resolvedName = playerName.empty() ? "du" : playerName;
+    size_t pos = 0;
+    while ((pos = text.find("{name}", pos)) != std::string::npos) {
+        text.replace(pos, 6, resolvedName);
+        pos += resolvedName.size();
+    }
 
     // Bryt linjer FØR fargekoder legges på (ANSI-koder teller ellers som synlige tegn i wordWrap)
     const std::string wrapped = wordWrap(text, 78, "  ");
@@ -301,7 +309,7 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
 
     if (p.wearsPatagoniaVest() && !foundNPC->vestReaction.empty())
     {
-        printNpcDialogue(foundNPC->name, foundNPC->vestReaction);
+        printNpcDialogue(foundNPC->name, foundNPC->vestReaction, p.name);
     }
 
     auto findInInventory = [&inventory](const std::string &name) {
@@ -311,10 +319,12 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
         });
     };
 
+    const std::string resolvedName = p.name.empty() ? "du" : p.name;
+
     while (currentNode != -1 && static_cast<size_t>(currentNode) < foundNPC->dialogueTree.size())
     {
         auto &node = foundNPC->dialogueTree[currentNode];
-        printNpcDialogue(foundNPC->name, node.npcText);
+        printNpcDialogue(foundNPC->name, node.npcText, p.name);
 
         std::vector<dialogueOption *> visible;
         for (auto &opt : node.options)
@@ -323,13 +333,21 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
             if (!opt.requiresItem.empty() && findInInventory(opt.requiresItem) == inventory.end()) continue;
             if (opt.requiresVest && !p.wearsPatagoniaVest()) continue;
             if (opt.forbidsVest && p.wearsPatagoniaVest()) continue;
+            if (!opt.requiresFlag.empty() && !p.hasFlag(opt.requiresFlag)) continue;
+            if (!opt.forbidsFlag.empty() && p.hasFlag(opt.forbidsFlag)) continue;
             visible.push_back(&opt);
         }
         if (visible.empty()) break;
 
         for (size_t i = 0; i < visible.size(); ++i)
         {
-            std::cout << (i + 1) << ". " << visible[i]->playerText << "\n";
+            std::string optText = visible[i]->playerText;
+            size_t pos = 0;
+            while ((pos = optText.find("{name}", pos)) != std::string::npos) {
+                optText.replace(pos, 6, resolvedName);
+                pos += resolvedName.size();
+            }
+            std::cout << (i + 1) << ". " << optText << "\n";
         }
         std::cout << "\nDitt svar (tall): > ";
 
@@ -348,7 +366,7 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
             {
                 if (chosenOption.nextNodeIndex >= 0 && static_cast<size_t>(chosenOption.nextNodeIndex) < foundNPC->dialogueTree.size())
                 {
-                    printNpcDialogue(foundNPC->name, foundNPC->dialogueTree[chosenOption.nextNodeIndex].npcText);
+                    printNpcDialogue(foundNPC->name, foundNPC->dialogueTree[chosenOption.nextNodeIndex].npcText, p.name);
                 }
                 handleShop(*foundNPC, p, inventory);
                 break;
@@ -395,5 +413,5 @@ void handleTalk(const std::string &targetName, Room *currentRoom, player &p, std
             std::cout << "Ugyldig valg.\n";
         }
     }
-
 }
+

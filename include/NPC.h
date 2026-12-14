@@ -23,6 +23,9 @@ struct dialogueOption {
 
     bool requiresVest = false;
     bool forbidsVest = false;
+
+    std::string requiresFlag = "";  //Vises kun dersom spilleren har dette flagget
+    std::string forbidsFlag = "";   //Vises kun dersom spilleren IKKE har dette flagget
 };
 
 struct dialogueNode {
@@ -48,16 +51,16 @@ struct NPC {
 };
 
 // Genererer NPCer her, definerer dem i NPC.cpp
-std::unique_ptr<NPC> createFirewallGuru(const player& p);
-std::unique_ptr<NPC> createHRRep(const player& p);          //Medarbeidersamtale som fungerer som en respec?
-std::unique_ptr<NPC> createSlitenSenior(const player& p);
-std::unique_ptr<NPC> createLockedInSecopsVoice(const player& p);
-std::unique_ptr<NPC> createFreedSecops(const player& p);
-std::unique_ptr<NPC> createOldWiseVeteran(const player& p);
-std::unique_ptr<NPC> createPraktikant(const player& p);
-std::unique_ptr<NPC> createMailroomClerk(const player& p);
-std::unique_ptr<NPC> createCanteenCoffeeGuy(const player& p);
-std::unique_ptr<NPC> createSynergyLeader(const player& p);
-std::unique_ptr<NPC> createNightGuard(const player& p);
-std::unique_ptr<NPC> createExhaustedSre(const player& p);
-std::unique_ptr<NPC> createStandupTrond(const player& p);
+std::unique_ptr<NPC> createFirewallGuru();
+std::unique_ptr<NPC> createHRRep();          //Medarbeidersamtale som fungerer som en respec?
+std::unique_ptr<NPC> createSlitenSenior();
+std::unique_ptr<NPC> createLockedInSecopsVoice();
+std::unique_ptr<NPC> createFreedSecops();
+std::unique_ptr<NPC> createOldWiseVeteran();
+std::unique_ptr<NPC> createPraktikant();
+std::unique_ptr<NPC> createMailroomClerk();
+std::unique_ptr<NPC> createCanteenCoffeeGuy();
+std::unique_ptr<NPC> createSynergyLeader();
+std::unique_ptr<NPC> createNightGuard();
+std::unique_ptr<NPC> createExhaustedSre();
+std::unique_ptr<NPC> createStandupTrond();

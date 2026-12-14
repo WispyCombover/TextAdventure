@@ -1271,7 +1271,7 @@ namespace {
             .description = "Rommer 1,44 MB. Etiketten sier «PRIVAT – IKKE SLETT». Du er ganske sikker på at den ikke har vært lesbar siden Clinton.",
             .value = 300, 
             .currency = "kB", 
-            .type = "junk" 
+            .type = "lore" 
         },
         { 
             .name = "zip-disk", 

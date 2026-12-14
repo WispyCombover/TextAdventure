@@ -3,6 +3,7 @@
 #include "EasterEggs.h"
 #include "Monster.h"
 #include "Utils.h"
+#include "Interactable.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -391,7 +392,7 @@ void handleMailApp(player& p) {
     }
 }
 
-void handleLoreArchive(player& p, std::vector<std::shared_ptr<item>>& inventory) {
+void handleLoreArchive(player& p, Room* currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
     struct ArchiveEntry {
         std::string key;
         std::string label;
@@ -413,7 +414,6 @@ void handleLoreArchive(player& p, std::vector<std::shared_ptr<item>>& inventory)
         { "diskett",                                  "A:\\HEMMELIG_LOGG_1999.TXT (Diskett)",      "read_floppy_1999" }
     };
 
-
     while (true) {
         std::cout << "\n" << ui::CYAN << ui::BOLD
                   << "=== DIGITALT LORE-ARKIV & BOKHYLLE ==="
@@ -423,6 +423,7 @@ void handleLoreArchive(player& p, std::vector<std::shared_ptr<item>>& inventory)
                   << ui::RESET;
 
         std::vector<const ArchiveEntry*> unlocked;
+        bool archiveChanged = false;
 
         for (const auto& entry : entries) {
             auto invIt = std::find_if(inventory.begin(), inventory.end(),
@@ -430,17 +431,32 @@ void handleLoreArchive(player& p, std::vector<std::shared_ptr<item>>& inventory)
                     return toLowerNorwegian(it->name) == entry.key;
                 });
 
-            if (invIt != inventory.end() && (*invIt)->type == "book") {
-                p.setFlag(entry.flagRequired);
-                std::cout << ui::GREEN
-                          << "[ARKIVERT] Du la '" << (*invIt)->name << "' i hylla ved PC-en.\n"
-                          << ui::RESET;
-                inventory.erase(invIt);
+            if (invIt != inventory.end()) {
+                if ((*invIt)->type == "book") {
+                    p.setFlag(entry.flagRequired);
+                    std::cout << ui::GREEN
+                              << "[ARKIVERT] Du la '" << (*invIt)->name << "' i bokhylla ved PC-en.\n"
+                              << ui::RESET;
+                    inventory.erase(invIt);
+                    archiveChanged = true;
+                } 
+                else if ((*invIt)->type == "lore" && p.hasFlag(entry.flagRequired)) {
+                    std::cout << ui::GREEN
+                              << "[KOPIERT] Innholdet fra '" << (*invIt)->name 
+                              << "' er lagret lokalt. Du legger den fra deg på skrivebordet.\n"
+                              << ui::RESET;
+                    inventory.erase(invIt);
+                    archiveChanged = true;
+                }
             }
 
             if (p.hasFlag(entry.flagRequired)) {
                 unlocked.push_back(&entry);
             }
+        }
+
+        if (archiveChanged && currentRoom) {
+            applySolvedState(*currentRoom, p);
         }
 
         if (unlocked.empty()) {
@@ -475,6 +491,7 @@ void handleLoreArchive(player& p, std::vector<std::shared_ptr<item>>& inventory)
         }
     }
 }
+
 
 void handleTrophiesAndStats(const player& p) {
     std::cout << "\n" << ui::CYAN << ui::BOLD
@@ -1024,7 +1041,7 @@ void openPlayerTerminal(player& p, Room* currentRoom,
             handleMailApp(p);
         }
         else if (cmd == "2" || cmd == "lore" || cmd == "arkiv" || cmd == "bøker") {
-            handleLoreArchive(p, inventory);
+            handleLoreArchive(p, currentRoom, inventory);
         }
         else if (cmd == "3" || cmd == "trofeer" || cmd == "stats" || cmd == "status") {
             handleTrophiesAndStats(p);

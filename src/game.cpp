@@ -105,7 +105,7 @@ bool startNewSession(
     }
     std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " 'Autentisering godkjent. Velkommen, " << p.name << "!'\n\n";
 
-    currentRoom = buildWorld(allRooms, p);
+    currentRoom = buildWorld(allRooms);
 
     // VENT PÅ 'START'
     while (true) {

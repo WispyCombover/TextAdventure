@@ -313,7 +313,11 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"skrivebord", "pult", "arbeidsstasjon"}, "Et hev-senk-skrivebord som har vært låst i sittende høyde siden 2022, dekket av tomme kaffekopper, en gul post-it under skjermen og en låst skuff under bordplaten." },
                 { {"post-it", "lapp", "gul lapp"}, "På den gule lappen under skjermen står det med slurvete skrift: 'Ny passordpolicy fra SecOps: brukernavnet ditt etterfulgt av 123! (Ikke la lappen henge fremme...)'" },
                 { {"skuff", "elektronisk lås", "lås"}, "En solid skuff under bordplaten med en liten elektronisk lås. Den åpnes ved hjelp av din egen, personlige RFID-brikke ... som du vagt husker at du sist hadde i kantina." },
-                { {"PC", "min PC", "datamaskin", "skjerm"}, "På skjermen lyser en innloggingsboks mot deg: 'BRUKER: LOKAL_ARBEIDSSTASJON // OPPGI PASSORD'. Skriv 'logg inn' for å taste inn passordet." }
+                { {"PC", "min PC", "datamaskin", "skjerm"}, "På skjermen lyser en innloggingsboks mot deg: 'BRUKER: LOKAL_ARBEIDSSTASJON // OPPGI PASSORD'. Skriv 'logg inn' for å taste inn passordet." },
+                {
+                  .aliases = { "bokhylle", "hylle", "stålhylle" },
+                  .description = "En liten, støvete stålhylle over arbeidsstasjonen din. Foreløpig er den helt tom, bortsett fra en enslig, uttørket kulepenn."
+                }
             },
             .interactables = {
                 // 1. Selvlært koder

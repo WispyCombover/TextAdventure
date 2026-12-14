@@ -190,8 +190,53 @@ void applySolvedState(Room& room, const player& p) {
                     ex.door->isOpen = true;
                 }
             }
-        }
+        }        
     }
+    if (room.id == "open_office_four") {
+        // 1. Lagringsmedier (.type = "lore") på skrivebordet
+        if (p.hasFlag("read_prod_backup_2019")) {
+            room.scenery["minnepinne"] = 
+                "En Kingston DataTraveler 4GB merket 'PROD BACKUP 2019' ligger ved siden av tastaturet. Innholdet er kopiert til arkivet.";
+            room.scenery["usb"] = room.scenery["minnepinne"];
+        }
+        if (p.hasFlag("read_floppy_1999")) {
+            room.scenery["diskett"] = 
+                "En slitt 3.5\" diskett med håndskrevet etikett 'PRIVAT - IKKE SLETT' ligger oppå kabinettet.";
+        }
+
+        // 2. Bokhyllen over pulten (.type = "book")
+        static const std::vector<std::pair<std::string, std::string>> shelfBooks = {
+            { "read_synergy_manifest",    "Synergiens Manifest (v4.2)" },
+            { "read_mimir_audit",         "Mimir Sikkerhetsrevisjon (1999)" },
+            { "read_postmortem_2016",     "Post-Mortem Rapport #404 (2016)" },
+            { "read_hms_u3",              "HMS-instruks for U3 (1988)" },
+            { "read_manager_diary",       "Notater fra en mellomleder" },
+            { "read_sindre_hr_file",      "HR-notat #09-412: Sindre (2009)" },
+            { "read_bobby_tables_log",    "DB-Incident #2007-11 (Bobby Tables)" },
+            { "read_hms_circular",        "HMS-rundskriv #14: Kaffe og automater" },
+            { "read_vending_servicelog",  "Vedlikeholdslogg: Vareautomat #2" },
+            { "read_endless_standup_log", "Protokoll: Daglig Standup #1 402" }
+        };
+
+        std::vector<std::string> storedTitles;
+        for (const auto& [flag, title] : shelfBooks) {
+            if (p.hasFlag(flag)) {
+                storedTitles.push_back(title);
+            }
+        }
+
+        if (!storedTitles.empty()) {
+            std::string desc = "En liten stålhylle over arbeidsstasjonen din. Her har du arkivert:\n";
+            for (const auto& title : storedTitles) {
+                desc += "  * " + title + "\n";
+            }
+            // Fjern siste linjeskift for pen utskrift i inspect-kommandoen
+            desc.pop_back(); 
+
+            room.scenery["bokhylle"] = desc;
+            room.scenery["hylle"] = desc;
+        }
+    }    
 }
 
 bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput, InteractMode mode) {
