@@ -125,7 +125,7 @@ const std::vector<Command>& commandTable() {
               [done](Ctx& c) { drinkItem(c.p, c.inventory, c.args); return done; },
               kItems, "drikk [ting]", "Drikk innholdet i en beholder." },
             { {"kombiner", "craft", "lag", "mekk"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) { handleCraft(c.args, c.inventory); return done; },
+              [done](Ctx& c) { handleCraft(c.args, c.currentRoom, c.p, c.inventory); return done; },
               kItems, "kombiner <a> med <b>", "Sett sammen to gjenstander til noe nytt." },
             { {"inventar", "sekk", "i"}, ArgsMode::None, nullptr, cmdInventory,
               kItems, "sekk (eller 'i')", "Vis hva du bærer på." },
@@ -152,6 +152,9 @@ const std::vector<Command>& commandTable() {
               kSocial, "loggbok", "Se monstrene du har møtt." },
             { {"logg inn", "sjekk pc", "bruk pc"}, ArgsMode::Optional, nullptr, cmdLogin,
               nullptr, "", "" },
+            { {"oppskrifter", "recipes", "kokebok", "crafting"}, ArgsMode::None, nullptr,
+              [done](Ctx& c) { listRecipes(c.p); return done; },
+              kItems, "oppskrifter", "Se oppdagede og uoppdagede crafting-oppskrifter." },
 
             // ---------- Karakter & System ----------
             { {"saldo", "lommebok", "wallet"}, ArgsMode::None, nullptr,

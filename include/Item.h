@@ -26,6 +26,12 @@ struct Recipe {
     std::string ingredient2;
     std::string resultItem;
     std::string craftText;
+    std::string category = "Feltarbeid & MacGyver";   
+    std::string requiredScenery = "";                   // Tom = kan lages overalt, ellers kreves scenery-nøkkel i rommet
+    std::string stationName = "";                       // Visningsnavn i oppskriftsboka (f.eks. "Din arbeidsstasjon (skrivebord)")
+    std::string hint = "";                              // Viser et kryptisk hint i oppskriftsboka før den er oppdaget
+    std::string stationName = "";
+    std::string hint = "";
 };
 
 struct item {
@@ -86,9 +92,13 @@ struct item {
     int dotDiceCount = 0;
     int dotDiceSides = 0;
     std::string dotDamageType = ""; //"Fire", "Poison", "Slashing"
+
+    std::string teachesRecipe = ""; //Kan spre oppskrifter rundt omkring som spilleren kan finne
 };
 
+const std::vector<Recipe>& recipeList();
 const Recipe* findRecipe(const std::string& itemA, const std::string& itemB);
+const Recipe* findRecipeByResult(const std::string& resultName);
 const std::vector<item>& itemList();
 item getItem(const std::string& name);
 bool itemExists(const std::string& name);

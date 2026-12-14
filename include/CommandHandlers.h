@@ -39,7 +39,8 @@ bool isItemEquipped(const player& p, const std::shared_ptr<item>& it);
 void handleTake(const std::string& itemName, Room* currentRoom, ItemList& inventory);
 void handleUse(const std::string& itemName, player& p, Room* currentRoom, ItemList& inventory);
 void handleFill(const std::string& targetName, Room* currentRoom, ItemList& inventory);
-void handleCraft(const std::string& targetInput, ItemList& inventory);
+void handleCraft(const std::string& targetInput, Room* currentRoom, player& p, ItemList& inventory);
+void listRecipes(const player& p);
 void handleRead(const std::string& itemName, player& p, ItemList& inventory);   // bøker, lore og formelsider
 bool handleReload(const std::string& targetName, std::vector<std::shared_ptr<item>>& inventory);
 bool readLoreBook(const std::string& bookKey, player& p);

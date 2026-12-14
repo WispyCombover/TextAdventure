@@ -332,7 +332,7 @@ bool isItemEquipped(const player& p, const std::shared_ptr<item>& it) {
     return false;
 }
 
-void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<item>> &inventory)
+void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, std::vector<std::shared_ptr<item>> &inventory)
 {
     if (targetInput.empty())
     {
@@ -368,7 +368,7 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
     trim(itemA);
     trim(itemB);
 
-    if (!foundSep || itemA.empty() || itemB.empty ())
+    if (!foundSep || itemA.empty() || itemB.empty())
     {
         std::cout << "Skriv hva du vil kombinere med formen: 'kombiner <ting 1> med <ting 2>'.\n";
         return;
@@ -415,7 +415,8 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
         std::cout << "Du heller den kalde filterkaffen oppi kaffekoppen. Væsken ryker svakt – nå gjør koppen ekstra syreskade!\n";
         return;
     }
-            // Special - fyll kaffekoppen med dobbel espresso
+
+    // Special - fyll kaffekoppen med dobbel espresso
     if ((itemA == "kaffekopp" && itemB == "dobbel espresso") || (itemA == "dobbel espresso" && itemB == "kaffekopp"))
     {
         auto cupIt = (itemA == "kaffekopp") ? itA : itB;
@@ -458,6 +459,18 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
         return;
     }
 
+    // Sjekk om oppskriften krever et spesifikt scenery-objekt i rommet
+    if (!recipe->requiredScenery.empty())
+    {
+        if (!currentRoom || currentRoom->scenery.count(recipe->requiredScenery) == 0)
+        {
+            std::string station = recipe->stationName.empty() ? recipe->requiredScenery : recipe->stationName;
+            std::cout << ui::YELLOW << "Du vet hvordan du skal lage " << recipe->resultItem
+                      << ", men du mangler riktig arbeidsstasjon her! (Krever: " << station << ")\n" << ui::RESET;
+            return;
+        }
+    }
+
     //Fjerner ingrediensene når de er brukt
     size_t indexA = std::distance(inventory.begin(), itA);
     size_t indexB = std::distance(inventory.begin(), itB);
@@ -477,10 +490,16 @@ void handleCraft(const std::string &targetInput, std::vector<std::shared_ptr<ite
     item crafted = getItem(recipe->resultItem);
     inventory.push_back(std::make_shared<item>(crafted));
 
-    //std::cout << "\n" << recipe->craftText << "\n";
     std::cout << "\n"; printWrapped(recipe->craftText);
     std::cout << "[Lagt til i sekken: " << crafted.name << "]\n";
+
+    // Loggfør oppskriften i oppskriftsboka første gang den lages
+    const std::string recipeKey = toLowerNorwegian(recipe->resultItem);
+    if (p.knownRecipes.insert(recipeKey).second) {
+        std::cout << ui::CYAN << "[OPPSKRIFT LOGGFØRT] '" << crafted.name << "' er lagt til i oppskriftsboken!\n" << ui::RESET;
+    }
 }
+
 
 void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
 {
@@ -804,4 +823,51 @@ bool handleReload(const std::string& targetName, std::vector<std::shared_ptr<ite
     std::cout << "*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen ("
               << (*gunIt)->ammo << "/" << (*gunIt)->maxAmmo << " stifter).\n";
     return true;
+}
+
+void listRecipes(const player& p) {
+    ui::printSectionHeader("FELTHÅNDBOK I KREATIV RESSURSBRUK (OPPSKRIFTER)");
+
+    const auto& allRecipes = recipeList();
+    size_t discovered = 0;
+    for (const auto& r : allRecipes) {
+        if (p.knownRecipes.count(toLowerNorwegian(r.resultItem))) {
+            discovered++;
+        }
+    }
+
+    std::cout << ui::GRAY << "Oppdagede oppskrifter: " << ui::YELLOW << discovered
+              << "/" << allRecipes.size() << ui::RESET << "\n\n";
+
+    static const std::vector<std::string> categories = {
+        "Feltarbeid & MacGyver",
+        "Koffein & Kjemi",
+        "Hjemmeloddet Elektronikk"
+    };
+
+    for (const auto& cat : categories) {
+        std::cout << ui::CYAN << ui::BOLD << "=== " << cat << " ===" << ui::RESET << "\n";
+        for (const auto& r : allRecipes) {
+            if (r.category != cat) continue;
+
+            bool isKnown = p.knownRecipes.count(toLowerNorwegian(r.resultItem)) > 0;
+            if (isKnown) {
+                std::cout << "  " << ui::GREEN << "[X] " << ui::BOLD << toUpperNorwegian(r.resultItem) << ui::RESET << "\n";
+                std::cout << "      Oppskrift: " << ui::YELLOW << r.ingredient1 << ui::RESET
+                          << " + " << ui::YELLOW << r.ingredient2 << ui::RESET << "\n";
+                if (!r.stationName.empty()) {
+                    std::cout << "      Stasjon:   " << ui::MAGENTA << r.stationName << ui::RESET << "\n";
+                }
+            } else {
+                std::cout << "  " << ui::GRAY << "[ ] ???";
+                if (!r.hint.empty()) {
+                    std::cout << "  (Hint: " << r.hint << ")";
+                }
+                std::cout << ui::RESET << "\n";
+            }
+        }
+        std::cout << "\n";
+    }
+
+    std::cout << "Bruk: " << ui::YELLOW << "kombiner <ting 1> med <ting 2>" << ui::RESET << "\n";
 }

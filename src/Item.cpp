@@ -63,69 +63,148 @@ namespace {
         }
     }
 
-    const std::vector<Recipe> recipeDatabase = {
+        const std::vector<Recipe> recipeDatabase = {
+        // ====== FELTARBEID & MACGYVER ======
         {
             .ingredient1 = "løs stålfjær",
             .ingredient2 = "gammel cat5-kabel",
             .resultItem = "piskende patchkabel mk.ii",
-            .craftText = "Du tvinner stålfjæren rundt nettverkskabelen for ekstra piskesnert. Det knitrer av statisk elektrisitet!"
+            .craftText = "Du tvinner stålfjæren rundt nettverkskabelen for ekstra piskesnert. Det knitrer av statisk elektrisitet!",
+            .category = "Feltarbeid & MacGyver",
+            .hint = "Gi en gammel nettverkskabel litt ekstra sprett fra en slitt lenestol."
         },
         {
             .ingredient1 = "inntørket vestlandslefse",
             .ingredient2 = "gammel smultring",
             .resultItem = "kastbar kanel-murstein",
-            .craftText = "Du presser den steinharde lefsen og den fossilerte smultringen sammen. Resultatet har samme egenvekt som en murstein."
+            .craftText = "Du presser den steinharde lefsen og den fossilerte smultringen sammen. Resultatet har samme egenvekt som en murstein.",
+            .category = "Feltarbeid & MacGyver",
+            .hint = "To utgåtte bakevarer som sammen oppnår kritisk masse."
         },
         {
-            .ingredient1 = "rød monster",
-            .ingredient2 = "hvit monster",
-            .resultItem = "overklokket monster-brygg",
-            .craftText = "Du heller den røde og den hvite Monsteren sammen i én boks. Blandingen bruser illevarslende som en overbelastet kjøleribbe."
-        },
-        {
-            .ingredient1 = "defekt strømforsyning",
-            .ingredient2 = "usb-minnepinne merket 'ikke rør'",
-            .resultItem = "overklokket usb-killer",
-            .craftText = "Du lodder ledningene fra strømforsyningen rett inn på USB-pinnen med ren viljestyrke. Den lukter svidd ozon!"
-        },
-                {
             .ingredient1 = "gaffateip",
             .ingredient2 = "hvitbok fra eu",
             .resultItem = "laminert gdpr-skjold",
-            .craftText = "Du surrer tre lag med sølvgrå gaffateip rundt den blytunge lovsamlingen og lager et håndtak på baksiden. Byråkratiet beskytter deg!"
-        },
-        {
-            .ingredient1 = "isopropanol-rens",
-            .ingredient2 = "post-it-blokk",
-            .resultItem = "molotov-dokumentasjon",
-            .craftText = "Du dynker de neongule post-it-lappene i rensevæske og stapper dem ned i flasken. Endelig gjør dokumentasjonen nytte for seg!"
-        },
-        {
-            .ingredient1 = "kaffegrut fra bunnen",
-            .ingredient2 = "dobbel espresso",
-            .resultItem = "svart hull-brygg",
-            .craftText = "Du rører den tjæreaktige gruten ut i espressoen. Væsken er så tett at den bøyer lyset i rommet!"
+            .craftText = "Du surrer tre lag med sølvgrå gaffateip rundt den blytunge lovsamlingen og lager et håndtak på baksiden. Byråkratiet beskytter deg!",
+            .category = "Feltarbeid & MacGyver",
+            .hint = "Forsterk tungt europeisk byråkrati med sølvgrå industriteip."
         },
         {
             .ingredient1 = "knekt kosteskaft",
             .ingredient2 = "liten gummiand",
             .resultItem = "debug-septeret",
-            .craftText = "Du kiler gummianden fast på toppen av skaftet. Den stirrer dømmende utover rommet – klar til å slå feil ut av koden!"
+            .craftText = "Du kiler gummianden fast på toppen av skaftet. Den stirrer dømmende utover rommet – klar til å slå feil ut av koden!",
+            .category = "Feltarbeid & MacGyver",
+            .hint = "Gi sjefsarkitektens lille slektning en verdig stav å sitte på."
         },
         {
             .ingredient1 = "bobleplast",
             .ingredient2 = "utslitt eventhettegenser",
             .resultItem = "bobleplast-forsterket hettegenser",
-            .craftText = "Du teiper lag på lag med bobleplast på innsiden av hettegenseren. Du ser ut som en Michelin-mann, men det demper slagene overraskende godt!"
+            .craftText = "Du teiper lag på lag med bobleplast på innsiden av hettegenseren. Du ser ut som en Michelin-mann, men det demper slagene overraskende godt!",
+            .category = "Feltarbeid & MacGyver",
+            .hint = "Polstre en slitt konferansegenser med emballasje."
+        },
+        {
+            .ingredient1 = "støydempende headsett",
+            .ingredient2 = "ørepropper i skum",
+            .resultItem = "lydtett hodevern mk.ii",
+            .craftText = "Du stapper skumproppene dypt inn i ørene og klemmer det støydempende headsettet utenpå. Du hører ikke engang dine egne tanker lenger.",
+            .category = "Feltarbeid & MacGyver",
+            .hint = "Dobbel akustisk isolasjon mot scrum-masters."
+        },
+        {
+            .ingredient1 = "bobleplast",
+            .ingredient2 = "arkivperm",
+            .resultItem = "smeltet vaffel-skjold",
+            .craftText = "Du legger bobleplast og en tung arkivperm i det glovarme industrivaffeljernet og presser lokket ned. *SSSSSS!* Resultatet er et rutete, skuddsikkert skjold av smeltet polymer!",
+            .category = "Feltarbeid & MacGyver",
+            .requiredScenery = "vaffeljern",
+            .stationName = "Industrivaffeljernet (Kantinekjøkkenet)",
+            .hint = "Smelt sammen plast og papp i et varmt kjøkkenapparat i 2. etasje."
+        },
+
+        // ====== KOFFEIN & KJEMI ======
+        {
+            .ingredient1 = "rød monster",
+            .ingredient2 = "hvit monster",
+            .resultItem = "overklokket monster-brygg",
+            .craftText = "Du heller den røde og den hvite Monsteren sammen i én boks. Blandingen bruser illevarslende som en overbelastet kjøleribbe.",
+            .category = "Koffein & Kjemi",
+            .hint = "Bland to ulike varianter av utviklernes favorittdrivstoff."
+        },
+        {
+            .ingredient1 = "isopropanol-rens",
+            .ingredient2 = "post-it-blokk",
+            .resultItem = "molotov-dokumentasjon",
+            .craftText = "Du dynker de neongule post-it-lappene i rensevæske og stapper dem ned i flasken. Endelig gjør dokumentasjonen nytte for seg!",
+            .category = "Koffein & Kjemi",
+            .hint = "Gjør agil prosjektstyring brennbar."
+        },
+        {
+            .ingredient1 = "kaffegrut fra bunnen",
+            .ingredient2 = "dobbel espresso",
+            .resultItem = "svart hull-brygg",
+            .craftText = "Du rører den tjæreaktige gruten ut i espressoen. Væsken er så tett at den bøyer lyset i rommet!",
+            .category = "Koffein & Kjemi",
+            .hint = "Konsentrer koffeinet til densiteten overstiger en nøytronstjerne."
+        },
+        {
+            .ingredient1 = "kaffegrut fra bunnen",
+            .ingredient2 = "boks med trykkluft",
+            .resultItem = "termisk kaffegrut-bombe",
+            .craftText = "Du teiper en beholder med tjæreaktig kaffegrut fast til en opp-ned-vendt boks med trykkluft. Klar til å fryse og etse alt innen rekkevidde!",
+            .category = "Koffein & Kjemi",
+            .hint = "Kombiner etsende kaffegrut med komprimert kulde."
+        },
+        {
+            .ingredient1 = "grønn monster",
+            .ingredient2 = "iskaffe",
+            .resultItem = "radioaktivt kontorbrygg",
+            .craftText = "Du kjører en boks Grønn Monster og lunken iskaffe gjennom steamdysen på kaffemaskinen. Væsken skummer neongrønt og lukter overtid.",
+            .category = "Koffein & Kjemi",
+            .requiredScenery = "kaffemaskin",
+            .stationName = "Kaffemaskinen",
+            .hint = "Damp sammen energidrikk og melkekaffe ved en kaffemaskin."
+        },
+
+        // ====== HJEMMELODDET ELEKTRONIKK ======
+        {
+            .ingredient1 = "defekt strømforsyning",
+            .ingredient2 = "usb-minnepinne merket 'ikke rør'",
+            .resultItem = "overklokket usb-killer",
+            .craftText = "Du lodder ledningene fra strømforsyningen rett inn på USB-pinnen med ren viljestyrke. Den lukter svidd ozon!",
+            .category = "Hjemmeloddet Elektronikk",
+            .hint = "Gi en farlig minnepinne altfor mye strøm."
         },
         {
             .ingredient1 = "piskende patchkabel mk.ii",
             .ingredient2 = "blålysbriller",
             .resultItem = "gullbelagt rgb usb-c kabel",
-            .craftText = "Du kombinerer stålfjær-pisken med optikken fra blålysbrillene til en flettet gamer-kabel i 24-karats gull. Den har null praktisk funksjon for dataoverføring, men den lyser i 16,8 millioner blendende farger og gir +30 % FPS (Fysisk Piskeskade)!"
+            .craftText = "Du kombinerer stålfjær-pisken med optikken fra blålysbrillene til en flettet gamer-kabel i 24-karats gull. Den har null praktisk funksjon for dataoverføring, men den lyser i 16,8 millioner blendende farger og gir +30 % FPS (Fysisk Piskeskade)!",
+            .category = "Hjemmeloddet Elektronikk",
+            .hint = "Oppgrader pisken din med optikk for ekte gamer-belysning."
         },
-
+        {
+            .ingredient1 = "mekanisk tastatur",
+            .ingredient2 = "gullbelagt rgb usb-c kabel",
+            .resultItem = "selvlysende tastatur-flail",
+            .craftText = "Du fester det blytunge mekaniske tastaturet i enden av den gullbelagte RGB-kabelen. Det lyser i regnbuens farger og svinger som en middelaldersk stridskølle!",
+            .category = "Hjemmeloddet Elektronikk",
+            .hint = "Fest et tungt tastatur til en solid gamer-kabel."
+        },
+        {
+            .ingredient1 = "anti-statisk armlenke",
+            .ingredient2 = "kabelstrips",
+            .resultItem = "loddet faraday-armbånd",
+            .craftText = "Ved hjelp av verktøyet ved skrivebordet og en håndfull kabelstrips bygger du om armlenken til et komplett Faraday-bur rundt underarmen.",
+            .category = "Hjemmeloddet Elektronikk",
+            .requiredScenery = "skrivebord",
+            .stationName = "Din arbeidsstasjon (skrivebord)",
+            .hint = "Forsterk jordingsarmbåndet med strips ved din egen arbeidsstasjon."
+        }
     };
+
 
     // ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS ITEMS
 
@@ -371,6 +450,37 @@ namespace {
             .damageDiceCount = 1,
             .damageType = "Bludgeoning",
         },
+        {
+            .name = "termisk kaffegrut-bombe",
+            .description = "En improvisert trykkgranat av iskald drivgass og tjæreaktig kaffegrut. Gjør 2d6 Cold + 1d6 Acid ved kast.",
+            .value = 3,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 6,
+            .damageDiceCount = 2,
+            .damageType = "Cold",
+            .extraDiceSides = 6,
+            .extraDiceCount = 1,
+            .extraDamageType = "Acid",
+            .throwable = true,
+            .throwHitText = "KABOOM! En sky av frossen kaffegrut eksploderer over fienden!",
+            .throwAcReduction = 3,
+            .throwAcReductionText = "Fiendens sensorer er dekket av frossen kaffesørpe!",
+            .destroyOnThrow = true
+        },
+        {
+            .name = "selvlysende tastatur-flail",
+            .description = "Et mekanisk tastatur svingt i enden av en 240W RGB-kabel. Knuser kranier i 16,8 millioner farger (2d8 Bludgeoning + 1d6 Lightning).",
+            .value = 22,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 8,
+            .damageDiceCount = 2,
+            .damageType = "Bludgeoning",
+            .extraDiceSides = 6,
+            .extraDiceCount = 1,
+            .extraDamageType = "Lightning"
+        },
 
         // ====== CONSUMABLES ======
         {
@@ -562,6 +672,18 @@ namespace {
             .effectFlatBonus = 1,
             .consumeText = "Du styrter den lunkne iskaffen. Den smaker søtt, melkeaktig og svakt av anger, men hjernen våkner til."
         },
+        {
+            .name = "radioaktivt kontorbrygg",
+            .description = "En skummende, neongrønn blanding av Grønn Monster og iskaffe. Gjenoppretter 2d8 + 2 HP og gir [Koffeinsjokk].",
+            .value = 180,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::caffeineRush,
+            .effectDiceSides = 8,
+            .effectDiceCount = 2,
+            .effectFlatBonus = 2,
+            .consumeText = "Du styrter det neongrønne brygget. Det smaker som smeltet kretskort og karamell, og sender pulsen rett i taket!"
+        },
 
         // ====== ARMOUR / SHIELDS ======
         // Light armour
@@ -692,6 +814,33 @@ namespace {
             .type = "armour",
             .acBonus = 3,
             .equipSlot = 3
+        },
+        {
+            .name = "lydtett hodevern mk.ii",
+            .description = "Ørepropper i skum kombinert med aktiv støykansellering. Du er fullstendig immun mot møteinnkallinger (+3 AC).",
+            .value = 4,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 3,
+            .equipSlot = 1
+        },
+        {
+            .name = "loddet faraday-armbånd",
+            .description = "Et hjemmesnekret Faraday-bur rundt underarmen som jorder både høyspent og dårlige vibber (+3 AC).",
+            .value = 6,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 3,
+            .equipSlot = 3
+        },
+        {
+            .name = "smeltet vaffel-skjold",
+            .description = "En arkivperm og bobleplast smeltet sammen i et industrivaffeljern. Rutemønsteret gir overraskende god strukturell styrke (+3 AC).",
+            .value = 5,
+            .currency = "MB",
+            .type = "shield",
+            .acBonus = 3,
+            .equipSlot = 5
         },
 
         // Heavy armour

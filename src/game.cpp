@@ -40,7 +40,6 @@
 // -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
 // -Ståldørnøkkel fås fra Post-Per og løst fra gulvet i 3. etasje. Bør være en nøkkel til et annet låst rom dersom spilleren allerede har "ståldørnøkkel"
-// -Husk å føre timer står det på Post-IT lappen fra automaten. Må inn på PC-en...bonus-something
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 // -Etasjeoversikt:
 // -Floor U3 - WIP

@@ -93,6 +93,7 @@ struct player {
     bool sudoActive = false;   //Settes av sudo, forbrukes av spell
     std::shared_ptr<item> equippedWeapon = nullptr;
     std::set<std::string> knownSpells;      //Selvforklarende - kjente spells
+    std::set<std::string> knownRecipes;
     std::vector<StatusEffect> activeEffects;
     std::set<std::string> seenMonsters;     //Møtt i kamp (Låser opp oppførng i logboken + ASCII)
     std::set<std::string> defeatedMonsters;  //Beseiret (Låser opp feltnotat og svakheter)
