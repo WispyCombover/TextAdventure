@@ -23,7 +23,8 @@ namespace rng {
     void seed(std::uint32_t value);              // Fast seed: samme seed + samme input = samme spill (feilsøking, tester)
     std::uint32_t currentSeed();                 // Seeden som er i bruk (tilfeldig valgt hvis seed() ikke er kalt)
 }
-long long convertToKB(long long amount, const std::string& unit);
+std::optional<long long> convertToKB(long long amount, const std::string& unit);
+
 std::string formatDataCurrency(long long kb);
 
 std::string wordWrap(const std::string& text, size_t width = 78, const std::string& indent = "");

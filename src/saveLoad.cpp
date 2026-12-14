@@ -587,7 +587,7 @@ bool loadGame(player& p,
     p.con              = d.con;
     p.intel            = d.intel;
     p.background       = static_cast<Background>(d.background);  // adjust enum name if needed
-    p.spec             = static_cast<Spec>(d.spec);               // adjust enum name if needed
+    p.spec             = static_cast<Specialization>(d.spec);               // adjust enum name if needed
     p.restCooldown     = d.restCooldown;
     p.pcFriedTicks     = d.pcFriedTicks;
 

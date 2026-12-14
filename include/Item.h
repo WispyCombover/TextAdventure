@@ -30,8 +30,6 @@ struct Recipe {
     std::string requiredScenery = "";                   // Tom = kan lages overalt, ellers kreves scenery-nøkkel i rommet
     std::string stationName = "";                       // Visningsnavn i oppskriftsboka (f.eks. "Din arbeidsstasjon (skrivebord)")
     std::string hint = "";                              // Viser et kryptisk hint i oppskriftsboka før den er oppdaget
-    std::string stationName = "";
-    std::string hint = "";
 };
 
 struct item {

@@ -1656,6 +1656,21 @@ const Recipe* findRecipe(const std::string& itemA, const std::string& itemB) {
     return nullptr;
 }
 
+const std::vector<Recipe>& recipeList() {
+    return recipeDatabase;
+}
+
+const Recipe* findRecipeByResult(const std::string& resultName) {
+    std::string wanted = toLowerNorwegian(resultName);
+    for (const auto& r : recipeDatabase) {
+        if (toLowerNorwegian(r.resultItem) == wanted) {
+            return &r;
+        }
+    }
+    return nullptr;
+}
+
+
 bool fillContainer(item& it, const std::string& liquid) {
     if (!it.isContainer) return false;
     if (it.emptyDescription.empty()) {
