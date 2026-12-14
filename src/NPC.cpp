@@ -927,6 +927,7 @@ std::unique_ptr<NPC> createLockedInSecopsVoice() {
     voice->name = "Stemme fra kopirommet";
     voice->description = "Du kan ikke se hvem det er gjennom døren, men basert på den desperate bankingen er det noen som har vært sperret inne alt for lenge.";
     voice->isMerchant = false;
+    voice->isVoiceOnly = true;
 
     // Node 0: første kontakt gjennom døren
     voice->dialogueTree.push_back({

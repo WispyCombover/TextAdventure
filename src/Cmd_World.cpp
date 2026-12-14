@@ -235,14 +235,29 @@ void printRoomDescription(const Room *room, const std::string& bannerMsg)
             std::cout << ui::YELLOW << room->hazards[i].name << ui::RESET << (i + 1 < room->hazards.size() ? ", " : ".\n");
         }
     }
-    if (!room->npcs.empty())
+        if (!room->npcs.empty())
     {
-        std::cout << "\nDu ser følgende skikkelser her:\n";
-        for (const auto &npc : room->npcs)
-        {
-            std::cout << ui::GREEN << "- " << npc->name << ui::RESET << "\n";
+        std::vector<const NPC*> visibleNpcs;
+        std::vector<const NPC*> audibleNpcs;
+        for (const auto &npc : room->npcs) {
+            if (npc->isVoiceOnly) audibleNpcs.push_back(npc.get());
+            else                  visibleNpcs.push_back(npc.get());
+        }
+
+        if (!visibleNpcs.empty()) {
+            std::cout << "\nDu ser følgende skikkelser her:\n";
+            for (const auto *npc : visibleNpcs) {
+                std::cout << ui::GREEN << "- " << npc->name << ui::RESET << "\n";
+            }
+        }
+        if (!audibleNpcs.empty()) {
+            std::cout << "\nDu hører:\n";
+            for (const auto *npc : audibleNpcs) {
+                std::cout << ui::GREEN << "- " << npc->name << ui::RESET << "\n";
+            }
         }
     }
+
 }
 
 // Felles for alt som flytter spilleren til et nytt rom (gå, trapp, ...).
@@ -440,10 +455,10 @@ bool handleStairwell(
 static void printItemDetails(const item &it)
 {
     std::cout << it.name << ": " << it.description;
-    if (it.value > 0)
-    {
-        long long valKB = convertToKB(it.value, it.currency);
-        std::cout << " (Estimert verdi: " << formatDataCurrency(valKB) << ")";
+    if (auto valKB = convertToKB(it.value, it.currency)) {
+        std::cout << " (Estimert verdi: " << formatDataCurrency(*valKB) << ")";
+    } else {
+        std::cout << " (Ukjent valutaenhet: '" << it.currency << "')";
     }
     std::cout << "\n";
 }
@@ -480,7 +495,13 @@ void handleLook(const std::string &targetName, Room *currentRoom, const std::vec
     {
         if (toLowerNorwegian(npc->name).find(cleanTarget) != std::string::npos)
         {
-            std::cout << "Du ser nærmere på " << npc->name << ". Hen ser opptatt ut.\n";
+            if (!npc->description.empty()) {
+                printWrapped(npc->description);
+            } else if (npc->isVoiceOnly) {
+                std::cout << "Du lytter nærmere mot " << npc->name << ".\n";
+            } else {
+                std::cout << "Du ser nærmere på " << npc->name << ". Hen ser opptatt ut.\n";
+            }
             return;
         }
     }

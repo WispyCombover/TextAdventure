@@ -48,6 +48,7 @@ struct NPC {
     int questState = 0;                 //0 = ikke startet, 1 = pågår, 2 = fullført
     std::vector<int> startNodeForState = {0}; //hvilken node samtale åpner i, per queststate
     std::string vestReaction = "";
+    bool isVoiceOnly = false;
 };
 
 // Genererer NPCer her, definerer dem i NPC.cpp

@@ -8,6 +8,7 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <optional>
 
 namespace {
     // Den ene og eneste tilfeldighetsgeneratoren i spillet.
@@ -43,13 +44,15 @@ std::size_t rollIndex(std::size_t count) {
     return static_cast<std::size_t>(rollRange(0, static_cast<long long>(count) - 1));
 }
 
-long long convertToKB(long long amount, const std::string& unit) {
-    std::string u = toLowerNorwegian(unit);
-    if (u == "mb") return amount * 1024LL;
-    if (u == "gb") return amount * 1024LL * 1024LL;
-    if (u == "tb") return amount * 1024LL * 1024LL * 1024LL;
-    return amount;  //Standard settes til kb for enkelthets skyld
+std::optional<long long> convertToKB(long long amount, const std::string& unit) {
+    std::string u = toLowerNorwegian(trimCopy(unit));
+    if (u.empty() || u == "kb" || u == "kilobyte" || u == "kilobytes") return amount;
+    if (u == "mb" || u == "megabyte" || u == "megabytes") return amount * 1024LL;
+    if (u == "gb" || u == "gigabyte" || u == "gigabytes") return amount * 1024LL * 1024LL;
+    if (u == "tb" || u == "terabyte" || u == "terabytes") return amount * 1024LL * 1024LL * 1024LL;
+    return std::nullopt;
 }
+
 
 std::string formatDataCurrency(long long kb) {
     std::ostringstream oss;
