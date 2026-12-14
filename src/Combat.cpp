@@ -1,7 +1,7 @@
 #include "Combat.h"
 #include "CombatRules.h"
 #include "Consumables.h"
-#include "Commandhandlers.h"
+#include "CommandHandlers.h"
 #include "Utils.h"
 #include "Monster.h"
 #include "Spells.h"

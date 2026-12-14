@@ -85,6 +85,9 @@ namespace {
         if (!it.repeatable) {
             p.setFlag(it.solvedFlagName());
         }
+        for (const auto& spellName : it.teachesSpells) {
+            p.knownSpells.insert(spellName);
+        }
         for (const auto& f : it.setsFlags) p.setFlag(f);
         applySolvedState(room, p);
 
