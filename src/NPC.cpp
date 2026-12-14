@@ -749,13 +749,14 @@ std::unique_ptr<NPC> createOldWiseVeteran() {
               .nextNodeIndex = 12,
               .requiresItem = "sindres søknad",
               .takesItem = "sindres søknad" },
+            { .playerText = "Jeg har vært nede i Legacy Basement. Jeg møtte... deg.", .nextNodeIndex = 17 },
             { .playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 1
     vet->dialogueTree.push_back({
-        "Kanskje. Jeg har sett det beistet før. Den gang kalte det seg «sprintslutt». Men jeg gir ikke bort kunnskap gratis. Du må først gjøre noe for meg ...",
+        "Kanskje. Jeg har sett det beistet før. Den gang kalte det seg «sprintslutt». Nå kaller det seg Deadlinemonsteret™. Den andre versjonen av meg nede i kjelleren tror fortsatt at vi kan stoppe det før det blir født. Men jeg gir ikke bort kunnskap gratis. Du må først gjøre noe for meg ...",
         {
             { .playerText = "Hvordan kan jeg hjelpe deg?", .nextNodeIndex = 2 },
             { .playerText = "Ikke akkurat nå. (Avslutt samtalen)", .nextNodeIndex = -1 }
@@ -916,6 +917,34 @@ std::unique_ptr<NPC> createOldWiseVeteran() {
             { .playerText = "Kloke ord, Odd. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
+
+    // Node 17: Reaksjon på at spilleren har møtt U3-Odd
+    vet->dialogueTree.push_back({
+    "*Odd ser opp fra den grønne skjermen. For første gang ser han faktisk overrasket ut.*\n"
+    "Så du fant ham. Eller meg. Avhengig av hvordan man regner.\n\n"
+    "Han sitter der nede og venter på at Per skal komme tilbake med pizzaen. Jeg har prøvd å hente ham opp. "
+    "Flere ganger. Men hver gang jeg går ned, blir jeg... ham igjen. Det er lettere å la ham være. "
+    "Han husker fortsatt hvorfor vi bygde Mimir. Jeg husker bare hva den ble til.\n\n"
+    "*Han tar av seg brillene og gni seg i øynene.*\n"
+    "Hvis du snakker med ham igjen: Si at det ikke er hans feil. Si at det var ledelsen som koblet den til kalenderen. "
+    "Og si... si at pizzaen aldri kom.",
+    {
+        { .playerText = "Vil du at jeg skal prøve å få ham opp?", .nextNodeIndex = 18 },
+        { .playerText = "Det er vondt å høre.", .nextNodeIndex = 0 },
+        { .playerText = "Jeg skal si det. (Avslutt)", .nextNodeIndex = -1 }
+    }
+});
+
+    // Node 18:
+    vet->dialogueTree.push_back({
+    "Nei. La ham være. Han er den siste som fortsatt tror at det finnes en vei tilbake til før alt ble... dette. "
+    "Hvis du tar ham med opp, dør den delen av meg også. Og jeg er ikke sikker på at det er verdt det.\n\n"
+    "Men hvis du gir ham disketten, eller viser ham at noen fortsatt leser det vi skrev... da sover han litt roligere. "
+    "Det er det eneste jeg kan be om.",
+    {
+        { .playerText = "Jeg forstår. (Tilbake)", .nextNodeIndex = 0 }
+    }
+});
 
     return vet;
 }

@@ -5,13 +5,11 @@
 
 namespace {
 
-// Odd, systemarkitekten fra VHS-kassetten og diskett-loggen. Han ble aldri helt sikker på at Y2K var over.
-// (Lokal for denne etasjen. Flytt gjerne til NPC.cpp/NPC.h når du vil, som med Floor 3-NPC-ene.)
 std::unique_ptr<NPC> createOdd() {
     auto odd = std::make_unique<NPC>();
     odd->name = "Odd (Systemarkitekt, siden 1988)";
     odd->description = "En mager mann i brun cardigan og kassettbånd-briller teipet i stagen. Han sitter på en campingstol med en lodde-kolbe i den ene hånden "
-                       "og en kopp kaffe i den andre. Kaffen har en tynn hinne av hundre år gammel mugg. Han virker ikke bekymret.";
+                       "og en kopp kaffe i den andre. Kaffen har en tynn hinne av gammel mugg. Han virker ikke bekymret.";
     odd->isMerchant = false;
 
     // Node 0: Start
@@ -24,6 +22,8 @@ std::unique_ptr<NPC> createOdd() {
             { .playerText = "Hvordan kommer jeg meg videre ned mot kjernen?", .nextNodeIndex = 3 },
             { .playerText = "Hva vet du om skapningene her nede?", .nextNodeIndex = 4 },
             { .playerText = "Jeg har lest Pers logg. (Vis Odd disketten)", .nextNodeIndex = 5, .requiresItem = "diskett", .requiresState = 0, .setsState = 2, .xpReward = 20 },
+            { .playerText = "Jeg har snakket med deg oppe i bygget. Du er... eldre der.", .nextNodeIndex = 7 },
+            { .playerText = "Hvor lenge har du egentlig sittet her nede?", .nextNodeIndex = 8 },
             { .playerText = "Jeg må gå. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -54,8 +54,9 @@ std::unique_ptr<NPC> createOdd() {
     odd->dialogueTree.push_back({
         "Sparc-rommet først: koden står på videobåndet vi spilte inn. Der inne har maskinen ikke et eneste tastatur. Vi bestilte et ordentlig IBM Model M i 1996, "
         "og det sitter fortsatt fast i varesjakten fra postmottaket. Du trenger en rekommandert pakke fra oven. Når Mimir våkner, åpner den kjernen. "
-        "Husk hørselsvern, bassen der nede er ikke for amatører, og ta med noe som brenner. *Han klapper på veggen.* Rot-kortet ligger i hvelvet bak Monolitten. "
-        "Det åpner de øverste etasjene. Ikke spør meg hva som er der oppe. Jeg vil ikke vite det.",
+        "Husk hørselsvern, bassen der nede er ikke for amatører, og ta med noe som brenner. Rot-kortet ligger i hvelvet bak Monolitten. "
+        "Det åpner de øverste etasjene. Ikke spør meg hva som er der oppe. Jeg vil ikke vite det."
+        "Den andre versjonen av meg oppe vet også om det, men han tør ikke gå ned lenger.",
         {
             { .playerText = "Takk, Odd. (Tilbake)", .nextNodeIndex = 0 }
         }
@@ -91,6 +92,32 @@ std::unique_ptr<NPC> createOdd() {
             { .playerText = "Jeg må gå. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
+
+    // Node 7: Jeg har møtt deg oppe...
+    odd->dialogueTree.push_back({
+    "*Han blir stille lenge. Så smiler han et lite, trist smil.*\n"
+    "Ah. Den andre. Han kommer hit noen ganger. Eller... jeg går opp. Det er vanskelig å holde styr på. "
+    "Når jeg er her nede, er det fortsatt 1999. Når jeg er oppe, er det... senere. Mye senere. "
+    "Han lar meg sitte her. Jeg tror han synes det er snillere enn å tvinge meg ut. "
+    "Fortell ham ikke at du har sett meg. Eller gjør det. Det spiller kanskje ingen rolle lenger.",
+    {
+        { .playerText = "Hva skjedde egentlig med Per?", .nextNodeIndex = 2 },
+        { .playerText = "Jeg skal hilse.", .nextNodeIndex = 0 },
+        { .playerText = "Jeg må gå. (Avslutt)", .nextNodeIndex = -1 }
+    }
+});
+
+    // Node 8: Hvor lenge har du sittet her?
+    odd->dialogueTree.push_back({
+    "Jeg gikk ned for å vokte Mimir da de koblet den til kalenderen. Det skulle bare være til nyttår var over. "
+    "Så ble det en uke. Så en måned. Så... *Han ser på den muggede kaffekoppen.* "
+    "Jeg går opp av og til. De tror jeg er den gamle gubben som liker å sitte alene med grønn tekst. "
+    "De vet ikke at en del av meg aldri kom opp igjen.",
+    {
+        { .playerText = "Hva er Mimir egentlig?", .nextNodeIndex = 2 },
+        { .playerText = "Takk for at du er ærlig. (Tilbake)", .nextNodeIndex = 0 }
+    }
+});
 
     odd->startNodeForState = { 0, 0, 6 };
     return odd;
