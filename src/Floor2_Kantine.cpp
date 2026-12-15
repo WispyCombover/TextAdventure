@@ -316,7 +316,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .alreadySolvedText = "Den flimrende dørkarmen til rom '404' står allerede åpen på veggen mellom M-403 og M-405.",
                     .solvedText = "Du kan nå gå inn ved å skrive '404'!",
                     .rewardXp = 20,
-                    .setsFlags = { "found_room_404", "unlock_door" },
+                    .setsFlags = { "found_room_404", "unlock_door:room_404_door" },
                     .sceneryAfter = {
                         { {"romnummer", "romnumre", "romnumrene", "skilt", "messingskilt", "404", "vegg"},
                           "Mellom M-403 og M-405 står nå den halvferdige inngangen til rom '404' og flimrer svakt." }
@@ -766,7 +766,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .alreadySolvedText = "Døren inn til Synergi-sirkelen står allerede ulåst.",
                     .solvedText = "Veien inn mot 'synergi' er nå åpen!",
                     .rewardXp = 15,
-                    .setsFlags = { "synergy_door_unlocked", "unlock_door" }
+                    .setsFlags = { "synergy_door_unlocked", "unlock_door:mainframe_door" }
                 }
             },
         },

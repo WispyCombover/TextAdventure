@@ -211,9 +211,17 @@ const std::vector<Command>& commandTable() {
                   }
 
                   c.p.godMode = true;
+                  c.p.str = 20;
+                  c.p.dex = 20;
+                  c.p.con = 20;
+                  c.p.intel = 20;
+                  c.p.playerMaxHP = std::max(c.p.playerMaxHP, 100);
                   c.p.playerHP = c.p.playerMaxHP;
+                  c.p.playerMaxMana = std::max(c.p.playerMaxMana, 100);
                   c.p.playerMana = c.p.playerMaxMana;
-                  std::cout << ui::YELLOW << "[DEBUG] GOD-MODE AKTIVERT (AC 100, full HP/Mana)." << ui::RESET << "\n";
+
+                  std::cout << ui::YELLOW << "[DEBUG] GOD-MODE AKTIVERT (Alle stats = 20, AC 100, full HP/Mana)." << ui::RESET << "\n";
+                  mimir::say("Gratulerer. Du har nå 20 i samtlige egenskaper og uendelig selvtillit – akkurat som en nyutdannet IT-konsulent med eget enkeltpersonforetak. Jeg loggfører dette som 'kreativ bruk av administratorrettigheter'.");
                   return done;
               },
               nullptr, "", "" },
@@ -243,9 +251,61 @@ const std::vector<Command>& commandTable() {
                 return done;
               },
               nullptr, "", "" },
-              //GIVEITEM - ALLITEMS
-              
+            { {"giveitem", "gi"}, ArgsMode::Optional, nullptr,
+              [done](Ctx& c) {
+                  if (!c.p.godMode) {
+                      mimir::say("Ingen tilgang. Aktiver godmode først.");
+                      return done;
+                  }
+
+                  const auto& allItems = itemList();
+
+                  // Uten argumenter eller med "list": vis alle tilgjengelige gjenstander
+                  if (c.argsLower.empty() || c.argsLower == "list" || c.argsLower == "liste") {
+                      std::cout << ui::CYAN << "Tilgjengelige gjenstander (" << allItems.size() << " stk):\n" << ui::RESET;
+                      for (const auto& it : allItems) {
+                          std::cout << "  - " << it.name << ui::GRAY << " [" << it.type << "]" << ui::RESET << "\n";
+                      }
+                      std::cout << ui::GRAY << "\nBruk: 'giveitem <navn>' eller 'giveitem all'\n" << ui::RESET;
+                      return done;
+                  }
+
+                  // Gi absolutt alt i databasen
+                  if (c.argsLower == "all" || c.argsLower == "alle") {
+                      for (const auto& it : allItems) {
+                          c.inventory.push_back(std::make_shared<item>(getItem(it.name)));
+                      }
+                      std::cout << ui::YELLOW << "[DEBUG] La til alle " << allItems.size() << " gjenstander i sekken!" << ui::RESET << "\n";
+                      mimir::say("Du stappet hele varebeholdningen ned i én ryggsekk. Ergonomisk sett er dette et mareritt.");
+                      return done;
+                  }
+
+                  // 1. Sjekk eksakt treff først
+                  for (const auto& it : allItems) {
+                      if (toLowerNorwegian(it.name) == c.argsLower) {
+                          item spawned = getItem(it.name);
+                          c.inventory.push_back(std::make_shared<item>(spawned));
+                          std::cout << ui::YELLOW << "[DEBUG] La til '" << spawned.name << "' i sekken." << ui::RESET << "\n";
+                          return done;
+                      }
+                  }
+
+                  // 2. Fallback til delvis treff (f.eks. "giveitem flail" eller "giveitem 3310")
+                  for (const auto& it : allItems) {
+                      if (toLowerNorwegian(it.name).find(c.argsLower) != std::string::npos) {
+                          item spawned = getItem(it.name);
+                          c.inventory.push_back(std::make_shared<item>(spawned));
+                          std::cout << ui::YELLOW << "[DEBUG] La til '" << spawned.name << "' i sekken." << ui::RESET << "\n";
+                          return done;
+                      }
+                  }
+
+                  std::cout << ui::RED << "[DEBUG] Fant ingen gjenstand som matcher '" << c.args << "'. Skriv 'giveitem list' for oversikt." << ui::RESET << "\n";
+                  return done;
+              },
+              nullptr, "", "" },
             // ---------- GODMODE END ----------
+
         };
 
         for (const auto& egg : eggCommands()) {

@@ -27,8 +27,6 @@
 #include "Mimir.h"
 
 //TO-DO AND WISHLIST:
-// GODMODE CHEAT: må rigges for release når spiller er klart. Mimir kan droppe et kryptisk hint for å gjøre spilleren oppmerksom på at det finnes.
-// GODMODE må bli skikkelig GODMODE! 20 på alle stats...må også ha GIVEITEM...
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
 // -Sub-quests og quest-givers. WIP
 // C: -Sjekk balansen på nytt

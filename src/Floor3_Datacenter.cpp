@@ -355,6 +355,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                     .nouns = { "aggregat", "dieselaggregat", "generator", "startsnor", "snor", "motor", "sikkerhetslås" },
                     .commands = {},
                     .requiresFlag = "dc_cooling",
+                    .lockedText = "Sikkerhetslåsen blokkerer oppstart: 'OPPSTART KREVER AKTIV KJØLING.' Du må få i gang kjøleanlegget i vestfløyen først.",
                     .solutions = {
                         {
                             .verbs = { "start", "trekk", "dra", "rykk" },
@@ -425,6 +426,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                     .nouns = { "svitsj", "kjernesvitsj", "patchpanel", "kabel", "kabler" },
                     .commands = {},
                     .requiresFlag = "dc_power",
+                    .lockedText = "Kjernesvitsjen er helt død. Det hjelper lite å koble kabler før nødstrømmen (dieselaggregatet i østfløyen) er i gang.",
                     .solutions = {
                         {
                             .verbs = { "koble", "patch", "plugg", "kople", "sett" },
@@ -455,7 +457,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                     .rewardItems = { "Zero-Trust Rustning" },
                     .rewardText = "SRE-en ser opp for første gang på flere dager. «Zero Trust,» sier hun matt, og skyver en rustning over gulvet mot deg. «Stol ikke på noen. Heller ikke den.»",
                     .rewardXp = 30,
-                    .setsFlags = { "dc_network", "unlock_door" },
+                    .setsFlags = { "dc_network", "unlock_door:mainframe_door" },
                     .sceneryAfter = {
                         { {"skjermer", "dashbord", "overvåking", "statuspanel"}, "Alle linjene er grønne: KJØLING, STRØM, NETT. Alle unntatt MAINFRAME, som nå viser 'UTENFOR KONTROLL (KUN ROOT)'. Den tunge porten mot nord står åpen." },
                         { {"svitsj", "kjernesvitsj", "patchpanel", "kabler"}, "Svitsjen lyser jevnt grønt. Det er nesten beroligende å se på, hvis du ignorerer lyden fra rommet bak porten." }

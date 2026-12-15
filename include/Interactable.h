@@ -43,6 +43,7 @@ struct Interactable {
     std::vector<std::string> nouns;             // Input som inneholder ett av disse ordene sikter på denne
     std::vector<std::string> commands;          // Hele kommandoer som også teller (f.eks. "fiks")
     std::string requiresFlag = "";              // Kun tilgjengelig når spilleren har dette flagget
+    std::string lockedText;
 
     std::vector<InteractSolution> solutions;
     std::string noSolutionText = "";            // Når ingen løsning passer (mangler f.eks. gjenstand)

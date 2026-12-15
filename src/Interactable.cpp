@@ -8,6 +8,33 @@
 #include <iostream>
 
 namespace {
+    void applyDoorUnlocks(Room& room, const std::vector<std::string>& flags) {
+        const std::string prefix = "unlock_door:";
+        for (const auto& f : flags) {
+            if (f == "unlock_door") {
+                // Fallback for eventuell gammel syntaks
+                for (auto& [dir, ex] : room.exits) {
+                    ex.hidden = false;
+                    if (ex.door && ex.door->isLocked) {
+                        ex.door->isLocked = false;
+                        ex.door->isOpen = true;
+                    }
+                }
+            } else if (f.rfind(prefix, 0) == 0) {
+                const std::string targetDoorId = f.substr(prefix.size());
+                for (auto& [dir, ex] : room.exits) {
+                    if (ex.door && ex.door->id == targetDoorId) {
+                        ex.hidden = false;
+                        if (ex.door->isLocked) {
+                            ex.door->isLocked = false;
+                            ex.door->isOpen = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     bool containsAny(const std::string& text, const std::vector<std::string>& words) {
         return std::any_of(words.begin(), words.end(), [&text](const std::string& w) {
             return !w.empty() && text.find(toLowerNorwegian(w)) != std::string::npos;
@@ -107,19 +134,15 @@ namespace {
             room.occupant = manual.getMonsterBlueprint(it.spawnMonsterLevel, it.spawnMonsterName);
         }
 
-        if (std::find(it.setsFlags.begin(), it.setsFlags.end(), "unlock_door") != it.setsFlags.end()) {
-            for (auto& [dir, ex] : room.exits) {
-                ex.hidden = false;
-                if (ex.door && ex.door->isLocked) {
-                    ex.door->isLocked = false;
-                    ex.door->isOpen = true;
-                }
-            }
-        }
+        applyDoorUnlocks(room, it.setsFlags);
     }
 
 
     void runInteractable(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
+        if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag)) {
+            std::cout << (it.lockedText.empty() ? "Du kan ikke bruke denne enda.\n" : it.lockedText + "\n");
+            return;
+        }
         if (p.hasFlag(it.solvedFlagName())) {
             std::cout << (it.alreadySolvedText.empty() ? "Det er ikke mer å gjøre her.\n" : it.alreadySolvedText + "\n");
             return;
@@ -185,15 +208,7 @@ void applySolvedState(Room& room, const player& p) {
         for (const auto& change : it.sceneryAfter) {
             for (const auto& alias : change.aliases) room.scenery[alias] = change.text;
         }
-        if (std::find(it.setsFlags.begin(), it.setsFlags.end(), "unlock_door") != it.setsFlags.end()) {
-            for (auto& [dir, ex] : room.exits) {
-                ex.hidden = false;
-                if (ex.door && ex.door->isLocked) {
-                    ex.door->isLocked = false;
-                    ex.door->isOpen = true;
-                }
-            }
-        }        
+        applyDoorUnlocks(room, it.setsFlags);       
     }
     if (room.id == "open_office_four") {
         // 1. Lagringsmedier (.type = "lore") på skrivebordet
@@ -250,7 +265,9 @@ bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inve
     if (isLookVerb(firstWord)) return false;
 
     for (const auto& it : room.interactables) {
-        if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag)) continue;
+        if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag) && it.lockedText.empty()) {
+            continue;
+        }
         if (!containsAny(lowerInput, it.nouns) && !equalsAny(lowerInput, it.commands)) continue;
         if (mode == InteractMode::ExplicitVerbsOnly && !hasExplicitSolution(it, lowerInput, inventory)) continue;
 
