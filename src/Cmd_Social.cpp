@@ -88,14 +88,14 @@ void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& in
         }
 
         std::cout << ui::YELLOW << "0." << ui::RESET << " Forlat butikken\n";
-        std::cout << "Velg vare (tast inn tallverdi): > ";
+        //std::cout << "Velg vare (tast inn tallverdi): > ";
 
         int choice = 0;
         if (!promptInt("Velg vare (tast inn tallverdi): > ", choice)) {
             return;  // Avslutter trygt ved Ctrl+D
         }
 
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+       // std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice == 0) {
             std::cout << "Du avslutter handelen.\n";
@@ -157,14 +157,14 @@ void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inv
         }
 
         std::cout << "0. Tilbake til butikkmeny\n";
-        std::cout << "Velg vare å selge: > ";
+        //std::cout << "Velg vare å selge: > ";
 
         int choice = 0;
         if (!promptInt("Velg vare å selge: > ", choice)) {
             return;
         }
 
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice == 0) {
             break;
@@ -222,14 +222,14 @@ void handleShop(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& invento
         std::cout << "1. Kjøp utstyr\n";
         std::cout << "2. Selg gjenstander\n";
         std::cout << "0. Forlat butikken\n";
-        std::cout << "Valg: > ";
+        //std::cout << "Valg: > ";
 
         int choice = 0;
         if (!promptInt("Valg: > ", choice, "Skriv inn 1, 2 eller 0.")) {
             return;
         }
 
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice == 0) {
             std::cout << "Du forlater butikken.\n";
@@ -330,14 +330,14 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
             std::cout << (i + 1) << ". " << optText << "\n";
         }
 
-        std::cout << "\nDitt svar (tall): > ";
+        //std::cout << "\nDitt svar (tall): > ";
 
         int choice = 0;
         if (!promptInt("\nDitt svar (tall): > ", choice, "Skriv inn et gyldig tall.")) {
             return;
         }
 
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice > 0 && static_cast<size_t>(choice) <= visible.size()) {
             dialogueOption& chosenOption = *visible[choice - 1];

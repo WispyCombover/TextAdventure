@@ -25,15 +25,15 @@ namespace {
             { 10, "En slitt krus-klassiker med teksten '/* TODO: Fyll på mer koffein */'. Den har sett flere sene kvelder enn de fleste seniorutviklerne." },
 
             // --- UVANLIGE (19 % sjanse totalt) ---
-            { 7,  "En ekstra stor porselenskopp merket 'SENIOR DEVELOPER – DO NOT INTERRUPT'. Den holder på varmen overraskende godt. (+2 HP ved kaffe)", 2, 0, 0, 15 },
-            { 6,  "En kopp med et utvisket diagram av en binærtre-struktur. Hver slurk føles som en liten kodegjennomgang. (+2 Mana ved kaffe)", 0, 2, 0, 15 },
-            { 6,  "En tykkvegget kantinekopp fra 90-tallet. Den er så tung at den gjør ekstra vondt å kaste på fiender. (1d4 bludgeoning)", 0, 0, 4, 20 },
+            { 7,  "En ekstra stor porselenskopp merket 'SENIOR DEVELOPER – DO NOT INTERRUPT'. Den holder på varmen overraskende godt. (+2 HP ved kaffe)", 2, 0, 3, 750 },
+            { 6,  "En kopp med et utvisket diagram av en binærtre-struktur. Hver slurk føles som en liten kodegjennomgang. (+2 Mana ved kaffe)", 0, 2, 3, 750 },
+            { 6,  "En tykkvegget kantinekopp fra 90-tallet. Den er så tung at den gjør ekstra vondt å kaste på fiender. (1d4 bludgeoning)", 0, 0, 4, 900 },
 
             // --- SJELDNE / ULTRASJELDNE (7 % sjanse totalt) ---
-            { 3,  "En matt svart termokopp med graveringen 'ROOT ACCESS'. Kaffen i denne føles som ren systemadministrasjon. (+4 HP, +2 Mana ved kaffe)", 4, 2, 0, 100 },
-            { 2,  "En mystisk kopp som skifter farge når den blir varm og avslører en hemmelig regex-formel. (+5 Mana ved kaffe)", 0, 5, 0, 150 },
-            { 1,  "LEGENDARISK: 'Den Gyldne Kaffekoppen fra 1999'. Den har aldri blitt vasket, og det sies at den inneholder ur-koffeinet som kompilerte den første kjernen. (+6 HP, +4 Mana ved kaffe)", 6, 4, 0, 500 },
-            { 1,  "MYTISK: En blytung, varmebestandig keramikkopp merket med et radioaktivt kaffesymbol og teksten 'TRYKKBEHOLDER – KUN FOR GODKJENT DRIFTSPERSONELL'. Den vibrerer svakt når den kommer i nærheten av konsentrert koffein.", 0, 0, 0, 1000, true }
+            { 3,  "En matt svart termokopp med graveringen 'ROOT ACCESS'. Kaffen i denne føles som ren systemadministrasjon. (+4 HP, +2 Mana ved kaffe)", 4, 2, 6, 1500 },
+            { 2,  "En mystisk kopp som skifter farge når den blir varm og avslører en hemmelig regex-formel. (+5 Mana ved kaffe)", 0, 5, 6, 2000 },
+            { 1,  "LEGENDARISK: 'Den Gyldne Kaffekoppen fra 1999'. Den har aldri blitt vasket, og det sies at den inneholder ur-koffeinet som kompilerte den første kjernen. (+6 HP, +4 Mana ved kaffe)", 6, 4, 8, 5000 },
+            { 1,  "MYTISK: En blytung, varmebestandig keramikkopp merket med et radioaktivt kaffesymbol og teksten 'TRYKKBEHOLDER – KUN FOR GODKJENT DRIFTSPERSONELL'. Den vibrerer svakt når den kommer i nærheten av konsentrert koffein.", 0, 0, 8, 10000, true }
         };
 
         int totalWeight = 0;
@@ -213,7 +213,7 @@ namespace {
         {
             .name = "kaffekopp",
             .description = "En mye brukt kaffekopp som noen har glemt igjen. Innsiden er misfarget av gammel kaffe. På utsiden står teksten 'There are 10 types of people in the world. Those who can read binary, and those who cannot.'",
-            .value = 500,
+            .value = 200,
             .currency = "kB",
             .type = "weapon",
             .damageDiceSides = 2,
@@ -1565,8 +1565,32 @@ item getItem(const std::string& name) {
 }
 
 void inspectItem(const item& it) {
-    std::cout << "\n=== " << toUpperNorwegian(it.name) << " ===\n";
+    // Bestem farge på tittel (spesielt for kaffekopp-varianter)
+    std::string titleColor = ui::CYAN;
+    std::string rarityLabel;
+
+    if (toLowerNorwegian(it.name) == "kaffekopp") {
+        if (it.isExplosiveCup || it.value >= 10000) {
+            titleColor = ui::RED;
+            rarityLabel = " [MYTISK]";
+        } else if (it.value >= 5000) {
+            titleColor = ui::YELLOW;
+            rarityLabel = " [LEGENDARISK]";
+        } else if (it.value >= 1500) {
+            titleColor = ui::MAGENTA;
+            rarityLabel = " [SJELDEN]";
+        } else if (it.value > 500) {
+            titleColor = ui::GREEN;
+            rarityLabel = " [UVANLIG]";
+        } else {
+            titleColor = ui::GRAY;
+            rarityLabel = " [VANLIG]";
+        }
+    }
+
+    std::cout << "\n" << titleColor << ui::BOLD << "=== " << toUpperNorwegian(it.name) << rarityLabel << " ===" << ui::RESET << "\n";
     std::cout << it.description << "\n";
+
 
     //Stats basert på item-type
     if (it.type == "consumable") {
@@ -1634,19 +1658,23 @@ void inspectItem(const item& it) {
         }
         // Viser kaffekoppens tilstand og eventuelle sjeldne bonuser
         if (toLowerNorwegian(it.name) == "kaffekopp") {
-            std::cout << "\n[Kopp-egenskaper]\n";
-            std::cout << "  * Status:        " << (it.isFilled ? "Fylt med " + it.contents : "Tom") << "\n";
+            std::cout << "\n" << ui::CYAN << "[Kopp-egenskaper]" << ui::RESET << "\n";
+            std::cout << "  * Status:        "
+                      << (it.isFilled ? (std::string(ui::YELLOW) + "Fylt med " + it.contents + ui::RESET)
+                                      : (std::string(ui::GRAY) + std::string("Tom") + ui::RESET))
+                      << "\n";
             std::cout << "  * Base-effekt:   8 HP + CON-bonus (når fylt med kaffe)\n";
             if (it.bonusHeal > 0) {
-                std::cout << "  * Kopp-bonus:    +" << it.bonusHeal << " HP ekstra ved kaffe\n";
+                std::cout << "  * Kopp-bonus:    " << ui::GREEN << "+" << it.bonusHeal << " HP ekstra ved kaffe" << ui::RESET << "\n";
             }
             if (it.bonusMana > 0) {
-                std::cout << "  * Kopp-bonus:    +" << it.bonusMana << " Mana ved kaffe\n";
+                std::cout << "  * Kopp-bonus:    " << ui::MAGENTA << "+" << it.bonusMana << " Mana ved kaffe" << ui::RESET << "\n";
             }
             if (it.isExplosiveCup) {
-                std::cout << "  * Spesial:       Trykkbeholder! Ekstremt eksplosiv dersom den fylles med dobbel espresso.\n";
+                std::cout << "  * Spesial:       " << ui::RED << ui::BOLD << "Trykkbeholder! Ekstremt eksplosiv dersom den fylles med dobbel espresso." << ui::RESET << "\n";
             }
         }
+
     }
     // Verdi og quest-status nederst
     if (it.isQuestItem) {

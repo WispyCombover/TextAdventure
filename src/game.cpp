@@ -41,7 +41,7 @@
 // -Ståldørnøkkel fås fra Post-Per og løst fra gulvet i 3. etasje. Bør være en nøkkel til et annet låst rom dersom spilleren allerede har "ståldørnøkkel"
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 // -Etasjeoversikt:
-// -Floor U3 - WIP...jeg vil ikke ha Odd her likevel. Han hører hjemme i 1.
+// -Floor U3 - WIP...tror jeg har klart å forene F1 Odd med U3 Odd...Litt humor og litt melankoli, er det OK?
 // -Floor U2 - done (I think ... unless)
 // -Floor U1 - done (I think)
 // -Floor 1 - IT - done (I think)

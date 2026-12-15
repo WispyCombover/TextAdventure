@@ -407,14 +407,14 @@ bool handleStairwell(
         std::cout << "\n";
     }
     std::cout << "  0. Avbryt\n";
-    std::cout << "Velg etasje (tall): > ";
+    //std::cout << "Velg etasje (tall): > ";
 
     int choice = 0;
     if (!promptInt("Velg etasje (tall): > ", choice)) {
         return true; // Returnerer true fordi trappe-kommandoen ble håndtert
     }
 
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     if (choice == 0)
     {
