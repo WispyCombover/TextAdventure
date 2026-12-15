@@ -333,9 +333,9 @@ void printTerminalHeader(const player& p, int unreadCount) {
               << std::string(std::max(1, 35 - static_cast<int>(userUpper.size())), ' ')
               << "[ONLINE]   |\n"
               << "+----------------------------------------------------------------------+\n"
-              << "|  [1] E-post (" << unreadCount << " uleste)   [2] Lore & Arkiv    [3] Trofeer & Stats  |\n"
-              << "|  [4] Jira-board     [5] USB-port          [6] Timeføring |\n"
-              << "|  [7] Offline-spill  [0] Logg ut            |\n"
+              << "|  [1] E-post (" << unreadCount << " uleste)   [2] Lore & Arkiv    [3] Trofeer & Stats     |\n"
+              << "|  [4] Jira-board          [5] USB-port        [6] Timeføring          |\n"
+              << "|  [7] Offline-spill       [0] Logg ut                                 |\n"
               << "+----------------------------------------------------------------------+\n"
               << ui::RESET << "\n";
 }

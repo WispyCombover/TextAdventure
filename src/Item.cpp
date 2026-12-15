@@ -1218,6 +1218,14 @@ namespace {
             .type = "quest",
             .isQuestItem = true
         },
+        {
+            .name = "root-adgangskort",
+            .description = "Et matt svart adgangskort med en rød LED som bare blinker når det er for sent. På baksiden står det gravert: «root@localhost – ikke mist denne». Det lukter av serverrom og dårlig samvittighet.",
+            .value = 0,
+            .currency = "kB",
+            .type = "key",
+            .isQuestItem = true
+        },
 
 
         // ====== SPELLBOOK PAGES ======
@@ -1397,6 +1405,14 @@ namespace {
             .currency = "MB",
             .type = "spellpage",
             .teachesSpell = "nice -n -20"
+        },
+        {
+            .name = "løs side (kill -STOP)",
+            .description = "Et krøllete ark med bare én kommando skrevet midt på siden: kill -STOP. I margen har noen tilføyd med rød tusj: «Pauser prosessene. Pauser ikke panikken.» Papiret er litt varmt å ta i.",
+            .value = 9,
+            .currency = "MB",
+            .type = "spellpage",
+            .teachesSpell = "kill -STOP"
         },
 
 
