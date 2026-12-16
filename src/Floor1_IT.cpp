@@ -597,8 +597,11 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                     .rewardText = "[GÅTE LØST] En 'løs side (rubber duck debugging)' landet i utskuffen!",
                     .rewardXp = 30,
                     .sceneryAfter = {
-                        { { "skriver", "printer", "kopimaskin" }, "Skriveren står rolig i hvilemodus etter at du fikset 'PC LOAD LETTER'-feilen." }
+                        { { "skriver", "printer", "kopimaskin" }, 
+                        "Skriveren står rolig i hvilemodus etter at du fikset 'PC LOAD LETTER'-feilen. "
+                        "På det lille displayet blinker nå en servicemelding: 'Tips ved kritiske skriver-anomalier: slett utskriftskøen.'" }
                     }
+
                 }
             }
         },

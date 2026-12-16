@@ -74,6 +74,7 @@ const std::vector<JunctionDef>& junctions()
                     "En Epson-skanner fra 2003. Skjermen viser «Side 1 av 4000. Estimert tid: 11 år.» "
                     "Under skannerlokket finner du en diskett som noen har glemt der.",
                     "diskett"  
+                },
                 {
                     {"bunker", "mapper"},
                     "Du blar i en av bunkene. Nederst finner du en dokumentmappe merket 'final_v2_NY_ENDELIG'. "

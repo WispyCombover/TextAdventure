@@ -38,9 +38,6 @@
 // -Puzzles! Klart vi må ha puzzles! WIP
 // -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
-// -The er en Legacy Monolith både på U3 og i 3. - Må fikses.
-// -Det er et root vault både i U3 og i 3. - Må fikses.
-// -Ståldørnøkkel fås fra Post-Per og løst fra gulvet i 3. etasje. Bør være en nøkkel til et annet låst rom dersom spilleren allerede har "ståldørnøkkel"
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 // -Etasjeoversikt:
 // -Floor U3 - WIP...tror jeg har klart å forene F1 Odd med U3 Odd...Litt humor og litt melankoli, er det OK?

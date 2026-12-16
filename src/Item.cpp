@@ -1663,7 +1663,7 @@ void inspectItem(const item& it) {
                       << (it.isFilled ? (std::string(ui::YELLOW) + "Fylt med " + it.contents + ui::RESET)
                                       : (std::string(ui::GRAY) + std::string("Tom") + ui::RESET))
                       << "\n";
-            std::cout << "  * Base-effekt:   8 HP + CON-bonus (når fylt med kaffe)\n";
+            std::cout << "  * Base-effekt:   7 HP + CON-bonus (når fylt med kaffe)\n";
             if (it.bonusHeal > 0) {
                 std::cout << "  * Kopp-bonus:    " << ui::GREEN << "+" << it.bonusHeal << " HP ekstra ved kaffe" << ui::RESET << "\n";
             }

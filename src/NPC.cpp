@@ -217,6 +217,7 @@ std::unique_ptr<NPC> createExhaustedSre() {
             { .playerText = "Hva må jeg gjøre for å gjenopprette nettverket?", .nextNodeIndex = 1 },
             { .playerText = "Hva er det som står i Stormaskinhallen?", .nextNodeIndex = 2 },
             { .playerText = "Hva vet du om Databasehallen?", .nextNodeIndex = 3 },
+            { .playerText = "Har du noen råd hvis jeg støter på alvorlige sikkerhetshull lenger oppe?", .nextNodeIndex = 4 },
             { .playerText = "Ingenting. Sov litt. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -254,6 +255,17 @@ std::unique_ptr<NPC> createExhaustedSre() {
         }
     });
 
+    // Node 4
+    sre->dialogueTree.push_back({
+        "Hun gnir seg i tinningen og peker mot en blinkende rød lampe på veggen. "
+        "«Hvis du møter på en upatchet zero-day der oppe, ikke prøv å skrive en fiks i sanntid. "
+        "Gjør det eneste som virker når det brenner på serverrommet: napp ut kabelen og si 'isoler serveren'. "
+        "Det ødelegger oppetidsstatistikken min, men det redder livet ditt.»",
+        {
+            { .playerText = "Notert. Takk for tipset. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+    
     return sre;
 }
 

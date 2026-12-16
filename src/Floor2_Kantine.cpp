@@ -353,7 +353,9 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 "Under en stadig voksende stabel med urealistiske kravspesifikasjoner skimter du kanten av noe tungt og offisielt.",
                 "hvitbok fra eu" },
                 { {"vegg", "vegger", "post-it", "lapper", "post-its"},
-                "Seks tydelige lag med post-it-lapper i alle farger. De fleste sier bare 'TBD' eller 'avklares i styringsgruppen'." }
+                "Seks tydelige lag med post-it-lapper i alle farger. De fleste sier bare 'TBD' eller 'avklares i styringsgruppen'. "
+                "Innerst i hjørnet henger en ensom, gulnet lapp med en rød strek under: "
+                "'Eneste kur mot ukontrollert vekst: Si tydelig at det er utenfor scope – og hold pusten.'" }
             },
             .randomMonsterLevel = 2,
             .interactables = {
@@ -908,7 +910,11 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 { {"skumplater", "vegg"},
                   "Bak en løs skumplate i hjørnet har noen gjemt en revet side fra en "
                   "sikkerhetsmanual!",
-                  "løs side (git push --force)" }
+                  "løs side (git push --force)" },
+                { {"håndbok", "perm", "revisjon", "iso"},
+                  "En tynn, slitt manual med tittelen 'Hvordan overleve en ISO-revisjon uten å faktisk ha gjort jobben'. "
+                  "Kapittel 1 består av én eneste setning: 'Når revisoren spør etter bevis, se ham dypt i øynene og si: "
+                  "det er dokumentert i confluence. Ingen har noen gang funnet bunnen av den wikien.'" }
             },
             .safeZone = true
         },

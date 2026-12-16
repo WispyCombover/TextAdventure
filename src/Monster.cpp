@@ -732,13 +732,13 @@ namespace {
                     .name = "Stale Backup Tape",
                     .description = "Meterlange magnetbånd har viklet seg rundt en bandstasjon fra 1998 og nekter å spole tilbake.",
                     .level = 3, 
-                    .hp = 34, 
-                    .maxHp = 34,
-                    .attackDamage = 1, 
+                    .hp = 48, 
+                    .maxHp = 48,
+                    .attackDamage = 2, 
                     .damageDiceCount = 2, 
-                    .damageDiceSides = 4,
-                    .xpReward = 24, 
-                    .monsterAC = 14,
+                    .damageDiceSides = 6,
+                    .xpReward = 38, 
+                    .monsterAC = 15,
                     .weaknesses = {"lightning"},
                     .attackMessage = "Spoler seg rundt armene dine og prøver å gjenopprette deg til en tilstand fra 1998!",
                     .isUniqueBoss = true,
@@ -780,13 +780,13 @@ namespace {
                     .name = "Erke-Fasilitatoren",
                     .description = "En mann i strøken, mørkeblå Patagonia-vest som svinger en rød laserpeker som et våpen. Øynene gløder av fanatisk, meningsløs entusiasme.",
                     .level = 3,
-                    .hp = 42,
-                    .maxHp = 42,
+                    .hp = 54,
+                    .maxHp = 54,
                     .attackDamage = 2,
                     .damageDiceCount = 2,
                     .damageDiceSides = 6,
                     .xpReward = 45,
-                    .monsterAC = 14,
+                    .monsterAC = 15,
                     .weaknesses = { "sonic", "fire", "sanitize" },
                     .resistances = { "psychic" },
                     .attackMessage = "Blender deg med en rød laserpeker og påfører deg en 360-graders KPI-evaluering!",
@@ -828,12 +828,12 @@ namespace {
                     .name = "final_v3_ENDELIG(2).docx",
                     .description = "Et dokument som aldri blir ferdig. Hver gang du tror du har skadet det, dukker det opp en ny versjon i margen.",
                     .level = 3, 
-                    .hp = 30, 
-                    .maxHp = 30,
+                    .hp = 46, 
+                    .maxHp = 46,
                     .attackDamage = 2, 
-                    .damageDiceCount = 1, 
-                    .damageDiceSides = 8,
-                    .xpReward = 26, 
+                    .damageDiceCount = 2, 
+                    .damageDiceSides = 6,
+                    .xpReward = 40, 
                     .monsterAC = 15,
                     .weaknesses = {"fire"},
                     .attackMessage = "Setter alle dine ferdige oppgaver tilbake til «utkast» og ber deg «bare gi det en siste gjennomgang»!",
@@ -940,7 +940,7 @@ namespace {
                     .minDataReward = 3500,
                     .maxDataReward = 5500,
                     .asciiArt = R"(
-                       */5 * * * *
+                      */5 * * * *
                         ( x_x )  /usr/local/bin/old_sync.sh
                         /|###|\  [PID: 666 - DEFUNCT]
                          /   \
@@ -992,6 +992,91 @@ namespace {
                            >>> REGEX STABILISERT [OK] <<<
                         )",
                         .mimirComment = "Den mest kloke avgjørelsen som er tatt i denne kodebasen på ti år.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -3,
+                        .xpBonus = 45
+                    },
+                    .dc = 15
+                },
+                {
+                    .name = "The Scope Creep",
+                    .description = "En glidende, slimete skygge av 'bare én liten ekstra funksjon' som sakte sluker hele tidsestimatet ditt.",
+                    .level = 4,
+                    .hp = 52,
+                    .maxHp = 52,
+                    .attackDamage = 2,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 8,
+                    .xpReward = 44,
+                    .monsterAC = 16,
+                    .weaknesses = {"piercing", "sanitize"},
+                    .resistances = {"bludgeoning"},
+                    .attackMessage = "Legger til tre ekstra krav i spesifikasjonen rett før du skal levere!",
+                    .minDataReward = 3500,
+                    .maxDataReward = 5500,
+                    .asciiArt = R"(
+                    ~ ~ ( o_o ) ~ ~
+                    ~  "Kunne vi bare..." ~
+                    ~ ~ ~ ~ ~ ~ ~ ~ ~
+                    )",
+                    .fieldNote = "Starter alltid som en enkel avkrysningboks og ender opp som et eget kjernesystem.",
+                    .lootTable = {
+                        { getItem("post-it-blokk"), 60 },
+                        { getItem("halvspist energibar"), 50 },
+                        { getItem("løs side (git revert)"), 30 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "det er utenfor scope",
+                        .message = "Du trekker en knivskarp linje i kravspesifikasjonen: «Det er utenfor scope!»\n"
+                                "Uhyret krymper sammen til et harmløst kulepunkt i møtereferatet (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [SCOPE: FROZEN]
+                        ---x--- ( ;_; ) ---x---
+                        )",
+                        .mimirComment = "En sjelden oppvisning i ryggrad. Prosjektledelsen kommer til å huske dette.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 45
+                    },
+                    .dc = 14
+                },
+                {
+                    .name = "The Unpatched Printer",
+                    .description = "En nettverksskriver fra 2011 som ikke har fått sikkerhetsoppdateringer siden lansering. Den spytter ut glovarme feilmeldinger og lyser rødt på alle lamper.",
+                    .level = 4,
+                    .hp = 48,
+                    .maxHp = 48,
+                    .attackDamage = 3,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 8,
+                    .xpReward = 46,
+                    .monsterAC = 17,
+                    .weaknesses = {"cold", "piercing"},
+                    .resistances = {"fire"},
+                    .attackMessage = "Slynger en sky av brennhett tonerpulver og en 40-siders PostScript-feilmelding rett i ansiktet ditt!",
+                    .minDataReward = 3500,
+                    .maxDataReward = 5500,
+                    .asciiArt = R"(
+                      .-----------.
+                    /  [TONER LOW] \  *BZZZT!*
+                    |  ===========  | ---> [PC LOAD LETTER]
+                    '---------------'
+                    )",
+                    .fieldNote = "Kjører fortsatt Telnet åpent ut mot internett. Ingen vet hvem som eier IP-adressen dens.",
+                    .lootTable = {
+                        { getItem("boks med trykkluft"), 65 },
+                        { getItem("bobleplast"), 45 },
+                        { getItem("løs side (nmap)"), 35 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "slett utskriftskøen",
+                        .message = "Du tvinger gjennom `net stop spooler` og tømmer hele utskriftskøen!\n"
+                                "Skriveren hikster, spytter ut ett blankt ark og går i dvalemodus (-3 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [PRINT SPOOLER: STOPPED]
+                        ( -_- )  ...zzz...
+                        )",
+                        .mimirComment = "417 ventende dokumenter fra 2019 ble nettopp slettet. Ingen kommer til å savne dem.",
                         .effect = TriggerEffect::Stunned,
                         .acMod = -3,
                         .xpBonus = 45
@@ -1521,6 +1606,8 @@ namespace {
                     .weaknesses = {"acid"},
                     .attackMessage = "Kaster 'ASAP-panikk' over deg, spiser opp nattesøvnen din, og tvinger deg til å rulle ut uferdig kode i produksjon!",
                     .isUniqueBoss = true,
+                    .minDataReward = 6000,
+                    .maxDataReward = 12000,
                     .asciiArt = R"(
                         \  |  /
                       -- (X_X) --  [T-MINUS 00:01]
@@ -1568,6 +1655,91 @@ namespace {
                         .xpBonus = 75
                     },
                     .dc = 18
+                },
+                {
+                    .name = "The Zero-Day Exploit",
+                    .description = "En usynlig, glitrende rift i selve kildekoden som utnytter en sårbarhet ingen visste eksisterte før for tre sekunder siden.",
+                    .level = 6,
+                    .hp = 85,
+                    .maxHp = 85,
+                    .attackDamage = 4,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 8,
+                    .xpReward = 105,
+                    .monsterAC = 19,
+                    .weaknesses = {"sanitize", "cold"},
+                    .resistances = {"slashing", "piercing"},
+                    .attackMessage = "Utfører vilkårlig kode rett i nervesystemet ditt med full root-tilgang!",
+                    .minDataReward = 4500,
+                    .maxDataReward = 8000,
+                    .asciiArt = R"(
+                        [CVE-2026-9999]
+                        \  ( @ _ @ )  /  uid=0(root)
+                        '---[RCE]---'
+                    )",
+                    .fieldNote = "Patch er ikke tilgjengelig før neste tirsdag. Frem til da anbefales det å skru av internett.",
+                    .lootTable = {
+                        { getItem("svart hull-brygg"), 60 },
+                        { getItem("vpn-dongle"), 50 },
+                        { getItem("løs side (iptables -j drop)"), 45 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "isoler serveren",
+                        .message = "Du napper ut nettverkskabelen og setter noden i karantene!\n"
+                                "Riften mister forbindelsen til kommandoserveren og flimrer ustabilt (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [ETH0: LINK DOWN]
+                        ( ?_? )  "Connection reset by peer..."
+                        )",
+                        .mimirComment = "Brutalt, men effektivt. Du kan ikke hacke en maskin uten nettverk.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 70
+                    },
+                    .dc = 17
+                },
+                {
+                    .name = "The Compliance Auditor",
+                    .description = "En plettfri skikkelse i grå dress med en bunke ISO-standarder under armen. Blikket hans finner avvik i sjelens loggfiler.",
+                    .level = 6,
+                    .hp = 92,
+                    .maxHp = 92,
+                    .attackDamage = 3,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 8,
+                    .xpReward = 110,
+                    .monsterAC = 18,
+                    .weaknesses = {"fire", "piercing"},
+                    .resistances = {"psychic", "bludgeoning"},
+                    .attackMessage = "Noterer et kritisk avvik i håndteringen din av GDPR artikkel 32 og påfører deg eksistensiell bot!",
+                    .minDataReward = 4500,
+                    .maxDataReward = 8000,
+                    .asciiArt = R"(
+                     .-------.
+                    (  -_ -   )  [ISO 27001]
+                    /| [===] |\  "Hvor er dokumentasjonen?"
+                     |  | |  |
+                    )",
+                    .fieldNote = "Aksepterer aldri muntlige forklaringer. Hvis det ikke står i en signert prosedyre, har det aldri skjedd.",
+                    .lootTable = {
+                        { getItem("utbetalingsbilag"), 65 },
+                        { getItem("ritalin-resept"), 50 },
+                        { getItem("løs side (chroot)"), 40 }
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "det er dokumentert i confluence",
+                        .message = "Du peker mot et endeløst, uoversiktlig wiki-tre i Confluence!\n"
+                                "Revisoren forsvinner ned i et kaninhull av utdaterte lenker fra 2017 (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                        [CONFLUENCE: 14 209 SIDER]
+                        ( o_O )  "Vent... denne lenken går i ring..."
+                        )",
+                        .mimirComment = "Ingen kommer levende ut av Confluence uten kart og kompass.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 70
+                    },
+                    .dc = 16
                 },
                 {
                     .name = "The Phantom Invoice",
@@ -1657,7 +1829,7 @@ namespace {
                     )",
                     .fieldNote = "Har ikke lagret arbeidsboken siden tirsdag. En enkelt sirkulær referanse kan få hele eksistensen hans til å krasje.",
                     .lootTable = {
-                        { getItem("Zero-Trust Rustning"), 60 },
+                        { getItem("zero-trust rustning"), 60 },
                         { getItem("svart hull-brygg"), 80 },
                         { getItem("løs side (fork bomb)"), 75 }
                     },
