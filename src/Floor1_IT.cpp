@@ -533,6 +533,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "vest", "corridor", "", "Du ser tilbake ned korridoren mot vest. Der ligger møterommet 'Kaffekoppens Krypt', og veien videre mot rekvisitalageret" },
                 { "nord", "copy_room_one", "copy" },
                 { "kopirom", "copy_room_one", "copy" },
+                { "sør", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne." },
                 { "the bikeshed", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne.", true }
             },
             .items = {

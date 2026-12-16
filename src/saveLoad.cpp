@@ -17,7 +17,7 @@ namespace {
 
 constexpr const char* kSaveFile            = "savefile.txt";
 constexpr const char* kSaveMagic           = "MIMIRSAVE";
-constexpr int         kSaveVersion         = 11;   // Versjonering (11: ammunisjon på gjenstander + discoveredTriggers)
+constexpr int         kSaveVersion         = 12;   // Versjonering (11: ammunisjon på gjenstander + discoveredTriggers)
 constexpr int         kMinSupportedVersion = 10;   // Eldre lagringsfiler (v10) kan fortsatt lastes
 constexpr int         kArmourSlots         = 5;    // slot 1..5 - se ArmourSlot i Item.h
 
@@ -91,10 +91,12 @@ struct SaveData {
 
     std::vector<std::string> flags;   // Player::flags
     int restCooldown = 0;
+    int pcFriedTicks = 0;
 
     std::vector<std::string> seenMonsters;
     std::vector<std::string> defeatedMonsters;
     std::vector<std::string> discoveredTriggers;
+    std::vector<std::string> knownRecipes;
 };
 
 // ===================== LASTING =====================
@@ -194,6 +196,9 @@ bool readSave(std::istream& in, SaveData& d) {
     d.background   = static_cast<int>(r.num());
     d.spec         = static_cast<int>(r.num());
     d.restCooldown = static_cast<int>(r.num());
+    if (r.version >= 12) {
+        d.pcFriedTicks = static_cast<int>(r.num());
+    }
     d.room         = r.line();
 
     size_t spellCount = r.count();
@@ -220,6 +225,13 @@ bool readSave(std::istream& in, SaveData& d) {
         size_t triggerCount = r.count();
         for (size_t i = 0; i < triggerCount && r.ok(); ++i) {
             d.discoveredTriggers.push_back(r.line());
+        }
+    }
+
+    if (r.version >= 12) {
+        size_t recipeCount = r.count();
+        for (size_t i = 0; i < recipeCount && r.ok(); ++i) {
+            d.knownRecipes.push_back(r.line());
         }
     }
 
@@ -419,6 +431,7 @@ void writeSave(std::ostream& out,
     out << static_cast<int>(p.background) << "\n";
     out << static_cast<int>(p.spec) << "\n";
     out << p.restCooldown << "\n";
+    out << p.pcFriedTicks << "\n";
     out << currentRoom->id << "\n";
 
     out << p.knownSpells.size() << "\n";
@@ -445,6 +458,12 @@ void writeSave(std::ostream& out,
     for (const auto& t : p.discoveredTriggers) {
         out << t << "\n";
     }
+
+    out << p.knownRecipes.size() << "\n";
+    for (const auto& rec : p.knownRecipes) {
+        out << rec << "\n";
+    }
+
 
     out << inventory.size() << "\n";
     for (const auto& itemPtr : inventory) {
@@ -586,6 +605,8 @@ bool loadGame(player& p,
     p.background       = static_cast<Background>(d.background);
     p.spec             = static_cast<Specialization>(d.spec);
     p.restCooldown     = d.restCooldown;
+    p.pcFriedTicks     = std::max(0, d.pcFriedTicks);
+
 
     p.knownSpells.clear();
     for (const auto& s : d.spells) {
@@ -613,6 +634,14 @@ bool loadGame(player& p,
     for (const auto& t : d.discoveredTriggers) {
         p.discoveredTriggers.insert(t);
     }
+
+    p.knownRecipes.clear();
+    for (const auto& rec : d.knownRecipes) {
+        if (findRecipeByResult(rec)) {
+            p.knownRecipes.insert(toLowerNorwegian(rec));
+        }
+    }
+
 
     // Midlertidig tilstand lagres ikke
     p.activeEffects.clear();
