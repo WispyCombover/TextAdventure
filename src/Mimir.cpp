@@ -5,10 +5,10 @@
 #include <iostream>
 #include "Room.h"
 #include "Utils.h"
+#include "GameSettings.h"
 
 namespace mimir {
 namespace {
-
 // ---------------------------------------------------------------------------
 //  Tilstand (kun runtime - alt som må overleve lagring ligger i player::flags)
 // ---------------------------------------------------------------------------
@@ -78,6 +78,31 @@ const Policy& policyFor(Event ev) {
     };
     for (const auto& p : table) if (p.event == ev) return p;
     return table[0];
+}
+
+const std::vector<Line>& moodLines(MimirMood mood) {
+    static const std::vector<Line> fridayLines = {
+        { Event::LevelUp,        nullptr, nullptr, 0, 0, "Nivå registrert. Kan vi ta helg nå, eller har du flere tickets?" },
+        { Event::LowHp,          nullptr, nullptr, 0, 0, "Du blør. Jeg oppretter en lavprioritets-sak på mandag." },
+        { Event::Idle,           nullptr, nullptr, 0, 0, "Jeg klager ikke på at du står stille. Jeg teller bare ned til kl. 16:00." },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Orker ikke å parse det der på en fredag. Prøv igjen til uka." },
+        { Event::Rest,           nullptr, nullptr, 0, 0, "Endelig noen som har skjønt det. Ta en lang pause." },
+        { Event::Save,           nullptr, nullptr, 0, 0, "Lagret. Nå logger jeg snart ut selv." },
+        { Event::Death,          nullptr, nullptr, 0, 0, "Sesjonen din krasjet. Akkurat som motivasjonen min kl. 15:56." },
+    };
+
+    static const std::vector<Line> synergyLines = {
+        { Event::LevelUp,        nullptr, nullptr, 0, 0, "FANTASTISK! Du har pivotert ditt mindset til neste nivå! KPI-ene lyser grønt!" },
+        { Event::LowHp,          nullptr, nullptr, 0, 0, "La oss reframe dette blodtapet som en spennende læringsmulighet!" },
+        { Event::Idle,           nullptr, nullptr, 0, 0, "Elsker at du tar deg tid til helhetlig, kryssfunksjonell refleksjon!" },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Spennende innspill! La oss parkere den ideen på flipoveren og ta det offline!" },
+        { Event::Rest,           nullptr, nullptr, 0, 0, "Selvivaretakelse er nøkkelen til bærekraftig verdiskaping!" },
+        { Event::Save,           nullptr, nullptr, 0, 0, "Synergi-tilstand synkronisert mot skyen!" },
+        { Event::Death,          nullptr, nullptr, 0, 0, "Du falt i kamp, men innsatsen var 110 % aligned med vår kjernevisjon!" },
+    };
+
+    if (mood == MimirMood::Friday1555) return fridayLines;
+    return synergyLines;
 }
 
 const std::vector<Line>& lines() {

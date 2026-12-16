@@ -1,6 +1,7 @@
 #include "Utils.h"
 #include "Player.h"
 #include "Room.h"
+#include "GameSettings.h"
 #include <random>
 #include <iomanip>
 #include <sstream>
@@ -9,8 +10,48 @@
 #include <sstream>
 #include <stdexcept>
 #include <optional>
+#include <thread>
+#include <chrono>
+
+#ifdef _WIN32
+#include <conio.h>
+#endif
 
 namespace {
+    bool userPressedSkip() {
+        #ifdef _WIN32
+            if (_kbhit()) {
+                _getch();
+                return true;
+            }
+        #endif
+            return false;
+    }
+
+    void printWithTypewriter(const std::string& text) {
+        int delayMs = gSettings.getDelayMs();
+        if (delayMs <= 0) {
+            std::cout << text;
+            return;
+        }
+
+        bool skipped = false;
+        for (size_t i = 0; i < text.size(); ++i) {
+            unsigned char c = static_cast<unsigned char>(text[i]);
+            std::cout << text[i];
+
+            // Ikke vent midt i et UTF-8-tegn (som æ, ø, å) eller ANSI-fargekode
+            bool isUtf8Continuation = (c & 0xC0) == 0x80;
+            if (!skipped && !isUtf8Continuation && c != ' ' && c != '\n') {
+                std::cout.flush();
+                if (userPressedSkip()) {
+                    skipped = true;
+                } else {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
+                }
+            }
+        }
+    }
     // Den ene og eneste tilfeldighetsgeneratoren i spillet.
     struct Engine {
         std::mt19937 gen;
@@ -143,8 +184,12 @@ std::string wordWrap(const std::string& text, size_t width, const std::string& i
 }
 
 void printWrapped(const std::string& text, size_t width, const std::string& indent) {
-    std::cout << wordWrap(text, width, indent) << "\n";
+    printWithTypewriter(wordWrap(text, width, indent));
+    if (text.empty() || text.back() != '\n') {
+        std::cout << "\n";
+    }
 }
+
 
 bool promptInt(const std::string& promptText, int& outValue, const std::string& errorMsg) {
     while (true) {
@@ -176,6 +221,42 @@ bool promptInt(const std::string& promptText, int& outValue, const std::string& 
 }
 
 namespace ui {
+        void applyTheme(TerminalTheme theme) {
+        RESET = "\033[0m";
+        BOLD  = "\033[1m";
+        DIM   = "\033[2m";
+
+        switch (theme) {
+            case TerminalTheme::CobolPhosphor:
+                CYAN    = "\033[92m";
+                GREEN   = "\033[32m";
+                YELLOW  = "\033[92m";
+                MAGENTA = "\033[32m";
+                GRAY    = "\033[32m";
+                RED     = "\033[91m";
+                break;
+
+            case TerminalTheme::BlueScreen:
+                CYAN    = "\033[97m";
+                GREEN   = "\033[96m";
+                YELLOW  = "\033[97m";
+                MAGENTA = "\033[94m";
+                GRAY    = "\033[94m";
+                RED     = "\033[93m";
+                break;
+
+            case TerminalTheme::DefaultAnsi:
+            default:
+                CYAN    = "\033[36m";
+                GREEN   = "\033[32m";
+                YELLOW  = "\033[33m";
+                RED     = "\033[31m";
+                MAGENTA = "\033[35m";
+                GRAY    = "\033[90m";
+                break;
+        }
+    }
+
     void printDivider(char ch, size_t width) {
         std::cout << GRAY << std::string(width, ch) << RESET << "\n";
     }

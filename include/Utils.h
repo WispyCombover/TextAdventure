@@ -89,17 +89,19 @@ inline std::string toUpperNorwegian(std::string text) {
 bool promptInt(const std::string& promptText, int& outValue, const std::string& errorMsg = "Ugyldig valg. Skriv et tall.");
 
 namespace ui {
-    inline constexpr const char* RESET       = "\033[0m";
-    inline constexpr const char* BOLD        = "\033[1m";
-    inline constexpr const char* DIM         = "\033[2m";
+    inline std::string RESET       = "\033[0m";
+    inline std::string BOLD        = "\033[1m";
+    inline std::string DIM         = "\033[2m";
 
-    inline constexpr const char* CYAN        = "\033[36m"; // Romnavn og overskrifter
-    inline constexpr const char* YELLOW      = "\033[33m"; // Gjenstander og loot
-    inline constexpr const char* GREEN       = "\033[32m"; // NPC-er og suksess
-    inline constexpr const char* RED         = "\033[31m"; // Fiender, fare og feil/fumbles/etc
-    inline constexpr const char* MAGENTA     = "\033[35m"; // Magi, mana og effekter
-    inline constexpr const char* GRAY        = "\033[90m"; // Skillelinjer og utganger
+    inline std::string CYAN        = "\033[36m";
+    inline std::string YELLOW      = "\033[33m";
+    inline std::string GREEN       = "\033[32m";
+    inline std::string RED         = "\033[31m";
+    inline std::string MAGENTA     = "\033[35m";
+    inline std::string GRAY        = "\033[90m";
 
+    void applyTheme(TerminalTheme theme);
+    
     void printDivider(char ch = '-', size_t width = 78);
     void printSectionHeader(const std::string& title);
     void printPrompt(const player& p, const Room* room);
