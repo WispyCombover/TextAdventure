@@ -8,10 +8,17 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <optional>
 #include "Item.h"
 #include "NPC.h"
 #include "Player.h"
 #include "Room.h"
+
+std::optional<size_t> resolveInventoryItem(
+    const std::string& rawQuery,
+    const std::vector<std::shared_ptr<item>>& inventory,
+    const std::string& promptContext = "Hvilken vil du velge?",
+    bool silentIfMissing = false);
 
 using ItemList = std::vector<std::shared_ptr<item>>;
 using RoomList = std::vector<std::unique_ptr<Room>>;

@@ -346,7 +346,7 @@ bool readSpellPage(player& p, std::vector<std::shared_ptr<item>>& inventory, con
     if (p.playerLvl < s->level) {
         std::cout << "Du skjønner ikke helt hvordan den virker ennå. Den krever level " << s->level << ".\n";
     }
-    inventory.erase(it);    //Hmm, sletter dette siden dersom den ikke blir satt inn i boken også? Litt dumt, den bør jo være tradable.
+    inventory.erase(it);
     return true;
 }
 
@@ -359,6 +359,46 @@ const spell* findSpell(const std::string& name) {
     for (const auto& s : spellDatabase) {
         if (s.name == wanted) return &s;
     }
+    return nullptr;
+}
+
+const spell* resolveKnownSpell(const player& p, const std::string& query) {
+    std::string wanted = toLowerNorwegian(trim(query));
+    if (wanted.empty()) return nullptr;
+
+    // 1. Eksakt treff først (slik at "sudo" ikke matcher "sudo make me a sandwich" eller "sudo !!")
+    for (const auto& s : spellDatabase) {
+        if (s.name == wanted && isSpellKnown(p, s)) return &s;
+    }
+
+    // 2. Delvis treff blant kjente formler
+    std::vector<const spell*> matches;
+    for (const auto& s : spellDatabase) {
+        if (isSpellKnown(p, s) && s.name.find(wanted) != std::string::npos) {
+            matches.push_back(&s);
+        }
+    }
+
+    if (matches.empty()) return nullptr;
+    if (matches.size() == 1) return matches[0];
+
+    std::cout << "Flere kjente formler matcher '" << trim(query) << "'. Hvilken vil du kaste?\n";
+    for (size_t i = 0; i < matches.size(); ++i) {
+        std::cout << "  [" << (i + 1) << "] " << matches[i]->name << " (" << matches[i]->manaCost << " mana)\n";
+    }
+    std::cout << "  [0] Avbryt\n> ";
+
+    std::string choice;
+    std::getline(std::cin, choice);
+    choice = toLowerNorwegian(trim(choice));
+
+    try {
+        int num = std::stoi(choice);
+        if (num >= 1 && static_cast<size_t>(num) <= matches.size()) {
+            return matches[num - 1];
+        }
+    } catch (...) {}
+
     return nullptr;
 }
 
@@ -419,8 +459,8 @@ castResult castSpell(
         return castResult::NoSpellbook;
     }
 
-    const spell* s = findSpell(spellName);
-    if (!s || !isSpellKnown(p, *s)) {
+    const spell* s = resolveKnownSpell(p, spellName);
+    if (!s) {
         std::cout << "bash: " << trim(spellName) << ": command not found. (Skriv 'cast' for å se formlene dine.)\n";
         return castResult::NotFound;
     }

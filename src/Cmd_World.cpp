@@ -14,6 +14,83 @@
 
 namespace {
 
+struct MatchTarget {
+    enum class Kind { Inventory, RoomItem, Scenery };
+    Kind kind;
+    std::string label;
+    size_t index = 0;
+    std::string sceneryKey;
+};
+
+std::optional<MatchTarget> resolveExamineOrLookTarget(
+    const std::string& cleanTarget,
+    const Room* currentRoom,
+    const std::vector<std::shared_ptr<item>>& inventory,
+    const std::string& promptContext)
+{
+    std::vector<MatchTarget> matches;
+    std::vector<std::string> seenInv;
+
+    // 1. Sjekk inventory (eksakt treff returneres umiddelbart)
+    for (size_t i = 0; i < inventory.size(); ++i) {
+        std::string lower = toLowerNorwegian(inventory[i]->name);
+        if (lower == cleanTarget) {
+            return MatchTarget{ MatchTarget::Kind::Inventory, inventory[i]->name, i, "" };
+        }
+        if (lower.find(cleanTarget) != std::string::npos &&
+            std::find(seenInv.begin(), seenInv.end(), lower) == seenInv.end()) {
+            seenInv.push_back(lower);
+            matches.push_back({ MatchTarget::Kind::Inventory, inventory[i]->name + " (i sekken)", i, "" });
+        }
+    }
+
+    // 2. Sjekk synlige items i rommet
+    for (size_t i = 0; i < currentRoom->items.size(); ++i) {
+        std::string lower = toLowerNorwegian(currentRoom->items[i].name);
+        if (lower == cleanTarget) {
+            return MatchTarget{ MatchTarget::Kind::RoomItem, currentRoom->items[i].name, i, "" };
+        }
+        if (lower.find(cleanTarget) != std::string::npos) {
+            matches.push_back({ MatchTarget::Kind::RoomItem, currentRoom->items[i].name + " (i rommet)", i, "" });
+        }
+    }
+
+    // 3. Sjekk scenery
+    for (const auto& [key, desc] : currentRoom->scenery) {
+        std::string lowerKey = toLowerNorwegian(key);
+        if (lowerKey == cleanTarget) {
+            return MatchTarget{ MatchTarget::Kind::Scenery, key, 0, key };
+        }
+        if (lowerKey.find(cleanTarget) != std::string::npos || cleanTarget.find(lowerKey) != std::string::npos) {
+            matches.push_back({ MatchTarget::Kind::Scenery, key, 0, key });
+        }
+    }
+
+    if (matches.empty()) return std::nullopt;
+    if (matches.size() == 1) return matches[0];
+
+    std::cout << "Flere ting matcher '" << cleanTarget << "'. " << promptContext << "\n";
+    for (size_t i = 0; i < matches.size(); ++i) {
+        std::cout << "  [" << (i + 1) << "] " << matches[i].label << "\n";
+    }
+    std::cout << "  [0] Avbryt\n> ";
+
+    std::string choice;
+    std::getline(std::cin, choice);
+    choice = toLowerNorwegian(trimCopy(choice));
+
+    try {
+        int num = std::stoi(choice);
+        if (num == 0) return MatchTarget{ MatchTarget::Kind::Scenery, "__CANCELLED__", 0, "" };
+        if (num >= 1 && static_cast<size_t>(num) <= matches.size()) {
+            return matches[num - 1];
+        }
+    } catch (...) {}
+
+    std::cout << "Ugyldig valg.\n";
+    return MatchTarget{ MatchTarget::Kind::Scenery, "__CANCELLED__", 0, "" };
+}
+
 static bool isNumericCode(const std::string& s) {
     return !s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isdigit(c); });
 }
@@ -81,41 +158,19 @@ void handleRoomRespawns(Room* room, const std::vector<std::shared_ptr<item>>& in
 
 void handleExamine(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory, const player& p)
 {
-    if (targetName.empty())
-    {
+    if (targetName.empty()) {
         std::cout << "Hva vil du undersøke nærmere?\n";
         return;
     }
 
-    std::string cleanTarget = toLowerNorwegian(targetName);
+    std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
     stripPrefix(cleanTarget, "på");
-    if (cleanTarget.empty())
-    {
+    if (cleanTarget.empty()) {
         std::cout << "Hva vil du undersøke nærmere?\n";
         return;
     }
 
-    //Sjekk om det er et item i sekken
-    auto invIt = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == cleanTarget;
-    });
-    if (invIt != inventory.end())
-    {
-        inspectItem(**invIt);
-        return;
-    }
-
-    //Shekk om det er et synlig item i rommet
-    auto roomIt = std::find_if(currentRoom->items.begin(), currentRoom->items.end(), [&cleanTarget](const item &i) {
-        return toLowerNorwegian(i.name) == cleanTarget;
-    });
-    if (roomIt != currentRoom->items.end())
-    {
-        inspectItem(*roomIt);
-        return;
-    }
-
-    //Er det spillerens eget skrivebordf?
+    // Spillerens eget skrivebord har spesiallogikk
     if (currentRoom->id == "open_office_four" &&
         (cleanTarget == "skrivebord" || cleanTarget == "pult" || cleanTarget == "arbeidsstasjon"))
     {
@@ -123,32 +178,35 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
         return;
     }
 
-    //4. sjhek om det er et scenery objekt i rommet (og om det skjuler et item)
-    for (const auto &[key, desc] : currentRoom->scenery)
-    {
-        if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
-        {
-            //std::cout << desc << "\n";
-            printWrapped(desc);
+    auto match = resolveExamineOrLookTarget(cleanTarget, currentRoom, inventory, "Hva vil du undersøke?");
+    if (!match) {
+        std::cout << "Du finner ingenting uvanlig ved '" << targetName << "'.\n";
+        return;
+    }
+    if (match->label == "__CANCELLED__") return;
 
-            //Sjekk om scenery objektet har et skjult item
-            auto hiddenIt = currentRoom->hiddenItems.find(key);
-            if (hiddenIt != currentRoom->hiddenItems.end())
-            {
-                item foundItem = getItem(hiddenIt->second);
-                std::cout << "Du roter litt rundt og finner: [" << foundItem.name << "]! (Lagt til i sekken)\n";
-                inventory.push_back(std::make_shared<item>(foundItem));
+    if (match->kind == MatchTarget::Kind::Inventory) {
+        inspectItem(*inventory[match->index]);
+    }
+    else if (match->kind == MatchTarget::Kind::RoomItem) {
+        inspectItem(currentRoom->items[match->index]);
+    }
+    else if (match->kind == MatchTarget::Kind::Scenery) {
+        const std::string& key = match->sceneryKey;
+        printWrapped(currentRoom->scenery.at(key));
 
-                //Flere alias kan skjule samme gjenstand (f.eks. 'bunker' og 'mapper'). Fjern alle, ellers kan den hentes flere ganger
-                const std::string foundName = hiddenIt->second;
-                std::erase_if(currentRoom->hiddenItems, [&foundName](const auto& entry) { return entry.second == foundName; });
-            }
-            return;
+        auto hiddenIt = currentRoom->hiddenItems.find(key);
+        if (hiddenIt != currentRoom->hiddenItems.end()) {
+            item foundItem = getItem(hiddenIt->second);
+            std::cout << "Du roter litt rundt og finner: [" << foundItem.name << "]! (Lagt til i sekken)\n";
+            inventory.push_back(std::make_shared<item>(foundItem));
+
+            const std::string foundName = hiddenIt->second;
+            std::erase_if(currentRoom->hiddenItems, [&foundName](const auto& entry) { return entry.second == foundName; });
         }
     }
-
-    std::cout << "Du finner ingenting uvanlig ved '" << targetName << "'.\n";
 }
+
 
 void handleCode(const std::string &codeInput, Room *currentRoom)
 {
@@ -465,36 +523,21 @@ static void printItemDetails(const item &it)
 
 void handleLook(const std::string &targetName, Room *currentRoom, const std::vector<std::shared_ptr<item>> & inventory, const player& p)
 {
-    if (targetName.empty())
-    {
+    if (targetName.empty()) {
         printRoomDescription(currentRoom);
         return;
     }
 
-    std::string cleanTarget = toLowerNorwegian(targetName);
+    std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
     stripPrefix(cleanTarget, "på");
-
-    //Sjekk items i sekken
-    auto invIt = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == cleanTarget; });
-    if (invIt != inventory.end())
-    {
-        printItemDetails(**invIt); 
+    if (cleanTarget.empty()) {
+        printRoomDescription(currentRoom);
         return;
     }
-    //Sjekk items i rommet
-    auto roomIt = std::find_if(currentRoom->items.begin(), currentRoom->items.end(), [&cleanTarget](const item &i) { return toLowerNorwegian(i.name) == cleanTarget; });
 
-    if (roomIt != currentRoom->items.end())
-    {
-        printItemDetails(*roomIt);
-        return;
-    }
-    //Sjekk NPCer
-    for (const auto &npc : currentRoom->npcs)
-    {
-        if (toLowerNorwegian(npc->name).find(cleanTarget) != std::string::npos)
-        {
+    // 1. Sjekk NPCer
+    for (const auto &npc : currentRoom->npcs) {
+        if (toLowerNorwegian(npc->name).find(cleanTarget) != std::string::npos) {
             if (!npc->description.empty()) {
                 printWrapped(npc->description);
             } else if (npc->isVoiceOnly) {
@@ -505,50 +548,53 @@ void handleLook(const std::string &targetName, Room *currentRoom, const std::vec
             return;
         }
     }
-    //Sjekk utganger
-    if (currentRoom->exits.count(cleanTarget) && !currentRoom->exits[cleanTarget].hidden)
-    {
+
+    // 2. Sjekk utganger
+    if (currentRoom->exits.count(cleanTarget) && !currentRoom->exits[cleanTarget].hidden) {
         const Room::Exit &exit = currentRoom->exits[cleanTarget];
-        if (!exit.description.empty())
-        {
-            //std::cout << exit.description << " ";
+        if (!exit.description.empty()) {
             printWrapped(exit.description);
         }
-        if (exit.door)
-        {
+        if (exit.door) {
             std::cout << "Døren er " << (exit.door->isLocked ? "låst." : (exit.door->isOpen ? "åpen." : "lukket.")) << "\n";
-        }
-        else
-        {
+        } else {
             std::cout << "Veien ligger åpen mot " << exit.destination->name << ".\n";
         }
         return;
     }
-    if (currentRoom->id == "open_office_four" && (cleanTarget == "skrivebord" || cleanTarget == "pult" || cleanTarget == "arbeidsstasjon"))
+
+    // 3. Spillerens eget skrivebord
+    if (currentRoom->id == "open_office_four" &&
+        (cleanTarget == "skrivebord" || cleanTarget == "pult" || cleanTarget == "arbeidsstasjon"))
     {
         printPlayerDeskDescription(p);
         return;
     }
-    //Sjekk scenery-objekter
-    for (const auto &[key, desc] : currentRoom->scenery)
-    {
-        if (key.find(cleanTarget) != std::string::npos || cleanTarget.find(key) != std::string::npos)
-        {
-            printWrapped(desc);
 
-            // Sjekk om det ligger noe gjemt her, uten å plukke det opp automatisk
-            if (currentRoom->hiddenItems.find(key) != currentRoom->hiddenItems.end())
-            {
-                std::cout << ui::YELLOW 
-                          << "(Det ser ut til å ligge noe her som krever at du 'undersøker' nærmere...)" 
-                          << ui::RESET << "\n";
-            }
-            return;
+    // 4. Sjekk inventory, items i rommet og scenery via felles søk
+    auto match = resolveExamineOrLookTarget(cleanTarget, currentRoom, inventory, "Hva vil du se på?");
+    if (!match) {
+        std::cout << "Du ser ingenting spesielt ved '" << targetName << "'.\n";
+        return;
+    }
+    if (match->label == "__CANCELLED__") return;
+
+    if (match->kind == MatchTarget::Kind::Inventory) {
+        printItemDetails(*inventory[match->index]);
+    } else if (match->kind == MatchTarget::Kind::RoomItem) {
+        printItemDetails(currentRoom->items[match->index]);
+    } else if (match->kind == MatchTarget::Kind::Scenery) {
+        const std::string& key = match->sceneryKey;
+        printWrapped(currentRoom->scenery.at(key));
+
+        if (currentRoom->hiddenItems.find(key) != currentRoom->hiddenItems.end()) {
+            std::cout << ui::YELLOW
+                      << "(Det ser ut til å ligge noe her som krever at du 'undersøker' nærmere...)"
+                      << ui::RESET << "\n";
         }
     }
-    //Fallback
-    std::cout << "Du ser ingenting spesielt ved '" << targetName << "'.\n";
 }
+
 
 void handleOpen(const std::string &targetName, Room *currentRoom)
 {

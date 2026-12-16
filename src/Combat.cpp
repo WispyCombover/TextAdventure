@@ -167,20 +167,22 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         } else if (combatInput.rfind("si ", 0) == 0) {
             std::cout << ui::GRAY << "[MIMIR]: " << ui::RESET << "'Ord har makt på dette kontoret, men akkurat de ordene hadde null effekt.'\n";
         }
-        //THROWABLES
-        else if (combatInput.rfind("kast ", 0) == 0) {
-            std::string itemName = combatInput.substr(5);  //Virker lite robust. Bytt til å gå fra mellomrommet ved neste anledning
-
-            auto it = std::find_if(inventory.begin(), inventory.end(), [&itemName](const std::shared_ptr<item>& i) {
-                return toLowerNorwegian(i->name) == itemName;
-            });
-
-            if (it == inventory.end()) {
-                std::cout << "\nDu har ikke en '" << itemName << "' i sekken din.\n";
-                continue;  //Mister ikke runden sin, men bør kanskje vurdere å implementere en AP-mekanikk?
+                // THROWABLES
+        else if (combatInput == "kast" || combatInput.rfind("kast ", 0) == 0) {
+            std::string itemName = (combatInput.size() > 5) ? trimCopy(combatInput.substr(5)) : "";
+            if (itemName.empty()) {
+                std::cout << "\nHva vil du kaste? (Bruk: 'kast <gjenstand>')\n";
+                continue;
             }
 
+            auto idxOpt = resolveInventoryItem(itemName, inventory, "Hva vil du kaste?");
+            if (!idxOpt) {
+                continue; // Ingen treff eller avbrutt -> mister ikke runden
+            }
+
+            auto it = inventory.begin() + *idxOpt;
             std::shared_ptr<item> thrownItem = *it;
+
             if (!thrownItem->throwable) {
                 std::cout << "\nDu kan ikke kaste en " << thrownItem->name << ". Det gir ingen mening!\n";
                 continue;
@@ -195,14 +197,14 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
                 int totalDamage = rollPlayerThrowDamage(p, *thrownItem, *m, toss.crit);
 
-                //Meldinger ved treff
+                // Meldinger ved treff
                 if (!thrownItem->throwHitText.empty()) {
                     std::cout << thrownItem->throwHitText << "\n";
                 } else {
                     std::cout << "Du treffer " << m->name << " med " << thrownItem->name << " for " << totalDamage << " " << thrownItem->damageType << "-skade!\n";
                 }
 
-                //Ekstra damage
+                // Ekstra damage
                 bool triggersExtra = (thrownItem->extraDiceCount > 0) && (!thrownItem->isContainer || thrownItem->isFilled);
 
                 if (triggersExtra) {
@@ -238,7 +240,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 }
             }
 
-            //Blir gjenstanden ødelagt eller tømt etter kastet?
+            // Blir gjenstanden ødelagt eller tømt etter kastet?
             if (p.equippedWeapon == thrownItem) {
                 p.equippedWeapon = nullptr;
             }
@@ -258,7 +260,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 }
                 inventory.erase(it);
             } else {
-                //Gjenstanden overlevde kastet og lander på gulvet
+                // Gjenstanden overlevde kastet og lander på gulvet
                 if (thrownItem->isContainer && thrownItem->isFilled) {
                     emptyContainer(*thrownItem);
                 }
@@ -275,15 +277,32 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
         }
 
-        //DRIKKE - koster en runde, men kun dersom noe blir drukket
-        else if (combatInput == "drikk" || combatInput.rfind("drikk", 0) == 0) {
-            std::string what = (combatInput == "drikk") ? "": combatInput.substr(6);
+        // DRIKKE - koster en runde, men kun dersom noe blir drukket
+        else if (combatInput == "drikk" || combatInput.rfind("drikk ", 0) == 0) {
+            std::string what = (combatInput.size() > 6) ? trimCopy(combatInput.substr(6)) : "";
             if (!drinkItem(p, inventory, what)) continue;
         }
 
         else if (combatInput == "lad" || combatInput.rfind("lad ", 0) == 0) {
             std::string what = (combatInput == "lad") ? "" : combatInput.substr(4);
             if (!handleReload(what, inventory)) continue;
+        }
+
+        else if (combatInput.rfind("utstyr ", 0) == 0 || combatInput.rfind("bruk ", 0) == 0) {
+            std::string what = trimCopy(combatInput.substr(combatInput.find(' ') + 1));
+            auto idxOpt = resolveInventoryItem(what, inventory, "Hva vil du utstyre?");
+            if (!idxOpt) continue;
+
+            std::shared_ptr<item> chosen = inventory[*idxOpt];
+            std::string type = toLowerNorwegian(chosen->type);
+            if (type == "weapon" || type == "våpen") {
+                p.equippedWeapon = chosen;
+                std::cout << "Du byttet våpen til: " << chosen->name << "!\n";
+                // Tips: Bruk 'continue;' her hvis våpenbytte skal være gratis, eller la den gå videre hvis det koster 1 runde.
+            } else {
+                std::cout << "Du kan bare bytte våpen eller drikke i kamp!\n";
+                continue;
+            }
         }
 
         //SPELLCASTING
@@ -294,7 +313,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
             castResult r = castSpell(p, combatInput.substr(5), m, currentRoom, inventory);
 
-            if (toLowerNorwegian(combatInput.substr(5)) == "rubber duck debugging" && r == castResult::Cast) {
+            if (toLowerNorwegian(combatInput.substr(5)).find("duck") != std::string::npos && r == castResult::Cast) {
                 m->attackDamage = std::max(0, baseMonsterAttackDamage - 3);
                 monsterDemoralizedTurns = 3;
             }

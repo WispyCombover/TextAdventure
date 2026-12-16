@@ -336,14 +336,13 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
 {
     if (targetInput.empty())
     {
-        std::cout << "Hva vil du kombinere? (Bruk f.eks. 'kombiner inntørket vestlandslefse med gammel smultring')\n";
+        std::cout << "Hva vil du kombinere? (Bruk f.eks. 'kombiner lefse med smultring')\n";
         return;
     }
 
     std::string input = toLowerNorwegian(targetInput);
-    std::string itemA, itemB;
+    std::string rawA, rawB;
 
-    //Legg inn støtte for skilleord som 'med', 'og' og '+'
     const std::vector<std::string> separators = {" med ", " og ", " + "};
     bool foundSep = false;
 
@@ -352,65 +351,51 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
         size_t pos = input.find(sep);
         if (pos != std::string::npos)
         {
-            itemA = input.substr(0, pos);
-            itemB = input.substr(pos + sep.length());
+            rawA = trimCopy(input.substr(0, pos));
+            rawB = trimCopy(input.substr(pos + sep.length()));
             foundSep = true;
             break;
         }
     }
 
-    //Trim mellomrom
-    auto trim = [](std::string &s) {
-        size_t start = s.find_first_not_of(" \t");
-        size_t end = s.find_last_not_of(" \t");
-        s = (start == std::string::npos) ? "" : s.substr(start, end - start + 1);
-    };
-    trim(itemA);
-    trim(itemB);
-
-    if (!foundSep || itemA.empty() || itemB.empty())
+    if (!foundSep || rawA.empty() || rawB.empty())
     {
         std::cout << "Skriv hva du vil kombinere med formen: 'kombiner <ting 1> med <ting 2>'.\n";
         return;
     }
 
-    //Hent begge gjenstandene fra inventory
-    auto itA = std::find_if(inventory.begin(), inventory.end(), [&itemA](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == itemA;
-    });
-    auto itB = std::find_if(inventory.begin(), inventory.end(), [&itemB](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name) == itemB;
-    });
+    auto idxAOpt = resolveInventoryItem(rawA, inventory, "Hvilken første gjenstand mener du?");
+    if (!idxAOpt) return;
 
-    if (itA == inventory.end())
-    {
-        std::cout << "Du har ikke '" << itemA << "' i sekken.\n";
-        return;
-    }
-    if (itB == inventory.end())
-    {
-        std::cout << "Du har ikke '" << itemB << "' i sekken.\n";
-        return;
-    }
-    if (itA == itB)
+    auto idxBOpt = resolveInventoryItem(rawB, inventory, "Hvilken andre gjenstand mener du?");
+    if (!idxBOpt) return;
+
+    size_t indexA = *idxAOpt;
+    size_t indexB = *idxBOpt;
+
+    if (indexA == indexB)
     {
         std::cout << "Du kan ikke kombinere en gjenstand med seg selv.\n";
         return;
     }
 
-    //Special - fyll kaffekoppen med kald filterkaffe
+    std::string itemA = toLowerNorwegian(inventory[indexA]->name);
+    std::string itemB = toLowerNorwegian(inventory[indexB]->name);
+
+    // Special - fyll kaffekoppen med kald filterkaffe
     if ((itemA == "kaffekopp" && itemB == "kald filterkaffe") || (itemA == "kald filterkaffe" && itemB == "kaffekopp"))
     {
-        auto cupIt = (itemA == "kaffekopp") ? itA : itB;
-        auto coffeeIt = (itemA == "kald filterkaffe") ? itA : itB;
-        if ((*cupIt)->isFilled)
+        size_t cupIdx = (itemA == "kaffekopp") ? indexA : indexB;
+        size_t coffeeIdx = (itemA == "kaffekopp") ? indexB : indexA;
+
+        if (inventory[cupIdx]->isFilled)
         {
             std::cout << "Kaffekoppen er allerede full!\n";
             return;
         }
 
-        fillContainer(**cupIt, "kaffe");
-        inventory.erase(coffeeIt);
+        fillContainer(*inventory[cupIdx], "kaffe");
+        inventory.erase(inventory.begin() + coffeeIdx);
 
         std::cout << "Du heller den kalde filterkaffen oppi kaffekoppen. Væsken ryker svakt – nå gjør koppen ekstra syreskade!\n";
         return;
@@ -419,19 +404,19 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
     // Special - fyll kaffekoppen med dobbel espresso
     if ((itemA == "kaffekopp" && itemB == "dobbel espresso") || (itemA == "dobbel espresso" && itemB == "kaffekopp"))
     {
-        auto cupIt = (itemA == "kaffekopp") ? itA : itB;
-        auto espressoIt = (itemA == "dobbel espresso") ? itA : itB;
+        size_t cupIdx = (itemA == "kaffekopp") ? indexA : indexB;
+        size_t espressoIdx = (itemA == "kaffekopp") ? indexB : indexA;
 
-        if ((*cupIt)->isFilled)
+        if (inventory[cupIdx]->isFilled)
         {
-            std::cout << "Kaffekoppen er allerede fylt med " << (*cupIt)->contents << "! Du må drikke eller tømme den først.\n";
+            std::cout << "Kaffekoppen er allerede fylt med " << inventory[cupIdx]->contents << "! Du må drikke eller tømme den først.\n";
             return;
         }
 
-        fillContainer(**cupIt, "dobbel espresso");
-        inventory.erase(espressoIt);
+        fillContainer(*inventory[cupIdx], "dobbel espresso");
+        inventory.erase(inventory.begin() + espressoIdx);
 
-        if ((*cupIt)->isExplosiveCup)
+        if (inventory[cupIdx]->isExplosiveCup)
         {
             std::cout << "Du heller den doble espressoen ned i trykkbeholder-koppen og skrur igjen lokket...\n";
             std::cout << "*KLIKK-PSSSSHT!* Koppen begynner å dure illevarslende i hånden din! Den er nå ladet og ekstremt eksplosiv ved kast!\n";
@@ -443,7 +428,7 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
         return;
     }
 
-    //Special - lading av stiftepistol
+    // Special - lading av stiftepistol
     if ((itemA == "industriell stiftepistol" && itemB == "eske med stifter") ||
         (itemA == "eske med stifter" && itemB == "industriell stiftepistol"))
     {
@@ -451,15 +436,14 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
         return;
     }
 
-    //Sjekk i oppskriftsdatabasen (recipeDatabase)
-    const Recipe *recipe = findRecipe((*itA)->name, (*itB)->name);
+    // Sjekk i oppskriftsdatabasen
+    const Recipe *recipe = findRecipe(inventory[indexA]->name, inventory[indexB]->name);
     if (!recipe)
     {
-        std::cout << "Du prøver å sette sammen " << (*itA)->name << " og " << (*itB)->name << ", men det gir ingen mening. Dette er ikke Minecraft!\n";
+        std::cout << "Du prøver å sette sammen " << inventory[indexA]->name << " og " << inventory[indexB]->name << ", men det gir ingen mening. Dette er ikke Minecraft!\n";
         return;
     }
 
-    // Sjekk om oppskriften krever et spesifikt scenery-objekt i rommet
     if (!recipe->requiredScenery.empty())
     {
         if (!currentRoom || currentRoom->scenery.count(recipe->requiredScenery) == 0)
@@ -471,10 +455,7 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
         }
     }
 
-    //Fjerner ingrediensene når de er brukt
-    size_t indexA = std::distance(inventory.begin(), itA);
-    size_t indexB = std::distance(inventory.begin(), itB);
-
+    // Fjern ingrediensene (alltid høyeste indeks først!)
     if (indexA > indexB)
     {
         inventory.erase(inventory.begin() + indexA);
@@ -486,19 +467,18 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
         inventory.erase(inventory.begin() + indexA);
     }
 
-    //Legg til det ferdige resultatet
     item crafted = getItem(recipe->resultItem);
     inventory.push_back(std::make_shared<item>(crafted));
 
     std::cout << "\n"; printWrapped(recipe->craftText);
     std::cout << "[Lagt til i sekken: " << crafted.name << "]\n";
 
-    // Loggfør oppskriften i oppskriftsboka første gang den lages
     const std::string recipeKey = toLowerNorwegian(recipe->resultItem);
     if (p.knownRecipes.insert(recipeKey).second) {
         std::cout << ui::CYAN << "[OPPSKRIFT LOGGFØRT] '" << crafted.name << "' er lagt til i oppskriftsboken!\n" << ui::RESET;
     }
 }
+
 
 
 void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
@@ -601,17 +581,14 @@ void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std:
 
 void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
 {
-    std::string cleanInput = toLowerNorwegian(itemName);
-    auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanInput](const std::shared_ptr<item> &i)
-                           { return toLowerNorwegian(i->name) == cleanInput; });
-    if (it == inventory.end())
-    {
-        std::cout << "Du har ingen '" << itemName << "' i sekken.\n";
-        return;
-    }
-    std::shared_ptr<item>selectedItem = *it;
+    auto idxOpt = resolveInventoryItem(itemName, inventory, "Hvilken vil du bruke?");
+    if (!idxOpt) return;
+
+    size_t idx = *idxOpt;
+    std::shared_ptr<item> selectedItem = inventory[idx];
     std::string lowerName = toLowerNorwegian(selectedItem->name);
     std::string lowerType = toLowerNorwegian(selectedItem->type);
+
     if (lowerType == "weapon" || lowerType == "våpen")
     {
         p.equippedWeapon = selectedItem;
@@ -625,7 +602,6 @@ void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::v
             return;
         }
 
-        //Hvis det allerede er noe i denne sloten, bytt ut
         if (p.equippedArmour.count(slot) && p.equippedArmour[slot] != nullptr) {
             std::cout << "Du tok av deg " << p.equippedArmour[slot]->name << " (" << getSlotName(slot) << ").\n";
         }
@@ -636,12 +612,14 @@ void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::v
     else if (lowerType == "consumable" || lowerType == "potion")
     {
         useConsumable(p, *selectedItem);
-        inventory.erase(it);
+        inventory.erase(inventory.begin() + idx);
     }
     else if (lowerType == "spellpage") {
         readSpellPage(p, inventory, selectedItem->name);
     }
-    else if (lowerType == "book") { handleRead(selectedItem->name, p, inventory); }
+    else if (lowerType == "book") {
+        handleRead(selectedItem->name, p, inventory);
+    }
     else if (lowerName == "usb-minnepinne merket 'prod backup 2019'")
     {
         if (currentRoom->id != "open_office_four") {
@@ -654,7 +632,7 @@ void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::v
             readLoreBook(lowerName, p);
         }
     }
-        else if (lowerName == "usb-minnepinne merket 'ikke rør'")
+    else if (lowerName == "usb-minnepinne merket 'ikke rør'")
     {
         if (currentRoom->id != "open_office_four") {
             std::cout << "Du ser ingen PC her å plugge den inn i. (Og ærlig talt – det står 'IKKE RØR' på den av en grunn.)\n";
@@ -672,12 +650,12 @@ void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::v
         p.playerHP = std::max(1, p.playerHP - 3);
         std::cout << ui::RED << "[ELEKTRISK STØT] Du får 230V gjennom tastaturet (-3 HP). PC-en er ute av drift i 15 runder!\n" << ui::RESET;
 
-        inventory.erase(it);
+        inventory.erase(inventory.begin() + idx);
 
         triggerEasterEgg(p, "usb_killer_pc");
 
         monsterManual manual;
-        currentRoom->occupant = manual.getMonsterBlueprint(1, "Kernel Panic"); // Eller f.eks. "Packet Loss Gremlin" / eget navn
+        currentRoom->occupant = manual.getMonsterBlueprint(1, "Kernel Panic");
         std::cout << ui::YELLOW << "\nUt av den rykende USB-porten kryper en rasende " << currentRoom->occupant->name << "!\n" << ui::RESET;
     }
     else
@@ -686,34 +664,27 @@ void handleUse(const std::string &itemName, player &p, Room *currentRoom, std::v
     }
 }
 
+
 void handleFill(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
 {
-    if (targetName.empty())
-    {
+    if (targetName.empty()) {
         std::cout << "Hva vil du fylle?\n";
         return;
     }
-    std::string cleanTarget = toLowerNorwegian(targetName);
-    auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanTarget](const std::shared_ptr<item> &i)
-                           { return toLowerNorwegian(i->name) == cleanTarget; });
-    if (it == inventory.end())
-    {
-        std::cout << "Du har ingen '" << targetName << "' i sekken.\n";
-        return;
-    }
-    std::shared_ptr<item>container = *it;
-    if (!container->isContainer)
-    {
+
+    auto idxOpt = resolveInventoryItem(targetName, inventory, "Hvilken beholder vil du fylle?");
+    if (!idxOpt) return;
+
+    std::shared_ptr<item> container = inventory[*idxOpt];
+    if (!container->isContainer) {
         std::cout << "Du kan ikke fylle " << container->name << ".\n";
         return;
     }
-    if (container->isFilled)
-    {
+    if (container->isFilled) {
         std::cout << container->name << " er allerede full!\n";
         return;
     }
-    if (currentRoom->liquidSource.empty())
-    {
+    if (currentRoom->liquidSource.empty()) {
         std::cout << "Det er ingenting å fylle " << container->name << " med her.\n";
         return;
     }
@@ -724,6 +695,7 @@ void handleFill(const std::string &targetName, Room *currentRoom, std::vector<st
     if (tokenPos != std::string::npos) msg.replace(tokenPos, 6, container->name);
     std::cout << msg << "\n";
 }
+
 
 bool readLoreBook(const std::string& bookKey, player& p)
 {
@@ -765,28 +737,24 @@ bool readLoreBook(const std::string& bookKey, player& p)
 
 void handleRead(const std::string& itemName, player& p, std::vector<std::shared_ptr<item>>& inventory)
 {
-    std::string cleanInput = toLowerNorwegian(itemName);
-    auto it = std::find_if(inventory.begin(), inventory.end(), [&cleanInput](const std::shared_ptr<item>& i) {
-        return toLowerNorwegian(i->name) == cleanInput;
-    });
+    auto idxOpt = resolveInventoryItem(itemName, inventory, "Hvilken vil du lese?");
+    if (!idxOpt) return;
 
-    if (it == inventory.end()) {
-        std::cout << "Du har ingen '" << itemName << "' i sekken.\n";
-        return;
-    }
+    std::string exactName = inventory[*idxOpt]->name;
+    std::string cleanExact = toLowerNorwegian(exactName);
 
-    // Hindre at spilleren leser USB-pinnen uten PC
-    if (cleanInput == "usb-minnepinne merket 'prod backup 2019'") {
+    if (cleanExact == "usb-minnepinne merket 'prod backup 2019'") {
         std::cout << "Du myser intenst på den lille metallpluggen, men dessverre mangler du innebygd USB-port i øyeeplet. Du må koble den til PC-en din.\n";
         return;
     }
 
-    if (readLoreBook(cleanInput, p)) {
+    if (readLoreBook(cleanExact, p)) {
         return;
     }
 
-    readSpellPage(p, inventory, itemName);
+    readSpellPage(p, inventory, exactName);
 }
+
 
 // CommandHandlers.cpp
 bool handleReload(const std::string& targetName, std::vector<std::shared_ptr<item>>& inventory) {

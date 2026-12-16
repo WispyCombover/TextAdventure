@@ -1,5 +1,6 @@
 #include "Consumables.h"
 #include "Utils.h"
+#include "CommandHandlers.h"
 #include <algorithm>
 #include <iostream>
 
@@ -69,14 +70,14 @@ void useConsumable(player& p, const item& it) {
 }
 
 bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const std::string& itemName) {
-    std::string wanted = toLowerNorwegian(itemName.empty() ? "kaffekopp" : itemName);
+    std::string wanted = itemName.empty() ? "kaffekopp" : itemName;
 
-    auto it = std::find_if(inventory.begin(), inventory.end(), [&wanted](const std::shared_ptr<item>& i) { return toLowerNorwegian(i->name) == wanted; });
-    if (it == inventory.end()) {
-        std::cout << "Du har ingen '" << wanted << "' i sekken.\n";
+    auto idxOpt = resolveInventoryItem(wanted, inventory, "Hvilken vil du drikke?");
+    if (!idxOpt) {
         return false;
     }
 
+    auto it = inventory.begin() + *idxOpt;
     std::shared_ptr<item> selected = *it;
 
     if (selected->type == "consumable") {

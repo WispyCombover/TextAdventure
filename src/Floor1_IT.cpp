@@ -103,7 +103,9 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"kortleser"}, "En standard RFID-kortleser. Den blinker utålmodig med et lite rødt lys." },
                 { {"kodepanel"}, "Et slitt talltastatur fra 0 til 9. Tastene 1, 3, 5 og 7 ser merkbart mer slitte ut enn de andre." },
                 { {"dør"}, "På døren henger et skilt som sier 'REKVISITA'." }
-            }
+            },
+            .fixedMonsterLevel = 1,
+            .fixedMonsterName = "Merge Conflict Wizard"
         },
         {
             .id = "supply_room",

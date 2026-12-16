@@ -1,5 +1,6 @@
 #include <iostream>
 #include <algorithm>
+#include <optional>
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "CommandRegistry.h"
@@ -12,6 +13,74 @@
 #include "saveLoad.h"
 #include "Monster.h"
 #include "RoomBlueprint.h"
+
+std::optional<size_t> resolveInventoryItem(
+    const std::string& rawQuery,
+    const std::vector<std::shared_ptr<item>>& inventory,
+    const std::string& promptContext,
+    bool silentIfMissing)
+{
+    std::string cleanInput = toLowerNorwegian(trimCopy(rawQuery));
+    if (cleanInput.empty()) return std::nullopt;
+
+    // 1. Sjekk eksakt treff først
+    for (size_t i = 0; i < inventory.size(); ++i) {
+        if (toLowerNorwegian(inventory[i]->name) == cleanInput) {
+            return i;
+        }
+    }
+
+    // 2. Finn alle delvise treff (deduplisert på navn)
+    std::vector<size_t> matchingIndices;
+    std::vector<std::string> seenNames;
+
+    for (size_t i = 0; i < inventory.size(); ++i) {
+        std::string lowerItem = toLowerNorwegian(inventory[i]->name);
+        if (lowerItem.find(cleanInput) != std::string::npos) {
+            if (std::find(seenNames.begin(), seenNames.end(), lowerItem) == seenNames.end()) {
+                seenNames.push_back(lowerItem);
+                matchingIndices.push_back(i);
+            }
+        }
+    }
+
+    if (matchingIndices.empty()) {
+        if (!silentIfMissing) {
+            std::cout << "Du har ingen '" << rawQuery << "' i sekken.\n";
+        }
+        return std::nullopt;
+    }
+
+    if (matchingIndices.size() == 1) {
+        return matchingIndices[0];
+    }
+
+    // 3. Flere ulike gjenstander matchet -> vis valgmeny
+    std::cout << "Flere gjenstander matcher '" << rawQuery << "'. " << promptContext << "\n";
+    for (size_t i = 0; i < matchingIndices.size(); ++i) {
+        std::cout << "  [" << (i + 1) << "] " << inventory[matchingIndices[i]]->name << "\n";
+    }
+    std::cout << "  [0] Avbryt\n> ";
+
+    std::string choice;
+    std::getline(std::cin, choice);
+    choice = toLowerNorwegian(trimCopy(choice));
+
+    try {
+        int num = std::stoi(choice);
+        if (num == 0) {
+            std::cout << "Avbrutt.\n";
+            return std::nullopt;
+        }
+        if (num >= 1 && static_cast<size_t>(num) <= matchingIndices.size()) {
+            return matchingIndices[num - 1];
+        }
+    } catch (...) {}
+
+    std::cout << "Ugyldig valg.\n";
+    return std::nullopt;
+}
+
 
 namespace {
 
@@ -102,18 +171,6 @@ const std::vector<Command>& commandTable() {
             { {"bruk", "use", "utstyr", "equip", "plugg", "koble"}, ArgsMode::Required, "Hva vil du bruke?",
               [done](Ctx& c) {
                   std::string target = c.args;
-                  if (c.argsLower == "usb" || c.argsLower == "minnepinne" || c.argsLower == "inn usb" || c.argsLower == "inn minnepinne") {
-                      auto hasItem = [&](const std::string& name) {
-                          return std::any_of(c.inventory.begin(), c.inventory.end(), [&](const auto& i) {
-                              return toLowerNorwegian(i->name) == name;
-                          });
-                      };
-                      if (hasItem("usb-minnepinne merket 'prod backup 2019'")) {
-                          target = "usb-minnepinne merket 'prod backup 2019'";
-                      } else if (hasItem("usb-minnepinne merket 'ikke rør'")) {
-                          target = "usb-minnepinne merket 'ikke rør'";
-                      }
-                  }
                   handleUse(target, c.p, c.currentRoom, c.inventory);
                   return done;
               },
