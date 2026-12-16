@@ -766,7 +766,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .alreadySolvedText = "Døren inn til Synergi-sirkelen står allerede ulåst.",
                     .solvedText = "Veien inn mot 'synergi' er nå åpen!",
                     .rewardXp = 15,
-                    .setsFlags = { "synergy_door_unlocked", "unlock_door:mainframe_door" }
+                    .setsFlags = { "synergy_door_unlocked", "unlock_door:synergy_cult_door" }
                 }
             },
         },

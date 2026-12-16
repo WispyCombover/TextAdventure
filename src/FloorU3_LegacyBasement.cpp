@@ -352,7 +352,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                     .alreadySolvedText = "Sparc-terminalen er innlogget som root. Skjermen blinker en eneste linje: 'Jeg er ikke sint. Jeg er bare optimalisert.'",
                     .solvedText = "[MIMIR v0.1 ER ONLINE] Det du ser er Mimirs kjerne slik den var før noen koblet den til en kalender.",
                     .rewardXp = 40,
-                    .setsFlags = { "u3_sparc_online", "unlock_door" },
+                    .setsFlags = { "u3_sparc_online", "unlock_door_u3_core_bulkhead" },
                     .sceneryAfter = {
                         { {"skjerm", "logg"}, "Skjermen viser en ren root-prompt: '#'. Under den ruller loggen sakte videre. Mimir v0.1 ser ut til å vente på at noen skal si noe." },
                         { {"sparc", "server", "sun", "maskin", "mimir"}, "Sparc-serveren dunker jevnt. En grønn diode lyser nå ved siden av kjerneluken i gulvet." }
@@ -499,7 +499,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                     .alreadySolvedText = "Porten står åpen. Bassen sildrer ut i grøften som et dypt, stille åndedrag.",
                     .solvedText = "[KJERNEPORTEN ÅPEN] Noe enormt snur seg sakte inne i mørket.",
                     .rewardXp = 20,
-                    .setsFlags = { "u3_bass_door_open", "unlock_door" }
+                    .setsFlags = { "u3_bass_door_open", "unlock_door:u3_monolith_door" }
                 }
             }
         },

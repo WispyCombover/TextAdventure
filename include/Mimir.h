@@ -14,6 +14,7 @@
 #include <vector>
 #include "Item.h"
 #include "Player.h"
+#include "GameSettings.h"
 
 class Room;
 

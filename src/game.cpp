@@ -27,6 +27,9 @@
 #include "Mimir.h"
 
 //TO-DO AND WISHLIST:
+// -Splash screen: Spilltittel: En (vanlig) dag på kontoret/Just a Day at the Office
+// -Splash screen: New game, load game, settings
+// -Splash screen settings: language (en/no). Hva mer? Ehh...finn på noe morsomt! 
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
 // -Sub-quests og quest-givers. WIP
 // C: -Sjekk balansen på nytt
@@ -52,6 +55,40 @@
 //....
 
 namespace {
+
+    GameSettings settings;
+    bool inMainMenu = true;
+
+    while (inMainMenu) {
+        MenuChoice choice = showSplashScreen(settings);
+
+        switch (choice) {
+            case MenuChoice::NewGame:
+            if (!startNewSession(p, allRooms, inventory, currentRoom)) {
+                return 0;
+            }
+            inMainMenu = false;
+            break;
+
+        case MenuChoice::LoadGame:
+            currentRoom = buildWorld(allRooms);
+            if (loadGame(p, currentRoom, allRooms, inventory)) {
+                printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon gjenopprettet!");
+                inMainMenu = false;
+            } else {
+                std::cout << ui::RED << "\n[MIMIR]: 'Fant ingen lagringsfil!' Trykk Enter..." << ui::RESET;
+                std::cin.get();
+            }
+            break;
+        
+        case MenuChoice::Settings:
+            showSettingsMenu(settings);
+            break;
+        
+        case MenuChoice::Quit:
+            return 0;
+        }
+    }
 
 bool startNewSession(
     player& p,

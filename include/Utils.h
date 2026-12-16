@@ -4,6 +4,7 @@
 #include <string>
 #include <utility>
 #include <optional>
+#include "GameSettings.h"
 
 struct player;
 struct Room;
