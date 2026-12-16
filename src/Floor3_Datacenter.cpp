@@ -17,20 +17,21 @@ const std::vector<DoorBlueprint>& getFloor3Doors() {
 const std::vector<RoomBlueprint>& getFloor3Rooms() {
     static const std::vector<RoomBlueprint> rooms = {
 
-        // ===================== INNGANGER =====================
+                // ===================== INNGANGER =====================
         {
             .id = "elevator_f3",
             .name = "Personheis - 3. etasje",
             .description =
                 "Heisdørene åpner seg med et skurrende *pling*, og en iskald, knusktørr luft som lukter av ozon og støv slår mot deg. "
-                "Fra gangen utenfor høres et monotont, enormt sus, som havet, men laget av vifter. Du kan gå ut mot VEST, eller kjøre NED til 2. etasje.",
+                "Foran deg er en sikkerhetsdør med kortleser inn mot vaktrommet i VEST, hvor et monotont, enormt sus høres som havet. "
+                "Du kan skanne kortet og gå ut mot VEST, eller kjøre NED til 2. etasje.",
             .discoveryXP = 5,
             .exits = {
-                { "vest", "dc_lobby" },
-                { "ned",  "elevator_f2", "elevator_f3_door", "Knappen for 2. etasje lyser svakt." }
+                { "vest", "dc_lobby",    "elevator_f3_door", "En forsterket sikkerhetsdør med RFID-leser." },
+                { "ned",  "elevator_f2", "",                 "Knappen for 2. etasje lyser svakt." }
             },
             .scenery = {
-                { {"kortleser", "leser", "rfid"}, "Kortleseren på denne siden lyser grønt. Det er jo ikke vanskelig å komme seg ut av et datasenter. Det er innover det blir tungt." },
+                { {"kortleser", "leser", "rfid"}, "Kortleseren på denne siden lyser rødt og venter på klarering. Det er jo ikke vanskelig å komme seg ut av et datasenter. Det er innover det blir tungt." },
                 { {"knapper", "panel"}, "Heispanelet har bare to knapper som fungerer: '3' og '2'. Resten er teipet over med en lapp: 'IKKE I DRIFT (JIRA-4271)'." }
             }
         },
@@ -38,11 +39,11 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .id = "stairwell_f3",
             .name = "Trappegangen - 3. etasje",
             .description =
-                "Kald betong, stålrekkverk og en brannslukker som ser eldre ut enn bygget. En tung, brannsikker dør merket 'DATASENTER - KUN AUTORISERT PERSONELL (NIVÅ 5)' "
-                "leder INN. Det er iskaldt her, og et jevnt, dypt sus siver ut under døren. Skriv 'trapp' eller 'etasje' for å bytte etasje.",
+                "Kald betong, stålrekkverk og en brannslukker som ser eldre ut enn bygget. En tung, brannsikker dør merket 'DATASENTER - KUN AUTORISERT PERSONELL' "
+                "med en RFID-leser på veggen leder INN. Det er iskaldt her, og et jevnt, dypt sus siver ut under døren. Skriv 'trapp' eller 'etasje' for å bytte etasje.",
             .discoveryXP = 5,
             .exits = {
-                { "inn", "dc_lobby", "", "En tung brannsikker dør. Den er ikke låst. Tydeligvis har sikkerhetsteamet satset alt på heisen." }
+                { "inn", "dc_lobby", "elevator_f3_door", "En tung brannsikker dør med RFID-kortleser." }
             },
             .scenery = {
                 { {"oversikt", "skilt", "etasjer"},
@@ -51,12 +52,13 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                   "  6. etasje: Ledelse\n"
                   "  5. etasje: Økonomi, Controlling & Juridisk\n"
                   "  4. etasje: HR og bedriftshelse\n"
-                  "  3. etasje: Datasenter (Adgangskort nivå 5) (Du er her)\n"       //Denne er jeg usikker på. Føles prematurt.
+                  "  3. etasje: Datasenter (Du er her)\n"
                   "  2. etasje: Kantina & Møterommene\n"
                   "  1. etasje: IT-avdelingen\n"
                   "  U1: Postmottaket\n"
                   "  U2: Papirarkivet\n"
-                  "  U3: The Legacy Basement (Ståldør-nøkkel)" },
+                  "  U3: The Legacy Basement" },
+                { {"kortleser", "leser", "rfid"}, "En standard RFID-kortleser. Den krever adgangskort med nivå 5-klarering." },
                 { {"brannslukker"}, "Siste kontroll: 2009. Skiltet sier 'PRØV Å IKKE BRUKE VANN PÅ DATAUTSTYR'. Brannslukkeren inneholder visst skum." }
             }
         },
@@ -229,17 +231,17 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                 { "sør", "crac_corridor" }
             },
             .scenery = {
-                { {"kabelbunt", "kabler", "kabelbuntene"},
+                { {"kabelbunt", "kabelbuntene"},
                   "En enorm, sammenfiltret bunt kabler som ser ut som hodet til Medusa. I midten stikker det ut en blank, nesten ny patchkabel som beveger seg svakt av seg selv. Den biter, men den er i god stand.",
                   "piskende patchkabel mk.ii" },
                 { {"kabelrull", "rull", "cat5"},
                   "En halvbrukt rull med gammel Cat5-kabel. Fargen har blitt gul av alder, men kobberet er intakt.",
                   "gammel cat5-kabel" },
-                { {"servere", "server", "rack", "gravstøtter"},
-                  "Noen har ristet ut navnene på de gamle serverne på etiketter. Zeus. Hera. Pikachu. srv-final2-NYE-endelig. Bak ett av rackene står det et improvisert septer kronet med en dømmende gummiand. Det ser ut som om noen har lagt det igjen etter en meget lang natt.",
+                { {"gravstøtter", "rekker", "septer"},
+                  "Bak en av rekkene med avviklede servere står det et improvisert septer kronet med en dømmende gummiand. Det ser ut som om noen har lagt det igjen etter en meget lang natt.",
                   "debug-septeret" },
                 { {"ups", "pip"}, "En gammel UPS som fortsatt piper hvert tiende minutt for å fortelle deg at batteriet er dårlig. Det har den gjort siden 2016. Den har ikke noe batteri." },
-                { {"server", "pikachu", "rack", "maskin", "led"},
+                { {"server", "servere", "pikachu", "rack", "maskin", "led"},
                   "En støvete 2U-server midt i haugen. Et svakt oransje LED-lys blinker fortsatt på fronten. "
                   "Etiketten er håndskrevet: «PIKACHU – PROD – IKKE RESTART». "
                   "Under den sitter en eldre lapp: «Kjører batch-jobben fra 2017. Ikke rør.»" },
@@ -399,8 +401,8 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .id = "noc",
             .name = "Kontrollrommet (NOC)",
             .description =
-                "Et mørkt, halvsirkelformet rom med en vegg av overvåkingsskjermer som alle er grønne, bortsett fra én. Den blinker rødt og viser teksten 'MAINFRAME: UTENFOR SERVICENIVÅ (SIDEN 2004)'. "
-                "Midt i rommet står en kjernesvitsj med et rot av løse patchkabler, og til siden sitter en utslitt kvinne med en iPad. Den tunge stålporten NORD er merket 'STORMASKINHALLEN'. "
+                "Et mørkt, halvsirkelformet rom med en vegg av overvåkingsskjermer som alle er grønne, bortsett fra én. Den blinker rødt og viser teksten 'CLOUD CLUSTER: AUTO-SCALING LØPSK'. "
+                "Midt i rommet står en kjernesvitsj med et rot av løse patchkabler, og til siden sitter en utslitt kvinne med en iPad. Den tunge stålporten NORD er merket 'SKYMIGRERINGSHALLEN'. "
                 "ØST er Databasehallen. SØR er tilbake til hovedgangen.",
             .discoveryXP = 15,
             .exits = {
@@ -454,7 +456,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                     .noSolutionText = "Svitsjen mangler en kabel. Det er et lite, åpent hull i en av portene. Du trenger noe å KOBLE med. SRE-en ved siden av mumler noe om Serverkirkegården.",
                     .alreadySolvedText = "Svitsjen lyser grønt. Hundre små lys blinker i takt med noe som ligner pust.",
                     .solvedText = "[NETT GJENOPPRETTET] Alle skjermene i NOC går grønne, unntatt den ene. Den blir rød, så svart. Så åpner den tunge stålporten mot NORD seg sakte med et dypt, mekanisk gisp. Noe stort har våknet.",
-                    .rewardItems = { "Zero-Trust Rustning" },
+                    .rewardItems = { "zero-trust rustning" },
                     .rewardText = "SRE-en ser opp for første gang på flere dager. «Zero Trust,» sier hun matt, og skyver en rustning over gulvet mot deg. «Stol ikke på noen. Heller ikke den.»",
                     .rewardXp = 30,
                     .setsFlags = { "dc_network", "unlock_door:mainframe_door" },
@@ -488,40 +490,55 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
         },
 
         // ===================== FINALEN: STORMASKINHALLEN =====================
+                // ===================== FINALEN: SKY-MIGRERINGSHALLEN =====================
         {
             .id = "mainframe_hall",
-            .name = "Stormaskinhallen",
+            .name = "Skymigreringshallen",
             .description =
-                "En katedralhøy hall hvor taket forsvinner i mørket. I midten reiser det seg en kolossal, uoversiktlig steinkloss av sammenvevde kabinetter, pulserende kabler og kjøleribber, "
-                "dekket av en tykk hinne av støv og kommentarløs kode. Veggene er fylt av etiketter som ingen lenger kan lese, og lufta er tyngre her. "
-                "Du kan høre noe puste. Porten SØR fører tilbake til NOC. En smal, solid dør NORD leder videre.",
+                "En katedralhøy hall hvor taket forsvinner i et blendende, kunstig hvitt lys. "
+                "I midten svever et kolossalt, ustabilt uvær av sammenvevde Kubernetes-clustere, "
+                "lekke Docker-containere og glødende fiberkabler som suger til seg all strømmen fra aggregatet. "
+                "Veggene er dekket av arkitekturdiagrammer fra konsulenter som for lengst har fakturert ferdig. "
+                "Porten SØR fører tilbake til NOC. En smal, forsterket dør NORD leder videre.",
             .discoveryXP = 25,
             .exits = {
                 { "sør",  "noc",        "mainframe_door" },
-                { "nord", "root_vault", "", "En smal, tykk dør bak monolitten, merket 'ROOT'." }
+                { "nord", "root_vault", "", "En smal, tykk dør bak sky-uværet, merket 'DRIFTSHVELV - KUN FOR DE SOM RYDDER OPP'." }
             },
             .scenery = {
-                { {"monolitt", "kabinett", "kabinetter", "kloss"}, "Seksten millioner linjer COBOL og shell-script fra 2004, uten én eneste kommentar. Den vokser sakte, som en sopp, for hver gang noen forsøker å rydde litt." },
-                { {"etiketter", "vegg"}, "Etiketter på forsvunne språk og vedlikeholdte forhåpninger: «IKKE ENDRE - STØTTER ALT.» «Spør Kjell.» (Kjell har vært på lukket avdeling siden 2011.) «Hva gjør denne? - 2004, usignert.»" }
+                { {"sky", "cluster", "kubernetes", "docker", "uvær"},
+                  "En mislykket 'lift-and-shift'-migrering fra 2022. Noen tok hele den gamle, råtne kodebasen "
+                  "og pakket den inn i 4 000 mikroservices som nå krangler om minnet i en evig auto-scaling-løkke." },
+                { {"diagrammer", "vegg", "etiketter"},
+                  "Store, glansede arkitekturtegninger med piler mot en sky merket 'SERVERLESS (BILLIG OG ENKELT!)'. "
+                  "Under har Per fra drift skrevet med rød tusj: 'Løpende skyregning: 480 000 kr/timen. Ingen tør å skru av.'" }
             },
             .fixedMonsterLevel = 5,
-            .fixedMonsterName = "The Legacy Monolith"
+            .fixedMonsterName = "The Cloud Migration Demon"
         },
+
         {
             .id = "root_vault",
-            .name = "Rot-hvelvet",
+            .name = "Driftshvelvet",
             .description =
-                "Et lite, avstengt rom helt uten nettverkskabler. Veggene er dekket av kobbernett, og lufta er så stille at du hører ditt eget hjerteslag. "
-                "Midt på gulvet står en sikret stålkasse åpen, og i hjørnet henger en nødstige som går opp gjennom taket, avsperret med et sperrebånd: 'UNDER UTVIKLING'. SØR er tilbake til Stormaskinhallen.",
+                "Et lite, kjølig rom bak serverhallen, isolert med kobbernett i veggene for å holde "
+                "både trådløse signaler og selgere fra sky-leverandører ute. Midt på gulvet står en sikret "
+                "stålkasse på gløtt, og en tung, gulnet konvolutt ligger oppå en stabel med ubetalte skyfakturaer. "
+                "SØR er tilbake til Skymigreringshallen.",
             .discoveryXP = 25,
             .exits = {
                 { "sør", "mainframe_hall" }
             },
-            .items = { "Air-Gapped Serverkabinett", "Ståldørnøkkel", "løs side (sudo)", "svart hull-brygg" },
+            .items = { "air-gapped serverkabinett", "ståldørnøkkel", "løs side (sudo)", "svart hull-brygg" },
             .scenery = {
-                { {"kasse", "stålkasse", "hvelv"}, "Hvelvet var tydeligvis åpent før du kom. Den som kom først tok det mest åpenbare og lot det beste ligge. Det er så typisk." },
-                { {"kobbernett", "vegg", "vegger"}, "Et tett kobbernett i veggene, et Faraday-bur. Ingen signaler kommer inn eller ut. For første gang på lenge er mobilen din stille." },
-                { {"stige", "nødstige", "sperrebånd"}, "Nødstigen går opp gjennom taket mot 4. etasje. Et sperrebånd sier 'UNDER UTVIKLING'. Du får en uvelkommen følelse av at noen enda ikke er ferdige med å skrive det som venter der oppe." }
+                { {"kasse", "stålkasse", "hvelv"},
+                  "Hvelvet var tydeligvis åpent før du kom. Konsulentene tok med seg PowerPoint-lisensene sine og lot det faktiske driftsutstyret ligge." },
+                { {"kobbernett", "vegg", "vegger"},
+                  "Et tett kobbernett i veggene, et Faraday-bur. Ingen signaler kommer inn eller ut. For første gang på lenge er mobilen din stille." },
+                { {"fakturaer", "konvolutt", "lapp"},
+                  "Oppå en bunke astronomiske fakturaer fra 'CloudCorp' ligger en lapp fra Per: "
+                  "'Skyen er bare noen andres datamaskin. Hvis du vil stoppe galskapen og få tak i root-kortet til de øverste etasjene, "
+                  "må du helt ned i U3 (The Legacy Basement). Jeg la igjen ståldørnøkkelen her. - Per'" }
             },
             .safeZone = true
         }

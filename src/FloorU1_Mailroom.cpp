@@ -83,7 +83,7 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
             .items = { "rekommandert pakke" },
             .scenery = {
                 { {"pallejekk"}, "En gul pallejekk med ett flatt hjul. Den ser ut som et effektivt, men svært upraktisk nærkampvåpen." },
-                { {"bobleplast"}, "En halvfull rull med bobleplast. Det kribler i fingrene etter å smelle et par bobler. Tykk nok til å fore en jakke eller hettegenser med!" },
+                { {"bobleplast"}, "En halvfull rull med bobleplast. Det kribler i fingrene etter å smelle et par bobler. Tykk nok til å fore en jakke eller hettegenser med!", "bobleplast" },
                 { {"skyvedør", "dør", "varselstriper"}, "På døren mot nord henger et laminert vedtak: 'Alt importgods som bryter med kaffekvoten i HMS-rundskriv #14 oppbevares her til neste budsjettår.'" }
             },
             .fixedMonsterLevel = 3,

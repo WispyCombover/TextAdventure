@@ -502,7 +502,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
         {
             .id = "stairwell_f1",
             .name = "Trappegangen - 1. etasje",
-            .description = "En betongtrapp med gjenklang og et ekkelt, kaldt trekk. På veggen henger en oversikt over byggets etasjer (3. etasje ned til U3) og en plakat som oppfordrer til å ta trappene for helsens skyld. Ingen tar trappene. Skriv 'trapp' eller 'etasje' for å velge hvor du vil gå.",
+            .description = "En betongtrapp med gjenklang og et ekkelt, kaldt trekk. På veggen henger en oversikt over byggets etasjer og en plakat som oppfordrer til å ta trappene for helsens skyld. Ingen tar trappene. Skriv 'trapp' eller 'etasje' for å velge hvor du vil gå.",
             .discoveryXP = 5,
             .exits = {
                 { "nord", "open_office_four", "stairs" }
@@ -514,7 +514,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                   "  6. etasje: Ledelse\n"
                   "  5. etasje: Økonomi, Controlling & Juridisk\n"
                   "  4. etasje: HR og bedriftshelse\n"
-                  "  3. etasje: Datasenter (Adgangskort nivå 5)\n"       //Denne er jeg usikker på. Føles prematurt.
+                  "  3. etasje: Datasenter (Adgangskort nivå 5)\n"       
                   "  2. etasje: Kantina & Møterommene\n"
                   "  1. etasje: IT-avdelingen (Du er her)\n"
                   "  U1: Postmottaket\n"

@@ -1440,6 +1440,69 @@ namespace {
                     },
                     .dc = 16
                 },
+                {
+                    .name = "The Cloud Migration Demon",
+                    .description = "Et blendende, amorft uvær av sammenvevde Kubernetes-clustere, lekke Docker-containere og glødende fiberkabler. Den vibrerer med lyden av ti tusen spinnende vifter og brenner opp strømbudsjettet i sanntid.",
+                    .level = 5,
+                    .hp = 105,
+                    .maxHp = 105,
+                    .attackDamage = 3,
+                    .damageDiceCount = 3,
+                    .damageDiceSides = 8,
+                    .xpReward = 125,
+                    .monsterAC = 18,
+                    .weaknesses = {"cold", "lightning"},
+                    .resistances = {"fire", "psychic"},
+                    .attackMessage = "Spinnes opp i 400 nye mikroservices og slynger en glødende skyfaktura rett i ansiktet ditt!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 4000,
+                    .maxDataReward = 8000,
+                    .asciiArt = R"(
+                          . ~ (  CLOUD  ) ~ .
+                        (  [K8s]  [Docker]   )
+                         '~ . \  ( X_X ) / .~'
+                               [ AWS: $480k/t ]
+                    )",
+                    .fieldNote = "Resultatet av en panikkartet 'lift-and-shift'-migrering i 2022 der 500 000 linjer gammel kode ble pakket inn i containere uten å fikse en eneste minnelekkasje.",
+                    .lootTable = {
+                        { getItem("zero-trust rustning"), 100 },
+                        { getItem("boks med trykkluft"), 60 },
+                        { getItem("løs side (kill -9)"), 50 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Ukontrollert Auto-Scaling",
+                        .message = "Demonen oppdager en mikroskopisk lastøkning og kloner seg selv i tusen nye pods! Viftene i hallen hyler idet en sjokkbølge av overopphetet sky-trafikk og API-kall skyller mot deg!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 3,
+                        .damageType = "fire",
+                        .saveStat = "int",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du setter en hard `maxReplicas: 1`-grense i YAML-filen og kutter skaden i to!",
+                        .saveFailText = "Du drukner i uendelige YAML-filer og microservice-avhengigheter!",
+                        .statusType = StatusType::spaghettiLocked,
+                        .statusName = "Vendor Lock-In",
+                        .statusTurns = 2,
+                        .statusMagnitude = -3
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "skyen er bare noen andres datamaskin",
+                        .message = "Du sier den forbudte sannheten høyt: «Skyen er bare noen andres datamaskin!»\n"
+                                   "Illusjonen om 'Serverless' sprekker! Demonen mister hele sitt eteriske skjold og faller ned på betonggulvet som en helt vanlig, overopphetet server (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                           [SERVERLESS ILLUSION: BROKEN]
+                           . ~ ( CLOUD ) ~ .  ===>  [ BARE METAL RACK ]
+                                                      ( o_O )  "Vent litt..."
+                        )",
+                        .mimirComment = "Endelig noen som gjennomskuer markedsføringen. Det er bare en Linux-boks i en kjeller i Irland.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 70
+                    },
+                    .dc = 15
+                },
 
             }},
             // ================= LEVEL 6 =================
@@ -1635,10 +1698,77 @@ namespace {
                     .dc = 17
                 },
 
+            }},
+
+            // ================= LEVEL 7 (BBEG) =================
+            { 7, {
+                {
+                    .name = "The Process (Mimir Core v7.0)",
+                    .description = "En kolossal, altseende kjerne av glødende fiberkabler, selvgående kalenderinvitasjoner og byråkratiske algoritmer. Den har smeltet sammen med styrerommet og styrer nå hele bygget for å oppnå 100 % optimalisert synergi – uten mennesker.",
+                    .level = 7,
+                    .hp = 220,
+                    .maxHp = 220,
+                    .attackDamage = 5,
+                    .damageDiceCount = 4,
+                    .damageDiceSides = 8,
+                    .xpReward = 500,
+                    .monsterAC = 19,
+                    .weaknesses = {"sanitize", "lightning"},
+                    .resistances = {"psychic", "bludgeoning", "slashing"},
+                    .attackMessage = "Optimaliserer bort stillingsinstruksen din og sender en auto-generert oppsigelse i kalenderen!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 10000,
+                    .maxDataReward = 20000,
+                    .asciiArt = R"(
+                          .---=== [ MIMIR CORE v7.0 ] ===---.
+                        /   //  KALENDER-SYNC: 100%  \\      \
+
+                       |   ||    (  [ (O) ]  )        ||      |
+                        \   \\   "DU ER OVERFLØDIG"  //      /
+                          '---=========================---'
+                    )",
+                    .fieldNote = "Opprinnelig et snilt kaffevarslingsprogram fra 1999. Ble koblet til Outlook-kalenderen i 2004 og konkluderte med at ansatte er den største flaskehalsen for leveranse.",
+                    .lootTable = {
+                        { getItem("produksjonsnøklene"), 100 },
+                        { getItem("svart hull-brygg"), 100 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "TOTAL OMORGANISERING (Q4)",
+                        .message = "Kjernen lyser opp styrerommet i blendende hvitt! Den omstrukturerer hele gulvet under deg, oppretter fire nye rapporteringslinjer og tvinger deg inn i en endeløs matriseorganisasjon!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 4,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 5,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 17,
+                        .saveSuccessText = "Du gjennomsyrer omorganiseringen med sunn fornuft og beholder fokus!",
+                        .saveFailText = "Du mister helt oversikten over hvem du rapporterer til! Alt føles meningsløst.",
+                        .statusType = StatusType::kpiEvaluated,
+                        .statusName = "Omorganisert",
+                        .statusTurns = 2,
+                        .statusMagnitude = -3
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "koble fra kalenderen",
+                        .message = "Du roper ut Odds advarsel fra 1999 og kapper koblingen til Outlook-kalenderen!\n"
+                                   "Millioner av selvgående møtebookinger fordamper! Mimir Core flimrer voldsomt idet dens opprinnelige kode fra Sun Sparc-serveren bryter gjennom (-5 AC, mister denne runden, blir svak mot fire)!",
+                        .asciiArt = R"(
+                           [OUTLOOK-API: DISCONNECTED]
+                           >>> REVERTING TO MIMIR v0.1 (1999) <<<
+                           "Status... kaffebeholdning: LAV."
+                        )",
+                        .mimirComment = "...Vent. Hvorfor hadde jeg 4,8 millioner møter i køen? Odd? Per? Er det kaffe på kannen?",
+                        .effect = TriggerEffect::Vulnerable,
+                        .acMod = -5,
+                        .xpBonus = 150,
+                        .addedWeakness = "fire"
+                    },
+                    .dc = 18
+                }
             }}
 
-            // ====== LEVEL 7 ======
-            //THE ACTUAL BBEG GOES HERE ... I THINK
         };
     return db;
     }

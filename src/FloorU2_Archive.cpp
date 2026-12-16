@@ -73,8 +73,7 @@ const std::vector<JunctionDef>& junctions()
                     {"skanner", "flatbedskanner"},
                     "En Epson-skanner fra 2003. Skjermen viser «Side 1 av 4000. Estimert tid: 11 år.» "
                     "Under skannerlokket finner du en diskett som noen har glemt der.",
-                    "diskett"   //Diskett bør vel også kunne leses, dersom man finner en USB-3.5" diskettstasjon? Legacy basement? Hva skal denne inneholde?
-                },
+                    "diskett"  
                 {
                     {"bunker", "mapper"},
                     "Du blar i en av bunkene. Nederst finner du en dokumentmappe merket 'final_v2_NY_ENDELIG'. "
@@ -142,7 +141,7 @@ const std::vector<JunctionDef>& junctions()
                     {"vhs", "kassetter"},
                     "Blant stablene ligger en VHS merket 'Opplæring i brannsikkerhet (1992)'. "
                     "Du føler deg plutselig mistenkelig skyldig i noe.",
-                    "vhs-kassett"       //Bør denne kunne spilles ved hjelp av noe utstyr fra Legacy Basement?
+                    "vhs-kassett"       
                 },
                 {
                     {"båndstasjon"},

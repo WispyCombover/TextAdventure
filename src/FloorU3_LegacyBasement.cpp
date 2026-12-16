@@ -127,7 +127,7 @@ std::unique_ptr<NPC> createOdd() {
 
 const std::vector<DoorBlueprint>& getFloorU3Doors() {
     static const std::vector<DoorBlueprint> doors = {
-        { .id = "u3_entrance" },
+        { .id = "u3_entrance", .locked = true, .keyName = "ståldørnøkkel" },
         { .id = "u3_sparc_door", .locked = true, .keyName = "1999" }, // Låses opp med koden fra VHS-kassetten!
         // Kjerneluken i Sparc-rommet: åpnes av Sparc-terminalen når den får et tastatur (setsFlags "unlock_door")
         { .id = "u3_core_bulkhead", .locked = true, .keyName = "kun-mimir-kan-åpne-denne" },
@@ -171,7 +171,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 "Du trår inn i bedriftens opprinnelige kjellerlab fra 90-tallet. Rommet er fylt med "
                 "gulnede plastkabinetter, CRT-skjermer med innbrente skjermsparere og hyller med "
                 "utdaterte manualer. I hjørnet står en rulletralle med en tykk CRT-TV og en innebygd VHS-spiller. "
-                "Mot VEST ligger det gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel "
+                "Mot VEST ligger den gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel "
                 "merket 'SPARC-NODEN (v0.1)'. En smal stålgang fortsetter mot NORD, og det lukter svakt av kaffe derfra. Utgangen tilbake til trappen er mot SØR.",
             .discoveryXP = 15,
             .exits = {
@@ -352,7 +352,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                     .alreadySolvedText = "Sparc-terminalen er innlogget som root. Skjermen blinker en eneste linje: 'Jeg er ikke sint. Jeg er bare optimalisert.'",
                     .solvedText = "[MIMIR v0.1 ER ONLINE] Det du ser er Mimirs kjerne slik den var før noen koblet den til en kalender.",
                     .rewardXp = 40,
-                    .setsFlags = { "u3_sparc_online", "unlock_door_u3_core_bulkhead" },
+                    .setsFlags = { "u3_sparc_online", "unlock_door:u3_core_bulkhead" },
                     .sceneryAfter = {
                         { {"skjerm", "logg"}, "Skjermen viser en ren root-prompt: '#'. Under den ruller loggen sakte videre. Mimir v0.1 ser ut til å vente på at noen skal si noe." },
                         { {"sparc", "server", "sun", "maskin", "mimir"}, "Sparc-serveren dunker jevnt. En grønn diode lyser nå ved siden av kjerneluken i gulvet." }
@@ -475,7 +475,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                     .solutions = {
                         {
                             .verbs = { "åpne", "lås opp", "tving", "bruk", "ta på", "gå inn" },
-                            .requiresItem = "Støydempende headsett",
+                            .requiresItem = "støydempende headsett",
                             .consumesItem = false,
                             .stat = "",
                             .dc = 0,

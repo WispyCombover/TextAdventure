@@ -29,9 +29,6 @@
 #include "SplashScreen.h"
 
 //TO-DO AND WISHLIST:
-// -Splash screen: Spilltittel: En (vanlig) dag på kontoret/Just a Day at the Office
-// -Splash screen: New game, load game, settings
-// -Splash screen settings: language (en/no). Hva mer? Ehh...finn på noe morsomt! 
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
 // -Sub-quests og quest-givers. WIP
 // C: -Sjekk balansen på nytt
@@ -41,6 +38,8 @@
 // -Puzzles! Klart vi må ha puzzles! WIP
 // -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
+// -The er en Legacy Monolith både på U3 og i 3. - Må fikses.
+// -Det er et root vault både i U3 og i 3. - Må fikses.
 // -Ståldørnøkkel fås fra Post-Per og løst fra gulvet i 3. etasje. Bør være en nøkkel til et annet låst rom dersom spilleren allerede har "ståldørnøkkel"
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 // -Etasjeoversikt:

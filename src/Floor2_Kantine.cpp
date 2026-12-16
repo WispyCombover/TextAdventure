@@ -6,6 +6,7 @@
 // TO-DO:
 // --------------------
 // Innredning, items, monsters, flavour...
+// LOGISK BRIST I 404: ROOM NOT FOUND. Jeg bruker jo minneadresser som romnumre, så M-402 osv er vanskelig å forene med det...
 
 struct VendingProduct  {
     std::string displayName;
@@ -237,34 +238,34 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .name = "Personheis - 2. etasje",
             .description =
                 "Heisen har stoppet med et rykk i 2. etasje. Knappepanelet gnistrer svakt – "
-                "kun knappen for '3' lyser, ved siden av en RFID-kortleser. En lapp over nødalarmen sier: "
+                "kun knappen for '3' lyser. En lapp over nødalarmen sier: "
                 "'Ikke trykk – den ringer bare til en ubetjent telefonsvarer i India.' "
                 "Du kan gå ut igjen mot SØR, eller kjøre OPP til 3. etasje.",
             .discoveryXP = 5,
             .exits = {
                 { "sør", "midtre_korridor_f2", "elevator_f2_door" },
                 { "dør", "midtre_korridor_f2", "elevator_f2_door" },
-                { "opp", "elevator_f3",        "elevator_f3_door", "Knappen for 3. etasje blinker grønt." }
+                { "opp", "elevator_f3",        "", "Knappen for 3. etasje blinker grønt." }
             },
             .scenery = {
-                { {"kortleser", "rfid", "leser"},
-                "En svart RFID-leser med et rødt LED-lys. Den krever tydeligvis høyere sikkerhetsklarering." },
                 { {"nødalarm", "alarm", "knapp"},
-                "En gul alarmknapp bak et sprukket plastdeksel. Lappen over den ser nyutskrevet ut." }
+                  "En gul alarmknapp bak et sprukket plastdeksel. Lappen over den ser nyutskrevet ut." }
             }
         },
 
 
+
         // Møteromsjungelen – Øst
-                {
+        {
             .id = "meeting_room_area_f2",
             .name = "Møteromsjungelen - Øst",
             .description =
                 "Du trår inn i en labyrint av glassvegger, matte folieringer og uendelige "
-                "rekker med møterom. Dørene langs veggen er merket med messingskilt: "
-                "'M-401', 'M-402', 'M-403' og 'M-405'. Mot NORD ligger 'SCOPE CREEP LOUNGE' (M-403), "
-                "og mot SØR ligger 'THE ENDLESS STANDUP' (M-405). Korridoren fortsetter videre mot "
-                "VEST, eller tilbake til transitkorridoren mot ØST.",
+                "rekker med møterom. Dørskiltene langs veggen viser ikke vanlige romnumre, "
+                "men blinkende heksadesimale minneadresser. Mot NORD ligger 'SCOPE CREEP LOUNGE', "
+                "og mot SØR ligger 'THE ENDLESS STANDUP'. Mellom dørene er det et merkelig "
+                "tomrom på veggen med et korrupt skilt. Korridoren fortsetter videre mot VEST, "
+                "eller tilbake til transitkorridoren mot ØST.",
             .discoveryXP = 5,
             .exits = {
                 { "øst",                 "midtre_korridor_f2",   "meeting_area_f2_door",
@@ -283,16 +284,18 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                 { .direction = "404",
                   .targetRoomId = "room_404",
                   .doorId = "room_404_door",
-                  .inspectText = "En flimrende, uferdig dørkarm mellom M-403 og M-405 merket 'HTTP 404'.",
+                  .inspectText = "En flimrende, uferdig dørkarm merket '0x00000404 (DANGLING POINTER)'.",
                   .hidden = true }
             },
             .scenery = {
                 { {"skjerm", "bookingskjerm", "panel", "ipad"},
-                  "En liten touchskjerm på veggen viser møteromsoversikten: M-401, M-402, M-403, M-405. "
-                  "Alle rom er booket til 2029 av 'Styringsgruppen' med tittelen 'Synk rundt synk'." },
-                { {"romnummer", "romnumre", "romnumrene", "skilt", "messingskilt", "404", "vegg"},
-                  "Messingskiltene på veggen hopper rett fra 'M-403' til 'M-405'. Mellom dem er det "
-                  "et merkelig, tomt veggfelt på nøyaktig én dørbredde der gipsen flimrer svakt som statisk støy." },
+                  "En liten touchskjerm på veggen viser møteromsoversikten listet etter minneadresser. "
+                  "Alle allokerte rom er booket til 2029 av 'Styringsgruppen' med tittelen 'Synk rundt synk'. "
+                  "Én oppføring blinker rødt: '0x00000404 – UNALLOCATED / NOT FOUND'." },
+                { {"romnummer", "romnumre", "romnumrene", "skilt", "minneadresse", "minneadresser", "404", "vegg", "tomrom"},
+                  "De vanlige dørskiltene viser gyldige minneadresser i heapen, men midt mellom dem henger et "
+                  "skjevt, gnistrende skilt over et tomt veggfelt på nøyaktig én dørbredde: "
+                  "'0x00000404 (FREED / DANGLING POINTER)'. Gipsen bak skiltet flimrer svakt som statisk støy." },
                 { {"glassvegg", "glassvegger", "foliering"},
                   "Frostet glass med prikkemønster i øyehøyde. Gjennom glipene ser du tomme "
                   "kontorstoler som står vendt mot hverandre som i en seanse." },
@@ -304,22 +307,22 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .interactables = {
                 {
                     .id = "find_room_404",
-                    .nouns = { "romnummer", "romnumre", "romnumrene", "skilt", "messingskilt", "404", "vegg", "veggfelt" },
+                    .nouns = { "romnummer", "romnumre", "romnumrene", "skilt", "minneadresse", "minneadresser", "404", "vegg", "veggfelt", "tomrom" },
                     .solutions = {
                         {
-                            .verbs = { "sjekk", "tell", "søk", "let", "bank", "trykk", "ta", "finn" },
-                            .successText = "Du teller skiltene på nytt: 401, 402, 403... og banker hardt på det tomme veggfeltet før 405.\n"
+                            .verbs = { "sjekk", "tell", "søk", "let", "bank", "trykk", "ta", "finn", "les", "studer" },
+                            .successText = "Du studerer det gnistrende '0x00000404'-skiltet og banker hardt på det tomme veggfeltet under det.\n"
                                            "*BZZZT!* Gipsveggen løser seg opp i grønne rutenett-linjer, og en flimrende dørkarm "
                                            "merket '404: ROOM NOT FOUND' materialiserer seg midt på veggen!"
                         }
                     },
-                    .alreadySolvedText = "Den flimrende dørkarmen til rom '404' står allerede åpen på veggen mellom M-403 og M-405.",
+                    .alreadySolvedText = "Den flimrende dørkarmen til rom '404' står allerede åpen på veggen mellom møterommene.",
                     .solvedText = "Du kan nå gå inn ved å skrive '404'!",
                     .rewardXp = 20,
                     .setsFlags = { "found_room_404", "unlock_door:room_404_door" },
                     .sceneryAfter = {
-                        { {"romnummer", "romnumre", "romnumrene", "skilt", "messingskilt", "404", "vegg"},
-                          "Mellom M-403 og M-405 står nå den halvferdige inngangen til rom '404' og flimrer svakt." }
+                        { {"romnummer", "romnumre", "romnumrene", "skilt", "minneadresse", "minneadresser", "404", "vegg", "tomrom"},
+                          "Under '0x00000404'-skiltet står nå den halvferdige inngangen til rom '404' og flimrer svakt." }
                     }
                 }
             }
@@ -548,14 +551,15 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             }
 
         },
-        {
+                {
             .id = "room_404",
             .name = "404: Room Not Found",
             .description =
-                "Du står i et rom som ble slettet i en omorganisering i 2018, men som noen glemte å fjerne "
-                "referansen til. Veggene mangler teksturer og består av grått rutenett med flytende "
-                "'MISSING TEXTURE'-etiketter. Midt i rommet svever en halvrendret kontorstol en halvmeter "
-                "over gulvet. En flimrende utgang leder tilbake til korridoren (UT / SØR).",
+                "Du står i et rom som ble frigjort med `free()` under en omorganisering i 2018, "
+                "men som noen glemte å sette til `nullptr`. Veggene mangler teksturer og består av "
+                "lilla og svarte sjakkruter med flytende 'DANGLING POINTER'-etiketter. Midt i rommet "
+                "svever en halvrendret kontorstol en halvmeter over gulvet, og luften lukter svakt av "
+                "ubrukt søppelminne. En flimrende utgang leder tilbake til korridoren (UT / SØR).",
             .discoveryXP = 25,
             .exits = {
                 { "sør", "meeting_room_area_f2", "room_404_door" },
@@ -566,12 +570,12 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .scenery = {
                 { {"stol", "kontorstol", "møbler"},
                   "En grå wireframe-stol som svever i løse luften. På setet blinker en rød kommentar: "
-                  "'// TODO: Legg til kollisjonsboks før produksjon (2018)'." },
-                { {"vegg", "vegger", "tekstur", "rutenett"},
-                  "Veggene består av lilla og svarte sjakkruter. Et sted i bakgrunnen hører du lyden av "
-                  "en e-post som aldri kom frem." },
+                  "'// TODO: Kjør delete[] før produksjon (2018)'." },
+                { {"vegg", "vegger", "tekstur", "rutenett", "sjakkruter"},
+                  "Veggene består av lilla og svarte sjakkruter med fragmenter av gamle minnedumper. "
+                  "Et sted i bakgrunnen hører du lyden av en e-post som aldri kom frem." },
                 { {"eske", "pappeske", "kasse", "gjenstander"},
-                  "I hjørnet ligger en støvete pappeske merket 'UBRUKTE ASSETS & SLETTEDE PROSJEKTER'. "
+                  "I hjørnet ligger en støvete pappeske merket 'UNREFERENCED HEAP MEMORY & SLETTEDE PROSJEKTER'. "
                   "Oppi ligger en glinsende kaffekopp og en krøllete lapp med en prosjektkode!",
                   "kaffekopp" },
                 { {"lapp", "prosjektkode", "kode"},
