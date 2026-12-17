@@ -372,5 +372,14 @@ void player::printStats() const {
         }
         std::cout << "\n";
     }
+
+    if (failedGodModeAttempts > 0) {
+        std::cout << ui::RED << "HR-anmerkning: " << failedGodModeAttempts 
+                  << " mislykkede forsøk på uautorisert godmode-tilgang" << ui::RESET << "\n";
+    }
+    if (godMode) {
+        std::cout << ui::YELLOW << "Status: [GOD-MODE AKTIV]" << ui::RESET << "\n";
+    }
+    
     std::cout << "==========================================\n";
 }

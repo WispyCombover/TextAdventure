@@ -2021,7 +2021,6 @@ void printBestiary(const player& p) {
         return;
     }
 
-    // Gå gjennom nivå for nivå (std::map sorterer automatisk på level 1, 2, 3...)
     for (const auto& [lvl, list] : db) {
         std::cout << ui::CYAN << ui::BOLD << "=== NIVÅ " << lvl << " ===" << ui::RESET << "\n";
 

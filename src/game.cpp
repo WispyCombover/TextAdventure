@@ -4,14 +4,16 @@
 #include <map>
 #include <memory>
 #include <algorithm>
-#ifdef _WIN32
-#include <windows.h>
-#endif
 #include <random>
+#include <numeric>
 #include <initializer_list>
 #include <fstream>
 #include <cstdlib>
 #include <cstring>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include "Utils.h"
 #include "Item.h"

@@ -1,6 +1,8 @@
 #include <iostream>
 #include <algorithm>
 #include <optional>
+#include <random>
+#include <numeric>
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "CommandRegistry.h"
@@ -248,23 +250,122 @@ const std::vector<Command>& commandTable() {
                       return done;
                   }
 
-                  if (c.p.name != "Yann") {
-                      std::string bestInLife;
-                      std::cout << ui::GREEN << "[MIMIR]: Jasså, du prøver å jukse deg til krefter som ikke er dine?\n"
-                                << "Du må først vise deg verdig, for med stor makt kommer stort ansvar!\n"
-                                << "What is best in life?\n" << ui::RESET << "> ";
-                      std::getline(std::cin, bestInLife);
+                  std::string playerLower = toLowerNorwegian(trimCopy(c.p.name));
 
-                      // Gjør om til små bokstaver og fjern komma/punktum/utropstegn
-                      std::string cleaned = toLowerNorwegian(trimCopy(bestInLife));
-                      cleaned.erase(std::remove_if(cleaned.begin(), cleaned.end(), [](char ch) {
-                          return ch == ',' || ch == '.' || ch == '!';
-                      }), cleaned.end());
+                  if (playerLower != "yann") {
+                      struct NerdRiddle {
+                          std::string question;
+                          std::vector<std::string> validAnswers; // Skrives ferdig renset (små bokstaver, uten tegnsetting)
+                      };
 
-                      if (cleaned != "to crush your enemies see them driven before you and hear the lamentations of their women") {
-                          std::cout << ui::GREEN << "[MIMIR]: Feil! Du er åpenbart ikke verdig!" << ui::RESET << "\n";
-                          return done;
+                      if (c.p.failedGodModeAttempts > 0) {
+                          std::cout << ui::GREEN << "[MIMIR]: Tilbake igjen allerede? Du har feilet " 
+                                    << c.p.failedGodModeAttempts << " gang(er) før. Dette blir gøy.\n" << ui::RESET;
                       }
+
+                      static const std::vector<NerdRiddle> riddles = {
+                          {
+                              "What is best in life?",
+                              { "to crush your enemies see them driven before you and hear the lamentations of their women" }
+                          },
+                          {
+                              "I kultfilmen 'The Adventures of Buckaroo Banzai' står det en vannmelon i en skrustikke på laben.\nHva er det eneste svaret på hvorfor den er der?",
+                              { "ill tell you later", "i will tell you later" }
+                          },
+                          {
+                              "Hvilket statusnummer returnerer en kaffekanne når du ber den brygge kaffe over HTCPCP (RFC 2324)?",
+                              { "418", "418 im a teapot", "418 i am a teapot" }
+                          },
+                          {
+                              "Hva er det virkelige navnet på D&D-guden Vecna før han ble en lich, stavet baklengs?",
+                              { "ecnav" }
+                          },
+                          {
+                              "I Doom (1993): Hva er det fulle navnet til den berømte 'demonen' som egentlig bare er John Romeros avkappede hode på en påle?",
+                              { "icon of sin", "the icon of sin" }
+                          },
+                          {
+                              "Hvilket magisk heksadesimalt tall (8 tegn, uten 0x) brukes til å identifisere en kompilert Java .class-fil?",
+                              { "cafebabe" }
+                          },
+                          {
+                              "I 'The Elder Scrolls III: Morrowind': Hva heter den beryktede rullen du finner på en fallende trollmann rett utenfor Seyda Neen?",
+                              { "scroll of icarian flight", "icarian flight" }
+                          },
+                          {
+                              "Hva står forkortelsen BOFH for i Simon Travaglias klassiske IT-historier fra 90-tallet?",
+                              { "bastard operator from hell" }
+                          },
+                          {
+                              "I Quake III Arena-kildekoden finnes en berømt kommentar ved 'Fast Inverse Square Root' (0x5f3759df). Hva er de tre siste ordene i kommentaren?",
+                              { "what the fuck", "wtf" }
+                          },
+                          {
+                              "Hva heter verdensromskipet i kultserien 'Red Dwarf' som Dave Lister er strandet på?",
+                              { "red dwarf" }
+                          },
+                          {
+                              "Hvilken feilmelding (to ord) dukker opp i klassiske Unix-systemer når en kjørende prosess mister sin foreldreprosess og blir adoptert av init, men fortsatt ligger i prosesstabellen?",
+                              { "zombie process", "defunct process" }
+                          },
+                          {
+                              "I tekstspillet 'Zork I': Hva er det magiske ordet du må si i stuen for å åpne den hemmelige passasjen (eller teleportere i Colossal Cave Adventure)?",
+                              { "xyzzy" }
+                          },
+                          {
+                              "I 'Dune' (bøkene): Hva heter det hemmelige kampspråket som Atreides-familien bruker?",
+                              { "battle language", "chakobsa" }
+                          },
+                          {
+                              "Hvilket filsystem ble utviklet av Hans Reiser, men ble beryktet etter at skaperen ble dømt for drap?",
+                              { "reiserfs", "reiser4" }
+                          }
+                      };
+
+                      std::vector<size_t> indices(riddles.size());
+                      std::iota(indices.begin(), indices.end(), 0);
+                      static std::mt19937 rng(std::random_device{}());
+                      std::shuffle(indices.begin(), indices.end(), rng);
+
+                      bool isTrond = (playerLower == "trond" || playerLower == "judas");
+                      size_t requiredQuestions = isTrond ? 2 : 1;
+
+                      if (isTrond) {
+                          std::cout << ui::GREEN << "[MIMIR]: Åh nei du, " << c.p.name << "! Ikke fullt så enkelt denne gangen gitt!\n"
+                                    << "Siden du er en beryktet erkenerd, må du gjennom en to-trinns prøve!\n" << ui::RESET;
+                      } else {
+                          std::cout << ui::GREEN << "[MIMIR]: Jasså, du prøver å jukse deg til krefter som ikke er dine?\n"
+                                    << "Du må først vise deg verdig, for med stor makt kommer stort ansvar!\n" << ui::RESET;
+                      }
+
+                      for (size_t q = 0; q < requiredQuestions; ++q) {
+                          const auto& riddle = riddles[indices[q]];
+                          std::string userAnswer;
+
+                          if (requiredQuestions > 1) {
+                              std::cout << ui::GREEN << "\n[PRØVE " << (q + 1) << "/" << requiredQuestions << "]: "
+                                        << riddle.question << "\n" << ui::RESET << "> ";
+                          } else {
+                              std::cout << ui::GREEN << riddle.question << "\n" << ui::RESET << "> ";
+                          }
+
+                          std::getline(std::cin, userAnswer);
+
+                          std::string cleaned = toLowerNorwegian(trimCopy(userAnswer));
+                          cleaned.erase(std::remove_if(cleaned.begin(), cleaned.end(), [](char ch) {
+                              return ch == ',' || ch == '.' || ch == '!' || ch == '\'' || ch == '?';
+                          }), cleaned.end());
+
+                          bool isCorrect = std::find(riddle.validAnswers.begin(), riddle.validAnswers.end(), cleaned) != riddle.validAnswers.end();
+
+                          if (!isCorrect) {
+                              c.p.failedGodModeAttempts++;
+                              std::cout << ui::GREEN << "[MIMIR]: Feil! Du er åpenbart ikke verdig! (Hendelsen er loggført på rullebladet ditt.)" << ui::RESET << "\n";
+                              return done;
+                          }
+                      }
+
+                      std::cout << ui::GREEN << "\n[MIMIR]: Jeg bøyer meg i støvet. Du har bestått prøven.\n" << ui::RESET;
                   }
 
                   c.p.godMode = true;

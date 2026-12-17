@@ -17,7 +17,7 @@ namespace {
 
 constexpr const char* kSaveFile            = "savefile.txt";
 constexpr const char* kSaveMagic           = "MIMIRSAVE";
-constexpr int         kSaveVersion         = 12;   // Versjonering (11: ammunisjon på gjenstander + discoveredTriggers)
+constexpr int         kSaveVersion         = 13;   // Versjonering (11: ammunisjon på gjenstander + discoveredTriggers)
 constexpr int         kMinSupportedVersion = 10;   // Eldre lagringsfiler (v10) kan fortsatt lastes
 constexpr int         kArmourSlots         = 5;    // slot 1..5 - se ArmourSlot i Item.h
 
@@ -92,6 +92,7 @@ struct SaveData {
     std::vector<std::string> flags;   // Player::flags
     int restCooldown = 0;
     int pcFriedTicks = 0;
+    int failedGodModeAttempts = 0;
 
     std::vector<std::string> seenMonsters;
     std::vector<std::string> defeatedMonsters;
@@ -198,6 +199,9 @@ bool readSave(std::istream& in, SaveData& d) {
     d.restCooldown = static_cast<int>(r.num());
     if (r.version >= 12) {
         d.pcFriedTicks = static_cast<int>(r.num());
+    }
+    if (r.version >= 13) {
+        d.failedGodModeAttempts = static_cast<int>(r.num());
     }
     d.room         = r.line();
 
@@ -432,7 +436,9 @@ void writeSave(std::ostream& out,
     out << static_cast<int>(p.spec) << "\n";
     out << p.restCooldown << "\n";
     out << p.pcFriedTicks << "\n";
+    out << p.failedGodModeAttempts << "\n"; 
     out << currentRoom->id << "\n";
+
 
     out << p.knownSpells.size() << "\n";
     for (const auto& s : p.knownSpells) {
@@ -604,8 +610,9 @@ bool loadGame(player& p,
     p.intel            = d.intel;
     p.background       = static_cast<Background>(d.background);
     p.spec             = static_cast<Specialization>(d.spec);
-    p.restCooldown     = d.restCooldown;
-    p.pcFriedTicks     = std::max(0, d.pcFriedTicks);
+    p.restCooldown          = d.restCooldown;
+    p.pcFriedTicks          = std::max(0, d.pcFriedTicks);
+    p.failedGodModeAttempts = std::max(0, d.failedGodModeAttempts);
 
 
     p.knownSpells.clear();
