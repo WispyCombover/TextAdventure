@@ -347,16 +347,19 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
             }
 
             // NYTT: Sett eventuelle flagg (inkludert "unlock_door:<doorId>" hvis dere bruker det)
+            const std::string unlockPrefix = "unlock_door:";
             for (const auto& flag : chosenOption.setsFlags) {
                 p.setFlag(flag);
 
-                const std::string prefix = "unlock_door:";
-                if (flag.rfind(prefix, 0) == 0) {
-                    const std::string doorId = flag.substr(prefix.size());
-                    for (auto& [dir, exit] : currentRoom->exits) {
-                        if (exit.door && exit.door->id == doorId) {
-                            exit.door->isLocked = false;
-                            exit.door->isOpen = true;
+                if (flag.rfind(unlockPrefix, 0) == 0) {
+                    const std::string targetDoorId = flag.substr(unlockPrefix.size());
+                    for (auto& [dir, ex] : currentRoom->exits) {
+                        if (ex.door && ex.door->id == targetDoorId) {
+                            ex.hidden = false;
+                            if (ex.door->isLocked) {
+                                ex.door->isLocked = false;
+                                ex.door->isOpen = true;
+                            }
                         }
                     }
                 }
