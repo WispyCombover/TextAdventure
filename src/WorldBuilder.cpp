@@ -66,6 +66,10 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     appendAll(allDoors, getFloor3Doors());
     appendAll(allBlueprints, getFloor3Rooms());
 
+    //Etasje 4 - HR og bedriftshelse
+    appendAll(allDoors, getFloor4Doors());
+    appendAll(allBlueprints, getFloor4Rooms());
+
     //Dører
     for (const auto& db : allDoors) {
         auto door = std::make_shared<Room::Door>();

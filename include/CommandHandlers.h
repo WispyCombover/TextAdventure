@@ -1,10 +1,4 @@
 #pragma once
-// Handlere for spillerkommandoer. Delt etter område:
-//   Cmd_World.cpp   - bevegelse, se/undersøk, dører, kodepanel, romvisning
-//   Cmd_Items.cpp   - ta, bruk, fyll, kombiner
-//   Cmd_Social.cpp  - snakk, butikk
-//   Cmd_System.cpp  - sekk, hvil, cast, login, hjelp, lagre/last
-//   EasterEggs.cpp  - hemmeligheter
 #include <memory>
 #include <string>
 #include <vector>

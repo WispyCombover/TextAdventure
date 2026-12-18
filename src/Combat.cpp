@@ -78,6 +78,85 @@ static bool canReload(const std::vector<std::shared_ptr<item>>& inventory) {
     return hasReloadableWeapon && hasAmmoBox;
 }
 
+static void printTacticalSummary(
+    const player& p,
+    const monster& m,
+    const Room& room,
+    const std::vector<DotEffect>& monsterDots,
+    int monsterDazzledTurns,
+    int monsterDemoralizedTurns
+) {
+    std::vector<std::string> notes;
+
+    // 1. Vurder monsterets tilstand (Bloodied / Kritisk)
+    if (m.hp > 0) {
+        if (m.hp <= m.maxHp / 4) {
+            notes.push_back(m.name + " er kritisk skadet");
+        } else if (m.hp <= m.maxHp / 2) {
+            notes.push_back(m.name + " er blodig (<50% HP)");
+        }
+    }
+
+    // 2. Vurder spillerens helsetilstand
+    if (p.playerHP <= p.playerMaxHP / 4) {
+        notes.push_back("du er kritisk skadet (" + std::to_string(p.playerHP) + "/" + std::to_string(p.playerMaxHP) + " HP)");
+    }
+
+    // 3. Sjekk om spilleren eller monsteret har overtaket (buffs/debuffs)
+    bool playerHasAdvantage = !monsterDots.empty()
+                           || monsterDazzledTurns > 0
+                           || monsterDemoralizedTurns > 0
+                           || p.attackFromEffects() > 0
+                           || p.acFromEffects() > 0;
+
+    bool playerDisadvantaged = p.attackFromEffects() < 0
+                            || p.acFromEffects() < 0
+                            || !p.activeDots.empty();
+
+    if (playerHasAdvantage && !playerDisadvantaged) {
+        notes.push_back("du har overtaket");
+    } else if (playerDisadvantaged && !playerHasAdvantage) {
+        notes.push_back("du er på defensiven");
+    }
+
+    // 4. Sjekk feller på gulvet (hazards)
+    if (!room.hazards.empty()) {
+        notes.push_back("gulvet er farlig (" + room.hazards.front().name + ")");
+    }
+
+    // 5. Sjekk om monsterets spesialangrep er klart neste runde
+    if (m.specialMove.has_value() && m.specialMove->currentCooldown <= 0) {
+        notes.push_back(m.name + " lader opp et spesialangrep!");
+    }
+
+    // 6. Bestiarium-data (hvis monsteret er beseiret/analysert fra før)
+    if (p.defeatedMonsters.count(m.name) && !m.weaknesses.empty()) {
+        std::string weakStr = "svakheter: ";
+        for (size_t i = 0; i < m.weaknesses.size(); ++i) {
+            weakStr += m.weaknesses[i];
+            if (i + 1 < m.weaknesses.size()) weakStr += ", ";
+        }
+        notes.push_back(weakStr);
+    }
+
+    // 7. Oppdaget trigger-frase (kun hvis ikke allerede utløst i denne kampen)
+    if (p.discoveredTriggers.count(m.name) && m.phraseTrigger.has_value() && !m.phraseTrigger->triggered) {
+        notes.push_back("trigger: \"" + m.phraseTrigger->phrase + "\"");
+    }
+
+    // Skriv ut oppsummeringen hvis det er noe relevant å melde
+    if (!notes.empty()) {
+        std::cout << ui::CYAN << "[TAKTISK OVERSIKT]: " << ui::RESET;
+        for (size_t i = 0; i < notes.size(); ++i) {
+            std::string entry = notes[i];
+            if (i == 0 && !entry.empty()) {
+                entry[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(entry[0])));
+            }
+            std::cout << entry << (i + 1 < notes.size() ? " | " : "\n");
+        }
+    }
+}
+
 bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
     p.clearFlag("combat_timestop_1"); p.clearFlag("combat_timestop_2");
     monster* m = currentRoom->occupant.get();
@@ -650,6 +729,17 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
         }
         p.tickEffects();
+
+        if (m->hp > 0 && p.playerHP > 0) {
+            printTacticalSummary(
+                p,
+                *m,
+                *currentRoom,
+                monsterDots,
+                monsterDazzledTurns,
+                monsterDemoralizedTurns
+            );
+        }
     }
     return true;
 }

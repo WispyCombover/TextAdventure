@@ -2,6 +2,220 @@
 #include "Item.h"
 #include "Utils.h"
 
+// ====== KNUT-ARNE (MEDARBEIDERSAMTALE / RESPEC I MØTEROM 401) ======
+std::unique_ptr<NPC> createHrAppraisalRep() {
+    auto rep = std::make_unique<NPC>();
+    rep->name = "Knut-Arne (Senior Karriererådgiver)";
+    rep->description = "En sympatisk HR-rådgiver i linbukser og runde briller som lener seg fremover i en empatisk 45-graders vinkel. Han holder en iPad med ditt personalkort oppe.";
+    rep->isMerchant = false;
+
+    // Node 0: Start på medarbeidersamtalen
+    rep->dialogueTree.push_back({
+        "Knut-Arne lukker den lydisolerte døren forsiktig bak deg og peker mot den andre lenestolen.\n"
+        "«Sett deg godt til rette, {name}. Dette er et trygt rom uten KPI-er. Jeg ser i systemet at du har stått i mye "
+        "operativ brannslukking nedover i etasjene. Kanskje rollen din har utviklet seg i en ny retning? "
+        "Gjennom en strukturert medarbeidersamtale kan vi rekalibrere hele din kompetanseprofil (Respec)!»",
+        {
+            { .playerText = "Ja takk! Jeg vil gjerne omdefinere stillingsinstruksen min. (Nullstill og fordel stats på nytt)",
+              .nextNodeIndex = 1 },
+            { .playerText = "Hvordan fungerer egentlig en 'kompetanse-rekalibrering' her?",
+              .nextNodeIndex = 2 },
+            { .playerText = "Jeg er egentlig ganske fornøyd med hvordan jeg er bygget akkurat nå.",
+              .nextNodeIndex = 3 },
+            { .playerText = "Jeg må hoppe videre til et annet møte. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Bekreftelse før Respec kjøres
+    rep->dialogueTree.push_back({
+        "Knut-Arne nikker anerkjennende og trykker frem et digitalt skjema på iPaden.\n"
+        "«Fantastisk endringsvilje! Jeg sletter din gamle stillingsbeskrivelse i HR-portalen nå, slik at du kan "
+        "fordele dine styrker (STR, DEX, CON, INT) helt på nytt. Er du klar til å signere ny rolleprofil?»",
+        {
+            { .playerText = "[Signer og fordel stats på nytt] (Start Respec)",
+              .nextNodeIndex = 4,
+              .xpReward = 15,
+              .triggersRespec = true },
+            { .playerText = "Vent litt, jeg vil tenke meg om før vi sletter den gamle profilen.",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Flavour-forklaring av Respec
+    rep->dialogueTree.push_back({
+        "«Det er helt ufarlig, {name}! Vi bare kaller det en 'intern omorganisering av kjernekompetanse'. "
+        "Du beholder alt erfaringsnivået (XP/Level) og utstyret ditt, men vi frigjør alle grunnpoengene dine slik at "
+        "du kan gå fra å være for eksempel en tung råtass i nærkamp til en lynrask kode-hacker – eller omvendt.»",
+        {
+            { .playerText = "Høres bra ut. La oss sette i gang! (Start Respec)",
+              .nextNodeIndex = 1 },
+            { .playerText = "Skjønner. (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Spilleren takker nei
+    rep->dialogueTree.push_back({
+        "Knut-Arne smiler varmt og tar en slurk urtete. «Det viktigste er at du eier din egen utviklingsreise, {name}. "
+        "Døren til møterom 401 står alltid åpen hvis du kjenner behov for å rekalibrere deg før du går helt til topps!»",
+        {
+            { .playerText = "Takk for praten, Knut-Arne. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 4: Etter fullført Respec
+    rep->dialogueTree.push_back({
+        "Knut-Arne stempler det digitale skjemaet med et tilfreds *pling*.\n"
+        "«Sånn! Din nye kompetanseprofil er registrert i SAP og synkronisert med skyen. Hvordan føles den nye rollen?»",
+        {
+            { .playerText = "Mye bedre! Klar for resten av bygget. (Avslutt samtalen)", .nextNodeIndex = -1 },
+            { .playerText = "Jeg angret meg allerede – kan vi ta en ny runde?", .nextNodeIndex = 1 }
+        }
+    });
+
+    return rep;
+}
+
+// ====== BENTE (HR-RÅDGIVER I 4. ETASJE) ======
+std::unique_ptr<NPC> createHrRep() {
+    auto hr = std::make_unique<NPC>();
+    hr->name = "Bente (Senior People & Culture Partner)";
+    hr->description = "En smilende kvinne i pastellblå blazer med et navneskilt der det står 'Spør meg om takhøyde!'. Smilet hennes når aldri helt opp til øynene.";
+    hr->isMerchant = false;
+    hr->startNodeForState = { 0, 5 }; // 0 = sperret, 5 = godkjent videre
+
+    // Node 0: Første møte
+    hr->dialogueTree.push_back({
+        "Bente folder hendene på pulten med et innøvd, varmt smil.\n"
+        "«Hei, {name}! Så utrolig hyggelig at du tar turen innom People & Culture! Før vi kan åpne sikkerhetsporten opp til 5. etasje, "
+        "må alle ansatte gjennomføre vår obligatoriske, 100 % anonyme pulsundersøkelse på terminalen der borte – og få signert avkrysningsskjemaet sitt.»",
+        {
+            { .playerText = "Jeg har allerede gjennomført pulsundersøkelsen på terminalen! (Fullført bosskamp)",
+              .nextNodeIndex = 4,
+              .setsState = 1,
+              .xpReward = 40,
+              .requiresFlag = "hr_pulse_survey_terminal" },
+            { .playerText = "[Gummistempel] Jeg har allerede fått skjemaet forhåndsgodkjent av ledelsen. (Bruk gummistempel)",
+              .nextNodeIndex = 3,
+              .requiresItem = "gummistempel",
+              .setsState = 1,
+              .xpReward = 35 },
+            { .playerText = "[HMS-rundskriv] Ifølge dette laminerte HMS-rundskrivet har jeg dispensasjon fra møter. (Vis laminert hms-rundskriv)",
+              .nextNodeIndex = 3,
+              .requiresItem = "laminert hms-rundskriv",
+              .setsState = 1,
+              .xpReward = 35 },
+            { .playerText = "Hva foregår egentlig oppe i 5. etasje og helt på toppen?",
+              .nextNodeIndex = 1 },
+            { .playerText = "Forresten – en praktikant ved navn Sindre i arkivet fikk nylig fast stilling fra 2009...",
+              .nextNodeIndex = 2,
+              .requiresFlag = "sindre_hired" }, // Sett dette flagget i Sindres dialog hvis ønskelig, eller fjern kravet
+            { .playerText = "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Lore om 5.–7. etasje
+    hr->dialogueTree.push_back({
+        "Bente senker stemmen og ser nervøst mot taket.\n"
+        "«Vi kaller det bare 'Prosessen'. Etter at ledelsen koblet Mimir til kalenderen, begynte systemet å sende ut "
+        "auto-genererte omorganiseringer. Økonomiavdelingen i 5. etasje sitter barrikadert bak en mur av Excel-ark og ubetalte "
+        "konsulentfakturaer, og ingen har hørt fra styret i 7. etasje på månedsvis!»",
+        {
+            { .playerText = "Takk for informasjonen. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Sindre-reaksjon
+    hr->dialogueTree.push_back({
+        "Bentes smil fryser i tre sekunder mens øyet hennes rykker til.\n"
+        "«Sindre? Han som stod som 'Under behandling' siden 2009? Vet du hvor mye etterbetalt feriepenger og lønnsansiennitet "
+        "det utløste i SAP?! Økonomiavdelingen i 5. etasje kommer til å flå meg levende!»",
+        {
+            { .playerText = "Det er viktig med god takhøyde for gamle søknader. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Snarvei med gummistempel / HMS-rundskriv
+    hr->dialogueTree.push_back({
+        "Bente myser skeptisk på dokumentet og det røde 'GODKJENT'-stempelet.\n"
+        "«Hm... Det mangler referansenummer i Confluence, men stempelet er jo ekte. Greit, {name} – jeg overstyrer sikkerhetsporten "
+        "mot 5. etasje. Lykke til med controlling-gjengen der oppe!»",
+        {
+            { .playerText = "Takk for smidig saksbehandling! (Avslutt samtalen)",
+              .nextNodeIndex = -1,
+              .setsFlags = { "unlock_door:hr_executive_gate" } }
+        }
+    });
+
+    // Node 4: Etter at The Anonymous Pulse Survey er beseiret
+    hr->dialogueTree.push_back({
+        "Bente stirrer måpende på restene av trivsels-monolitten som ryker på teppet.\n"
+        "«Du... du krysset av på '5 – Svært enig' med så høy kraft at hele undersøkelsen ble avsluttet! Statistisk sett er dette "
+        "det beste arbeidsmiljøresultatet vi har hatt siden 2012! Sikkerhetsporten til 5. etasje er åpen for deg!»",
+        {
+            { .playerText = "Alt er bra, ingen kommentarer. (Avslutt samtalen)",
+              .nextNodeIndex = -1,
+              .setsFlags = { "unlock_door:hr_executive_gate" } }
+        }
+    });
+
+    // Node 5: Etter godkjenning (questState 1)
+    hr->dialogueTree.push_back({
+        "«Porten mot trappegangen til 5. etasje står åpen, {name}! Husk å ta vare på den gode energien!»",
+        {
+            { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    return hr;
+}
+
+// ====== SKYGGE-ADMIN (SHADOW-IT I BØTTEKOTTET) ======
+std::unique_ptr<NPC> createShadowItAdmin() {
+    auto admin = std::make_unique<NPC>();
+    admin->name = "Skygge-Admin (Uautorisert Drift)";
+    admin->description = "En utvikler i hettegenser med en skål nudler og tre bærbare PC-er på fanget. Han har ikke vært i et HR-møte siden 2017.";
+    admin->isMerchant = true;
+
+    admin->dialogueTree.push_back({
+        "Han løfter blikket fra en mørk terminal og nikker anerkjennende.\n"
+        "«Imponerende at du fant kottet. HR tror det er en defekt vannkoker her inne. Trenger du forsyninger før du går opp til "
+        "økonomigjengen i 5. etasje, eller vil du ha noen tips til hvordan man overlever byråkratiet der oppe?»",
+        {
+            { .playerText = "Hva har du til salgs?", .nextNodeIndex = 1, .opensShop = true },
+            { .playerText = "Har du noen tips til 5. etasje (Økonomi & Juridisk)?", .nextNodeIndex = 2 },
+            { .playerText = "Jeg skal videre oppover. Hold fortet! (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    admin->dialogueTree.push_back({
+        "«Alt her er kjøpt på umerkede kostnadssteder. Betal i ren båndbredde.»",
+        {
+            { .playerText = "(Avslutt samtale)", .nextNodeIndex = -1 }
+        }
+    });
+
+    admin->dialogueTree.push_back({
+        "«Økonomi og Juridisk i 5. etasje er styrt av regneark og fakturaer. Hvis du blir angrepet av konsulentfakturaer, "
+        "avvis dem med at regningen 'mangler po-nummer'. Og støter du på en revisor som maser om ISO-dokumentasjon, "
+        "si bare at 'det er dokumentert i confluence' – ingen finner noen gang bunnen av den wikien.»",
+        {
+            { .playerText = "Gull verdt. Takk! (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // late-game-varer i butikken
+    admin->shopInventory.push_back(getItem("svart hull-brygg"));
+    admin->shopInventory.push_back(getItem("overklokket monster-brygg"));
+    admin->shopInventory.push_back(getItem("boks med trykkluft"));
+    admin->shopInventory.push_back(getItem("løs side (regex sanitize)"));
+    admin->shopInventory.push_back(getItem("løs side (kill -9)"));
+
+    return admin;
+}
+
 // ====== TROND (THE ENDLESS STANDUP) ======
 std::unique_ptr<NPC> createStandupTrond() {
     auto trond = std::make_unique<NPC>();

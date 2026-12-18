@@ -26,6 +26,9 @@ struct dialogueOption {
 
     std::string requiresFlag = "";  //Vises kun dersom spilleren har dette flagget
     std::string forbidsFlag = "";   //Vises kun dersom spilleren IKKE har dette flagget
+
+    std::vector<std::string> setsFlags = {};
+    bool triggersRespec = false;
 };
 
 struct dialogueNode {
@@ -53,7 +56,7 @@ struct NPC {
 
 // Genererer NPCer her, definerer dem i NPC.cpp
 std::unique_ptr<NPC> createFirewallGuru();
-std::unique_ptr<NPC> createHRRep();          //Medarbeidersamtale som fungerer som en respec?
+std::unique_ptr<NPC> createHrRep();          //Medarbeidersamtale som fungerer som en respec?
 std::unique_ptr<NPC> createSlitenSenior();
 std::unique_ptr<NPC> createLockedInSecopsVoice();
 std::unique_ptr<NPC> createFreedSecops();
@@ -65,3 +68,5 @@ std::unique_ptr<NPC> createSynergyLeader();
 std::unique_ptr<NPC> createNightGuard();
 std::unique_ptr<NPC> createExhaustedSre();
 std::unique_ptr<NPC> createStandupTrond();
+std::unique_ptr<NPC> createShadowItAdmin();
+std::unique_ptr<NPC> createHrAppraisalRep();

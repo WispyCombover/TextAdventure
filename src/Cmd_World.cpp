@@ -361,6 +361,9 @@ void handleMove(const std::string &direction, player &p, Room *&currentRoom, con
                 std::cout << "Heisdørene står bom fast, og det henger en lapp på dem: 'UTE AV DRIFT – Går i uendelig løkke mellom 2. og 3. etasje (JIRA-404).'\n";
                 return;
             }
+            if (exit.door->isLocked && p.hasFlag("unlock_door:" + exit.door->id)) {
+                exit.door->isLocked = false;
+            }
             if (exit.door->isLocked)
             {
                 std::cout << "Døren er låst.\n";
@@ -596,7 +599,7 @@ void handleLook(const std::string &targetName, Room *currentRoom, const std::vec
 }
 
 
-void handleOpen(const std::string &targetName, Room *currentRoom)
+void handleOpen(const std::string &targetName, Room *currentRoom, const player& p)
 {
     std::string cleanTarget = toLowerNorwegian(targetName);
     if (!currentRoom->exits.count(cleanTarget))
@@ -609,6 +612,9 @@ void handleOpen(const std::string &targetName, Room *currentRoom)
     if (!exit.door)
     {
         std::cout << "Det er ingen dør der, veien er allerede åpen.\n"; 
+    }
+    if (exit.door->isLocked && p.hasFlag("unlock_door:" + exit.door->id)) {
+    exit.door->isLocked = false;
     }
     else if (exit.door->isLocked)
     {

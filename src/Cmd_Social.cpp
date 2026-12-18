@@ -342,6 +342,31 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
         if (choice > 0 && static_cast<size_t>(choice) <= visible.size()) {
             dialogueOption& chosenOption = *visible[choice - 1];
 
+            if (chosenOption.setsState != -1) {
+                foundNPC->questState = chosenOption.setsState;
+            }
+
+            // NYTT: Sett eventuelle flagg (inkludert "unlock_door:<doorId>" hvis dere bruker det)
+            for (const auto& flag : chosenOption.setsFlags) {
+                p.setFlag(flag);
+
+                const std::string prefix = "unlock_door:";
+                if (flag.rfind(prefix, 0) == 0) {
+                    const std::string doorId = flag.substr(prefix.size());
+                    for (auto& [dir, exit] : currentRoom->exits) {
+                        if (exit.door && exit.door->id == doorId) {
+                            exit.door->isLocked = false;
+                            exit.door->isOpen = true;
+                        }
+                    }
+                }
+            }
+
+            // NYTT: Kjør respec hvis dialogvalget trigger dette
+            if (chosenOption.triggersRespec) {
+                p.respec();
+            }
+
             if (chosenOption.opensShop && foundNPC->isMerchant) {
                 if (chosenOption.nextNodeIndex >= 0 &&
                     static_cast<size_t>(chosenOption.nextNodeIndex) < foundNPC->dialogueTree.size()) {

@@ -380,6 +380,53 @@ void player::printStats() const {
     if (godMode) {
         std::cout << ui::YELLOW << "Status: [GOD-MODE AKTIV]" << ui::RESET << "\n";
     }
-    
+
     std::cout << "==========================================\n";
 }
+
+void player::respec() {
+    int oldConMod = getModifier(con);
+    int oldIntMod = getModifier(intel);
+
+    for (const auto& oldFlag : { "bg_selftaught", "bg_support", "bg_student", "bg_nepotism", "bg_vibecoder" }) {
+        flags.erase(oldFlag);
+    }
+
+    background = Background::None;
+    spec = Specialization::None;
+
+    std::cout << "\n====================================================================\n";
+    std::cout << "   HR-PORTALEN: REKALIBRERING AV STILLINGSINSTRUKS (RESPEC)\n";
+    std::cout << "====================================================================\n";
+
+    // chooseBackground() legger automatisk til getModifier(con)*2 på HP og getModifier(intel)*2 på Mana
+    chooseBackground();
+
+    // Fjern det som ble lagt til for start-level (level 1), slik at vi kan regne samlet for alle levels etterpå
+    playerMaxHP   -= getModifier(con) * 2;
+    playerMaxMana -= getModifier(intel) * 2;
+
+    if (playerLvl >= 3) {
+        chooseSpecialization();
+    }
+
+    // Nå har spilleren både ny bakgrunn OG (hvis lvl 3+) ny spesialisering.
+    // Regn ut total differanse fra gamle stats til helt nye stats over alle levels (2 for start + 1 per level-up):
+    int totalConDiff = getModifier(con) - oldConMod;
+    int totalIntDiff = getModifier(intel) - oldIntMod;
+    int multiplier = 2 + std::max(0, playerLvl - 1);
+
+    playerMaxHP   += totalConDiff * multiplier;
+    playerMaxMana += totalIntDiff * multiplier;
+
+    playerMaxHP   = std::max(10, playerMaxHP);
+    playerMaxMana = std::max(0, playerMaxMana);
+    playerHP      = playerMaxHP;
+    playerMana    = playerMaxMana;
+
+    std::cout << ui::GREEN << "\n[HR-SYSTEM]: Kompetanseprofil oppdatert! "
+              << "HP og Mana er fullt gjenopprettet (" << playerHP << "/" << playerMaxHP << " HP, "
+              << playerMana << "/" << playerMaxMana << " Mana)." << ui::RESET << "\n";
+}
+
+

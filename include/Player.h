@@ -218,4 +218,6 @@ struct player {
 
     bool godMode = false;
     int failedGodModeAttempts = 0;
+
+    void respec();
 };

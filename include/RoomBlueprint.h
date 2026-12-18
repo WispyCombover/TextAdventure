@@ -60,6 +60,8 @@ struct RoomBlueprint {
 
 void restockVendingMachines(Room* room);
 
+const std::vector<DoorBlueprint>& getFloor4Doors();
+const std::vector<RoomBlueprint>& getFloor4Rooms();
 const std::vector<DoorBlueprint>& getFloor3Doors();
 const std::vector<RoomBlueprint>& getFloor3Rooms();
 const std::vector<DoorBlueprint>& getFloor2Doors();

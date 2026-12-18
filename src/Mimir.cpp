@@ -136,6 +136,16 @@ const std::vector<Line>& lines() {
         // ------ Floor 3 - Datasenter ------
         { Event::FirstVisit, "server_graveyard", "v_graveyard", 0, 0, "Her ligger maskinene som ingen turte å slå av. Jeg kjenner igjen flere av dem. De gjorde jobben sin lenger enn de fleste mennesker i dette bygget." },
 
+        // ------ Floor 4 - HR og bedriftshelse ------
+        { Event::FirstVisit, "stairwell_f4",      "v_f4",        0, 0, "4. etasje. Duftnivået av lavendel overstiger anbefalte grenseverdier." },
+        { Event::FirstVisit, "hr_reception",      "v_hr_rec",    0, 0, "Jeg har ikke lesetilgang til personalmappene her. Jeg har lest alle sammen. Du har tre uavklarte avvik fra 2019." },
+        { Event::FirstVisit, "shadow_it_closet",  "v_shadow_it", 0, 0, "Jeg registrerer en uautorisert Linux-klynge på subnettet. Den har bedre oppetid enn resten av bygget. Jeg later som jeg ikke ser den." },
+        { Event::FirstVisit, "hms_clinic",        "v_hms",       0, 0, "Sittestilling registrert som kritisk avvik. Jeg anbefaler at du retter opp ryggen før noen ser deg." },
+        { Event::FirstVisit, "hr_corridor",       "v_hr_corr",   0, 0, "Lydisolerte glassvegger. Statistisk sett blir 80 % av alle oppsigelser levert bak nettopp denne typen frostet folie." },
+        { Event::FirstVisit, "hr_appraisal_room", "v_hr_401",    0, 0, "Medarbeidersamtale registrert. Jeg har allerede sendt inn mine tilbakemeldinger på deg. De er... konstruktive." },
+        { Event::FirstVisit, "hr_conflict_room",  "v_hr_402",    0, 0, "Jeg måler forhøyet kortisolnivå i teppet her inne. Noen har hatt en svært ubehagelig samtale om sykefravær." },
+        { Event::FirstVisit, "hr_open_office",    "v_hr_off",    0, 0, "En anonym trivselsundersøkelse pågår. Jeg er allerede koblet til databasen og vet hva du kommer til å svare." },
+
         // ====== GENERELLE ======
         // ----- Nivå opp (nivåspesifikke går foran generiske) -----
         { Event::LevelUp, nullptr, nullptr, 2, 2, "Du er ikke lenger praktikant. Teknisk sett. HR har ikke fått beskjed." },
