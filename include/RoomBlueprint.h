@@ -10,28 +10,28 @@
 #include "Interactable.h"
 
 struct ExitBlueprint {
-    std::string id;
-    std::vector<std::string> commands;
     std::string direction;              //nord, sør, sala segfault
     std::string targetRoomId;           //ID of destination room
     std::string doorId = "";            //Shared door ID (empty = no door)
     std::string inspectText = "";       //Optional. Flavourtext
     bool appendTargetAddress = false;   //Automatically sets memory address
     bool hidden = false;
+    std::string id;
+    std::vector<std::string> commands;
 };
 
 struct DoorBlueprint {
-    std::string id;         // OK. Begynner å preppe med sikte på Steam
+    std::string id; 
     bool locked = false;
     std::string keyName = "";
 };
 
 struct SceneryBlueprint {
-    std::string id;         // OK. Begynner å preppe med sikte på Steam
     std::vector<std::string> aliases;   // Whiteboard, tavle -> mapper begge til samme text
     std::string description;
     std::string hiddenItem = "";
     std::string addressTargetId = "";   // Valgfri rom-ID hjelper for minneadresser
+    std::string id;         // OK. Begynner å preppe med sikte på Steam
 };
 
 struct RoomBlueprint {

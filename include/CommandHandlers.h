@@ -31,7 +31,7 @@ void handleMove(const std::string& direction, player& p, Room*& currentRoom, con
 bool handleStairwell(player& p, Room*& currentRoom, const RoomList& allRooms, const ItemList& inventory, const std::string& lowerInput);
 void handleLook(const std::string& targetName, Room* currentRoom, const ItemList& inventory, const player& p);
 void handleExamine(const std::string& targetName, Room* currentRoom, ItemList& inventory, const player& p);
-void handleOpen(const std::string& targetName, Room* currentRoom);
+void handleOpen(const std::string& targetName, Room* currentRoom, const player& p);
 void handleUnlock(const std::string& targetName, Room* currentRoom, const ItemList& inventory);
 void handleCode(const std::string& codeInput, Room* currentRoom);
 

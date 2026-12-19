@@ -158,7 +158,7 @@ const std::vector<Command>& commandTable() {
               [done](Ctx& c) { handleExamine(c.args, c.currentRoom, c.inventory, c.p); return done; },
               kMove, "undersøk <ting>", "Sjekk gjenstander og omgivelser nøye for ledetråder eller loot." },
             { {"åpne", "open"}, ArgsMode::Required, "Hva vil du åpne?",
-              [done](Ctx& c) { handleOpen(c.args, c.currentRoom); return done; },
+              [done](Ctx& c) { handleOpen(c.args, c.currentRoom, c.p); return done; },
               kMove, "åpne <dør>", "Åpne en dør." },
             { {"lås opp", "unlock"}, ArgsMode::Required, "Hva vil du låse opp?",
               [done](Ctx& c) { handleUnlock(c.argsLower, c.currentRoom, c.inventory); return done; },
