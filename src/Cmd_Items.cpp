@@ -483,12 +483,31 @@ void handleCraft(const std::string &targetInput, Room* currentRoom, player& p, s
 
 void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory)
 {
-    std::string cleanInput = toLowerNorwegian(itemName);
+    std::string cleanInput = toLowerNorwegian(trimCopy(itemName));
 
-    // 1. Sjekk kaffekopp-begrensning først
-    if (cleanInput.find("kaffekopp") != std::string::npos) {
-        bool hasCup = std::any_of(inventory.begin(), inventory.end(), [](const auto& it) {
-            return toLowerNorwegian(it->name).find("kaffekopp") != std::string::npos;
+    auto isCoffeeCup = [](const item& it) {
+        return toLowerNorwegian(it.id) == "kaffekopp" ||
+               toLowerNorwegian(it.name).find("kaffekopp") != std::string::npos;
+    };
+
+    // 1. Sjekk kaffekopp-begrensning først (på id, navn eller alias)
+    bool wantsCup = (cleanInput.find("kaffekopp") != std::string::npos);
+    if (!wantsCup) {
+        for (const auto& roomIt : currentRoom->items) {
+            if (!isCoffeeCup(roomIt)) continue;
+            if ((!roomIt.id.empty() && toLowerNorwegian(roomIt.id) == cleanInput) ||
+                std::any_of(roomIt.aliases.begin(), roomIt.aliases.end(), [&](const std::string& a) {
+                    return toLowerNorwegian(a).find(cleanInput) != std::string::npos;
+                })) {
+                wantsCup = true;
+                break;
+            }
+        }
+    }
+
+    if (wantsCup) {
+        bool hasCup = std::any_of(inventory.begin(), inventory.end(), [&](const auto& it) {
+            return isCoffeeCup(*it);
         });
         if (hasCup) {
             std::cout << "[MIMIR]: 'HMS-reglementet tillater maks én kaffekopp per ansatt.'\n";
@@ -496,12 +515,33 @@ void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std:
         }
     }
 
-    // 2. Finn alle gjenstander i rommet som matcher (eksakt eller delvis, f.eks. "side" -> "Løs side: ...")
+    // 2. Finn alle gjenstander i rommet (eksakt id først, deretter navn/alias)
     std::vector<size_t> matchingIndices;
     for (size_t i = 0; i < currentRoom->items.size(); ++i) {
-        std::string lowerItem = toLowerNorwegian(currentRoom->items[i].name);
-        if (lowerItem == cleanInput || lowerItem.find(cleanInput) != std::string::npos) {
+        const auto& roomIt = currentRoom->items[i];
+        if (!roomIt.id.empty() && toLowerNorwegian(roomIt.id) == cleanInput) {
             matchingIndices.push_back(i);
+        }
+    }
+
+    if (matchingIndices.empty()) {
+        for (size_t i = 0; i < currentRoom->items.size(); ++i) {
+            const auto& roomIt = currentRoom->items[i];
+            std::string lowerItem = toLowerNorwegian(roomIt.name);
+            bool matched = (lowerItem == cleanInput || lowerItem.find(cleanInput) != std::string::npos);
+
+            if (!matched) {
+                for (const auto& alias : roomIt.aliases) {
+                    std::string lowerAlias = toLowerNorwegian(alias);
+                    if (lowerAlias == cleanInput || lowerAlias.find(cleanInput) != std::string::npos) {
+                        matched = true;
+                        break;
+                    }
+                }
+            }
+            if (matched) {
+                matchingIndices.push_back(i);
+            }
         }
     }
 
@@ -510,7 +550,7 @@ void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std:
         item picked = currentRoom->items[idx];
         inventory.push_back(std::make_shared<item>(picked));
 
-        if (toLowerNorwegian(picked.name) == "kaffekopp" &&
+        if ((toLowerNorwegian(picked.id) == "kaffekopp" || toLowerNorwegian(picked.name) == "kaffekopp") &&
             (picked.bonusHeal > 0 || picked.bonusMana > 0 || picked.damageDiceSides > 2 || picked.isExplosiveCup)) {
             std::cout << "[SJELDEN KOPP] Denne kaffekoppen virker å være av uvanlig god kvalitet! Skriv 'inspiser kaffekopp' for detaljer.\n";
         }

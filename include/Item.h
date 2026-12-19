@@ -22,6 +22,7 @@ enum class itemEffect {
 };
 
 struct Recipe {
+    std::string id;         // OK. Begynner å preppe med sikte på Steam
     std::string ingredient1;
     std::string ingredient2;
     std::string resultItem;
@@ -33,7 +34,9 @@ struct Recipe {
 };
 
 struct item {
+    std::string id;     // OK. Begynner å preppe med sikte på Steam
     std::string name;
+    std::vector<std::string> aliases;
     std::string description;
     int value = 0;
     std::string currency = "kB";

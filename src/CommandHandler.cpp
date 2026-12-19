@@ -25,24 +25,45 @@ std::optional<size_t> resolveInventoryItem(
     std::string cleanInput = toLowerNorwegian(trimCopy(rawQuery));
     if (cleanInput.empty()) return std::nullopt;
 
-    // 1. Sjekk eksakt treff først
+    // 1. Exact ID match first (unambiguous for code/JSON/scripts)
     for (size_t i = 0; i < inventory.size(); ++i) {
-        if (toLowerNorwegian(inventory[i]->name) == cleanInput) {
+        if (!inventory[i]->id.empty() && toLowerNorwegian(inventory[i]->id) == cleanInput) {
             return i;
         }
     }
 
-    // 2. Finn alle delvise treff (deduplisert på navn)
+    // 2. Exact Name or Alias match
+    for (size_t i = 0; i < inventory.size(); ++i) {
+        if (toLowerNorwegian(inventory[i]->name) == cleanInput) {
+            return i;
+        }
+        for (const auto& alias : inventory[i]->aliases) {
+            if (toLowerNorwegian(alias) == cleanInput) {
+                return i;
+            }
+        }
+    }
+
+    // 3. Partial match on Name or Alias (deduplicated by name)
     std::vector<size_t> matchingIndices;
     std::vector<std::string> seenNames;
 
     for (size_t i = 0; i < inventory.size(); ++i) {
         std::string lowerItem = toLowerNorwegian(inventory[i]->name);
-        if (lowerItem.find(cleanInput) != std::string::npos) {
-            if (std::find(seenNames.begin(), seenNames.end(), lowerItem) == seenNames.end()) {
-                seenNames.push_back(lowerItem);
-                matchingIndices.push_back(i);
+        bool matched = (lowerItem.find(cleanInput) != std::string::npos);
+
+        if (!matched) {
+            for (const auto& alias : inventory[i]->aliases) {
+                if (toLowerNorwegian(alias).find(cleanInput) != std::string::npos) {
+                    matched = true;
+                    break;
+                }
             }
+        }
+
+        if (matched && std::find(seenNames.begin(), seenNames.end(), lowerItem) == seenNames.end()) {
+            seenNames.push_back(lowerItem);
+            matchingIndices.push_back(i);
         }
     }
 
@@ -57,7 +78,6 @@ std::optional<size_t> resolveInventoryItem(
         return matchingIndices[0];
     }
 
-    // 3. Flere ulike gjenstander matchet -> vis valgmeny
     std::cout << "Flere gjenstander matcher '" << rawQuery << "'. " << promptContext << "\n";
     for (size_t i = 0; i < matchingIndices.size(); ++i) {
         std::cout << "  [" << (i + 1) << "] " << inventory[matchingIndices[i]]->name << "\n";
@@ -82,7 +102,6 @@ std::optional<size_t> resolveInventoryItem(
     std::cout << "Ugyldig valg.\n";
     return std::nullopt;
 }
-
 
 namespace {
 

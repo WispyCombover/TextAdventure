@@ -57,7 +57,9 @@ struct bossAbility {
 };
 
 struct monster {
+    std::string id;             // OK. Begynner å preppe med sikte på Steam
     std::string name;
+    std::vector<std::string> aliases;
     std::string description;
     int level;
     int hp;

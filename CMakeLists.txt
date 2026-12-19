@@ -1,11 +1,28 @@
 cmake_minimum_required(VERSION 3.16)
-project(MimirOS CXX)
+project(MimirOS LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
-file(GLOB SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
+option(BUILD_GUI "Build graphical raylib version for Steam" ON)
 
-add_executable(mimir ${SOURCES})
-target_include_directories(mimir PRIVATE "${CMAKE_SOURCE_DIR}/include")
+file(GLOB_RECURSE SOURCES "src/*.cpp")
+
+if(BUILD_GUI)
+    include(FetchContent)
+    FetchContent_Declare(
+        raylib
+        GIT_REPOSITORY https://github.com
+        GIT_TAG 5.5
+    )
+    set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(raylib)
+
+    add_executable(${PROJECT_NAME} ${SOURCES})
+    target_include_directories(${PROJECT_NAME} PRIVATE include)
+    target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE USE_RAYLIB_GUI)
+else()
+    add_executable(${PROJECT_NAME} ${SOURCES})
+    target_include_directories(${PROJECT_NAME} PRIVATE include)
+endif()

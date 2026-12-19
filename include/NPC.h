@@ -37,7 +37,9 @@ struct dialogueNode {
 };
 
 struct NPC {
+    std::string id;     // OK. Begynner å preppe med sikte på Steam
     std::string name;
+    std::vector<std::string> aliases;
     std::string description;
     
     //Dialogtre

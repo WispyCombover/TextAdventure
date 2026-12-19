@@ -1532,37 +1532,52 @@ const std::vector<item>& itemList() {
     return itemDatabase;
 }
 
-bool itemExists(const std::string& name) {
-    std::string wanted = toLowerNorwegian(name);
-    for (const auto& it : itemDatabase) {
-        if (toLowerNorwegian(it.name) == wanted) {
-            return true;
+const item* findItemTemplate(const std::string& query) {
+    std::string key = toLowerNorwegian(trimCopy(query));
+    const auto& list = itemList();
+
+    //1. ID match
+    for (const auto& it : list) {
+        if (!it.id.empty() && toLowerNorwegian(it.id) == key) return &it;
+    }
+    //2. Name match
+    for (const auto& it : list) {
+        if (toLowerNorwegian(it.name) == key) return &it;
+    }
+    //3. Alias match
+    for (const auto& it : list) {
+        for (const auto& alias : it.aliases) {
+            if (toLowerNorwegian(alias) == key) return &it;
         }
     }
-    return false;
+    return nullptr;
 }
 
-item getItem(const std::string& name) {
-    std::string wanted = toLowerNorwegian(name);
-    for (const auto& it : itemDatabase) {
-        if (toLowerNorwegian(it.name) == wanted) {
-            item result = it;
-            if (wanted == "kaffekopp") {
-                applyRandomCoffeeCupVariant(result);
-            }
-            return result;
+bool itemExists(const std::string& query) {
+    return findItemTemplate(query) !=nullptr;
+}
+
+item getItem(const std::string& query) {
+    if (const item* found = findItemTemplate(query)) {
+        item copy = *found;
+        if (toLowerNorwegian(copy.id) == "kaffekopp" || toLowerNorwegian(copy.name) == "kaffekopp") {
+            applyRandomCoffeeCupVariant(copy);
         }
+        return copy;
     }
 
-    std::cerr << "[DEBUG] Advarsel: Fant ikke item '" << name << "' i itemDatabase!\n";
+    std::cerr << "[DEBUG] Advarsel: Fant ikke item '" << query << "' i itemDatabase!\n";
     return item{
-        .name = "undefined (" + name + ")",
+        .id = "undefined",
+        .name = "undefined (" + query + ")",
         .description = "En merkelig glitch i virkeligheten. Noen har stavet et item-navn feil i koden.",
         .value = 0,
         .currency = "kB",
         .type = "junk"
     };
 }
+
+
 
 void inspectItem(const item& it) {
     // Bestem farge på tittel (spesielt for kaffekopp-varianter)
@@ -1685,13 +1700,22 @@ void inspectItem(const item& it) {
     std::cout << "=========================\n";
 }
 
+const item* findItemTemplate(const std::string& query);
+
+std::string canonicalItemKey(const std::string& query) {
+    if (const item* tmpl = findItemTemplate(query)) {
+        return toLowerNorwegian(tmpl->id.empty() ? tmpl->name : tmpl->id);
+    }
+    return toLowerNorwegian(trimCopy(query));
+}
+
 const Recipe* findRecipe(const std::string& itemA, const std::string& itemB) {
-    std::string a = toLowerNorwegian(itemA);
-    std::string b = toLowerNorwegian(itemB);
+    std::string a = canonicalItemKey(itemA);
+    std::string b = canonicalItemKey(itemB);
 
     for (const auto& r : recipeDatabase) {
-        std::string r1 = toLowerNorwegian(r.ingredient1);
-        std::string r2 = toLowerNorwegian(r.ingredient2);
+        std::string r1 = canonicalItemKey(r.ingredient1);
+        std::string r2 = canonicalItemKey(r.ingredient2);
 
         if ((a == r1 && b == r2) || (a == r2 && b == r1)) {
             return &r;
@@ -1700,14 +1724,10 @@ const Recipe* findRecipe(const std::string& itemA, const std::string& itemB) {
     return nullptr;
 }
 
-const std::vector<Recipe>& recipeList() {
-    return recipeDatabase;
-}
-
 const Recipe* findRecipeByResult(const std::string& resultName) {
-    std::string wanted = toLowerNorwegian(resultName);
+    std::string wanted = canonicalItemKey(resultName);
     for (const auto& r : recipeDatabase) {
-        if (toLowerNorwegian(r.resultItem) == wanted) {
+        if (canonicalItemKey(r.resultItem) == wanted) {
             return &r;
         }
     }

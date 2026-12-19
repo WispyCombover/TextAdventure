@@ -366,7 +366,9 @@ void writeItem(std::ostream& out, const item& it) {
     std::string safeDesc = it.emptyDescription.empty() ? it.description : it.emptyDescription;
     std::replace(safeDesc.begin(), safeDesc.end(), '\n', '|');
 
-    out << it.name << "\n"
+    const std::string saveKey = it.id.empty() ? it.name : it.id;
+
+    out << saveKey << "\n"
         << it.contents << "\n"
         << safeDesc << "\n"
         << it.bonusHeal << "\n"
@@ -399,9 +401,9 @@ void applyGivenFlags(NPC& npc, const std::string& flags) {
     }
 }
 
-const NpcSave* findNpcSave(const RoomSave& rs, const std::string& name) {
+const NpcSave* findNpcSave(const RoomSave& rs, const NPC& npc) {
     for (const auto& n : rs.npcs) {
-        if (n.name == name) {
+        if ((!npc.id.empty() && n.name == npc.id) || n.name == npc.name) {
             return &n;
         }
     }
@@ -496,8 +498,9 @@ void writeSave(std::ostream& out,
         out << (room->visited ? 1 : 0) << "\n";
 
         if (room->occupant) {
+            const std::string mobKey = room->occupant->id.empty() ? room->occupant->name : room->occupant->id;
             out << 1 << "\n"
-                << room->occupant->name << "\n"
+                << mobKey << "\n"
                 << room->occupant->level << "\n"
                 << room->occupant->hp << "\n";
         } else {
@@ -516,7 +519,8 @@ void writeSave(std::ostream& out,
 
         out << room->npcs.size() << "\n";
         for (const auto& npc : room->npcs) {
-            out << npc->name << "\n"
+            const std::string npcKey = npc->id.empty() ? npc->name : npc->id;
+            out << npcKey << "\n"
                 << givenFlags(*npc) << "\n"
                 << npc->questState << "\n";
 
@@ -718,13 +722,13 @@ bool loadGame(player& p,
         npcs.erase(
             std::remove_if(npcs.begin(), npcs.end(),
                 [&rs](const std::unique_ptr<NPC>& npc) {
-                    return findNpcSave(rs, npc->name) == nullptr;   // NPC-en var borte da du lagret
+                    return findNpcSave(rs, *npc) == nullptr;
                 }),
             npcs.end()
         );
 
         for (auto& npc : npcs) {
-            const NpcSave* ns = findNpcSave(rs, npc->name);
+            const NpcSave* ns = findNpcSave(rs, *npc);
             applyGivenFlags(*npc, ns->given);
             npc->questState = ns->questState;
 

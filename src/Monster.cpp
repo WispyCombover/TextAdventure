@@ -1951,18 +1951,31 @@ monsterManual::monsterManual()
     blueprintDatabase = getMonsterDatabase();
 }
 
-std::unique_ptr<monster> monsterManual::getMonsterBlueprint(int level, const std::string &name)
+std::unique_ptr<monster> monsterManual::getMonsterBlueprint(int level, const std::string &query)
 {
     const auto &db = getMonsterDatabase();
     auto it = db.find(level);
     if (it != db.end())
     {
-        std::string wanted = toLowerNorwegian(name);
-        for (const auto &m : it->second)
-        {
-            if (toLowerNorwegian(m.name) == wanted)
-            {
+        std::string wanted = toLowerNorwegian(trimCopy(query));
+        // 1. Exact ID match
+        for (const auto &m : it->second) {
+            if (!m.id.empty() && toLowerNorwegian(m.id) == wanted) {
                 return std::make_unique<monster>(m);
+            }
+        }
+        // 2. Exact Name match
+        for (const auto &m : it->second) {
+            if (toLowerNorwegian(m.name) == wanted) {
+                return std::make_unique<monster>(m);
+            }
+        }
+        // 3. Alias match
+        for (const auto &m : it->second) {
+            for (const auto &alias : m.aliases) {
+                if (toLowerNorwegian(alias) == wanted) {
+                    return std::make_unique<monster>(m);
+                }
             }
         }
     }
@@ -1998,13 +2011,17 @@ void printBestiary(const player& p) {
 
     const auto& db = getMonsterDatabase();
 
+    auto isRecorded = [](const auto& set, const monster& m) {
+        return (!m.id.empty() && set.count(m.id) > 0) || set.count(m.name) > 0;
+    };
+
     // Tell opp totalt antall monstre og hvor mange spilleren har sett
     size_t totalMonsters = 0;
     size_t seenCount = 0;
     for (const auto& [lvl, list] : db) {
         totalMonsters += list.size();
         for (const auto& m : list) {
-            if (p.seenMonsters.count(m.name)) {
+            if (isRecorded(p.seenMonsters, m)) {
                 seenCount++;
             }
         }
@@ -2025,9 +2042,9 @@ void printBestiary(const player& p) {
         std::cout << ui::CYAN << ui::BOLD << "=== NIVÅ " << lvl << " ===" << ui::RESET << "\n";
 
         for (const auto& m : list) {
-            bool seen = p.seenMonsters.count(m.name) > 0;
-            bool defeated = p.defeatedMonsters.count(m.name) > 0;
-            bool triggerFound = p.discoveredTriggers.count(m.name) > 0;
+            bool seen = isRecorded(p.seenMonsters, m);
+            bool defeated = isRecorded(p.defeatedMonsters, m);
+            bool triggerFound = isRecorded(p.discoveredTriggers, m);
 
             if (!seen) {
                 std::cout << "  " << ui::GRAY << "[ ??? - Uoppdaget anomali ]" << ui::RESET << "\n\n";
