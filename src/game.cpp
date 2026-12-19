@@ -48,10 +48,10 @@
 // -Floor 1 - IT - done (I think)
 // -Floor 2 - Kantine og møteromjungel (probably done)
 // -Floor 3 - Datacenter (probably done)
-// -Floor 4 - HR & Bedriftshelse  (Deadlinemonster showdown late Floor 4?)
-// -Floor 5 - Økonomi, Controlling & Juridisk (Deadlinemonster showdown early Floor 5?)
+// -Floor 4 - HR & Bedriftshelse  - WIP?  Synergikulten var gøy, trenger vi noe tilsvarende her?
+// -Floor 5 - Økonomi, Controlling & Juridisk (Deadlinemonster showdown early Floor 5)
 // -Floor 6 - Ledelse
-// -Floor 7 - Styret/The Process/Mimir Core
+// -Floor 7 - Styret/The Process/Mimir Core (BBEG and endgame)
 //....
 
 namespace {

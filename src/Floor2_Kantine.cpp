@@ -6,7 +6,7 @@
 // TO-DO:
 // --------------------
 // Innredning, items, monsters, flavour...
-// LOGISK BRIST I 404: ROOM NOT FOUND. Jeg bruker jo minneadresser som romnumre, så M-402 osv er vanskelig å forene med det...
+
 
 struct VendingProduct  {
     std::string displayName;
