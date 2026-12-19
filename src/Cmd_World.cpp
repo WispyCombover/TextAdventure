@@ -612,11 +612,12 @@ void handleOpen(const std::string &targetName, Room *currentRoom, const player& 
     if (!exit.door)
     {
         std::cout << "Det er ingen dør der, veien er allerede åpen.\n"; 
+        return;
     }
     if (exit.door->isLocked && p.hasFlag("unlock_door:" + exit.door->id)) {
     exit.door->isLocked = false;
     }
-    else if (exit.door->isLocked)
+    if (exit.door->isLocked)
     {
         std::cout << "Døren er låst. Du må låse den opp først.\n";
     }
