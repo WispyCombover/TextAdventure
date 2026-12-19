@@ -421,7 +421,7 @@ def extract_npcs(npc_cpp: Path) -> dict:
 
     # Split by std::unique_ptr create...()
     for match in re.finditer(
-        r"std::unique_ptr\s+(create[a-zA-Z0-9_]+)\s*\(\)", code
+        r"std::unique_ptr\s*(?:<[^;{}]+>)?\s+(create[a-zA-Z0-9_]+)\s*\(\)", code
     ):
         fn_name = match.group(1)
         fn_start = code.find("{", match.end())
