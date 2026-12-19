@@ -50,6 +50,7 @@ struct RoomBlueprint {
     int fixedMonsterLevel = 0;
     std::string fixedMonsterName = "";
     std::vector<std::function<std::unique_ptr<NPC>()>> npcFactories;
+    std::vector<std::string> npcIds;
 
     int monsterChancePercent = 100;
     std::vector<std::pair<int, std::string>> monsterPool;

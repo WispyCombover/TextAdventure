@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <map>
+#include <functional>
 #include "Item.h"
 #include "Player.h"
 
@@ -72,3 +74,4 @@ std::unique_ptr<NPC> createExhaustedSre();
 std::unique_ptr<NPC> createStandupTrond();
 std::unique_ptr<NPC> createShadowItAdmin();
 std::unique_ptr<NPC> createHrAppraisalRep();
+std::unique_ptr<NPC> createOdd();

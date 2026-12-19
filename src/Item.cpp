@@ -211,6 +211,7 @@ namespace {
     const std::vector<item> itemDatabase = {
         // ====== VÅPEN ======
         {
+            .id = "item_coffee_mug",
             .name = "kaffekopp",
             .description = "En mye brukt kaffekopp som noen har glemt igjen. Innsiden er misfarget av gammel kaffe. På utsiden står teksten 'There are 10 types of people in the world. Those who can read binary, and those who cannot.'",
             .value = 200,
@@ -238,6 +239,7 @@ namespace {
             .spawnsHazardOnThrow = true,
         },
         {
+            .id = "item_pen",
             .name = "penn",
             .description = "En vanlig BIC-penn som har tørket inn. Improvisert stikkvåpen (1d4 skade).",
             .value = 1,
@@ -249,6 +251,7 @@ namespace {
             .throwable = false
         },
         {
+            .id = "item_mech_keyboard",
             .name = "mekanisk tastatur",
             .description = "Et blytungt tastatur med Cherry MX Blue-brytere. Skaden er både fysisk og psykisk.",
             .value = 3,
@@ -262,6 +265,7 @@ namespace {
             .extraDamageType = "sonic"
         },
         {
+            .id = "item_old_cat5_cable",
             .name = "gammel cat5-kabel",
             .description = "En 5 meter lang nettverkskabel med knekt klips. Gjør 1d6 slashing-skade og gir +2 mot utdaterte rutere. Weapon (whip).",
             .value = 2,
@@ -275,6 +279,7 @@ namespace {
             .extraDamageType = ""
         },
         {
+            .id = "item_whipping_patch_cable_mk2",
             .name = "piskende patchkabel mk.ii",
             .description = "En gammel Cat5-kabel viklet rundt en stålfjær for ekstra snert. Gir en ubehagelig statisk utladning ved treff.",
             .value = 10,
@@ -288,6 +293,7 @@ namespace {
             .extraDamageType = "lightning"
         },
         {
+            .id = "item_gold_rgb_usbc_cable",
             .name = "gullbelagt rgb usb-c kabel",
             .description = "En 24-karats gullbelagt USB-C-kabel med 240W strømgjennomstrømning og 16,8 millioner adresserbare RGB-dioder. Hvert piskeslag sender ut en blendende regnbueeksplosjon som svir netthinnen og gir +30 % FPS (Fysisk Piskeskade). Weapon (whip).",
             .value = 18,
@@ -302,6 +308,7 @@ namespace {
             .extraDamageType = "Dazzling" //Her er jeg i tvil. Jeg lurer på om jeg heller vil ha "lightning" som extraDamage, og "dazzling" som påført status...
         },
         {
+            .id = "item_throwable_cinnamon_brick",
             .name = "kastbar kanel-murstein",
             .description = "En inntørket vestlandslefse og en forsteinet smultring presset sammen til ett kompakt prosjektil. Utgått på dato i begge endene.",
             .value = 2,
@@ -313,6 +320,7 @@ namespace {
             .throwable = true
         },
         {
+            .id = "item_defective_psu",
             .name = "defekt strømforsyning",
             .description = "En blytung PSU fra en stasjonær PC fra 2012. Kondensatorene buler illevarslende. Perfekt som kastevåpen eller til å tappe strøm fra.",
             .value = 3,
@@ -324,6 +332,7 @@ namespace {
             .throwable = true
         },
         {
+            .id = "item_usb_stick_do_not_touch",
             .name = "usb-minnepinne merket 'ikke rør'",
             .description = "En slitt 4GB minnepinne funnet teipet fast under en server. Ingen vet hva som er på den, men den blir varm når du holder den.",
             .value = 10,
@@ -332,6 +341,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_overclocked_usb_killer",
             .name = "overklokket usb-killer",
             .description = "Et livsfarlig, engangs cyber-våpen.",
             .type = "weapon",
@@ -346,6 +356,7 @@ namespace {
             .destroyOnThrow = true
         },
         {
+            .id = "item_deodorant_and_lighter",
             .name = "deodorant og lighter",
             .description = "En halvfull boks Axe Dark Temptation og en reklame-lighter fra et IT-seminar. Improvisert flammekaster som garantert bryter HMS-reglementet.",
             .value = 8,
@@ -362,6 +373,7 @@ namespace {
             .dotDamageType = "fire"
         },
         {
+            .id = "item_compressed_air_can",
             .name = "boks med trykkluft",
             .description = "Til å blåse støv ut av tastaturer. Iskald om du snur den opp-ned.",
             .value = 1,
@@ -377,6 +389,7 @@ namespace {
             .destroyOnThrow = true
         },
         {
+            .id = "item_molotov_documentation",
             .name = "molotov-dokumentasjon",
             .description = "En brennende flaske isopropanol med en hale av gule post-it-lapper. Gjør 2d6 brannskade og sprer kaos.",
             .value = 4,
@@ -397,6 +410,7 @@ namespace {
             .dotDamageType = "fire"
         },
         {
+            .id = "item_debug_scepter",
             .name = "debug-septeret",
             .description = "Et improvisert septer kronet med en dømmende gummiand. Gjør 1d8 bludgeoning + 1d4 psychic-skade.",
             .value = 6,
@@ -410,6 +424,7 @@ namespace {
             .extraDamageType = "Psychic"
         },
         {
+            .id = "item_industrial_staple_gun",
             .name = "industriell stiftepistol",
             .description = "En tung, fjærbelastet stiftepistol fra postmottaket med sikkerhetssperren teipet fast. Skyter 10 mm stålstifter med skremmende presisjon (1d8 Piercing).",
             .value = 4,
@@ -428,6 +443,7 @@ namespace {
             .dotDamageType = "piercing"
         },
         {
+            .id = "item_ibm_model_m",
             .name = "ibm model m tastatur",
             .description = "Et 2,5 kilo tungt tastatur i stål fra 1989 med buckling-spring-brytere. Hvert tastetrykk høres ut som et pistolskudd og knuser både bugs og kranier (2d6 Bludgeoning + 1d4 Sonic).",
             .value = 18,
@@ -441,6 +457,7 @@ namespace {
             .extraDamageType = "Sonic"
         },
         {
+            .id = "item_nokia_3310",
             .name = "Nokia 3310 (98% batteri)",
             .description = "En uknuselig murstein av en mobiltelefon med Snake II installert. Den har ligget og samlet støv siden 2001 og har fortsatt nesten fullt batteri.",
             .value = 15,
@@ -451,6 +468,7 @@ namespace {
             .damageType = "Bludgeoning",
         },
         {
+            .id = "item_thermal_coffee_grounds_bomb",
             .name = "termisk kaffegrut-bombe",
             .description = "En improvisert trykkgranat av iskald drivgass og tjæreaktig kaffegrut. Gjør 2d6 Cold + 1d6 Acid ved kast.",
             .value = 3,
@@ -469,6 +487,7 @@ namespace {
             .destroyOnThrow = true
         },
         {
+            .id = "item_glowing_keyboard_flail",
             .name = "selvlysende tastatur-flail",
             .description = "Et mekanisk tastatur svingt i enden av en 240W RGB-kabel. Knuser kranier i 16,8 millioner farger (2d8 Bludgeoning + 1d6 Lightning).",
             .value = 22,
@@ -484,6 +503,7 @@ namespace {
 
         // ====== CONSUMABLES ======
         {
+            .id = "item_red_monster",
             .name = "rød monster",
             .description = "En lunken boks med sukker og koffein. Gir deg ny giv.",
             .value = 75,
@@ -496,6 +516,7 @@ namespace {
             .consumeText = "Du spretter den lunkne boksen. Den smaker som flytende sukkerspinn blandet med overtid, og gir deg akkurat nok viljestyrke til å overleve ett sprintmøte til."
         },
         {
+            .id = "item_black_hole_brew",
             .name = "svart hull-brygg",
             .description = "En tjæretykk espresso-reduksjon som får øynene dine til å vibrere. Gjenoppretter 3d6 + 4 Mana og gir [Hyperfokus].",
             .value = 3,
@@ -508,6 +529,7 @@ namespace {
             .consumeText = "Du tygger deg gjennom det svarteste brygget du noen gang har smakt. Tiden står stille og hele koden åpenbarer seg!"
         },
         {
+            .id = "item_green_monster",
             .name = "grønn monster",
             .description = "Originalen. Lyser svakt radioaktivt i mørket. Gjenoppretter 2d4 +2 HP.",
             .value = 40,
@@ -520,6 +542,7 @@ namespace {
             .consumeText = "Du spretter boksen. *PSST!* Den syntetiske smaken av batterisyre og eple sender nytt liv gjennom årene dine."
         },
         {
+            .id = "item_white_monster",
             .name = "hvit monster",
             .description = "Monster Ultra. Sukkerfri og utviklernes foretrukne drivstoff. Gjenoppretter 2d6 Mana.",
             .value = 50,
@@ -532,6 +555,7 @@ namespace {
             .consumeText = "Du tar en slurk iskald hvit Monster. Hjernetåken letter og kodestrukturen blir krystallklar!"
         },
         {
+            .id = "item_mango_loco",
             .name = "mango loco",
             .description = "En tropisk eksplosjon av sukker og koffein. Gir deg både HP (1d6) og en midlertidig koffein-buff!",
             .value = 75,
@@ -544,6 +568,7 @@ namespace {
             .consumeText = "Du styrter en Mango Loco. Pulsen skyter i været, øynene dirrer og du føler deg ustoppelig!"
         },
         {
+            .id = "item_stale_donut",
             .name = "gammel smultring",
             .description = "Lå igjen etter fredagskosen for to uker siden. Glasur med tvilsom farge.",
             .value = 5,
@@ -556,6 +581,7 @@ namespace {
             .consumeText = "Du tar en bit. Den knaser på feil steder. Magen din angrer umiddelbart."
         },
         {
+            .id = "item_dried_vestlandslefse",  //Dette oversetter ikke direkte til engelsk. Må ha en variant som fungerer.
             .name = "inntørket vestlandslefse",
             .description = "Umulig å anslå hvor lenge denne har ligget her. Du kan ikke huske sist det ble servert vestlandslefser til kaffekosen.",
             .value = 8,
@@ -568,6 +594,7 @@ namespace {
             .consumeText = "Du tar en bit. Den er tørrere enn en 400-siders RFC-spesifikasjon, og kanelstøvet støver ut av munnen din som en gammel servervifte. Magen gjør opprør."
         },
         {
+            .id = "item_cold_filter_coffee",
             .name = "kald filterkaffe",
             .description = "Har stått på kannen siden lunsj i går. Gir 1d4 HP, men tvinger deg til å ta en 'constitution save' mot halsbrann.",
             .value = 5,
@@ -580,6 +607,7 @@ namespace {
             .consumeText = "Du tar en slurk av den bekmørke, lunkne væsken. Det svir nedover spiserøret som flytende kompilatorfeil, men du våkner i det minste til."
         },
         {
+            .id = "item_overclocked_monster_brew",
             .name = "overklokket monster-brygg",
             .description = "En tvilsom blanding av rød og hvit Monster. Væsken vibrerer svakt og hjertet ditt slår allerede i 144 Hz bare av å se på den.",
             .value = 150,
@@ -592,6 +620,7 @@ namespace {
             .consumeText = "Du styrter det overklokkede brygget. Tiden ser ut til å gå i sakte film mens pulsen treffer taket!"
         },
         {
+            .id = "item_yesterdays_lukewarm_coffee",
             .name = "lunken kaffe fra i går",
             .description = "En halvfull pappkopp som har stått på en pult siden forrige sprint. Smaker som flytende anger, men gir 1d4 Mana.",
             .value = 10,
@@ -604,6 +633,7 @@ namespace {
             .consumeText = "Du tvinger i deg den kalde gruten. Den smaker brent gummi, men hjernen våkner motvillig til liv."
         },
         {
+            .id = "item_half_eaten_energy_bar",
             .name = "halvspist energibar",
             .description = "Smak av sjokolade og eksistensiell overtid. Gjenoppretter 1d6 + 1 HP.",
             .value = 25,
@@ -616,6 +646,7 @@ namespace {
             .consumeText = "Den er seig som viskelær, men gir deg akkurat nok kalorier til å fortsette."
         },
         {
+            .id = "item_veterans_emergency_thermos",
             .name = "veteranens nødtermos",
             .description = "En militærgrønn termos fra 1994 med en bulk på siden og et klistremerke: «FEIL = FUNKSJON». Gjenoppretter 3d4 + 4 Mana.",
             .value = 2, 
@@ -628,6 +659,7 @@ namespace {
             .consumeText = "Du skrur av lokket. Dampen smaker av 1994, brent bønne og ren sta. Hodet klarner som om noen har tatt en full backup av hjernen din."
         },
         {
+            .id = "item_ritalin_prescription",
             .name = "Ritalin-resept",
             .description = "En krøllete blå resept utskrevet av en overarbeidet bedriftslege. Gir sylskarpt fokus.",
             .value = 1200,
@@ -640,6 +672,7 @@ namespace {
             .consumeText = "Du løser inn resepten i nærmeste medisinautomat. Verden rundt deg går i sakte film mens kodelinjene lyser opp i hodet!"
         },
         {
+            .id = "item_vpn_dongle",
             .name = "VPN-dongle",
             .description = "En kryptert USB-nøkkel som ruter trafikk gjennom tre kontinenter. Gjør deg vanskeligere å treffe.",
             .value = 1500,
@@ -649,6 +682,7 @@ namespace {
             .consumeText = "Du plugger inn VPN-donglen. IP-adressen din hopper mellom Sveits, Island og Panama!"
         },
         {
+            .id = "item_double_espresso",
             .name = "Dobbel espresso",
             .description = "Konsentrert rakettdrivstoff fra IT-avdelingens hemmelige kaffemaskin.",     //Hmm, hvor er denne "hemmelige kaffemaskinen"? IT-support kanskje?
             .value = 900,
@@ -661,6 +695,7 @@ namespace {
             .consumeText = "Du styrter espressoen på én slurk. Pulsen skyter opp i 180!"
         },
         {
+            .id = "item_iced_coffee",
             .name = "iskaffe",
             .description = "En boks Tine Iskaffe Caffè Latte som har stått i vareautomaten siden forrige kvartal. Verken kald eller varm, men inneholder teknisk sett koffein (+1d4 + 1 Mana).",
             .value = 45,
@@ -673,6 +708,7 @@ namespace {
             .consumeText = "Du styrter den lunkne iskaffen. Den smaker søtt, melkeaktig og svakt av anger, men hjernen våkner til."
         },
         {
+            .id = "item_radioactive_office_brew",
             .name = "radioaktivt kontorbrygg",
             .description = "En skummende, neongrønn blanding av Grønn Monster og iskaffe. Gjenoppretter 2d8 + 2 HP og gir [Koffeinsjokk].",
             .value = 180,
@@ -688,6 +724,7 @@ namespace {
         // ====== ARMOUR / SHIELDS ======
         // Light armour
         {
+            .id = "item_worn_event_hoodie",
             .name = "Utslitt eventhettegenser",     // +1AC
             .description = "En falmet hettegenser fra et hackathon i 2019. Demper de verste slagene og skjuler deg for prosjektledere.",
             .value = 1,
@@ -697,6 +734,7 @@ namespace {
             .equipSlot = 2          // 1 = head, 2 = body, 3 = arms, 4 = legs, 5 = Off hand shield
         },
         {
+            .id = "item_noise_cancelling_headset",
             .name = "Støydempende headsett",        // +1AC
             .description = "Sony WH-1000XM5 med aktiv støykansellering. Du hører ikke angrepene, så de gjør beviselig mindre vondt.",
             .value = 1500,
@@ -706,6 +744,7 @@ namespace {
             .equipSlot = 1
         },
         {
+            .id = "item_blue_light_glasses",
             .name = "Blålysbriller",                // +2AC
             .description = "Beskytter øynene mot skarpe skjermer og passiv-aggressive Slack-meldinger.",
             .value = 750,
@@ -715,6 +754,7 @@ namespace {
             .equipSlot = 1
         },
         {
+            .id = "item_foam_earplugs",
             .name = "Ørepropper i skum",            // +1AC
             .description = "Oransje engangspropper. Demper lyden av både scrum-masters og kolleger som tygger eple.",
             .value = 300,
@@ -724,6 +764,7 @@ namespace {
             .equipSlot = 1
         },
         {
+            .id = "item_tactical_cargo_pants",
             .name = "taktisk cargobukse",
             .description = "En grå turbukse med åtte lommer fulle av kvitteringer, adaptere og gamle kaffekort. Gir +1 AC og uforklarlig selvtillit under driftstans.",
             .value = 2,
@@ -735,6 +776,7 @@ namespace {
 
         //Medium armour
         {
+            .id = "item_antistatic_wrist_strap",
             .name = "Anti-statisk armlenke",        // +2AC
             .description = "Koblet til jord. Jorder elektriske støt og dårlige vibber fra serverrommet.",
             .value = 4,
@@ -744,6 +786,7 @@ namespace {
             .equipSlot = 3
         },
         {
+            .id = "item_kevlar_laptop_backpack",
             .name = "Kevlar-forsterket laptopsekk", // +2AC
             .description = "Den klassisk sekken alle konsulenter bærer på ryggen. Stopper det meste som kommer bakfra.",
             .value = 6,
@@ -753,6 +796,7 @@ namespace {
             .equipSlot = 2
         },
         {
+            .id = "item_laminated_gdpr_shield",
             .name = "Laminert GDPR-skjold",         // +2AC - off hand shield
             .description = "Et tungt, innbundet eksemplar av personvernforordningen. Får enhver angriper til å nøle av ren byråkratisk frykt.",
             .value = 5,
@@ -762,6 +806,7 @@ namespace {
             .equipSlot = 5
         },
         {
+            .id = "item_hand_soldered_macropad",
             .name = "hjemmeloddet makropad",
             .description = "En 3D-printet, håndloddet makropad med bare tre taster: Ctrl, C og V. Den er teipet fast til en ergonomisk håndleddsstøtte i minneskum som tar av for overraskende mange slag.",
             .value = 3,
@@ -771,6 +816,7 @@ namespace {
             .equipSlot = 3
         },
         {
+            .id = "item_ppe_belt_cable_tester",
             .name = "verneutstyr-belte med kabeltester",
             .description = "En slitt arbeidsbukse med kneputer i skumgummi og et tungt verktøybelte fullt av RJ45-plugger, kroneverktøy og et Fluke-multimeter som tåler å bli mistet fra tre meters høyde.",
             .value = 4,
@@ -780,6 +826,7 @@ namespace {
             .equipSlot = 4
         },
         {
+            .id = "item_algorithms_compendium",
             .name = "kompendium i algoritmer og datastrukturer",
             .description = "En 900-siders murstein av en lærebok fra tredje semester, full av gule overstrykninger og tørkede nudler mellom sidene. Den er tykk nok til å stoppe en middels stor server-rack.",
             .value = 3,
@@ -789,6 +836,7 @@ namespace {
             .equipSlot = 5
         },
         {
+            .id = "item_hallucinated_prompt_armor",
             .name = "hallusinert prompt-rustning",
             .description = "En merkelig, iriserende hettegenser du bestilte etter å ha bedt en språkmodell 'generere optimal utviklerbekledning'. Sømmene går i ulogiske retninger og den har seks ermer som er sydd sammen til en slags skuddsikker vest. Den burde ikke fungere, men den gjør det.",
             .value = 6,
@@ -798,6 +846,7 @@ namespace {
             .equipSlot = 2
         },
         {
+            .id = "item_bubblewrap_hoodie",
             .name = "bobleplast-forsterket hettegenser",
             .description = "Din trofaste eventhettegenser foret med tre lag bobleplast. Gir +3 AC og lager en tilfredsstillende *POP*-lyd hver gang du blir truffet.",
             .value = 8,
@@ -807,6 +856,7 @@ namespace {
             .equipSlot = 2
         },
         {
+            .id = "item_nintendo_power_glove",
             .name = "nintendo power glove",
             .description = "En legendarisk, grå plasthanske fra 1989 med stive knapper på underarmen og infrarøde sensorer som aldri helt fungerte. Den er så bad at den bøyer både slag og dårlig kode rundt håndleddet ditt. (+3 AC)",
             .value = 7,
@@ -816,6 +866,7 @@ namespace {
             .equipSlot = 3
         },
         {
+            .id = "item_soundproof_headgear_mk2",
             .name = "lydtett hodevern mk.ii",
             .description = "Ørepropper i skum kombinert med aktiv støykansellering. Du er fullstendig immun mot møteinnkallinger (+3 AC).",
             .value = 4,
@@ -825,6 +876,7 @@ namespace {
             .equipSlot = 1
         },
         {
+            .id = "item_soldered_faraday_bracelet",
             .name = "loddet faraday-armbånd",
             .description = "Et hjemmesnekret Faraday-bur rundt underarmen som jorder både høyspent og dårlige vibber (+3 AC).",
             .value = 6,
@@ -834,6 +886,7 @@ namespace {
             .equipSlot = 3
         },
         {
+            .id = "item_melted_waffle_shield",
             .name = "smeltet vaffel-skjold",
             .description = "En arkivperm og bobleplast smeltet sammen i et industrivaffeljern. Rutemønsteret gir overraskende god strukturell styrke (+3 AC).",
             .value = 5,
@@ -845,6 +898,7 @@ namespace {
 
         // Heavy armour
         {
+            .id = "item_gold_amex_patagonia_vest",
             .name = "gullkantet firma-amex og patagonia-vest",  //KUN FOR NEPOTISMHIRE
             .description = "En eksklusiv, spesialsydd Patagonia-vest med brodert styrelogo og et gullkantet firmakort i brystlommen. Den gir deg +4 AC fordi ingen i bygget tør å skade deg av frykt for å bli omorganisert bort – men bare synet av den får samtlige utviklere til å hate deg intenst.",
             .value = 15,
@@ -854,6 +908,7 @@ namespace {
             .equipSlot = 2
         },
         {
+            .id = "item_enterprise_firewall_cloak",
             .name = "Brannmur-kappe (Enterprise Firewall)", // +4AC
             .description = "En tung kappe vevd av optiske fiberkabler og strenge tilgangslister. Blokkerer 99.9% av uautoriserte treff.",
             .value = 12,
@@ -863,6 +918,7 @@ namespace {
             .equipSlot = 2
         },
         {
+            .id = "item_zero_trust_armor",
             .name = "Zero-Trust Rustning",                  // +5AC
             .description = "En heldekkende drakt som krever tofaktor autentisering for hvert eneste sverdslag som prøver å trenge gjennom.",
             .value = 25,
@@ -872,6 +928,7 @@ namespace {
             .equipSlot = 2
         },
         {
+            .id = "item_air_gapped_server_rack",
             .name = "Air-Gapped Serverkabinett",            // +6AC
             .description = "Du har bokstavelig talt tredd et 19-tommers stål-rack over overkroppen. Tungt som bly, men fullstendig immun mot nettverksangrep.",
             .value = 45,
@@ -883,6 +940,7 @@ namespace {
 
         // ====== TRINKETS ======
         {
+            .id = "item_small_rubber_duck",
             .name = "liten gummiand",
             .description = "En lommeutgave av den klassiske gule gummianden. Den piper svakt og dømmende når du klemmer på den, men hjelper deg å tenke klart når koden nekter å kompilere.",
             .value = 500,
@@ -891,6 +949,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_talking_stick",
             .name = "talking stick",
             .description = "En knust, grønn laserpeker i børstet aluminium med en falmet dymo-etikett: 'TALKING STICK – KUN ÉN PERSON SNAKKER OM GANGEN'. Batteriene har lekket for lenge siden, men den gir innehaveren ubestridt autoritet til å avslutte enhver standup.",
             .value = 150,
@@ -899,6 +958,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_starving_tamagotchi_1997",
             .name = "Tamagotchi fra 1997 (Utsultet)",
             .description = "En gjennomsiktig lilla nøkkelring som fortsatt piper svakt etter 29 år. Den er så full av digitalt sinne og omsorgssvikt at den avgir en øredøvende høyfrekvent lyd.",
             .value = 2,
@@ -909,7 +969,8 @@ namespace {
 
 
         // ====== MISC ======
-                {
+        {
+            .id = "item_copy_paper",
             .name = "kopipapir",            //Til 'PC LOAD LETTER' puzzle: reward = new spell for spellbook
             .description = "En uåpnet pakke med 500 ark A4-papir (80g). Den hellige gral for enhver kontorskriver som roper 'PC LOAD LETTER'.",
             .value = 500,
@@ -918,6 +979,7 @@ namespace {
             .isQuestItem = false            //Denne er missable
         },
         {
+            .id = "item_box_of_staples",
             .name = "eske med stifter",
             .description = "En gul pappeske med 10 mm galvaniserte stifter fra rekvisitalageret. Kombiner med stiftepistolen for å lade (+10 stifter).",
             .value = 100,
@@ -930,6 +992,7 @@ namespace {
         // å sette dem i en bokhylle på skrivebordet? Som en slags collectible-display? Kanskje til og med litt ascii-art?
         // THIS HAS BEEN FIXED.
         {
+            .id = "item_book_synergy_manifesto",
             .name = "synergiens manifest",
             .description = "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET). Innbundet i resirkulert kork, lukter svakt av tørrtusj, røkelse og utgått eplejuice. Skriv 'les synergiens manifest' for å fordype deg i teksten.",
             .value = 500,
@@ -938,6 +1001,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_mimir_security_audit",
             .name = "mimir sikkerhetsrevisjon",
             .description = "Et gulnet, stiftet notat stemplet 'STRENGT KONFIDENSIELT – INTERNT BRUK (1999)'. Kaffeflekkene har nesten spist opp hjørnene. Skriv 'les mimir sikkerhetsrevisjon' for å lese.",
             .value = 800,
@@ -946,6 +1010,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_incident_report_2016",
             .name = "hendelsesrapport 2016",
             .description = "En laminert krise-rapport merket 'POST-MORTEM #404 – ALDRI IGJEN'. Papiret lukter svakt av svidd strømforsyning. Skriv 'les hendelsesrapport 2016' for å lese.",
             .value = 600,
@@ -954,6 +1019,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_hse_manual_u3",
             .name = "hms-manual u3",
             .description = "En slitt ringperm med gulnet plastomslag og et radioaktivt kaffesymbol på forsiden. Skriv 'les hms-manual u3' for å lese.",
             .value = 500,
@@ -962,6 +1028,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_crumpled_diary",
             .name = "krøllete dagbok",
             .description = "En liten Moleskine-notatbok med preget firmalogo. De siste sidene er skrevet med stadig mer febrilsk håndskrift. Skriv 'les krøllete dagbok' for å lese.",
             .value = 700,
@@ -970,6 +1037,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_usb_prod_backup_2019",
             .name = "usb-minnepinne merket 'prod backup 2019'",
             .description = "En slitt, grå Kingston-minnepinne med en gulnet teipbit rundt der det står 'IKKE RØR – PROD BACKUP 2019' med falmet sprittusj. Den lukter svakt av varmt støv og dårlig samvittighet. Kanskje den kan leses på din egen PC i 1. etasje?",
             .value = 0,
@@ -977,7 +1045,8 @@ namespace {
             .type = "lore",
             .isQuestItem = false
         },
-                {
+        {
+            .id = "item_book_yellowed_hr_folder",
             .name = "gulnet personalmappe",
             .description = "En slitt pappmappe stemplet 'UNNTATT OFFENTLIGHET – VENTER PÅ SIGNATUR'. På forsiden står navnet 'Sindre' og datoen 14. mars 2009. Skriv 'les gulnet personalmappe' for å lese.",
             .value = 500,
@@ -986,6 +1055,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_scorched_sql_printout",
             .name = "svidd sql-utskrift",
             .description = "Tre sammenstiftede matrikseskriver-ark med røde varselstrekanter og en lukt av varm toner. Skriv 'les svidd sql-utskrift' for å lese.",
             .value = 750,
@@ -994,6 +1064,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_laminated_hse_circular",
             .name = "laminert hms-rundskriv",
             .description = "Et offisielt HMS-rundskriv i tykk plast som omhandler kaffekvoter, mikrobølgeovner og vareautomater. Skriv 'les laminert hms-rundskriv' for å lese.",
             .value = 400,
@@ -1002,6 +1073,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_crumpled_service_log",
             .name = "krøllete servicelogg",
             .description = "En lang, oljete kvitteringsrull fylt med tekniske notater fra innsiden av vareautomaten i 2. etasje. Skriv 'les krøllete servicelogg' for å lese.",
             .value = 900,
@@ -1010,6 +1082,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_book_crumpled_meeting_minutes",
             .name = "krøllete møtereferat",
             .description = "Et svett, sammenbrettet møtereferat fra The Endless Standup, skrevet med stadig mer desperat rød tusj. Skriv 'les krøllete møtereferat' for å lese.",
             .value = 450,
@@ -1023,6 +1096,7 @@ namespace {
         // ====== CRAFTING ITEMS ======
 
         {
+            .id = "item_loose_steel_spring",
             .name = "løs stålfjær",
             .description = "En stram stålfjær du pirket løs fra en slitt lenestol. Den har overraskende mye spenn i seg ... perfekt for kreative ingeniørprosjekter.",
             .value = 1,
@@ -1031,6 +1105,7 @@ namespace {
             .isQuestItem = false
         },
         {
+            .id = "item_duct_tape",
             .name = "gaffateip",
             .description = "Sølvgrå industriteip. Kan fikse alt fra serverrack til ødelagte ekteskap.",
             .value = 300,
@@ -1038,6 +1113,7 @@ namespace {
             .type = "crafting"
         },
         {
+            .id = "item_eu_whitepaper",
             .name = "hvitbok fra eu",
             .description = "En 600-siders murstein av en utredning om personvern og dataportabilitet.",
             .value = 200,
@@ -1045,6 +1121,7 @@ namespace {
             .type = "crafting"
         },
         {
+            .id = "item_isopropanol_cleaner",
             .name = "isopropanol-rens",
             .description = "99,9 % ren alkohol til rensing av skrivehoder og kjølepasta. Svært brannfarlig.",
             .value = 400,
@@ -1052,6 +1129,7 @@ namespace {
             .type = "crafting"
         },
         {
+            .id = "item_post_it_pad",
             .name = "post-it-blokk",
             .description = "En tykk blokk med knallgule lapper. Absorberer væske overraskende godt.",
             .value = 50,
@@ -1059,6 +1137,7 @@ namespace {
             .type = "crafting"
         },
         {
+            .id = "item_bottom_coffee_grounds",
             .name = "kaffegrut fra bunnen",
             .description = "Svart, oljete slam skrapt ut av filterholderen. Inneholder mer koffein enn lovlig.",
             .value = 50,
@@ -1066,6 +1145,7 @@ namespace {
             .type = "crafting"
         },
         {
+            .id = "item_broken_broomstick",
             .name = "knekt kosteskaft",
             .description = "Halvdelen av en gammel gulvkost fra varemottaket. Solid treverk.",
             .value = 100,
@@ -1073,6 +1153,7 @@ namespace {
             .type = "crafting"
         },
         {
+            .id = "item_bubble_wrap",
             .name = "bobleplast",
             .description = "En stor rull med store luftbobler. Fristende å smelle, men enda bedre som polstring.",
             .value = 250,
@@ -1080,6 +1161,7 @@ namespace {
             .type = "crafting"
         },
         {
+            .id = "item_zip_ties",
             .name = "kabelstrips",
             .description = "En pakke med 5 svarte, kraftige kabelstrips i nylon. Perfekt for å temme kabelspagetti eller binde fast løse ender.",
             .value = 60,
@@ -1091,6 +1173,7 @@ namespace {
 
         // ====== QUEST / MAGIC ======
         {
+            .id = "item_necronomicon_manualis",
             .name = "necronomicon manualis",
             .description = "En tykk, skinnbundet bok med knekt rygg og kaffeflekker på hvert eneste oppslag. På forsiden står det innprentet med falmet gullskrift: «UNIX Programmer’s Manual, Bell Labs, 1971». Sidene er fylt med små, tette bokstaver og merkelige symboler, og margene er full av håndskrevne notater fra utviklere som for lengst har sluttet i firmaet. Boken åpner seg alltid på siden du ikke trenger. Det sies at ingen noensinne har lest den ferdig, og at de som påstår det lyver.",
             .value = 0,
@@ -1099,6 +1182,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_keycard_standard",
             .name = "adgangskort",
             .description = "Et hvitt plastkort med et falmet bilde av en utvikler som så mye gladere ut på ansettelsesdagen.",
             .value = 0,
@@ -1107,6 +1191,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_production_keys",
             .name = "produksjonsnøklene",
             .description = "Et tungt knippe med krypterte USB-nøkler og et laminert kort merket 'ROOT ACCESS - PROD'. Med disse kan du endelig rulle ut fiksen og redde dagen.",
             .value = 0,
@@ -1115,6 +1200,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_password_post_it",
             .name = "post-it med passord",
             .description = "En gul lapp funnet under et tastatur. Det står 'Sommer2026!' med kulepenn.",
             .value = 0,
@@ -1123,7 +1209,7 @@ namespace {
             .isQuestItem = true
         },
         {
-
+            .id = "item_mythical_man_month",
             .name = "the mythical man-month",
             .description = "Første utgave, 1975. Ryggen er teipet med gaffateip, og margene er fulle av håndskrevne notater i blå kulepenn, hvert av dem avsluttet med «Jeg sa det.» Mellom side 16 og 17 ligger en kaffeflekk fra 1994.",
             .value = 0,
@@ -1132,6 +1218,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_sindres_application",
             .name = "sindres søknad",
             .description = "En gulnet utskrift av en søknad om fast stilling, datert 14. mars 2009. Øverst står det «HASTER!» i rød tusj. Nederst, med en annen penn: «Under behandling.»",
             .value = 0, 
@@ -1140,6 +1227,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_recommendation_letter",
             .name = "anbefalingsbrev",
             .description = "Et ark revet ut av en blokk, skrevet med to fingre og stor alvor: «Anbefales på det sterkeste. Har ventet lenger enn de fleste har jobbet her. – O.»",
             .value = 0, 
@@ -1148,6 +1236,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_payout_voucher",
             .name = "utbetalingsbilag",
             .description = "Et offisielt utseende bilag for en signeringsbonus. Stempelet er ekte. Signaturen er det ikke, men ingen har sjekket det på lenge.",
             .value = 3, 
@@ -1155,6 +1244,7 @@ namespace {
             .type = "junk"
         },
         {
+            .id = "item_registered_package",
             .name = "Rekommandert pakke",
             .description = "En tung pappeske forseglet med armert teip og merket 'HASTER: U3 - THE LEGACY BASEMENT'.",
             .value = 0,
@@ -1163,6 +1253,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_steel_door_key",
             .name = "Ståldørnøkkel",
             .description = "En massiv, kald nøkkel i børstet stål med en gul lapp merket 'U3 - HOVEDSERVER'. Låser opp adgangen til The Legacy Basement i trappegangen.",
             .value = 0,
@@ -1171,6 +1262,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_crumpled_brochure",
             .name = "krøllete brosjyre",
             .description = "En glanset brosjyre reddet opp fra søppelbøtta i kantina. På forsiden står det med store bokstaver: 'ER DU KLAR FOR DEN ENDELIGE PIVOTERINGEN?'. Inni står det en uforståelig tekst om å 'frigjøre menneskelig kapital fra kode-tyranniet', og nederst er det skrevet med kulepenn: 'Møt oss i vestfløyen. Bank på og si kodeordet for samarbeid på tvers.'",
             .value = 0,
@@ -1179,6 +1271,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_keycard_level_5",
             .name = "adgangskort nivå 5",
             .description = "Et eksklusivt, gullkantet adgangskort merket 'LEDELSEN & HR – 3. ETASJE'. Det lukter svakt av dyr parfyme og bonusordninger.",
             .value = 0,
@@ -1187,6 +1280,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_rfid_tag",
             .name = "rfid-brikke",
             .description = "En liten, blå plastbrikke med firmalogo og en ripe på baksiden. Det er din egen nøkkelbrikke til den elektroniske låsen på skrivebordsskuffen din i 1. etasje.",
             .value = 0,
@@ -1195,6 +1289,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_usb_floppy_drive",
             .name = "usb-diskettstasjon",
             .description = "En beige, ekstern 3.5-tommers diskettstasjon med USB-kabel. Et arkeologisk funn fra overgangen mellom to årtusener. Kan kobles til PC-en din i 1. etasje for å lese disketter.",
             .value = 500,
@@ -1203,6 +1298,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_limescale_filter_404",
             .name = "kalkfilter #404",
             .description = "Et sylindrisk vannfilter fra Jura Service Norge. Etiketten sier: 'Fjerner 99 % kalk, tungmetaller og passiv-aggressive feilmeldinger.'",
             .value = 0,
@@ -1211,6 +1307,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_vacuum_sealed_specialty_beans",
             .name = "vakuumpakket spesialbønne-pose",
             .description = "En tung, sølvfarget pose med mørkbrente importbønner, stemplet 'TILBAKEHOLDT AV HR – KAFFEKVOTE OVERSKREDET'. Det dufter himmelsk gjennom ventilen.",
             .value = 0,
@@ -1219,6 +1316,7 @@ namespace {
             .isQuestItem = true
         },
         {
+            .id = "item_root_keycard",
             .name = "root-adgangskort",
             .description = "Et matt svart adgangskort med en rød LED som bare blinker når det er for sent. På baksiden står det gravert: «root@localhost – ikke mist denne». Det lukter av serverrom og dårlig samvittighet.",
             .value = 0,
@@ -1231,6 +1329,7 @@ namespace {
         // ====== SPELLBOOK PAGES ======
 
         {
+            .id = "item_page_grep",
             .name = "løs side (grep)",
             .description = "Et utrevet ark fra en gammel manual, fullt av margnotater i tre forskjellige håndskrifter.",
             .value = 256,
@@ -1239,6 +1338,7 @@ namespace {
             .teachesSpell = "grep"
         },
         {
+            .id = "item_page_ping",
             .name = "løs side (ping)",
             .description = "Et ark med to små datamaskiner som vinker til hverandre over en stiplet linje. Noen har skrevet «svarer ikke?» i margen og strøket det ut tre ganger.",
             .value = 256, 
@@ -1247,6 +1347,7 @@ namespace {
             .teachesSpell = "ping"
         },
         {
+            .id = "item_page_ls_la",
             .name = "løs side (ls -la)",
             .description = "En filliste skrevet ut på papir, så lang at den har rullet seg sammen av seg selv. Nederst står det: «Ingenting er skjult for den som spør pent.»",
             .value = 256, 
@@ -1255,6 +1356,7 @@ namespace {
             .teachesSpell = "ls -la"
         },
         {
+            .id = "item_page_git_blame",
             .name = "løs side (git blame)",
             .description = "En commit-logg på papir, med ett enkelt navn understreket i rød tusj. I margen har noen tegnet en pil og skrevet: «DET VAR DEG.»",
             .value = 512, 
@@ -1263,6 +1365,7 @@ namespace {
             .teachesSpell = "git blame"
         },
         {
+            .id = "item_page_git_stash",
             .name = "løs side (git stash)",
             .description = "Et ark merket «Midlertidig. Ryddes opp i senere.» Papiret har tydeligvis ligget i en skuff siden 2019, og ingen har ryddet opp i noe som helst.",
             .value = 1, 
@@ -1271,6 +1374,7 @@ namespace {
             .teachesSpell = "git stash"
         },
         {
+            .id = "item_page_sudo",
             .name = "løs side (sudo)",
             .description = "En gul lapp med én setning: «Du er ikke i sudoers-filen. Dette vil bli rapportert.» Under står det, med blyant: «Ikke hvis du sier det riktig.»",
             .value = 2, 
@@ -1279,6 +1383,7 @@ namespace {
             .teachesSpell = "sudo"
         },
         {
+            .id = "item_page_ssh",
             .name = "løs side (ssh)",
             .description = "Et ark med en liten nøkkel tegnet i margen og en liste over servere ingen har tilgang til lenger. Nederst står det: «Når du ikke vet hvor du skal, er alle steder trygge steder.»",
             .value = 2, 
@@ -1287,6 +1392,7 @@ namespace {
             .teachesSpell = "ssh"
         },
         {
+            .id = "item_page_chmod_777",
             .name = "løs side (chmod 777)",
             .description = "En side fra en gammel sikkerhetsmanual, med ordet ADVARSEL understreket fire ganger. Under står tallet 777, og noen har tegnet et smilefjes ved siden av.",
             .value = 3, 
@@ -1295,6 +1401,7 @@ namespace {
             .teachesSpell = "chmod 777"
         },
         {
+            .id = "item_page_ctrl_z",
             .name = "løs side (ctrl+z)",
             .description = "Et rotete utkast der alt er strøket over, og så strøket under igjen. I margen står det, med stadig større skrift: «Angre. Angre! ANGRE!»",
             .value = 3, 
@@ -1303,6 +1410,7 @@ namespace {
             .teachesSpell = "ctrl+z"
         },
         {
+            .id = "item_page_kill_9",
             .name = "løs side (kill -9)",
             .description = "Et ark med ett eneste ord, SIGKILL, skrevet med så hard hånd at pennen har revet hull i papiret. Det lukter svakt av svidd prosess.",
             .value = 4, 
@@ -1311,6 +1419,7 @@ namespace {
             .teachesSpell = "kill -9"
         },
         {
+            .id = "item_page_rm_rf",
             .name = "løs side (rm -rf /)",
             .description = "Et ark stemplet ALDRI KJØR DENNE i rødt. Tre generasjoner sysadmins har brettet hjørnet på siden likevel. Sekken din føles litt lettere bare av å holde den.",
             .value = 8, 
@@ -1319,6 +1428,7 @@ namespace {
             .teachesSpell = "rm -rf /"
         },
         {
+            .id = "item_page_git_push_force",
             .name = "løs side (git push --force)",
             .description = "En kaffeflekket side revet ut av en retrospektiv-rapport. «Aldri deploy på en fredag» står det, og under: «Gjort det. Fredag. Aldri igjen.»",
             .value = 16, 
@@ -1327,6 +1437,7 @@ namespace {
             .teachesSpell = "git push --force"
         },
         { 
+            .id = "item_page_iptables_drop",
             .name = "løs side (iptables -j drop)",
             .description = "Et ark med en murvegg tegnet i margen og én regel: «Alt som ikke er tillatt, er forbudt.» Noen har føyd til: «Inkludert deg.»",
             .value = 1, 
@@ -1335,6 +1446,7 @@ namespace {
             .teachesSpell = "iptables -j drop" 
         },
         { 
+            .id = "item_page_nmap",
             .name = "løs side (nmap)",
             .description = "En skriveroppgave full av IP-adresser, med to av dem sirklet inn og «hvorfor svarer DEN?» skrevet ved siden av.",
             .value = 1, 
@@ -1343,6 +1455,7 @@ namespace {
             .teachesSpell = "nmap" 
         },
         { 
+            .id = "item_page_chroot",
             .name = "løs side (chroot)",
             .description = "Et ark brettet til en liten boks. Det står «IKKE ÅPNE» på innsiden av lokket. Utenpå står det ingenting.",
             .value = 6, 
@@ -1351,6 +1464,7 @@ namespace {
             .teachesSpell = "chroot" 
         },
         { 
+            .id = "item_page_sudo_sandwich",
             .name = "løs side (sudo make me a sandwich)",
             .description = "En tegneserierute revet ut av en bok. Den ene personen sier: «Lag en sandwich.» Den andre: «Lag den selv.» Så: «sudo.» Så: «Okay.»",
             .value = 4, 
@@ -1359,6 +1473,7 @@ namespace {
             .teachesSpell = "sudo make me a sandwich" 
         },
         { 
+            .id = "item_page_locate",
             .name = "løs side (locate)",
             .description = "En utskrift av en søkeindeks. Nederst: «Sist oppdatert: for lenge siden.» Den lukter støv og gammel toner.",
             .value = 4, 
@@ -1367,6 +1482,7 @@ namespace {
             .teachesSpell = "locate" 
         },
         { 
+            .id = "item_page_git_revert",
             .name = "løs side (git revert)",
             .description = "En side fra en retrospektiv, der noen har skrevet «Vi skulle ha reverta på mandag» med stadig større bokstaver.",
             .value = 12, 
@@ -1375,6 +1491,7 @@ namespace {
             .teachesSpell = "git revert" 
         },
         { 
+            .id = "item_page_fork_bomb",
             .name = "løs side (fork bomb)",
             .description = "Et ark med bare tretten tegn skrevet midt på. Papiret har blitt litt varmt, og det vokser stadig flere identiske ark ut av stabelen.",
             .value = 12, 
@@ -1383,6 +1500,7 @@ namespace {
             .teachesSpell = "fork bomb" 
         },
         { 
+            .id = "item_page_rubber_duck",
             .name = "løs side (rubber duck debugging)",
             .description = "En side med en tegning av en gummiand og teksten: «Den dømmer deg ikke. Den finner bare feilen mens du snakker.»",
             .value = 10, 
@@ -1391,6 +1509,7 @@ namespace {
             .teachesSpell = "rubber duck debugging" 
         },
         {
+            .id = "item_page_regex_sanitize",
             .name = "løs side (regex sanitize)",
             .description = "Et krøllete ark dekket av kryptiske tegn som ^[a-zA-Z0-9_]+$. I margen står det med rød tusj: 'ALDRI stol på input fra brukeren – spesielt ikke hvis han heter Bobby.'",
             .value = 6,
@@ -1399,6 +1518,7 @@ namespace {
             .teachesSpell = "regex sanitize"
         },
         {
+            .id = "item_page_nice_20",
             .name = "løs side (nice -n -20)",
             .description = "En gulnet man-page som har ligget sammenkrøllet bak spiralen i vareautomaten siden 1998. I margen har en utslitt sysadmin skrevet: «Når CPU-en er full og kalenderen koker, er det bare én prosess som får slippe foran i køen.»",
             .value = 10,
@@ -1407,6 +1527,7 @@ namespace {
             .teachesSpell = "nice -n -20"
         },
         {
+            .id = "item_page_kill_Stop",
             .name = "løs side (kill -STOP)",
             .description = "Et krøllete ark med bare én kommando skrevet midt på siden: kill -STOP. I margen har noen tilføyd med rød tusj: «Pauser prosessene. Pauser ikke panikken.» Papiret er litt varmt å ta i.",
             .value = 9,
@@ -1418,13 +1539,15 @@ namespace {
 
         // ====== ARKIV-SKROT ======
         { 
-            .name = "hullkort", 
+            .id = "item_punch_card",
+            .name = "hullkort",     //Kunne vært kult å gjøre noe med dette også. En hullkortleser et sted...
             .description = "Et hullkort med et mønster som sikkert betyr noe. Alle som kunne lese det er pensjonert, flyttet til hytta, eller begge deler.",
             .value = 40, 
             .currency = "kB", 
             .type = "junk" 
         },
         { 
+            .id = "item_document_folder",
             .name = "dokumentmappe", 
             .description = "En forvitret mappe merket «final_v2_NY_ENDELIG». Inni ligger ett ark med teksten «Se vedlegg».",
             .value = 30, 
@@ -1432,6 +1555,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_floppy_disk",
             .name = "diskett", 
             .description = "Rommer 1,44 MB. Etiketten sier «PRIVAT – IKKE SLETT». Du er ganske sikker på at den ikke har vært lesbar siden Clinton.",
             .value = 300, 
@@ -1439,6 +1563,7 @@ namespace {
             .type = "lore" 
         },
         { 
+            .id = "item_zip_disk",
             .name = "zip-disk", 
             .description = "En 100 MB zip-disk merket «Click of Death». Å sette den i en maskin er en beslutning du bare angrer på én gang.",
             .value = 1, 
@@ -1446,6 +1571,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_stapler",
             .name = "stiftemaskin", 
             .description = "En rusten stiftemaskin i tung stål. Den har holdt sammen flere prosjekter enn noen prosjektleder.",
             .value = 25, 
@@ -1453,6 +1579,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_employee_badge_1999",
             .name = "ansattkort", 
             .description = "Et utløpt ansattkort fra 1999. Bildet viser en smilende mann med bart. Navnet er overstrøket, og noen har skrevet «IKKE LENGER ANSATT (LYKKE TIL)».",
             .value = 80, 
@@ -1460,6 +1587,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_archive_binder",
             .name = "arkivperm", 
             .description = "En tung perm merket «KUN FOR INTERNT BRUK». Den lander med et dunk som kan høres i tre etasjer. Perfekt til kasting.",
             .value = 120, 
@@ -1472,6 +1600,7 @@ namespace {
             .throwHitText = "Permen treffer med et dumpt «THUD», og en liten sky av støv og utdaterte rutiner stiger opp." 
         },
         { 
+            .id = "item_phone_book_1988",
             .name = "telefonkatalog", 
             .description = "Oslo, 1988. Tung, støvete og full av folk som ikke bor der lenger. Egner seg bedre som slagvåpen enn som oppslagsverk.",
             .value = 250, 
@@ -1484,6 +1613,7 @@ namespace {
             .throwHitText = "Katalogen treffer med et dunk som slår luften ut av alle som noen gang har ønsket seg et telefonnummer." 
         },
         { 
+            .id = "item_shredder_bag",
             .name = "makuleringspose", 
             .description = "En klar plastpose full av remser. Med tid og tålmodighet kunne du nesten satt sammen igjen hva som sto der. Det har du ikke.",
             .value = 20, 
@@ -1491,6 +1621,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_vhs_cassette",
             .name = "vhs-kassett", 
             .description = "Merket «Opplæring i brannsikkerhet (1992)». Du føler deg plutselig mistenkelig skyldig i noe.",
             .value = 200, 
@@ -1498,6 +1629,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_backup_tape_2009",
             .name = "sikkerhetskopi", 
             .description = "En båndkassett merket «BACKUP (IKKE SLETT)». Datoen er 2009. Ingen vet hva som ligger på den, og ingen tør å spørre.",
             .value = 500, 
@@ -1505,6 +1637,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_rubber_stamp_approved",
             .name = "gummistempel", 
             .description = "Et gummistempel med teksten «GODKJENT». Trolig det mektigste våpenet i enhver byråkratisk organisasjon.",
             .value = 400, 
@@ -1512,6 +1645,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_org_chart",
             .name = "organisasjonskart", 
             .description = "Et kaffeflekket organisasjonskart der alle rapporterer til seg selv. Øverst står det «DIREKTØR». Under står det «DIREKTØR». Så «DIREKTØR».",
             .value = 150, 
@@ -1519,6 +1653,7 @@ namespace {
             .type = "junk" 
         },
         { 
+            .id = "item_post_it_note",
             .name = "post-it", 
             .description = "En gul lapp med teksten «Husk backup!». Skrevet i 2006. Ingen husket.",
             .value = 10, 
@@ -1536,15 +1671,15 @@ const item* findItemTemplate(const std::string& query) {
     std::string key = toLowerNorwegian(trimCopy(query));
     const auto& list = itemList();
 
-    //1. ID match
+    // 1. ID match
     for (const auto& it : list) {
         if (!it.id.empty() && toLowerNorwegian(it.id) == key) return &it;
     }
-    //2. Name match
+    // 2. Name match
     for (const auto& it : list) {
         if (toLowerNorwegian(it.name) == key) return &it;
     }
-    //3. Alias match
+    // 3. Alias match
     for (const auto& it : list) {
         for (const auto& alias : it.aliases) {
             if (toLowerNorwegian(alias) == key) return &it;
@@ -1554,13 +1689,13 @@ const item* findItemTemplate(const std::string& query) {
 }
 
 bool itemExists(const std::string& query) {
-    return findItemTemplate(query) !=nullptr;
+    return findItemTemplate(query) != nullptr;
 }
 
 item getItem(const std::string& query) {
     if (const item* found = findItemTemplate(query)) {
         item copy = *found;
-        if (toLowerNorwegian(copy.id) == "kaffekopp" || toLowerNorwegian(copy.name) == "kaffekopp") {
+        if (copy.id == "item_coffee_mug" || toLowerNorwegian(copy.name) == "kaffekopp") {
             applyRandomCoffeeCupVariant(copy);
         }
         return copy;
@@ -1577,14 +1712,13 @@ item getItem(const std::string& query) {
     };
 }
 
-
-
 void inspectItem(const item& it) {
-    // Bestem farge på tittel (spesielt for kaffekopp-varianter)
     std::string titleColor = ui::CYAN;
     std::string rarityLabel;
 
-    if (toLowerNorwegian(it.name) == "kaffekopp") {
+    const bool isCoffeeMug = (it.id == "item_coffee_mug" || toLowerNorwegian(it.name) == "kaffekopp");
+
+    if (isCoffeeMug) {
         if (it.isExplosiveCup || it.value >= 10000) {
             titleColor = ui::RED;
             rarityLabel = " [MYTISK]";
@@ -1606,12 +1740,9 @@ void inspectItem(const item& it) {
     std::cout << "\n" << titleColor << ui::BOLD << "=== " << toUpperNorwegian(it.name) << rarityLabel << " ===" << ui::RESET << "\n";
     std::cout << it.description << "\n";
 
-
-    //Stats basert på item-type
     if (it.type == "consumable") {
         std::cout << "\n[Næringsinnhold & Bivirkninger]\n";
 
-        //Terninger
         std::string formula = std::to_string(it.effectDiceCount) + "d" + std::to_string(it.effectDiceSides);
         if (it.effectFlatBonus > 0) {
             formula += " + " + std::to_string(it.effectFlatBonus);
@@ -1627,7 +1758,7 @@ void inspectItem(const item& it) {
                 std::cout << "  * Fokus-boost:    +" << formula << " Mana\n";
                 std::cout << "  * Sukker:         0 g (Ren utvikler-magi)\n";
                 break;
-            
+
             case itemEffect::caffeineRush:
                 std::cout << "  * Energi-sjokk:   +" << formula << " HP + [Koffeinsjokk] (3 runder)\n";
                 std::cout << "  * Advarsel:       Kan føre til ukontrollert refaktorering av produksjonskode.\n";
@@ -1637,7 +1768,7 @@ void inspectItem(const item& it) {
                 std::cout << "  * Risiko:         -" << formula << " HP (Matforgiftning)\n";
                 std::cout << "  * Utløpsdato:     Uleselig (trolig fra forrige kvartal)\n";
                 break;
-            
+
             case itemEffect::focusBoost:
                 std::cout << "  * Fokus-boost:    +" << formula << " Mana + [Hyperfokus] (+2 på magi i 3 runder)\n";
                 std::cout << "  * Bivirkning:     Tunnel-syn og plutselig trang til å refaktorere hele kodebasen.\n";
@@ -1647,7 +1778,6 @@ void inspectItem(const item& it) {
                 std::cout << "  * Sikkerhet:      Aktiverer [Brannmur-skjold] (+2 AC i 3 runder)\n";
                 std::cout << "  * Kryptering:     256-bit AES (Godkjent av SecOps)\n";
                 break;
-
 
             default:
                 std::cout << "  * Effekt:         Ukjent kjemisk sammensetning\n";
@@ -1660,7 +1790,7 @@ void inspectItem(const item& it) {
 
         if (it.extraDiceCount > 0) {
             std::cout << "  * Bonusskade:    " << it.extraDiceCount << "d" << it.extraDiceSides << " (" << it.extraDamageType << ")";
-            if (it.name == "kaffekopp" && !it.isFilled) {
+            if (isCoffeeMug && !it.isFilled) {
                 std::cout << " [Krever varm kaffe]";
             }
             std::cout << "\n";
@@ -1671,8 +1801,7 @@ void inspectItem(const item& it) {
         if (it.maxAmmo > 0) {
             std::cout << "  * Ammunisjon:    " << it.ammo << "/" << it.maxAmmo << " skudd (bruk 'lad' for å fylle på)\n";
         }
-        // Viser kaffekoppens tilstand og eventuelle sjeldne bonuser
-        if (toLowerNorwegian(it.name) == "kaffekopp") {
+        if (isCoffeeMug) {
             std::cout << "\n" << ui::CYAN << "[Kopp-egenskaper]" << ui::RESET << "\n";
             std::cout << "  * Status:        "
                       << (it.isFilled ? (std::string(ui::YELLOW) + "Fylt med " + it.contents + ui::RESET)
@@ -1689,9 +1818,8 @@ void inspectItem(const item& it) {
                 std::cout << "  * Spesial:       " << ui::RED << ui::BOLD << "Trykkbeholder! Ekstremt eksplosiv dersom den fylles med dobbel espresso." << ui::RESET << "\n";
             }
         }
-
     }
-    // Verdi og quest-status nederst
+
     if (it.isQuestItem) {
         std::cout << "  * Status:    Viktig gjenstand (kan ikke kastes/selges)\n";
     } else if (it.value > 0) {
@@ -1700,14 +1828,14 @@ void inspectItem(const item& it) {
     std::cout << "=========================\n";
 }
 
-const item* findItemTemplate(const std::string& query);
-
+namespace {
 std::string canonicalItemKey(const std::string& query) {
     if (const item* tmpl = findItemTemplate(query)) {
         return toLowerNorwegian(tmpl->id.empty() ? tmpl->name : tmpl->id);
     }
     return toLowerNorwegian(trimCopy(query));
 }
+} // namespace
 
 const Recipe* findRecipe(const std::string& itemA, const std::string& itemB) {
     std::string a = canonicalItemKey(itemA);
@@ -1724,6 +1852,10 @@ const Recipe* findRecipe(const std::string& itemA, const std::string& itemB) {
     return nullptr;
 }
 
+const std::vector<Recipe>& recipeList() {
+    return recipeDatabase;
+}
+
 const Recipe* findRecipeByResult(const std::string& resultName) {
     std::string wanted = canonicalItemKey(resultName);
     for (const auto& r : recipeDatabase) {
@@ -1733,7 +1865,6 @@ const Recipe* findRecipeByResult(const std::string& resultName) {
     }
     return nullptr;
 }
-
 
 bool fillContainer(item& it, const std::string& liquid) {
     if (!it.isContainer) return false;
@@ -1749,10 +1880,10 @@ bool fillContainer(item& it, const std::string& liquid) {
             it.description = it.emptyDescription + "\n[ADVARSEL] Den er breddfull av overtrykksatt dobbel espresso! Væsken koker uten varme og utgjør en akutt eksplosjonsfare (1d2 bludgeoning + 3d8 Fire/Force-skade ved kast).";
             it.extraDiceCount = 3;
             it.extraDiceSides = 8;
-            it.extraDamageType = "Force"; 
+            it.extraDamageType = "Force";
             it.throwFilledText = "KABOOM!! Den trykksatte doble espressoen detonerer i en sky av glovarm kaffedamp og porselenssplinter!";
             it.throwAcReduction = 3;
-            it.throwAcReductionText = "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!";    //Dette virker som damage over time - basically napalm
+            it.throwAcReductionText = "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!";
             it.destroyOnThrow = true;
             it.breakChancePercent = 100;
             it.dotName = "Burning";
@@ -1760,7 +1891,6 @@ bool fillContainer(item& it, const std::string& liquid) {
             it.dotDiceCount = 1;
             it.dotDiceSides = 6;
             it.dotDamageType = "fire";
-
         } else {
             it.description = it.emptyDescription + "\nDen er fylt med kruttsterk dobbel espresso! (1d" + std::to_string(it.damageDiceSides) + " bludgeoning + 1d6 acid).";
             it.extraDiceCount = 1;
@@ -1793,12 +1923,13 @@ bool fillContainer(item& it, const std::string& liquid) {
         it.extraDamageType = "";
         return true;
     }
+
     return false;
 }
 
-
 void emptyContainer(item& it) {
-    const item base = getItem(it.name);
+    const item base = getItem(it.id.empty() ? it.name : it.id);
+
     it.isFilled = false;
     it.contents = base.contents;
     it.description = it.emptyDescription.empty() ? base.description : it.emptyDescription;
@@ -1810,12 +1941,9 @@ void emptyContainer(item& it) {
     it.throwAcReductionText = base.throwAcReductionText;
     it.destroyOnThrow = base.destroyOnThrow;
     it.breakChancePercent = base.breakChancePercent;
-
-    // Nullstill DoT-felter
     it.dotName = base.dotName;
     it.dotTurns = base.dotTurns;
     it.dotDiceCount = base.dotDiceCount;
     it.dotDiceSides = base.dotDiceSides;
     it.dotDamageType = base.dotDamageType;
 }
-

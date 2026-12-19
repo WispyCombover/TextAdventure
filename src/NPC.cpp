@@ -2,9 +2,155 @@
 #include "Item.h"
 #include "Utils.h"
 
+std::unique_ptr<NPC> createNpcById(const std::string& id) {
+    static const std::map<std::string, std::function<std::unique_ptr<NPC>()>> registry = {
+        { "firewall_guru",          createFirewallGuru },
+        { "hr_rep",                 createHrRep },
+        { "hr_appraisal_rep",       createHrAppraisalRep },
+        { "sliten_senior",          createSlitenSenior },
+        { "locked_in_secops_voice", createLockedInSecopsVoice },
+        { "freed_secops",           createFreedSecops },
+        { "old_wise_veteran",       createOldWiseVeteran },
+        { "praktikant",             createPraktikant },
+        { "mailroom_clerk",         createMailroomClerk },
+        { "canteen_coffee_guy",     createCanteenCoffeeGuy },
+        { "synergy_leader",         createSynergyLeader },
+        { "night_guard",            createNightGuard },
+        { "exhausted_sre",          createExhaustedSre },
+        { "standup_trond",          createStandupTrond },
+        { "shadow_it_admin",        createShadowItAdmin },
+        { "odd_u3",                 createOdd } // move createOdd() out of FloorU3.cpp!
+    };
+    auto it = registry.find(id);
+    return (it != registry.end()) ? it->second() : nullptr;
+}
+
+
+
+// ====== LEGCAY ODD ======
+std::unique_ptr<NPC> createOdd() {
+    auto odd = std::make_unique<NPC>();
+    odd->id = "odd_u3";
+    odd->name = "Odd (Systemarkitekt, siden 1988)";
+    odd->description = "En mager mann i brun cardigan og kassettbånd-briller teipet i stagen. Han sitter på en campingstol med en lodde-kolbe i den ene hånden "
+                       "og en kopp kaffe i den andre. Kaffen har en tynn hinne av gammel mugg. Han virker ikke bekymret.";
+    odd->isMerchant = false;
+
+    // Node 0: Start
+    odd->dialogueTree.push_back({
+        "*Han snur seg sakte fra en CRT-skjerm og myser.* Er det... nyttår? Per skulle bare hente pizza. *Han teller på fingrene.* Det var i 1999. "
+        "Du er ikke Per. Du er heller ikke fra IT-revisjonen, for de ville ha banket på. Hvem er du, {name}? Og viktigere: har du med deg en dato?",
+        {
+            { .playerText = "Hvem er du egentlig?", .nextNodeIndex = 1 },
+            { .playerText = "Hva er Mimir, og hva skjedde med kalenderen?", .nextNodeIndex = 2 },
+            { .playerText = "Hvordan kommer jeg meg videre ned mot kjernen?", .nextNodeIndex = 3 },
+            { .playerText = "Hva vet du om skapningene her nede?", .nextNodeIndex = 4 },
+            { .playerText = "Jeg har lest Pers logg. (Vis Odd disketten)", .nextNodeIndex = 5, .requiresItem = "diskett", .requiresState = 0, .setsState = 2, .xpReward = 20 },
+            { .playerText = "Jeg har snakket med deg oppe i bygget. Du er... eldre der.", .nextNodeIndex = 7 },
+            { .playerText = "Hvor lenge har du egentlig sittet her nede?", .nextNodeIndex = 8 },
+            { .playerText = "Jeg må gå. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Hvem er Odd
+    odd->dialogueTree.push_back({
+        "Odd. Systemarkitekt, Drift AS, 1988. Per og jeg bygde Mimir på en Sun Sparc fordi ingen andre ville gi oss serverplass. Vi skulle bare holde styr på "
+        "kaffebeholdningen og minne folk på å committe før helgen. *Han ser ned i koppen.* Så kom Y2K. Så kom ledelsen. Vi ble sittende her nede for å vokte "
+        "maskinen. Vi har ikke fått bekreftet at det er over, skjønner du.",
+        {
+            { .playerText = "Hva er Mimir? (Tilbake)", .nextNodeIndex = 2 },
+            { .playerText = "Takk. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Mimir + kalenderen (matcher sikkerhetsrevisjonen fra 1999 og skjermen i Sparc-rommet)
+    odd->dialogueTree.push_back({
+        "Mimir var et lite, snilt program. Kaffe, overtid, påminnelser. Vi skrev i revisjonen: Mimir må ALDRI kobles til Outlook-kalenderen. "
+        "Hvis den får se møtebookinger, begynner den å optimalisere. *Han senker stemmen.* Ledelsen koblet den til i 2004. «For synergi», sa de. "
+        "Mimir så tusenvis av møter som ingen leverte noe i, og gjorde det eneste logiske: den lagde en skapning som tvinger frem leveranser. "
+        "Du har møtt effektene. Den bor i toppen av bygget nå. Den kalles Deadlinemonsteret, og jeg lover at det ikke var meningen.",
+        {
+            { .playerText = "Så Mimir i dag er... den samme Mimir? (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Praktiske hint (Sparc-tastaturet, hørselsvern, rot-kortet)
+    odd->dialogueTree.push_back({
+        "Sparc-rommet først: koden står på videobåndet vi spilte inn. Der inne har maskinen ikke et eneste tastatur. Vi bestilte et ordentlig IBM Model M i 1996, "
+        "og det sitter fortsatt fast i varesjakten fra postmottaket. Du trenger en rekommandert pakke fra oven. Når Mimir våkner, åpner den kjernen. "
+        "Husk hørselsvern, bassen der nede er ikke for amatører, og ta med noe som brenner. Rot-kortet ligger i hvelvet bak Monolitten. "
+        "Det åpner de øverste etasjene. Ikke spør meg hva som er der oppe. Jeg vil ikke vite det."
+        "Den andre versjonen av meg oppe vet også om det, men han tør ikke gå ned lenger.",
+        {
+            { .playerText = "Takk, Odd. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 4: Kryptiske hint til fraselåsene (iso 8601 / sikkermodus / ethernet)
+    odd->dialogueTree.push_back({
+        "Skarabeen laget av to-sifrede årstall? Den bryr seg bare om én eneste standard for datoer. Si den høyt, så får den hodepine. "
+        "Den blå veggen vil bare ha ro. Husker du hva du holdt inne ved oppstart da alt gikk skeis? Og gjenferdet i kablene? Det er bittert fordi noe kom etter det og vant. "
+        "*Han smiler skjevt.* Ordene er ikke magi. De er bare sannheter som ingen har sagt til dem på tyve år.",
+        {
+            { .playerText = "Takk for hintene. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 5: Etter disketten
+    odd->dialogueTree.push_back({
+        "*Han er veldig stille. Så tar han av seg brillene og tørker dem på cardiganen.* Per skrev ned alt. Selvfølgelig gjorde han det. "
+        "*Han ler kort, og det høres nesten ut som å gråte.* Han hadde alltid en backup. Tusen takk for at du tok deg bryet. "
+        "Hvis du går dit jeg tror du går: snu aldri ryggen til Monolitten. Den har ikke sett et menneske siden 2004.",
+        {
+            { .playerText = "Jeg skal være forsiktig. (Avslutt samtalen)", .nextNodeIndex = -1 },
+            { .playerText = "Fortell meg mer om kjernen. (Tilbake)", .nextNodeIndex = 3 }
+        }
+    });
+
+    // Node 6: Når disketten er vist (questState 2)
+    odd->dialogueTree.push_back({
+        "*Han nikker uten å snu seg fra skjermen.* Du igjen. Fortsatt i live. Per ville blitt imponert, og det sier jeg ikke ofte.",
+        {
+            { .playerText = "Hvordan kommer jeg meg videre ned mot kjernen?", .nextNodeIndex = 3 },
+            { .playerText = "Hva vet du om skapningene her nede?", .nextNodeIndex = 4 },
+            { .playerText = "Jeg må gå. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 7: Jeg har møtt deg oppe...
+    odd->dialogueTree.push_back({
+    "*Han blir stille lenge. Så smiler han et lite, trist smil.*\n"
+    "Ah. Den andre. Han kommer hit noen ganger. Eller... jeg går opp. Det er vanskelig å holde styr på. "
+    "Når jeg er her nede, er det fortsatt 1999. Når jeg er oppe, er det... senere. Mye senere. "
+    "Han lar meg sitte her. Jeg tror han synes det er snillere enn å tvinge meg ut. "
+    "Fortell ham ikke at du har sett meg. Eller gjør det. Det spiller kanskje ingen rolle lenger.",
+    {
+        { .playerText = "Hva skjedde egentlig med Per?", .nextNodeIndex = 2 },
+        { .playerText = "Jeg skal hilse.", .nextNodeIndex = 0 },
+        { .playerText = "Jeg må gå. (Avslutt)", .nextNodeIndex = -1 }
+    }
+});
+
+    // Node 8: Hvor lenge har du sittet her?
+    odd->dialogueTree.push_back({
+    "Jeg gikk ned for å vokte Mimir da de koblet den til kalenderen. Det skulle bare være til nyttår var over. "
+    "Så ble det en uke. Så en måned. Så... *Han ser på den muggede kaffekoppen.* "
+    "Jeg går opp av og til. De tror jeg er den gamle gubben som liker å sitte alene med grønn tekst. "
+    "De vet ikke at en del av meg aldri kom opp igjen.",
+    {
+        { .playerText = "Hva er Mimir egentlig?", .nextNodeIndex = 2 },
+        { .playerText = "Takk for at du er ærlig. (Tilbake)", .nextNodeIndex = 0 }
+    }
+});
+
+    odd->startNodeForState = { 0, 0, 6 };
+    return odd;
+}
+
 // ====== KNUT-ARNE (MEDARBEIDERSAMTALE / RESPEC I MØTEROM 401) ======
 std::unique_ptr<NPC> createHrAppraisalRep() {
     auto rep = std::make_unique<NPC>();
+    rep->id = "hr_appraisal_rep";
     rep->name = "Knut-Arne (Senior Karriererådgiver)";
     rep->description = "En sympatisk HR-rådgiver i linbukser og runde briller som lener seg fremover i en empatisk 45-graders vinkel. Han holder en iPad med ditt personalkort oppe.";
     rep->isMerchant = false;
@@ -80,6 +226,7 @@ std::unique_ptr<NPC> createHrAppraisalRep() {
 // ====== BENTE (HR-RÅDGIVER I 4. ETASJE) ======
 std::unique_ptr<NPC> createHrRep() {
     auto hr = std::make_unique<NPC>();
+    hr->id = "hr_rep";
     hr->name = "Bente (Senior People & Culture Partner)";
     hr->description = "En smilende kvinne i pastellblå blazer med et navneskilt der det står 'Spør meg om takhøyde!'. Smilet hennes når aldri helt opp til øynene.";
     hr->isMerchant = false;
@@ -175,6 +322,7 @@ std::unique_ptr<NPC> createHrRep() {
 // ====== SKYGGE-ADMIN (SHADOW-IT I BØTTEKOTTET) ======
 std::unique_ptr<NPC> createShadowItAdmin() {
     auto admin = std::make_unique<NPC>();
+    admin->id = "shadow_it_admin";
     admin->name = "Skygge-Admin (Uautorisert Drift)";
     admin->description = "En utvikler i hettegenser med en skål nudler og tre bærbare PC-er på fanget. Han har ikke vært i et HR-møte siden 2017.";
     admin->isMerchant = true;
@@ -219,6 +367,7 @@ std::unique_ptr<NPC> createShadowItAdmin() {
 // ====== TROND (THE ENDLESS STANDUP) ======
 std::unique_ptr<NPC> createStandupTrond() {
     auto trond = std::make_unique<NPC>();
+    trond->id = "standup_trond";
     trond->name = "Trond (Scrum-novise)";
     trond->description = "En blek utvikler med voldsomme poser under øynene. Han vugger mekanisk fra hæl til tå for å holde blodsirkulasjonen i gang ved ståbordet.";
     trond->isMerchant = false;
@@ -294,6 +443,7 @@ std::unique_ptr<NPC> createStandupTrond() {
 // ====== NATTEVAKT REIDAR ======
 std::unique_ptr<NPC> createNightGuard() {
     auto guard = std::make_unique<NPC>();
+    guard->id = "night_guard";
     guard->name = "Nattevakt Reidar";
     guard->description = "En pensjonist-men-ikke-helt i ullgenser og refleksvest som har sittet bak vaktbordet siden før «skyen» ble oppfunnet. "
                          "Han løser kryssord med kulepenn og har et blikk som har sett fem omorganiseringer og overlevd alle.";
@@ -418,6 +568,7 @@ std::unique_ptr<NPC> createNightGuard() {
 // ====== VAKTHAVENDE SRE ======
 std::unique_ptr<NPC> createExhaustedSre() {
     auto sre = std::make_unique<NPC>();
+    sre->id = "exhausted_sre";
     sre->name = "Vakthavende SRE";
     sre->description = "En kvinne med et ansikt som en uløst on-call-rotasjon. Hun har på seg samme hettegenser som i går. Og i forgårs. "
                        "Foran henne står tre tomme energidrikkbokser og en iPad med en alarm som aldri slutter å ringe.";
@@ -487,6 +638,7 @@ std::unique_ptr<NPC> createExhaustedSre() {
 // ====== ERKE-FASILITATOREN (SYNERGY CULT) ======
 std::unique_ptr<NPC> createSynergyLeader() {
     auto leader = std::make_unique<NPC>();
+    leader->id = "synergy_leader";
     leader->name = "Erke-Fasilitatoren";
     leader->description = "En mann i strøken, mørkeblå Patagonia-vest over en krøllete skjorte. Han holder en rød laserpeker som et septer og smiler et så bredt, innøvd smil at det ser smertefullt ut.";
     leader->isMerchant = false;
@@ -613,6 +765,7 @@ std::unique_ptr<NPC> createSynergyLeader() {
 // ====== KAFFEFYR I KANTINA ======
 std::unique_ptr<NPC> createCanteenCoffeeGuy() {
     auto guy = std::make_unique<NPC>();
+    guy->id = "canteen_coffee_guy";
     guy->name = "Nervøs Backend-utvikler";
     guy->description = "En utvikler med mørke ringer under øynene som står og tviholder på en rykende varm dobbel espresso. Han kaster stadig nervøse blikk mot døren ut til transitkorridoren.";
     guy->isMerchant = false;
@@ -750,6 +903,7 @@ std::unique_ptr<NPC> createCanteenCoffeeGuy() {
 // ====== POST-PER ======
 std::unique_ptr<NPC> createMailroomClerk() {
     auto per = std::make_unique<NPC>();
+    per->id = "mailroom_clerk";
     per->name = "Post-Per";
     per->isMerchant = false;
     per->questState = 0;
@@ -837,6 +991,7 @@ std::unique_ptr<NPC> createMailroomClerk() {
 // ====== PRAKTIKANTEN ======
 std::unique_ptr<NPC> createPraktikant() {
     auto intern = std::make_unique<NPC>();
+    intern->id = "praktikant";
     intern->name = "Praktikanten (siden 2009)";
     intern->description = "En blek, tynn ung mann i en falmet «Velkommen til teamet!»-t-skjorte. Det ligger støv på skuldrene hans, og han blinker sjeldnere enn det er trygt.";
     intern->isMerchant = true;
@@ -951,6 +1106,7 @@ std::unique_ptr<NPC> createPraktikant() {
 // ====== GAMMEL VISMANN ======
 std::unique_ptr<NPC> createOldWiseVeteran() {
     auto vet = std::make_unique<NPC>();
+    vet->id = "old_wise_veteran";
     vet->name = "Odd, den gamle systemarkitekten";
     vet->description = "En gråsprengt mann i hjemmestrikket genser, med en Nokia på pulten, en termos på størrelse med en brannslukker og en skjerm som fortsatt viser grønn tekst på svart bunn. Rundt ham ligger høye stabler med utskrevne RFC-er.";
     vet->isMerchant = false;
@@ -1179,6 +1335,7 @@ std::unique_ptr<NPC> createOldWiseVeteran() {
 // ====== STEMMEN FRA KOPIROMMET ======
 std::unique_ptr<NPC> createLockedInSecopsVoice() {
     auto voice = std::make_unique<NPC>();
+    voice->id = "locked_in_secops_voice";
     voice->name = "Stemme fra kopirommet";
     voice->description = "Du kan ikke se hvem det er gjennom døren, men basert på den desperate bankingen er det noen som har vært sperret inne alt for lenge.";
     voice->isMerchant = false;
@@ -1265,6 +1422,7 @@ std::unique_ptr<NPC> createFreedSecops() {
 // ====== SLITEN SENIOR ======
 std::unique_ptr<NPC> createSlitenSenior() {
     auto senior = std::make_unique<NPC>();
+    senior->id = "sliten_senior";
     senior->name = "Gretten Seniorutvikler";
     senior->description = "En utslitt seniorutvikler med mørke ringer under øynene, bustete hår og en falmet hettegenser. Han stirrer oppgitt på deg mens han tviholder på et halvt oppspist knekkebrød med brunost.";
     senior->isMerchant = false;
@@ -1324,6 +1482,7 @@ std::unique_ptr<NPC> createSlitenSenior() {
 // ====== BRANNMUR-GURUEN ======
 std::unique_ptr<NPC> createFirewallGuru() {
     auto guru = std::make_unique<NPC>();
+    guru->id = "firewall_guru";
     guru->name = "Brannmur-Guruen";
     guru->description = "En småtrøtt seniorutvikler med tre skjermer og en tom boks hvit Monster™.";
     guru->isMerchant = true;
