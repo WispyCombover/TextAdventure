@@ -27,3 +27,31 @@ else()
     target_include_directories(${PROJECT_NAME} PRIVATE include)
 endif()
 
+option(USE_STEAMWORKS "Link Steamworks SDK for Steam Achievements & Cloud" OFF)
+
+if(USE_STEAMWORKS)
+    set(STEAMWORKS_DIR "${CMAKE_SOURCE_DIR}/third_party/steamworks")
+    target_include_directories(${PROJECT_NAME} PRIVATE "${STEAMWORKS_DIR}/public")
+    target_compile_definitions(${PROJECT_NAME} PRIVATE USE_STEAMWORKS)
+
+    if(WIN32)
+        target_link_libraries(${PROJECT_NAME} PRIVATE "${STEAMWORKS_DIR}/redistributable_bin/win64/steam_api64.lib")
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${STEAMWORKS_DIR}/redistributable_bin/win64/steam_api64.dll"
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>)
+    elseif(APPLE)
+        target_link_libraries(${PROJECT_NAME} PRIVATE "${STEAMWORKS_DIR}/redistributable_bin/osx/libsteam_api.dylib")
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${STEAMWORKS_DIR}/redistributable_bin/osx/libsteam_api.dylib"
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>)
+    elseif(UNIX)
+        target_link_libraries(${PROJECT_NAME} PRIVATE "${STEAMWORKS_DIR}/redistributable_bin/linux64/libsteam_api.so")
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${STEAMWORKS_DIR}/redistributable_bin/linux64/libsteam_api.so"
+            $<TARGET_FILE_DIR:${PROJECT_NAME}>)
+    endif()
+endif()
+

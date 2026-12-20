@@ -1,4 +1,5 @@
 #include "Terminal.h"
+#include "SteamIntegration.h"
 #include <iostream>
 #include <mutex>
 #include <condition_variable>
@@ -255,7 +256,6 @@ namespace term {
         SetTargetFPS(60);
 
         // Load a crisp TTF font with Norwegian + ASCII codepoints (32..255 covers æøåÆØÅ)
-        Font monoFont = LoadFontEx("assets/JetBrainsMono-Regular.ttf", 20, nullptr, 256);
         if (monoFont.texture.id == 0) {
             monoFont = GetFontDefault();
         }
@@ -265,6 +265,7 @@ namespace term {
         codepoints.push_back(0x25CF); // ● (SYSTEM ONLINE dot)
         Font monoFont = LoadFontEx("assets/JetBrainsMono-Regular.ttf", 20, codepoints.data(), static_cast<int>(codepoints.size()));
 
+        steam::init();
         std::thread gameThread([&]() {
             gameEntry(argc, argv);
             g_appRunning = false;
@@ -276,6 +277,7 @@ namespace term {
         float scrollOffsetY = 0.0f;
 
         while (!WindowShouldClose() && g_appRunning) {
+            steam::runCallbacks();
             const float screenW = static_cast<float>(GetScreenWidth());
             const float screenH = static_cast<float>(GetScreenHeight());
             const float fontSize = 20.0f;
@@ -391,7 +393,7 @@ namespace term {
             static_cast(screenW - margin * 2),
             static_cast(outputBottom - outputTop));
             {
-                std::lock_guardstd::mutex lock(g_ioMutex);
+                std::lock_guard<std::mutex> lock(g_ioMutex);
                 float contentH = g_lines.size() * lineHeight;
                 float viewH = outputBottom - outputTop;
                 if (g_scrollToBottom) {
@@ -425,9 +427,9 @@ namespace term {
             10.0f, 1.0f, muted);
             // Quick-action pills (mouse, keyboard and Steam Deck friendly).
             float btnX = margin + 112.0f;
-            std::vectorstd::string actionsCopy;
+            std::vector<std::string> actionsCopy;
             {
-                std::lock_guardstd::mutex lock(g_ioMutex);
+                std::lock_guard<std::mutex> lock(g_ioMutex);
                 actionsCopy = g_quickActions;
             }
             for (const auto& act : actionsCopy) {
@@ -467,6 +469,7 @@ namespace term {
             UnloadFont(monoFont);
         }
         CloseWindow();
+        steam::shutdown();
         return 0;
 #endif
     }

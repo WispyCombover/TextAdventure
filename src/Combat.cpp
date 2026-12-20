@@ -7,12 +7,16 @@
 #include "Spells.h"
 #include "Room.h"
 #include "Terminal.h"
+#include "SteamIntegration.h"
 #include <iostream>
 #include <algorithm>
 
 #include "CommandHandler.h"
 
 static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
+    if(m->isUniqueBoss) {
+        steam::unlockAchievement("boss_" + toLowerNorwegian(m->name));
+    }
     p.gainXp(m->xpReward);
 
     //MONEY MONEY MONEY (kB)

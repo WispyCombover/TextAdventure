@@ -540,18 +540,20 @@ void saveGame(const player& p,
               const Room* currentRoom,
               const std::vector<std::unique_ptr<Room>>& allRooms,
               const std::vector<std::shared_ptr<item>>& inventory) {
-    // Skriv til en midlertidig fil først. Krasjer noe underveis, er forrige lagring intakt.
+    std::ostringstream oss;
+    writeSave(oss, p, currentRoom, allRooms, inventory);
+    const std::string serializedData = oss.str();
+
+    steam::cloudWrite(kSaveFile, serializedData);
+
     const std::string tmpFile = std::string(kSaveFile) + ".tmp";
     {
-        std::ofstream out(tmpFile);
+        std::ofstream out(tmpFile, std::ios::binary);
         if (!out) {
             std::cout << "Feil: Kunne ikke opprette lagringsfil.\n";
             return;
         }
-
-        writeSave(out, p, currentRoom, allRooms, inventory);
-        out.flush();
-
+        out.write(serializedData.data(), static_cast<std::streamsize>(serializedData.size()));
         if (!out) {
             std::cout << "Feil: Klarte ikke å skrive hele lagringsfilen.\n";
             return;
@@ -576,17 +578,25 @@ bool loadGame(player& p,
               Room*& currentRoom,
               const std::vector<std::unique_ptr<Room>>& allRooms,
               std::vector<std::shared_ptr<item>>& inventory) {
-    std::ifstream in(kSaveFile);
-    if (!in.is_open()) {
-        std::cout << "Fant ingen lagringsfil.\n";
-        return false;
+    SaveData d;
+    bool loaded = false;
+
+    std::string cloudData;
+    if (steam::cloudRead(kSaveFile, cloudData)) {
+        std::istringstream iss(cloudData);
+        loaded = readSave(iss, d);
     }
 
-    // ---- 1. LES ----
-    SaveData d;
-    if (!readSave(in, d)) {
-        std::cout << "Lagringsfilen er skadet, eller lagret med en annen versjon av spillet.\n";
-        return false;
+    if (!loaded) {
+        std::ifstream in(kSaveFile);
+        if (!in.is_open()) {
+            std::cout << "Fant ingen lagringsfil.\n";
+            return false;
+        }
+        if (!readSave(in, d)) {
+            std::cout << "Lagringsfilen er skadet, eller lagret med en annen versjon av spillet.\n";
+            return false;
+        }
     }
 
     // ---- 2. KONTROLLER ----

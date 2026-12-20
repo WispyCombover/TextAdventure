@@ -1,6 +1,7 @@
 #include <iostream>
 #include "EasterEggs.h"
 #include "Utils.h"
+#include "SteamIntegration.h"
 
 // ==== EASTEREGGS =====
 struct EasterEggDef {
@@ -61,6 +62,7 @@ void triggerEasterEgg(player& p, const std::string& id) {
         if (egg.id == id) {
             std::string flagKey = "egg_" + egg.id;
             if (p.flags.find(flagKey) == p.flags.end()) {
+                steam::unlockAchievement(egg.id);
                 p.flags.insert(flagKey);
                 std::cout << "\n" << ui::MAGENTA << ui::BOLD
                         << "[EASTER EGG OPPDAGET: " << egg.title << "] "
