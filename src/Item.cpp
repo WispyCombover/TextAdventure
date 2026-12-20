@@ -1,5 +1,6 @@
 #include "Item.h"
 #include "Utils.h"
+#include "Localization.h"
 #include <iostream>
 
 namespace {
@@ -1695,6 +1696,7 @@ bool itemExists(const std::string& query) {
 item getItem(const std::string& query) {
     if (const item* found = findItemTemplate(query)) {
         item copy = *found;
+        Loc::applyToItem(copy);
         if (copy.id == "item_coffee_mug" || toLowerNorwegian(copy.name) == "kaffekopp") {
             applyRandomCoffeeCupVariant(copy);
         }

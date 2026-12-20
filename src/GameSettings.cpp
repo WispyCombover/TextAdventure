@@ -4,6 +4,7 @@ GameSettings gSettings;
 #include <vector>
 #include <utility>
 #include <fstream>
+#include "Localization.h"
 
 #ifdef _WIN32
 #include <conio.h>
@@ -181,6 +182,7 @@ void showSettingsMenu(GameSettings& settings) {
                 case 0:
                     settings.language = (settings.language == Language::Norwegian)
                         ? Language::English : Language::Norwegian;
+                    Loc::setLanguage(settings.language);
                     mimirComment = (settings.language == Language::English)
                         ? "Engelsk lokalisering ligger fortsatt i Jira-backloggen, men jeg skal prøve."
                         : "Norsk bokmål gjenopprettet. HR er fornøyd.";

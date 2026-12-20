@@ -29,6 +29,7 @@
 #include "Mimir.h"
 #include "GameSettings.h"
 #include "SplashScreen.h"
+#include "Localization.h"
 
 //TO-DO AND WISHLIST:
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
@@ -132,6 +133,7 @@ int main(int argc, char** argv) {
 
     // Last inn lagrede brukerinnstillinger og aktiver fargetema
     loadSettings(gSettings);
+    Loc::setLanguage(gSettings.language);
     ui::applyTheme(gSettings.theme);
 
     player p;
