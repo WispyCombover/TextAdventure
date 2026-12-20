@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(BUILD_GUI "Build graphical raylib version for Steam" ON)
 
 file(GLOB_RECURSE SOURCES "src/*.cpp")
+file(COPY ${CMAKE_SOURCE_DIR}/assets ${CMAKE_SOURCE_DIR}/lang DESTINATION ${CMAKE_BINARY_DIR})
 
 if(BUILD_GUI)
     include(FetchContent)

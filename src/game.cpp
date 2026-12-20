@@ -31,6 +31,7 @@
 #include "SplashScreen.h"
 #include "Localization.h"
 #include "Terminal.h"
+#include "HudSync.h"
 
 //TO-DO AND WISHLIST:
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
@@ -114,6 +115,7 @@ bool startNewSession(
     currentRoom = buildWorld(allRooms);
     p.chooseBackground();
     printRoomDescription(currentRoom, "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille).");
+    syncHud(p, currentRoom, inventory);
     return true;
 }
 
@@ -167,6 +169,7 @@ int gameMain(int argc, char** argv) {
                 currentRoom = buildWorld(allRooms);
                 if (loadGame(p, currentRoom, allRooms, inventory)) {
                     printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, " + p.name + ".");
+                    syncHud(p, currentRoom, inventory);
                     inMainMenu = false;
                 } else {
                     std::cout << ui::RED << "\n[MIMIR]: 'Fant ingen gyldig lagringsfil.' " << ui::RESET << "Trykk ENTER for å gå tilbake...";
@@ -233,6 +236,7 @@ int gameMain(int argc, char** argv) {
             continue;
         }
 
+        syncHud(p, currentRoom, inventory);
         ui::printPrompt(p, currentRoom);
         std::string input;
         //if (!std::getline(std::cin, input)) {
