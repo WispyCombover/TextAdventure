@@ -83,8 +83,8 @@ namespace {
             if (raw[i] == '\033' && i + 1 < raw.size() && raw[i + 1] == '[') {
                 flushChunk();
 
-                // Handle clear-screen (\033[2J) and cursor-home (\033[H)
-                if (raw.compare(i + 2, 2, "2J") == 0) {
+                // Handle clear-screen (\033[2J), clear-scrollback (\033[3J), and cursor-home (\033[H)
+                if (raw.compare(i + 2, 2, "2J") == 0 || raw.compare(i + 2, 2, "3J") == 0) {
                     g_lines.clear();
                     g_lines.emplace_back();
                     g_scrollToBottom = true;
@@ -214,15 +214,17 @@ namespace term {
     }
 
     void clear() {
-#ifdef USE_RAYLIB_GUI
+    #ifdef USE_RAYLIB_GUI
         std::lock_guard<std::mutex> lock(g_ioMutex);
         g_lines.clear();
         g_lines.emplace_back();
+        while (!g_rawKeyQueue.empty()) g_rawKeyQueue.pop();
         g_scrollToBottom = true;
-#else
+    #else
         std::cout << "\033[2J\033[H" << std::flush;
-#endif
+    #endif
     }
+
 
     void setQuickActions(const std::vector<std::string>& actions) {
         std::lock_guard<std::mutex> lock(g_ioMutex);

@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "Utils.h"
 #include "Mimir.h"
+#include "Terminal.h"
 #include <iostream>
 #include <cmath>
 #include <iterator>
@@ -104,7 +105,8 @@ void player::chooseBackground() {
         std::cout << "\nVelg bakgrunn (1-3): > ";
         std::string choice;
 
-        if (!std::getline(std::cin, choice)) {
+        //if (!std::getline(std::cin, choice)) {
+        if (!term::readLine(choice)) {
             std::cin.clear();
             background = Background::VibeCoder;
             str = 8; dex = 11; con = 9; intel = 8;
@@ -161,7 +163,8 @@ void player::chooseBackground() {
 
     std::cout << "\nTrykk ENTER for å starte sesjonen...";
     std::string dummy;
-    std::getline(std::cin, dummy);
+    //std::getline(std::cin, dummy);
+    term::readLine(dummy);
 }
 
 void player::chooseSpecialization() {
@@ -188,7 +191,8 @@ void player::chooseSpecialization() {
         std::string choice;
 
         //Sjekk om std::getline feiler
-        if (!std::getline(std::cin, choice)) {
+        //if (!std::getline(std::cin, choice)) {
+        if (!term::readLine(choice)) {
             std::cin.clear();   //Nullstill falgg for feil
             spec = Specialization::PRConsultant;
             dex += 1;
@@ -241,7 +245,8 @@ void player::chooseSpecialization() {
 
     std::cout << "\nTrykk ENTER for å fortsette...";
     std::string dummy;
-    std::getline(std::cin, dummy);
+    //std::getline(std::cin, dummy);
+    term::readLine(dummy);
 }
 
 void player::gainXp(int amount) {

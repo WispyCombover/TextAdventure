@@ -6,6 +6,7 @@
 #include "Monster.h"
 #include "Spells.h"
 #include "Room.h"
+#include "Terminal.h"
 #include <iostream>
 #include <algorithm>
 
@@ -197,7 +198,8 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         std::cout << prompt;
 
         std::string combatInput;
-        std::getline(std::cin, combatInput);
+        //std::getline(std::cin, combatInput);
+        term::readLine(combatInput);
         combatInput = toLowerNorwegian(combatInput);
 
         // TRIGGER-PHRASES

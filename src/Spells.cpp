@@ -1,5 +1,6 @@
 #include "Spells.h"
 #include "Utils.h"
+#include "Terminal.h"
 #include <iostream>
 #include <algorithm>
 #include <set>
@@ -389,7 +390,8 @@ const spell* resolveKnownSpell(const player& p, const std::string& query) {
     std::cout << "  [0] Avbryt\n> ";
 
     std::string choice;
-    std::getline(std::cin, choice);
+    //std::getline(std::cin, choice);
+    term::readLine(choice);
     choice = toLowerNorwegian(trim(choice));
 
     try {
