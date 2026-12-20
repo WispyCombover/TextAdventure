@@ -30,6 +30,7 @@
 #include "GameSettings.h"
 #include "SplashScreen.h"
 #include "Localization.h"
+#include "Terminal.h"
 
 //TO-DO AND WISHLIST:
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
@@ -113,7 +114,8 @@ bool startNewSession(
 
 } // namespace
 
-int main(int argc, char** argv) {
+//int main(int argc, char** argv) {
+int gameMain(int argc, char** argv) {
     for (int i = 1; i + 1 < argc; ++i) {
         if (std::strcmp(argv[i], "--seed") == 0) {
             rng::seed(static_cast<std::uint32_t>(std::strtoull(argv[i + 1], nullptr, 10)));
@@ -246,4 +248,8 @@ int main(int argc, char** argv) {
     }
 
     return 0;
+}
+
+int main(int argc, char** argv) {
+    return term::runMainLoop(gameMain, argc, argv);
 }

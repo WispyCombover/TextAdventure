@@ -112,7 +112,23 @@ void appendToBuffer(const std::string& raw) {
 
 namespace term {
 
-void init() {}
+void init() {
+
+    class TermStreamBuf : public std::streambuf {
+    protected:
+        int overflow(int c) override {
+            if (c != EOF) {
+                char ch = static_cast<char>(c);
+                term::print(std::string(1, ch));
+            }
+            return c;
+        }
+        std::streamsize xsputn(const char* s, std::streamsize count) override {
+            term::print(std::string(s, count));
+            return count;
+        }
+    };
+}
 
 void shutdown() {
     g_appRunning = false;
