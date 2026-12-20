@@ -3,6 +3,7 @@
 #include "NPC.h"
 #include "Utils.h"
 #include "Monster.h"
+#include "Terminal.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -11,10 +12,26 @@
 
 namespace {
 
+struct ScopedQuickNumbers {
+    std::vector<std::string> prev;
+    ScopedQuickNumbers(int minVal, int maxVal) : prev(term::getQuickActions()) {
+        std::vector<std::string> nums;
+        const int cap = std::min(maxVal, 9);
+        for (int i = minVal; i <= cap; ++i) {
+            nums.push_back(std::to_string(i));
+        }
+        if (!nums.empty()) {
+            term::setQuickActions(nums);
+        }
+    }
+    ~ScopedQuickNumbers() {
+        term::setQuickActions(prev);
+    }
+};
+
 static void printNpcDialogue(const std::string& npcName, std::string text, const std::string& playerName) {
     std::cout << "\n" << ui::CYAN << ui::BOLD << "[" << npcName << "]:" << ui::RESET << "\n";
 
-    // Erstatt {name} FØR wordWrap slik at linjelengden beregnes med det faktiske navnet
     const std::string resolvedName = playerName.empty() ? "du" : playerName;
     size_t pos = 0;
     while ((pos = text.find("{name}", pos)) != std::string::npos) {
@@ -22,10 +39,8 @@ static void printNpcDialogue(const std::string& npcName, std::string text, const
         pos += resolvedName.size();
     }
 
-    // Bryt linjer FØR fargekoder legges på (ANSI-koder teller ellers som synlige tegn i wordWrap)
     const std::string wrapped = wordWrap(text, 78, "  ");
 
-    // *handlinger* mellom stjerner vises i grått
     std::string out;
     bool inAction = false;
     for (char c : wrapped) {
@@ -44,7 +59,7 @@ static void printNpcDialogue(const std::string& npcName, std::string text, const
         }
     }
     if (inAction) {
-        out += ui::RESET;  // uavsluttet *handling* skal ikke farge resten av skjermen
+        out += ui::RESET;
     }
     std::cout << out << "\n\n";
 }
@@ -88,14 +103,14 @@ void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& in
         }
 
         std::cout << ui::YELLOW << "0." << ui::RESET << " Forlat butikken\n";
-        //std::cout << "Velg vare (tast inn tallverdi): > ";
 
         int choice = 0;
-        if (!promptInt("Velg vare (tast inn tallverdi): > ", choice)) {
-            return;  // Avslutter trygt ved Ctrl+D
+        {
+            ScopedQuickNumbers qn(0, static_cast<int>(npc.shopInventory.size()));
+            if (!promptInt("Velg vare (tast inn tallverdi): > ", choice)) {
+                return;
+            }
         }
-
-       // std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice == 0) {
             std::cout << "Du avslutter handelen.\n";
@@ -106,7 +121,7 @@ void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& in
             item selectedItem = npc.shopInventory[choice - 1];
             long long priceInKB = resolveItemKB(selectedItem);
             if (p.wearsPatagoniaVest()) {
-                priceInKB = (priceInKB * 3) / 2;  // +50 % prisstraff
+                priceInKB = (priceInKB * 3) / 2;
             }
 
             if (p.dataBalanceKB >= priceInKB) {
@@ -139,7 +154,7 @@ void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inv
             long long baseValueKB = resolveItemKB(*currentItem);
             long long sellPriceKB = baseValueKB / 2;
             if (p.wearsPatagoniaVest()) {
-                sellPriceKB = std::max(1LL, sellPriceKB / 2);  // Ytterligere 50 % kutt
+                sellPriceKB = std::max(1LL, sellPriceKB / 2);
             }
 
             bool isEquipped = isItemEquipped(p, currentItem);
@@ -157,14 +172,14 @@ void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inv
         }
 
         std::cout << "0. Tilbake til butikkmeny\n";
-        //std::cout << "Velg vare å selge: > ";
 
         int choice = 0;
-        if (!promptInt("Velg vare å selge: > ", choice)) {
-            return;
+        {
+            ScopedQuickNumbers qn(0, static_cast<int>(inventory.size()));
+            if (!promptInt("Velg vare å selge: > ", choice)) {
+                return;
+            }
         }
-
-        //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice == 0) {
             break;
@@ -222,14 +237,14 @@ void handleShop(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& invento
         std::cout << "1. Kjøp utstyr\n";
         std::cout << "2. Selg gjenstander\n";
         std::cout << "0. Forlat butikken\n";
-        //std::cout << "Valg: > ";
 
         int choice = 0;
-        if (!promptInt("Valg: > ", choice, "Skriv inn 1, 2 eller 0.")) {
-            return;
+        {
+            ScopedQuickNumbers qn(0, 2);
+            if (!promptInt("Valg: > ", choice, "Skriv inn 1, 2 eller 0.")) {
+                return;
+            }
         }
-
-        //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice == 0) {
             std::cout << "Du forlater butikken.\n";
@@ -330,14 +345,13 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
             std::cout << (i + 1) << ". " << optText << "\n";
         }
 
-        //std::cout << "\nDitt svar (tall): > ";
-
         int choice = 0;
-        if (!promptInt("\nDitt svar (tall): > ", choice, "Skriv inn et gyldig tall.")) {
-            return;
+        {
+            ScopedQuickNumbers qn(1, static_cast<int>(visible.size()));
+            if (!promptInt("\nDitt svar (tall): > ", choice, "Skriv inn et gyldig tall.")) {
+                return;
+            }
         }
-
-        //std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         if (choice > 0 && static_cast<size_t>(choice) <= visible.size()) {
             dialogueOption& chosenOption = *visible[choice - 1];
@@ -346,7 +360,6 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
                 foundNPC->questState = chosenOption.setsState;
             }
 
-            // NYTT: Sett eventuelle flagg (inkludert "unlock_door:<doorId>" hvis dere bruker det)
             const std::string unlockPrefix = "unlock_door:";
             for (const auto& flag : chosenOption.setsFlags) {
                 p.setFlag(flag);
@@ -365,7 +378,6 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
                 }
             }
 
-            // NYTT: Kjør respec hvis dialogvalget trigger dette
             if (chosenOption.triggersRespec) {
                 p.respec();
             }

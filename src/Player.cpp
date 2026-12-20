@@ -2,10 +2,23 @@
 #include "Utils.h"
 #include "Mimir.h"
 #include "Terminal.h"
+#include "Localization.h"
 #include <iostream>
 #include <cmath>
 #include <iterator>
 #include <limits>
+
+namespace {
+
+void restoreDefaultQuickActions() {
+    if (Loc::currentLanguage() == Language::English) {
+        term::setQuickActions({ "look", "inv", "stats", "help" });
+    } else {
+        term::setQuickActions({ "se", "sekk", "status", "hjelp" });
+    }
+}
+
+} // namespace
 
 static std::string getSlotName(int slot) {
     switch (slot) {
@@ -43,21 +56,19 @@ bool player::wearsPatagoniaVest() const {
 
 const StatusProfile* statusProfile(StatusType type) {
     static const std::map<StatusType, StatusProfile> table = {
-        // Spillerens egne buffs/debuffs
-        { StatusType::caffeineRush,    { .attack = 2, .damage = 2 } },         // +2 angrep og skade
-        { StatusType::focused,         { .spell = 2 } },                       // +2 på magi
-        { StatusType::sugarCrash,      { .attack = 2 } },                      // -2 angrep
-        { StatusType::firewalled,      { .ac = 2 } },                          // +2 AC
-        // Boss-debuffs (magnitude er negativ)
-        { StatusType::kpiEvaluated,    { .attack = 4, .ac = 2 } },             // Erke-Fasilitatoren:   -2 angrep, -1 AC
-        { StatusType::segfaulted,      { .ac = 2 } },                          // Rogue Pointer:        -2 AC
-        { StatusType::paperCut,        { .damage = 1 } },                      // The Paper Jam:        -1 skade
-        { StatusType::tangled,         { .throwAttack = 2, .ac = 2 } },        // Stale Backup Tape:    -2 kastangrep, -2 AC
-        { StatusType::scopeCreeped,    { .spell = 2 } },                       // final_v3_ENDELIG:     -2 magi
-        { StatusType::buriedInPaper,   { .attack = 2, .ac = 2 } },             // Retention Policy:     -2 angrep, -2 AC
-        { StatusType::sqlInjected,     { .ac = 2, .damageTaken = 2 } },        // Bobby Tables (-3):    -1 AC, +1 skade tatt
-        { StatusType::spaghettiLocked, { .attack = 2 } },                      // Legacy Monolith:      -3 angrep
-        { StatusType::crunchPanicked,  { .attack = 2, .spell = 2, .ac = 2 } }, // Deadline Monster:     -2 angrep, magi og AC
+        { StatusType::caffeineRush,    { .attack = 2, .damage = 2 } },
+        { StatusType::focused,         { .spell = 2 } },
+        { StatusType::sugarCrash,      { .attack = 2 } },
+        { StatusType::firewalled,      { .ac = 2 } },
+        { StatusType::kpiEvaluated,    { .attack = 4, .ac = 2 } },
+        { StatusType::segfaulted,      { .ac = 2 } },
+        { StatusType::paperCut,        { .damage = 1 } },
+        { StatusType::tangled,         { .throwAttack = 2, .ac = 2 } },
+        { StatusType::scopeCreeped,    { .spell = 2 } },
+        { StatusType::buriedInPaper,   { .attack = 2, .ac = 2 } },
+        { StatusType::sqlInjected,     { .ac = 2, .damageTaken = 2 } },
+        { StatusType::spaghettiLocked, { .attack = 2 } },
+        { StatusType::crunchPanicked,  { .attack = 2, .spell = 2, .ac = 2 } },
     };
     auto it = table.find(type);
     return it == table.end() ? nullptr : &it->second;
@@ -94,10 +105,17 @@ int xpNeededForLevel(int currentLvl) {
 }
 
 void player::chooseBackground() {
-    std::cout << "\n[MIMIR]: 'Loggfører kompetanseprofil før sesjonsstart. Velg din bakgrunn:'\n\n";
-    std::cout << "  [1] Selvlært koder     (INT 14, DEX 12, CON 10, STR 8)  - Kjapp i hodet, skarp på tastaturet.\n";
-    std::cout << "  [2] Drift og support   (STR 14, CON 12, DEX 10, INT 8)  - Vant til tunge servere og sinte brukere.\n";
-    std::cout << "  [3] Informatikkstudent (CON 12, INT 12, DEX 10, STR 10) - Herdet av lange netter på lesesalen.\n";
+    term::setQuickActions({ "1", "2", "3" });
+
+    std::cout << "\n  " << ui::CYAN << "[1] SELVLÆRT KODER" << ui::RESET
+              << "      " << ui::YELLOW << "INT 14 | DEX 12 | CON 10 | STR 8" << ui::RESET << "\n"
+              << "      Kjapp i hodet, skarp på tastaturet.\n\n"
+              << "  " << ui::CYAN << "[2] DRIFT OG SUPPORT" << ui::RESET
+              << "    " << ui::YELLOW << "STR 14 | CON 12 | DEX 10 | INT 8" << ui::RESET << "\n"
+              << "      Vant til tunge servere og sinte brukere.\n\n"
+              << "  " << ui::CYAN << "[3] INFORMATIKKSTUDENT" << ui::RESET
+              << "  " << ui::YELLOW << "CON 12 | INT 12 | DEX 10 | STR 10" << ui::RESET << "\n"
+              << "      Herdet av lange netter på lesesalen.\n\n";
 
     int invalidTries = 0;
 
@@ -105,7 +123,6 @@ void player::chooseBackground() {
         std::cout << "\nVelg bakgrunn (1-3): > ";
         std::string choice;
 
-        //if (!std::getline(std::cin, choice)) {
         if (!term::readLine(choice)) {
             std::cin.clear();
             background = Background::VibeCoder;
@@ -141,48 +158,55 @@ void player::chooseBackground() {
 
         std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
-    //Oppdaterer start-HP og start-Mana basert på stats
+
     playerMaxHP += getModifier(con) * 2;
     playerHP = playerMaxHP;
     playerMaxMana += getModifier(intel) * 2;
     playerMana = playerMaxMana;
 
     switch (background) {
-        case Background::SelfTaught:        setFlag("bg_selftaught");
-        break;
-        case Background::Support:           setFlag("bg_support");
-        break;
-        case Background::Student:           setFlag("bg_student");
-        break;
-        case Background::NepotismHire:      setFlag("bg_nepotism");
-        break;
-        case Background::VibeCoder:         setFlag("bg_vibecoder");
-        break;
+        case Background::SelfTaught:   setFlag("bg_selftaught"); break;
+        case Background::Support:      setFlag("bg_support");    break;
+        case Background::Student:      setFlag("bg_student");    break;
+        case Background::NepotismHire: setFlag("bg_nepotism");   break;
+        case Background::VibeCoder:    setFlag("bg_vibecoder");  break;
         default: break;
     }
 
+    term::setQuickActions({ "" });
     std::cout << "\nTrykk ENTER for å starte sesjonen...";
     std::string dummy;
-    //std::getline(std::cin, dummy);
     term::readLine(dummy);
+    restoreDefaultQuickActions();
 }
 
 void player::chooseSpecialization() {
-    //Tøm buffer dersom det allerede ligger tegn på vent
+#ifndef USE_RAYLIB_GUI
     if (std::cin.rdbuf()->in_avail() > 0) {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     }
+#endif
 
-    // 1. Lagre gamle modifikatorer før spesialisering velges
     int oldConMod = getModifier(con);
     int oldIntMod = getModifier(intel);
 
-    std::cout << "\n====================================================================\n";
-    std::cout << "   DU HAR NÅDD LEVEL 3! TID FOR Å VELGE FAGRETNING\n";
-    std::cout << "====================================================================\n";
-    std::cout << "  [1] Backend-utvikler   (+2 INT, +1 CON) | Spells gjør +2 ekstra skade.\n";
-    std::cout << "  [2] Frontend-utvikler  (+2 DEX, +1 INT) | +1 ekstra AC og +2 på kastevåpen.\n";
-    std::cout << "  [3] Sysadmin / DevOps  (+2 STR, +1 CON) | +2 ekstra skade i nærkamp.\n";
+    term::setQuickActions({ "1", "2", "3" });
+
+    std::cout << "\n" << ui::CYAN << ui::BOLD
+              << "====================================================================\n"
+              << "   DU HAR NÅDD LEVEL 3! TID FOR Å VELGE FAGRETNING\n"
+              << "====================================================================\n"
+              << ui::RESET << "\n";
+
+    std::cout << "  " << ui::CYAN << "[1] BACKEND-UTVIKLER" << ui::RESET
+              << "    " << ui::YELLOW << "+2 INT | +1 CON" << ui::RESET << "\n"
+              << "      Spells gjør +2 ekstra skade.\n\n"
+              << "  " << ui::CYAN << "[2] FRONTEND-UTVIKLER" << ui::RESET
+              << "   " << ui::YELLOW << "+2 DEX | +1 INT" << ui::RESET << "\n"
+              << "      +1 ekstra AC og +2 på kastevåpen.\n\n"
+              << "  " << ui::CYAN << "[3] SYSADMIN / DEVOPS" << ui::RESET
+              << "   " << ui::YELLOW << "+2 STR | +1 CON" << ui::RESET << "\n"
+              << "      +2 ekstra skade i nærkamp.\n\n";
 
     int invalidTries = 0;
 
@@ -190,10 +214,8 @@ void player::chooseSpecialization() {
         std::cout << "\nVelg spesialisering (1-3): > ";
         std::string choice;
 
-        //Sjekk om std::getline feiler
-        //if (!std::getline(std::cin, choice)) {
         if (!term::readLine(choice)) {
-            std::cin.clear();   //Nullstill falgg for feil
+            std::cin.clear();
             spec = Specialization::PRConsultant;
             dex += 1;
             intel = std::max(1, intel - 1);
@@ -228,10 +250,9 @@ void player::chooseSpecialization() {
         std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
     }
 
-    // 2. Regn ut differansen og oppdater HP og Mana
     int conDiff = getModifier(con) - oldConMod;
     if (conDiff != 0) {
-        int hpBonus = conDiff * 2; 
+        int hpBonus = conDiff * 2;
         playerMaxHP += hpBonus;
         playerHP = std::max(1, playerHP + hpBonus);
     }
@@ -243,10 +264,11 @@ void player::chooseSpecialization() {
         playerMana = std::max(0, playerMana + manaBonus);
     }
 
+    term::setQuickActions({ "" });
     std::cout << "\nTrykk ENTER for å fortsette...";
     std::string dummy;
-    //std::getline(std::cin, dummy);
     term::readLine(dummy);
+    restoreDefaultQuickActions();
 }
 
 void player::gainXp(int amount) {
@@ -263,7 +285,7 @@ void player::gainXp(int amount) {
         std::cout << "\n🎉 LEVEL UP! Du er nå på level " << playerLvl << "!\n";
         std::cout << "HP økte til " << playerMaxHP << ", og din base damage er nå " << playerBaseDamage << ".\n";
     }
-        if (playerLvl >= 3 && spec == Specialization::None) {
+    if (playerLvl >= 3 && spec == Specialization::None) {
         chooseSpecialization();
     }
     if (leveledUp) {
@@ -320,23 +342,23 @@ void player::rest(bool isSafeZone) {
 
 std::string player::getBackgroundName() const {
     switch (background) {
-        case Background::SelfTaught: return "Selvlært koder";
-        case Background::Support:    return "Drift og support";
-        case Background::Student:    return "Informatikkstudent";
+        case Background::SelfTaught:   return "Selvlært koder";
+        case Background::Support:      return "Drift og support";
+        case Background::Student:      return "Informatikkstudent";
         case Background::NepotismHire: return "Sjefens nevø";
         case Background::VibeCoder:    return "Vibe-koder";
-        default:                     return "Ingen";
+        default:                       return "Ingen";
     }
 }
 
 std::string player::getSpecializationName() const {
     switch (spec) {
-        case Specialization::Backend:  return "Backend-utvikler";
-        case Specialization::Frontend: return "Frontend-utvikler";
-        case Specialization::Sysadmin: return "Sysadmin / DevOps";
+        case Specialization::Backend:      return "Backend-utvikler";
+        case Specialization::Frontend:     return "Frontend-utvikler";
+        case Specialization::Sysadmin:     return "Sysadmin / DevOps";
         case Specialization::AgileCoach:   return "Agile Coach (HR-straff)";
         case Specialization::PRConsultant: return "PR-rådgiver (Tvangsoverført)";
-        default:                       return "Ingen (Låses opp på lvl 3)";
+        default:                           return "Ingen (Låses opp på lvl 3)";
     }
 }
 
@@ -379,7 +401,7 @@ void player::printStats() const {
     }
 
     if (failedGodModeAttempts > 0) {
-        std::cout << ui::RED << "HR-anmerkning: " << failedGodModeAttempts 
+        std::cout << ui::RED << "HR-anmerkning: " << failedGodModeAttempts
                   << " mislykkede forsøk på uautorisert godmode-tilgang" << ui::RESET << "\n";
     }
     if (godMode) {
@@ -404,10 +426,8 @@ void player::respec() {
     std::cout << "   HR-PORTALEN: REKALIBRERING AV STILLINGSINSTRUKS (RESPEC)\n";
     std::cout << "====================================================================\n";
 
-    // chooseBackground() legger automatisk til getModifier(con)*2 på HP og getModifier(intel)*2 på Mana
     chooseBackground();
 
-    // Fjern det som ble lagt til for start-level (level 1), slik at vi kan regne samlet for alle levels etterpå
     playerMaxHP   -= getModifier(con) * 2;
     playerMaxMana -= getModifier(intel) * 2;
 
@@ -415,8 +435,6 @@ void player::respec() {
         chooseSpecialization();
     }
 
-    // Nå har spilleren både ny bakgrunn OG (hvis lvl 3+) ny spesialisering.
-    // Regn ut total differanse fra gamle stats til helt nye stats over alle levels (2 for start + 1 per level-up):
     int totalConDiff = getModifier(con) - oldConMod;
     int totalIntDiff = getModifier(intel) - oldIntMod;
     int multiplier = 2 + std::max(0, playerLvl - 1);
@@ -433,5 +451,3 @@ void player::respec() {
               << "HP og Mana er fullt gjenopprettet (" << playerHP << "/" << playerMaxHP << " HP, "
               << playerMana << "/" << playerMaxMana << " Mana)." << ui::RESET << "\n";
 }
-
-

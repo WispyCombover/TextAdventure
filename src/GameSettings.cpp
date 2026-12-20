@@ -251,6 +251,7 @@ void showSettingsMenu(GameSettings& settings) {
 
                 case 6:
                     std::cout << "\033[?25h\033[2J\033[H";
+                    saveSettings(settings);
                     return;
             }
         }

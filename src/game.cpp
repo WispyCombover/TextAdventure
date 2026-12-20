@@ -95,6 +95,7 @@ bool startNewSession(
     std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " 'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'\n";
 
     while (true) {
+        term::setQuickActions({});
         std::cout << "\nOppgi brukernavn / navn: > ";
         std::string rawName;
         //if (!std::getline(std::cin, rawName)) {

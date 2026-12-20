@@ -8,10 +8,33 @@
 #include "Room.h"
 #include "Terminal.h"
 #include "SteamIntegration.h"
+#include "Localization.h"
 #include <iostream>
 #include <algorithm>
 
 #include "CommandHandler.h"
+
+namespace {
+
+struct CombatQuickbarGuard {
+    CombatQuickbarGuard() {
+        if (Loc::currentLanguage() == Language::English) {
+            term::setQuickActions({ "attack", "cast", "item", "flee" });
+        } else {
+            term::setQuickActions({ "angrip", "magi", "sekk", "flykt" });
+        }
+    }
+
+    ~CombatQuickbarGuard() {
+        if (Loc::currentLanguage() == Language::English) {
+            term::setQuickActions({ "look", "inv", "stats", "help" });
+        } else {
+            term::setQuickActions({ "se", "sekk", "status", "hjelp" });
+        }
+    }
+};
+
+} // namespace
 
 static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
     if(m->isUniqueBoss) {
@@ -163,6 +186,7 @@ static void printTacticalSummary(
 }
 
 bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
+    CombatQuickbarGuard quickbarGuard;
     p.clearFlag("combat_timestop_1"); p.clearFlag("combat_timestop_2");
     monster* m = currentRoom->occupant.get();
     if (!m) return true; //Ingen monstre her, spillet fortsetter

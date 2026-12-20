@@ -4,10 +4,12 @@ project(MimirOS LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Force MSVC to treat all .cpp/.h source files as UTF-8 (fixes æ, ø, å mojibake)
+add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
+
 option(BUILD_GUI "Build graphical raylib version for Steam" ON)
 
 file(GLOB_RECURSE SOURCES "src/*.cpp")
-file(COPY ${CMAKE_SOURCE_DIR}/assets ${CMAKE_SOURCE_DIR}/lang DESTINATION ${CMAKE_BINARY_DIR})
 
 if(BUILD_GUI)
     include(FetchContent)
@@ -27,6 +29,12 @@ else()
     add_executable(${PROJECT_NAME} ${SOURCES})
     target_include_directories(${PROJECT_NAME} PRIVATE include)
 endif()
+
+# Copy assets and lang next to the compiled executable (works for Debug/Release on Windows and Linux/macOS)
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/lang" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/lang"
+)
 
 option(USE_STEAMWORKS "Link Steamworks SDK for Steam Achievements & Cloud" OFF)
 
@@ -55,4 +63,3 @@ if(USE_STEAMWORKS)
             $<TARGET_FILE_DIR:${PROJECT_NAME}>)
     endif()
 endif()
-

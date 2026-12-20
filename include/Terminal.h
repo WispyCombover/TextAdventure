@@ -69,6 +69,7 @@ void overwriteTail(int lineCount, const std::string& text);
 
 // Quick-action buttons rendered at the bottom of the raylib window
 void setQuickActions(const std::vector<std::string>& actions);
+std::vector<std::string> getQuickActions();
 
 // Updates the right-hand minimap & status/inventory sidebar
 void updateHud(const HudState& state);

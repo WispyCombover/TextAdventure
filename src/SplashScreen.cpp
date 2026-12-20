@@ -28,6 +28,7 @@ void setCursorVisible(bool visible) {
 void resetCursorTop() {
 #ifdef USE_RAYLIB_GUI
     term::clear();
+    return;
 #else
     std::cout << "\033[H";
 #endif

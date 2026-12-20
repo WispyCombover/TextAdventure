@@ -1,6 +1,7 @@
 #include "Terminal.h"
 #include "SteamIntegration.h"
 #include "GameSettings.h"
+#include "Localization.h"
 #include <iostream>
 #include <mutex>
 #include <condition_variable>
@@ -36,11 +37,100 @@ std::vector<std::string> g_quickActions = { "se", "sekk", "status", "hjelp" };
 term::HudState g_hudState;
 std::atomic<bool> g_appRunning{true};
 std::atomic<bool> g_scrollToBottom{true};
-std::atomic<bool> g_fullscreenMode{true}; // Starts in fullscreen for SplashScreen
+std::atomic<bool> g_fullscreenMode{true};
+std::atomic<bool> g_waitingForLine{false};
+std::atomic<bool> g_ignoreNextEnter{false};
 
 term::Color g_currentColor = term::Color::Default;
 bool g_currentBold = false;
 bool g_currentStrike = false;
+
+std::string normalizeToUtf8(const std::string& input) {
+    std::string s = input;
+
+    for (int pass = 0; pass < 2; ++pass) {
+        std::string next;
+        next.reserve(s.size());
+        bool changed = false;
+
+        for (size_t i = 0; i < s.size(); ++i) {
+            unsigned char c0 = static_cast<unsigned char>(s[i]);
+            if (c0 == 0xC3 && i + 3 < s.size()) {
+                unsigned char c1 = static_cast<unsigned char>(s[i + 1]);
+                unsigned char c2 = static_cast<unsigned char>(s[i + 2]);
+                unsigned char c3 = static_cast<unsigned char>(s[i + 3]);
+                if ((c1 == 0x82 || c1 == 0x83) && c2 == 0xC2 && (c3 >= 0x80 && c3 <= 0xBF)) {
+                    unsigned char origLead = (c1 == 0x83) ? 0xC3 : 0xC2;
+                    next.push_back(static_cast<char>(origLead));
+                    next.push_back(static_cast<char>(c3));
+                    i += 3;
+                    changed = true;
+                    continue;
+                }
+                if ((c1 == 0x82 || c1 == 0x83) && (c2 >= 0x80 && c2 <= 0xBF)) {
+                    unsigned char origLead = (c1 == 0x83) ? 0xC3 : 0xC2;
+                    next.push_back(static_cast<char>(origLead));
+                    next.push_back(static_cast<char>(c2));
+                    i += 2;
+                    changed = true;
+                    continue;
+                }
+            }
+            next.push_back(static_cast<char>(c0));
+        }
+
+        s = std::move(next);
+        if (!changed) break;
+    }
+
+    std::string out;
+    out.reserve(s.size() + 8);
+    const size_t n = s.size();
+    for (size_t i = 0; i < n; ++i) {
+        unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) {
+            out.push_back(static_cast<char>(c));
+        } else if ((c & 0xE0) == 0xC0 && i + 1 < n && (static_cast<unsigned char>(s[i + 1]) & 0xC0) == 0x80) {
+            out.push_back(static_cast<char>(c));
+            out.push_back(s[++i]);
+        } else if ((c & 0xF0) == 0xE0 && i + 2 < n &&
+                   (static_cast<unsigned char>(s[i + 1]) & 0xC0) == 0x80 &&
+                   (static_cast<unsigned char>(s[i + 2]) & 0xC0) == 0x80) {
+            out.push_back(static_cast<char>(c));
+            out.push_back(s[++i]);
+            out.push_back(s[++i]);
+        } else if ((c & 0xF8) == 0xF0 && i + 3 < n &&
+                   (static_cast<unsigned char>(s[i + 1]) & 0xC0) == 0x80 &&
+                   (static_cast<unsigned char>(s[i + 2]) & 0xC0) == 0x80 &&
+                   (static_cast<unsigned char>(s[i + 3]) & 0xC0) == 0x80) {
+            out.push_back(static_cast<char>(c));
+            out.push_back(s[++i]);
+            out.push_back(s[++i]);
+            out.push_back(s[++i]);
+        } else {
+            uint32_t cp = c;
+            switch (c) {
+                case 0x80: cp = 0x20AC; break;
+                case 0x91: cp = 0x2018; break;
+                case 0x92: cp = 0x2019; break;
+                case 0x93: cp = 0x201C; break;
+                case 0x94: cp = 0x201D; break;
+                case 0x96: cp = 0x2013; break;
+                case 0x97: cp = 0x2014; break;
+                default:   cp = c;      break;
+            }
+            if (cp < 0x800) {
+                out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
+                out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+            } else {
+                out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
+                out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+                out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+            }
+        }
+    }
+    return out;
+}
 
 void pushRawKey(char k) {
     std::lock_guard<std::mutex> lock(g_ioMutex);
@@ -73,51 +163,59 @@ void applyAnsiCode(const std::string& code) {
     }
 }
 
-void appendToBuffer(const std::string& raw) {
+void appendToBuffer(const std::string& rawInput) {
     std::lock_guard<std::mutex> lock(g_ioMutex);
-    std::string chunk;
 
-    auto flushChunk = [&]() {
-        if (chunk.empty()) return;
-        g_lines.back().spans.push_back({ chunk, g_currentColor, g_currentBold, g_currentStrike });
-        chunk.clear();
+    auto appendNormalizedText = [&](const std::string& textPart) {
+        if (textPart.empty()) return;
+        auto& spans = g_lines.back().spans;
+        if (!spans.empty() &&
+            spans.back().color == g_currentColor &&
+            spans.back().bold == g_currentBold &&
+            spans.back().strikethrough == g_currentStrike) {
+            spans.back().text = normalizeToUtf8(spans.back().text + textPart);
+        } else {
+            spans.push_back({ normalizeToUtf8(textPart), g_currentColor, g_currentBold, g_currentStrike });
+        }
     };
 
-    for (size_t i = 0; i < raw.size(); ++i) {
-        if (raw[i] == '\033' && i + 1 < raw.size() && raw[i + 1] == '[') {
-            flushChunk();
+    std::string chunk;
+    for (size_t i = 0; i < rawInput.size(); ++i) {
+        if (rawInput[i] == '\033' && i + 1 < rawInput.size() && rawInput[i + 1] == '[') {
+            appendNormalizedText(chunk);
+            chunk.clear();
 
-            // Handle clear-screen (\033[2J), clear-scrollback (\033[3J), and cursor-home (\033[H)
-            if (raw.compare(i + 2, 2, "2J") == 0 || raw.compare(i + 2, 2, "3J") == 0) {
+            if (rawInput.compare(i + 2, 2, "2J") == 0 || rawInput.compare(i + 2, 2, "3J") == 0) {
                 g_lines.clear();
                 g_lines.emplace_back();
                 g_scrollToBottom = true;
                 i += 3;
                 continue;
             }
-            if (raw[i + 2] == 'H') {
+            if (rawInput[i + 2] == 'H') {
                 i += 2;
                 continue;
             }
 
-            size_t end = raw.find('m', i + 2);
+            size_t end = rawInput.find('m', i + 2);
             if (end != std::string::npos) {
-                applyAnsiCode(raw.substr(i + 2, end - (i + 2)));
+                applyAnsiCode(rawInput.substr(i + 2, end - (i + 2)));
                 i = end;
                 continue;
             }
         }
-        if (raw[i] == '\n') {
-            flushChunk();
+        if (rawInput[i] == '\n') {
+            appendNormalizedText(chunk);
+            chunk.clear();
             g_lines.emplace_back();
             if (g_lines.size() > 1500) {
                 g_lines.erase(g_lines.begin());
             }
         } else {
-            chunk += raw[i];
+            chunk += rawInput[i];
         }
     }
-    flushChunk();
+    appendNormalizedText(chunk);
     g_scrollToBottom = true;
 }
 
@@ -129,8 +227,8 @@ void appendToBuffer(const std::string& raw) {
         case term::Color::Yellow:  return { 245, 210, 85, 255 };
         case term::Color::Red:     return { 245, 85, 85, 255 };
         case term::Color::Magenta: return { 215, 130, 245, 255 };
-        case term::Color::Gray:    return { 130, 140, 150, 255 };
-        default:                   return { 225, 230, 235, 255 };
+        case term::Color::Gray:    return { 145, 158, 170, 255 };
+        default:                   return { 230, 236, 242, 255 };
     }
 }
 
@@ -157,13 +255,13 @@ std::streambuf* g_origCoutBuf = nullptr;
 
 Font loadBestMonospaceFont(int fontSize) {
     std::vector<int> codepoints;
-    for (int cp = 32; cp <= 255; ++cp) codepoints.push_back(cp);        // ASCII + æøåÆØÅ
-    for (int cp = 0x2500; cp <= 0x259F; ++cp) codepoints.push_back(cp); // Box Drawing + Block Elements
-    codepoints.push_back(0x25CF); // ●
-    codepoints.push_back(0x2190); // ←
-    codepoints.push_back(0x2191); // ↑
-    codepoints.push_back(0x2192); // →
-    codepoints.push_back(0x2193); // ↓
+    for (int cp = 32; cp <= 255; ++cp) codepoints.push_back(cp);
+    for (int cp = 0x2500; cp <= 0x259F; ++cp) codepoints.push_back(cp);
+    codepoints.push_back(0x25CF);
+    codepoints.push_back(0x2190);
+    codepoints.push_back(0x2191);
+    codepoints.push_back(0x2192);
+    codepoints.push_back(0x2193);
 
     const char* candidates[] = {
         "assets/JetBrainsMono-Regular.ttf",
@@ -184,9 +282,9 @@ Font loadBestMonospaceFont(int fontSize) {
 
     for (const char* path : candidates) {
         if (FileExists(path)) {
-            Font f = LoadFontEx(path, fontSize, codepoints.data(), static_cast<int>(codepoints.size()));
+            Font f = LoadFontEx(path, fontSize * 2, codepoints.data(), static_cast<int>(codepoints.size()));
             if (f.texture.id != 0) {
-                SetTextureFilter(f.texture, TEXTURE_FILTER_BILINEAR);
+                SetTextureFilter(f.texture, TEXTURE_FILTER_POINT);
                 return f;
             }
         }
@@ -195,48 +293,125 @@ Font loadBestMonospaceFont(int fontSize) {
     return GetFontDefault();
 }
 
+std::vector<TerminalLine> buildWrappedLines(
+    const std::vector<TerminalLine>& rawLines,
+    Font font,
+    float fontSize,
+    float maxWidthPx)
+{
+    std::vector<TerminalLine> wrapped;
+    wrapped.reserve(rawLines.size() + 32);
+
+    for (const auto& line : rawLines) {
+        if (line.spans.empty()) {
+            wrapped.emplace_back();
+            continue;
+        }
+
+        TerminalLine curLine;
+        float curWidthPx = 0.0f;
+
+        for (const auto& span : line.spans) {
+            size_t pos = 0;
+            const std::string& txt = span.text;
+
+            while (pos < txt.size()) {
+                size_t byteIdx = pos;
+                size_t lastSpaceByte = std::string::npos;
+                size_t fitEndByte = pos;
+
+                while (byteIdx < txt.size()) {
+                    if (txt[byteIdx] == ' ') lastSpaceByte = byteIdx;
+                    unsigned char uc = static_cast<unsigned char>(txt[byteIdx]);
+                    size_t seqLen = (uc < 0x80) ? 1 : ((uc & 0xE0) == 0xC0) ? 2 : ((uc & 0xF0) == 0xE0) ? 3 : 4;
+                    size_t nextByte = std::min(txt.size(), byteIdx + seqLen);
+
+                    std::string candidate = txt.substr(pos, nextByte - pos);
+                    float candWidth = MeasureTextEx(font, candidate.c_str(), fontSize, 1.0f).x;
+
+                    if (curWidthPx + candWidth > maxWidthPx && (curWidthPx > 0.0f || fitEndByte > pos)) {
+                        break;
+                    }
+                    fitEndByte = nextByte;
+                    byteIdx = nextByte;
+                }
+
+                if (byteIdx < txt.size() && lastSpaceByte != std::string::npos && lastSpaceByte > pos) {
+                    std::string part = txt.substr(pos, lastSpaceByte - pos);
+                    if (!part.empty()) {
+                        curLine.spans.push_back({ part, span.color, span.bold, span.strikethrough });
+                    }
+                    wrapped.push_back(std::move(curLine));
+                    curLine = TerminalLine{};
+                    curWidthPx = 0.0f;
+                    pos = lastSpaceByte + 1;
+                } else {
+                    if (fitEndByte == pos) {
+                        unsigned char uc = static_cast<unsigned char>(txt[pos]);
+                        size_t seqLen = (uc < 0x80) ? 1 : ((uc & 0xE0) == 0xC0) ? 2 : ((uc & 0xF0) == 0xE0) ? 3 : 4;
+                        fitEndByte = std::min(txt.size(), pos + seqLen);
+                    }
+                    std::string part = txt.substr(pos, fitEndByte - pos);
+                    float partWidth = MeasureTextEx(font, part.c_str(), fontSize, 1.0f).x;
+                    if (!part.empty()) {
+                        curLine.spans.push_back({ part, span.color, span.bold, span.strikethrough });
+                        curWidthPx += partWidth;
+                    }
+                    pos = fitEndByte;
+                    if (pos < txt.size()) {
+                        wrapped.push_back(std::move(curLine));
+                        curLine = TerminalLine{};
+                        curWidthPx = 0.0f;
+                    }
+                }
+            }
+        }
+        wrapped.push_back(std::move(curLine));
+    }
+
+    return wrapped;
+}
+
 void drawMinimapPanel(Font font, const term::HudState& hud, Rectangle box) {
     DrawRectangleRounded(box, 0.03f, 6, { 14, 21, 28, 255 });
-    DrawRectangleLinesEx(box, 1.0f, { 43, 68, 79, 255 });
-    DrawTextEx(font, hud.floorLabel.c_str(), { box.x + 12.0f, box.y + 8.0f }, 13.0f, 1.0f, { 76, 210, 205, 255 });
+    DrawRectangleLinesEx(box, 1.0f, { 55, 85, 98, 255 });
+    DrawTextEx(font, normalizeToUtf8(hud.floorLabel).c_str(), { box.x + 12.0f, box.y + 8.0f }, 15.0f, 1.0f, { 95, 230, 225, 255 });
 
     const float cx = box.x + box.width * 0.5f;
     const float cy = box.y + box.height * 0.54f;
     const float cellW = 46.0f;
     const float cellH = 34.0f;
 
-    BeginScissorMode(static_cast<int>(box.x + 4), static_cast<int>(box.y + 26),
-                     static_cast<int>(box.width - 8), static_cast<int>(box.height - 30));
+    BeginScissorMode(static_cast<int>(box.x + 4), static_cast<int>(box.y + 28),
+                     static_cast<int>(box.width - 8), static_cast<int>(box.height - 32));
 
-    // 1. Draw corridor/door lines
     for (const auto& node : hud.minimap) {
         float x1 = cx + node.gridX * cellW;
         float y1 = cy + node.gridY * cellH;
         for (const auto& edge : node.edges) {
             float x2 = cx + (node.gridX + edge.dx) * cellW;
             float y2 = cy + (node.gridY + edge.dy) * cellH;
-            ::Color lineCol = edge.locked ? ::Color{ 230, 85, 85, 200 } : ::Color{ 65, 110, 120, 255 };
+            ::Color lineCol = edge.locked ? ::Color{ 240, 90, 90, 220 } : ::Color{ 75, 125, 138, 255 };
             DrawLineEx({ x1, y1 }, { x2, y2 }, 2.0f, lineCol);
         }
     }
 
-    // 2. Draw room boxes
     for (const auto& node : hud.minimap) {
         float rx = cx + node.gridX * cellW - 14.0f;
         float ry = cy + node.gridY * cellH - 10.0f;
         Rectangle r = { rx, ry, 28.0f, 20.0f };
 
-        ::Color fill = node.isCurrent ? ::Color{ 45, 130, 125, 255 } : ::Color{ 22, 34, 44, 255 };
-        ::Color border = node.isCurrent ? ::Color{ 139, 232, 181, 255 } : ::Color{ 65, 110, 120, 255 };
+        ::Color fill = node.isCurrent ? ::Color{ 45, 135, 130, 255 } : ::Color{ 24, 38, 48, 255 };
+        ::Color border = node.isCurrent ? ::Color{ 150, 240, 190, 255 } : ::Color{ 75, 125, 138, 255 };
         DrawRectangleRec(r, fill);
         DrawRectangleLinesEx(r, node.isCurrent ? 2.0f : 1.0f, border);
 
         if (node.hasMonster) {
-            DrawTextEx(font, "!", { rx + 11.0f, ry + 2.0f }, 14.0f, 1.0f, { 245, 85, 85, 255 });
+            DrawTextEx(font, "!", { rx + 11.0f, ry + 2.0f }, 15.0f, 1.0f, { 250, 95, 95, 255 });
         } else if (node.hasNpc) {
-            DrawTextEx(font, "@", { rx + 9.0f, ry + 2.0f }, 14.0f, 1.0f, { 95, 230, 125, 255 });
+            DrawTextEx(font, "@", { rx + 9.0f, ry + 2.0f }, 15.0f, 1.0f, { 105, 240, 135, 255 });
         } else if (node.hasItems) {
-            DrawTextEx(font, "*", { rx + 10.0f, ry + 3.0f }, 14.0f, 1.0f, { 245, 210, 85, 255 });
+            DrawTextEx(font, "*", { rx + 10.0f, ry + 3.0f }, 15.0f, 1.0f, { 250, 215, 90, 255 });
         }
     }
 
@@ -251,10 +426,10 @@ void drawStatusAndInventoryPanel(
     std::string& outClickedCommand)
 {
     const ::Color panelBg = { 14, 21, 28, 255 };
-    const ::Color edge    = { 43, 68, 79, 255 };
-    const ::Color accent  = { 76, 210, 205, 255 };
-    const ::Color muted   = { 112, 137, 148, 255 };
-    const ::Color bright  = { 224, 237, 239, 255 };
+    const ::Color edge    = { 55, 85, 98, 255 };
+    const ::Color accent  = { 95, 230, 225, 255 };
+    const ::Color muted   = { 155, 175, 188, 255 };
+    const ::Color bright  = { 238, 245, 248, 255 };
 
     DrawRectangleRounded(box, 0.025f, 6, panelBg);
     DrawRectangleLinesEx(box, 1.0f, edge);
@@ -263,66 +438,73 @@ void drawStatusAndInventoryPanel(
     float y = box.y + 12.0f;
     float innerW = box.width - 28.0f;
 
-    // Header: Player name + Level
-    std::string title = (hud.playerName.empty() ? "ANSATT" : hud.playerName)
+    std::string title = normalizeToUtf8(hud.playerName.empty() ? "ANSATT" : hud.playerName)
                         + "  [LVL " + std::to_string(hud.level) + "]";
-    DrawTextEx(font, title.c_str(), { x, y }, 15.0f, 1.0f, bright);
-    y += 24.0f;
+    DrawTextEx(font, title.c_str(), { x, y }, 17.0f, 1.0f, bright);
+    y += 28.0f;
 
-    // HP Bar
     float hpRatio = (hud.maxHp > 0) ? std::clamp(static_cast<float>(hud.hp) / hud.maxHp, 0.0f, 1.0f) : 0.0f;
-    DrawRectangleRec({ x, y, innerW, 16.0f }, { 35, 18, 22, 255 });
-    DrawRectangleRec({ x, y, innerW * hpRatio, 16.0f }, { 215, 70, 75, 255 });
-    DrawRectangleLinesEx({ x, y, innerW, 16.0f }, 1.0f, { 110, 45, 50, 255 });
-    std::string hpTxt = "HP " + std::to_string(hud.hp) + "/" + std::to_string(hud.maxHp);
-    DrawTextEx(font, hpTxt.c_str(), { x + 6.0f, y + 1.0f }, 13.0f, 1.0f, bright);
+    DrawRectangleRec({ x, y, innerW, 22.0f }, { 38, 16, 20, 255 });
+    DrawRectangleRec({ x, y, innerW * hpRatio, 22.0f }, { 145, 36, 44, 255 });
+    DrawRectangleLinesEx({ x, y, innerW, 22.0f }, 1.0f, { 205, 75, 85, 255 });
+    std::string hpTxt = "HP   " + std::to_string(hud.hp) + " / " + std::to_string(hud.maxHp);
+    DrawTextEx(font, hpTxt.c_str(), { x + 9.0f, y + 4.0f }, 15.0f, 1.0f, { 10, 4, 6, 255 });
+    DrawTextEx(font, hpTxt.c_str(), { x + 8.0f, y + 3.0f }, 15.0f, 1.0f, { 255, 242, 242, 255 });
+    y += 28.0f;
+
+    float mpRatio = (hud.maxMana > 0) ? std::clamp(static_cast<float>(hud.mana) / hud.maxMana, 0.0f, 1.0f) : 0.0f;
+    DrawRectangleRec({ x, y, innerW, 22.0f }, { 14, 24, 42, 255 });
+    DrawRectangleRec({ x, y, innerW * mpRatio, 22.0f }, { 28, 86, 155, 255 });
+    DrawRectangleLinesEx({ x, y, innerW, 22.0f }, 1.0f, { 75, 155, 235, 255 });
+    std::string mpTxt = "MANA " + std::to_string(hud.mana) + " / " + std::to_string(hud.maxMana);
+    DrawTextEx(font, mpTxt.c_str(), { x + 9.0f, y + 4.0f }, 15.0f, 1.0f, { 5, 8, 16, 255 });
+    DrawTextEx(font, mpTxt.c_str(), { x + 8.0f, y + 3.0f }, 15.0f, 1.0f, { 235, 248, 255, 255 });
+    y += 30.0f;
+
+    std::string statLine = "AC: " + std::to_string(hud.ac) + "   |   " + hud.bandwidthText;
+    DrawTextEx(font, statLine.c_str(), { x, y }, 15.0f, 1.0f, { 250, 218, 95, 255 });
     y += 22.0f;
 
-    // Mana Bar
-    float mpRatio = (hud.maxMana > 0) ? std::clamp(static_cast<float>(hud.mana) / hud.maxMana, 0.0f, 1.0f) : 0.0f;
-    DrawRectangleRec({ x, y, innerW, 16.0f }, { 16, 26, 42, 255 });
-    DrawRectangleRec({ x, y, innerW * mpRatio, 16.0f }, { 65, 145, 230, 255 });
-    DrawRectangleLinesEx({ x, y, innerW, 16.0f }, 1.0f, { 45, 85, 130, 255 });
-    std::string mpTxt = "MANA " + std::to_string(hud.mana) + "/" + std::to_string(hud.maxMana);
-    DrawTextEx(font, mpTxt.c_str(), { x + 6.0f, y + 1.0f }, 13.0f, 1.0f, bright);
-    y += 24.0f;
-
-    // AC + Bandwidth
-    std::string statLine = "AC: " + std::to_string(hud.ac) + "   |   " + hud.bandwidthText;
-    DrawTextEx(font, statLine.c_str(), { x, y }, 13.0f, 1.0f, { 245, 210, 85, 255 });
-    y += 20.0f;
-
-    // Equipped weapon
-    std::string wpnLine = "Våpen: " + hud.equippedWeapon;
-    DrawTextEx(font, wpnLine.c_str(), { x, y }, 13.0f, 1.0f, { 95, 230, 125, 255 });
-    y += 24.0f;
+    std::string wpnLine = normalizeToUtf8("Våpen: " + hud.equippedWeapon);
+    DrawTextEx(font, wpnLine.c_str(), { x, y }, 15.0f, 1.0f, { 110, 240, 140, 255 });
+    y += 28.0f;
 
     DrawLineEx({ x, y }, { x + innerW, y }, 1.0f, edge);
-    y += 8.0f;
+    y += 10.0f;
 
-    // Inventory list (clickable to inspect)
-    DrawTextEx(font, "RYGGSEKK (KLIKK FOR Å SE)", { x, y }, 11.0f, 1.0f, muted);
-    y += 18.0f;
+    const bool isEn = (Loc::currentLanguage() == Language::English);
+    const char* invHeader = isEn
+        ? "INVENTORY (L-CLICK: LOOK | R-CLICK: USE)"
+        : "RYGGSEKK (V-KLIKK: SE | H-KLIKK: BRUK)";
+    DrawTextEx(font, normalizeToUtf8(invHeader).c_str(), { x, y }, 12.0f, 1.0f, muted);
+    y += 22.0f;
 
     BeginScissorMode(static_cast<int>(box.x + 4), static_cast<int>(y),
                      static_cast<int>(box.width - 8), static_cast<int>(box.y + box.height - y - 6));
 
     if (hud.inventoryItems.empty()) {
-        DrawTextEx(font, "(Tom)", { x, y }, 13.0f, 1.0f, muted);
+        DrawTextEx(font, isEn ? "(Empty)" : "(Tom)", { x, y }, 15.0f, 1.0f, muted);
     } else {
         for (const auto& itemName : hud.inventoryItems) {
-            if (y > box.y + box.height - 18.0f) break;
-            Rectangle rowRect = { x - 4.0f, y - 1.0f, innerW + 8.0f, 19.0f };
+            if (y > box.y + box.height - 20.0f) break;
+            Rectangle rowRect = { x - 4.0f, y - 1.0f, innerW + 8.0f, 22.0f };
             bool hover = CheckCollisionPointRec(virtualMouse, rowRect);
             if (hover) {
                 DrawRectangleRec(rowRect, { 28, 46, 56, 255 });
+                std::string cleanName = itemName;
+                size_t parenPos = cleanName.find(" (");
+                if (parenPos != std::string::npos) {
+                    cleanName = cleanName.substr(0, parenPos);
+                }
                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                    outClickedCommand = "se " + itemName;
+                    outClickedCommand = (isEn ? "look " : "se ") + cleanName;
+                } else if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
+                    outClickedCommand = (isEn ? "use " : "bruk ") + cleanName;
                 }
             }
-            std::string rowText = "- " + itemName;
-            DrawTextEx(font, rowText.c_str(), { x, y }, 13.0f, 1.0f, hover ? accent : bright);
-            y += 20.0f;
+            std::string rowText = normalizeToUtf8("- " + itemName);
+            DrawTextEx(font, rowText.c_str(), { x, y }, 15.0f, 1.0f, hover ? accent : bright);
+            y += 23.0f;
         }
     }
 
@@ -335,7 +517,10 @@ void drawStatusAndInventoryPanel(
 namespace term {
 
 void setFullscreenMode(bool enabled) {
-    g_fullscreenMode = enabled;
+    bool wasFullscreen = g_fullscreenMode.exchange(enabled);
+    if (wasFullscreen && !enabled) {
+        g_ignoreNextEnter = true;
+    }
 }
 
 void updateHud(const HudState& state) {
@@ -405,7 +590,6 @@ void clear() {
     std::lock_guard<std::mutex> lock(g_ioMutex);
     g_lines.clear();
     g_lines.emplace_back();
-    while (!g_rawKeyQueue.empty()) g_rawKeyQueue.pop();
     g_scrollToBottom = true;
 #else
     std::cout << "\033[2J\033[H" << std::flush;
@@ -417,10 +601,17 @@ void setQuickActions(const std::vector<std::string>& actions) {
     g_quickActions = actions;
 }
 
+std::vector<std::string> getQuickActions() {
+    std::lock_guard<std::mutex> lock(g_ioMutex);
+    return g_quickActions;
+}
+
 bool readLine(std::string& outLine) {
 #ifdef USE_RAYLIB_GUI
+    g_waitingForLine = true;
     std::unique_lock<std::mutex> lock(g_ioMutex);
     g_inputCv.wait(lock, [] { return !g_inputQueue.empty() || !g_appRunning; });
+    g_waitingForLine = false;
     if (!g_appRunning && g_inputQueue.empty()) return false;
 
     outLine = std::move(g_inputQueue.front());
@@ -445,7 +636,6 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
 
     Font monoFont = loadBestMonospaceFont(20);
 
-    // Virtual CRT RenderTexture + optional GLSL CRT shader
     RenderTexture2D crtTarget = LoadRenderTexture(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH));
     SetTextureFilter(crtTarget.texture, TEXTURE_FILTER_BILINEAR);
 
@@ -464,7 +654,6 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         }
     }
 
-    // Redirect std::cout before starting the game thread
     init();
     std::thread gameThread([&]() {
         gameEntry(argc, argv);
@@ -480,8 +669,8 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         steam::runCallbacks();
 
         const bool fullscreen = g_fullscreenMode.load();
+        const bool waitingForLine = g_waitingForLine.load();
 
-        // Compute letterboxed virtual mouse coordinates so clicks work at any window size
         const float winW = static_cast<float>(GetScreenWidth());
         const float winH = static_cast<float>(GetScreenHeight());
         const float scale = std::min(winW / kVirtualW, winH / kVirtualH);
@@ -490,10 +679,9 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         Vector2 rawMouse = GetMousePosition();
         Vector2 virtualMouse = { (rawMouse.x - offsetX) / scale, (rawMouse.y - offsetY) / scale };
 
-        // --- Keyboard text input (UTF-8 safe for æøå) ---
         int codepoint = GetCharPressed();
         while (codepoint > 0) {
-            if (codepoint >= 32 && !fullscreen) {
+            if (codepoint >= 32 && !fullscreen && waitingForLine) {
                 int byteCount = 0;
                 const char* utf8 = CodepointToUTF8(codepoint, &byteCount);
                 currentInput.append(utf8, byteCount);
@@ -518,8 +706,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3))     pushRawKey('3');
         if (IsKeyPressed(KEY_FOUR)  || IsKeyPressed(KEY_KP_4))     pushRawKey('4');
 
-        if (!fullscreen) {
-            // Backspace (UTF-8 aware)
+        if (!fullscreen && waitingForLine) {
             if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
                 while (!currentInput.empty()) {
                     unsigned char last = static_cast<unsigned char>(currentInput.back());
@@ -528,7 +715,6 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
                 }
             }
 
-            // Command history (Up/Down arrows)
             if (IsKeyPressed(KEY_UP) && !cmdHistory.empty()) {
                 if (historyIdx < 0) historyIdx = static_cast<int>(cmdHistory.size()) - 1;
                 else if (historyIdx > 0) historyIdx--;
@@ -556,16 +742,27 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
             g_inputCv.notify_one();
         };
 
-        if (!fullscreen && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) {
-            submitCommand(currentInput);
-            currentInput.clear();
+        if (!fullscreen && waitingForLine && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) {
+            if (!g_ignoreNextEnter.exchange(false)) {
+                submitCommand(currentInput);
+                currentInput.clear();
+            }
         }
 
         const float lineHeight = 25.0f;
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f && !fullscreen) {
-            scrollOffsetY += wheel * lineHeight * 3.0f;
+            scrollOffsetY -= wheel * lineHeight * 3.0f;
             if (scrollOffsetY > 0.0f) scrollOffsetY = 0.0f;
+        }
+        if (!fullscreen) {
+            if (IsKeyPressed(KEY_PAGE_UP) || IsKeyPressedRepeat(KEY_PAGE_UP)) {
+                scrollOffsetY -= lineHeight * 10.0f;
+            }
+            if (IsKeyPressed(KEY_PAGE_DOWN) || IsKeyPressedRepeat(KEY_PAGE_DOWN)) {
+                scrollOffsetY += lineHeight * 10.0f;
+                if (scrollOffsetY > 0.0f) scrollOffsetY = 0.0f;
+            }
         }
 
         // ================= 1. RENDER INSIDE VIRTUAL CRT GLASS =================
@@ -579,7 +776,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         const float sidebarW   = 320.0f;
         const float mainW      = fullscreen ? screenW : (screenW - sidebarW - 12.0f);
         const float sidebarX   = screenX + mainW + 12.0f;
-        const float fontSize   = 19.0f;
+        const float fontSize   = 18.0f;
         const float margin     = screenX + (fullscreen ? 42.0f : 16.0f);
         const float bottomBarH = fullscreen ? 0.0f : 88.0f;
 
@@ -606,7 +803,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         DrawTextEx(monoFont, liveLabel, { screenX + mainW - liveSize.x - 14.0f, screenY + 17.0f },
                    12.0f, 1.0f, g_appRunning ? accent : muted);
 
-        // Main Transcript Panel (full width on Splash/Settings, left column in gameplay)
+        // Main Transcript Panel
         const float outputTop    = screenY + 56.0f;
         const float outputBottom = fullscreen
             ? (screenY + screenH)
@@ -614,27 +811,44 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         DrawRectangleRounded({ screenX, outputTop, mainW, outputBottom - outputTop }, 0.02f, 8, panel);
         DrawRectangleLinesEx({ screenX, outputTop, mainW, outputBottom - outputTop }, 1.0f, edge);
 
-        BeginScissorMode(static_cast<int>(screenX + 8), static_cast<int>(outputTop + 6),
-                         static_cast<int>(mainW - 16), static_cast<int>(outputBottom - outputTop - 12));
+        std::vector<TerminalLine> rawSnapshot;
+        std::vector<std::string> actionsCopy;
+        HudState hudCopy;
         {
             std::lock_guard<std::mutex> lock(g_ioMutex);
-            float contentH = g_lines.size() * lineHeight;
-            float viewH = outputBottom - outputTop - 12.0f;
+            rawSnapshot = g_lines;
+            actionsCopy = g_quickActions;
+            hudCopy = g_hudState;
             if (g_scrollToBottom || fullscreen) {
                 scrollOffsetY = 0.0f;
                 g_scrollToBottom = false;
             }
+        }
+
+        const float textMaxWidth = (screenX + mainW - 36.0f) - margin;
+        const std::vector<TerminalLine> displayLines = fullscreen
+            ? rawSnapshot
+            : buildWrappedLines(rawSnapshot, monoFont, fontSize, textMaxWidth);
+
+        const float contentH = displayLines.size() * lineHeight;
+        const float viewH = outputBottom - outputTop - 12.0f;
+        const float maxScrollUp = std::max(0.0f, contentH - viewH);
+        if (scrollOffsetY < -maxScrollUp) scrollOffsetY = -maxScrollUp;
+
+        BeginScissorMode(static_cast<int>(screenX + 8), static_cast<int>(outputTop + 6),
+                         static_cast<int>(mainW - 16), static_cast<int>(outputBottom - outputTop - 12));
+        {
             float startY = fullscreen
                 ? (outputTop + 26.0f)
                 : (viewH - contentH + outputTop + 6.0f - scrollOffsetY);
             if (startY > outputTop + 6.0f && !fullscreen) startY = outputTop + 6.0f;
 
-            for (size_t i = 0; i < g_lines.size(); ++i) {
+            for (size_t i = 0; i < displayLines.size(); ++i) {
                 float y = startY + i * lineHeight;
                 if (y + lineHeight < outputTop || y > outputBottom) continue;
 
                 float x = margin;
-                for (const auto& span : g_lines[i].spans) {
+                for (const auto& span : displayLines[i].spans) {
                     ::Color col = toRaylibColor(span.color);
                     DrawTextEx(monoFont, span.text.c_str(), { x, y }, fontSize, 1.0f, col);
                     Vector2 sz = MeasureTextEx(monoFont, span.text.c_str(), fontSize, 1.0f);
@@ -647,22 +861,24 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         }
         EndScissorMode();
 
+        if (!fullscreen && contentH > viewH) {
+            float trackX = screenX + mainW - 8.0f;
+            float trackY = outputTop + 10.0f;
+            float trackH = viewH - 8.0f;
+            float thumbH = std::max(24.0f, trackH * (viewH / contentH));
+            float scrollRatio = (maxScrollUp > 0.0f) ? (1.0f - (-scrollOffsetY / maxScrollUp)) : 1.0f;
+            float thumbY = trackY + (trackH - thumbH) * scrollRatio;
+            DrawRectangleRounded({ trackX, trackY, 4.0f, trackH }, 0.5f, 4, { 24, 34, 44, 255 });
+            DrawRectangleRounded({ trackX, thumbY, 4.0f, thumbH }, 0.5f, 4, accent);
+        }
+
         if (!fullscreen) {
-            // Bottom Command Dock (left)
             float barY = screenY + screenH - bottomBarH;
             DrawRectangleRounded({ screenX, barY, mainW, bottomBarH }, 0.04f, 8, panel);
             DrawRectangleLinesEx({ screenX, barY, mainW, bottomBarH }, 1.0f, edge);
             DrawTextEx(monoFont, "QUICK", { margin, barY + 12.0f }, 11.0f, 1.0f, muted);
 
             float btnX = margin + 52.0f;
-            std::vector<std::string> actionsCopy;
-            HudState hudCopy;
-            {
-                std::lock_guard<std::mutex> lock(g_ioMutex);
-                actionsCopy = g_quickActions;
-                hudCopy = g_hudState;
-            }
-
             for (const auto& act : actionsCopy) {
                 const float buttonWidth = std::max(72.0f, MeasureTextEx(monoFont, act.c_str(), 14.0f, 1.0f).x + 24.0f);
                 Rectangle btnRect = { btnX, barY + 6.0f, buttonWidth, 28.0f };
@@ -671,20 +887,18 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
                 DrawRectangleLinesEx(btnRect, 1.0f, hover ? accent : edge);
                 DrawTextEx(monoFont, act.c_str(), { btnX + 12.0f, barY + 13.0f }, 14.0f, 1.0f, hover ? bright : accent);
 
-                if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && waitingForLine) {
                     submitCommand(act);
                 }
                 btnX += buttonWidth + 8.0f;
             }
 
-            // Input prompt line
             DrawRectangleRounded({ margin, barY + 44.0f, 3.0f, 24.0f }, 0.5f, 4, accent);
             const std::string cursor = (static_cast<int>(GetTime() * 2.0) % 2 == 0) ? "_" : " ";
             const std::string promptLine = ">  " + currentInput + cursor;
             DrawTextEx(monoFont, promptLine.c_str(), { margin + 12.0f, barY + 46.0f },
-                       fontSize, 1.0f, { 139, 232, 181, 255 });
+                       19.0f, 1.0f, { 139, 232, 181, 255 });
 
-            // Right Sidebar: Minimap (top) + Status/Inventory (bottom)
             const float minimapH = 240.0f;
             const float statusY  = screenY + minimapH + 10.0f;
             const float statusH  = screenH - minimapH - 10.0f;
@@ -694,7 +908,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
             drawStatusAndInventoryPanel(monoFont, hudCopy, { sidebarX, statusY, sidebarW, statusH },
                                         virtualMouse, clickedSidebarCmd);
 
-            if (!clickedSidebarCmd.empty()) {
+            if (!clickedSidebarCmd.empty() && waitingForLine) {
                 submitCommand(clickedSidebarCmd);
             }
         }
@@ -729,7 +943,6 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
             EndShaderMode();
         }
 
-        // Outer retro CRT monitor plastic frame
         const float b = bezel * scale;
         DrawRectangleLinesEx({ offsetX, offsetY, kVirtualW * scale, kVirtualH * scale }, b, { 34, 38, 44, 255 });
         DrawRectangleLinesEx({ offsetX + b - 3.0f, offsetY + b - 3.0f,
@@ -737,7 +950,6 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
                                (kVirtualH - bezel * 2.0f) * scale + 6.0f },
                              3.0f, { 18, 21, 25, 255 });
 
-        // Monitor badge & green power LED on the bottom bezel
         DrawTextEx(monoFont, "MIMIR-TRON 9000 // CRT-14",
                    { offsetX + 34.0f * scale, offsetY + (kVirtualH - 19.0f) * scale },
                    12.0f * scale, 1.0f, { 130, 138, 145, 255 });

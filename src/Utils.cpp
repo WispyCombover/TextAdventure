@@ -3,6 +3,7 @@
 #include "Room.h"
 #include "GameSettings.h"
 #include "Terminal.h"
+#include "Localization.h"
 #include <random>
 #include <iomanip>
 #include <sstream>
@@ -194,35 +195,69 @@ void printWrapped(const std::string& text, size_t width, const std::string& inde
 }
 
 
-bool promptInt(const std::string& promptText, int& outValue, const std::string& errorMsg) {
+bool promptInt(const std::string& promptText, int minVal, int maxVal, int& outValue) {
+    const std::vector<std::string> prevActions = term::getQuickActions();
+
+    std::vector<std::string> numActions;
+    const int btnCount = std::min(maxVal, 9);
+    for (int i = minVal; i <= btnCount; ++i) {
+        numActions.push_back(std::to_string(i));
+    }
+    if (!numActions.empty()) {
+        term::setQuickActions(numActions);
+    }
+
+    auto restoreActions = [&prevActions]() {
+        term::setQuickActions(prevActions);
+    };
+
     while (true) {
         std::cout << promptText;
         std::string line;
-        //if (!std::getline(std::cin, line)) {
         if (!term::readLine(line)) {
-            return false;   //EOF (ctrl+z/ctrl+d) eller brutt strøm
+            restoreActions();
+            return false;
         }
-
         line = trimCopy(line);
-        if (line.empty()) {
-            std::cout << ui::RED << errorMsg << ui::RESET << "\n";
-            continue;
-        }
-
         try {
-            size_t pos = 0;
-            int val = std::stoi(line, &pos);
-            if (pos != line.size()) {
-                std::cout << ui::RED << errorMsg << ui::RESET << "\n";
-                continue;
+            size_t idx = 0;
+            int val = std::stoi(line, &idx);
+            if (idx == line.size() && val >= minVal && val <= maxVal) {
+                outValue = val;
+                restoreActions();
+                return true;
             }
-            outValue = val;
-            return true;
-        } catch (const std::exception&) {
-            std::cout << ui::RED << errorMsg << ui::RESET << "\n";
+        } catch (...) {}
+
+        std::cout << "Ugyldig valg. Skriv et tall mellom " << minVal << " og " << maxVal << ".\n";
+    }
+}
+
+bool promptInt(const std::string& prompt, int& outValue, const std::string& errorMsg) {
+    while (true) {
+        std::cout << prompt;
+        std::string line;
+        if (!term::readLine(line)) {
+            return false;
+        }
+        line = trimCopy(line);
+        try {
+            size_t idx = 0;
+            int val = std::stoi(line, &idx);
+            if (idx == line.size()) {
+                outValue = val;
+                return true;
+            }
+        } catch (...) {}
+
+        if (!errorMsg.empty()) {
+            std::cout << errorMsg << "\n";
         }
     }
 }
+
+
+
 
 namespace ui {
         void applyTheme(TerminalTheme theme) {
