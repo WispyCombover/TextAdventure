@@ -14,6 +14,10 @@ namespace term {
         Gray
     };
 
+    char pollKey();
+
+    void overwriteTail(int lineCount, const std::string& text);
+
     void init();
     void shutdown();
 
