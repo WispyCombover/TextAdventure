@@ -672,7 +672,8 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         // Flip Y source rect because OpenGL RenderTextures are inverted vertically
         Rectangle srcRect = { 0.0f, 0.0f, kVirtualW, -kVirtualH };
         Rectangle dstRect = { offsetX, offsetY, kVirtualW * scale, kVirtualH * scale };
-        DrawTexturePro(crtTarget.texture, srcRect, dstRect, { 0.0f, 0.0f }, 0.0f, WHITE);
+        DrawTexturePro(crtTarget.texture, srcRect, dstRect, { 0.0f, 0.0f }, 0.0f, ::Color{ 255, 255, 255, 255 });
+
 
         if (crtShader.id > 0) {
             EndShaderMode();

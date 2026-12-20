@@ -31,6 +31,8 @@ struct GameSettings {
     MimirMood mimirMood = MimirMood::Standard;
     bool autosaveOnRoomChange = true;
     bool allowFridayDeploy = false;
+    float crtCurvature = 1.0f;
+    float crtScanlines = 1.0f;
 
     std::string getLanguageLabel() const;
     std::string getThemeLabel() const;
