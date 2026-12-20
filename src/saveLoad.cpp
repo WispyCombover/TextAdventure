@@ -4,6 +4,7 @@
 #include "Spells.h"
 #include "Interactable.h"
 #include "Utils.h"
+#include "SteamIntegration.h"
 
 #include <algorithm>
 #include <filesystem>
