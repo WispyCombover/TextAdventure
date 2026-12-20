@@ -1,6 +1,7 @@
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "CommandRegistry.h"
+#include "Terminal.h"
 #include "Mimir.h"
 #include "Spells.h"
 #include "Utils.h"
@@ -95,7 +96,8 @@ CmdResult cmdLogin(CommandContext& c) {
         if (enteredPass.empty()) {
             std::cout << ui::CYAN << "[MIMIR-OS LOGIN // Bruker: " << p.name << "]" << ui::RESET << "\n";
             std::cout << "Passord: > ";
-            if (!std::getline(std::cin, enteredPass)) return CmdResult::Continue;
+            //if (!std::getline(std::cin, enteredPass)) return CmdResult::Continue;
+            if (!term::readLine(enteredPass)) return CmdResult::Continue;
             enteredPass = trimCopy(enteredPass);
         }
 

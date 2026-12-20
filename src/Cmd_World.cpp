@@ -6,6 +6,7 @@
 #include "Room.h"
 #include "RoomBlueprint.h"
 #include "Utils.h"
+#include "Terminal.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -76,7 +77,8 @@ std::optional<MatchTarget> resolveExamineOrLookTarget(
     std::cout << "  [0] Avbryt\n> ";
 
     std::string choice;
-    std::getline(std::cin, choice);
+    //std::getline(std::cin, choice);
+    term::readLine(choice);
     choice = toLowerNorwegian(trimCopy(choice));
 
     try {

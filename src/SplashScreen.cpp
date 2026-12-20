@@ -1,4 +1,5 @@
 #include "SplashScreen.h"
+#include "Terminal.h"
 #include <iostream>
 #include <string>
 #include <vector>
@@ -17,15 +18,25 @@
 namespace {
 
 void setCursorVisible(bool visible) {
+#ifndef USE_RAYLIB_GUI
     std::cout << (visible ? "\033[?25h" : "\033[?25l");
+#else
+    (void)visible;
+#endif
 }
 
 void resetCursorTop() {
+#ifdef USE_RAYLIB_GUI
+    term::clear();
+#else
     std::cout << "\033[H";
+#endif
 }
 
 int pollKey() {
-#ifdef _WIN32
+#ifdef USE_RAYLIB_GUI
+    return static_cast<unsigned char>(term::pollKey());
+#elif defined(_WIN32)
     if (!_kbhit()) return 0;
     int ch = _getch();
     if (ch == 0 || ch == 224) {

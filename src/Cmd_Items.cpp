@@ -6,6 +6,7 @@
 #include "Utils.h"
 #include "Monster.h"
 #include "EasterEggs.h"
+#include "Terminal.h"
 #include <algorithm>
 #include <iostream>
 #include <iterator>
@@ -575,7 +576,8 @@ void handleTake(const std::string &itemName, Room *currentRoom, std::vector<std:
         std::cout << "  [0] Avbryt\n> ";
 
         std::string choice;
-        std::getline(std::cin, choice);
+        //std::getline(std::cin, choice);
+        term::readLine(choice);
         choice = toLowerNorwegian(choice);
 
         if (choice == "a" || choice == "alle") {

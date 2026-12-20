@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Room.h"
 #include "GameSettings.h"
+#include "Terminal.h"
 #include <random>
 #include <iomanip>
 #include <sstream>
@@ -19,14 +20,16 @@
 
 namespace {
     bool userPressedSkip() {
-        #ifdef _WIN32
+        #ifdef USE_RAYLIB_GUI
+            return term::pollKey() != 0;
+        #elif defined(_WIN32)
             if (_kbhit()) {
                 _getch();
                 return true;
             }
         #endif
             return false;
-    }
+        }
 
     void printWithTypewriter(const std::string& text) {
         int delayMs = gSettings.getDelayMs();
@@ -195,7 +198,8 @@ bool promptInt(const std::string& promptText, int& outValue, const std::string& 
     while (true) {
         std::cout << promptText;
         std::string line;
-        if (!std::getline(std::cin, line)) {
+        //if (!std::getline(std::cin, line)) {
+        if (!term::readLine(line)) {
             return false;   //EOF (ctrl+z/ctrl+d) eller brutt strøm
         }
 
@@ -306,7 +310,8 @@ namespace ui {
         while (true) {
             std::cout << BOLD << "Ditt valg (1-3): > " << RESET;
             std::string input;
-            if (!std::getline(std::cin, input)) {
+            //if (!std::getline(std::cin, input)) {
+            if (!term::readLine(input)) {
                 return GameOverChoice::Quit;
             }
 

@@ -96,7 +96,8 @@ bool startNewSession(
     while (true) {
         std::cout << "\nOppgi brukernavn / navn: > ";
         std::string rawName;
-        if (!std::getline(std::cin, rawName)) {
+        //if (!std::getline(std::cin, rawName)) {
+        if (!term::readLine(rawName)) {
             return false;
         }
 
@@ -170,7 +171,8 @@ int gameMain(int argc, char** argv) {
                 } else {
                     std::cout << ui::RED << "\n[MIMIR]: 'Fant ingen gyldig lagringsfil.' " << ui::RESET << "Trykk ENTER for å gå tilbake...";
                     std::string dummy;
-                    std::getline(std::cin, dummy);
+                    //std::getline(std::cin, dummy);
+                    term::readLine(dummy);
                 }
                 break;
 
@@ -233,7 +235,8 @@ int gameMain(int argc, char** argv) {
 
         ui::printPrompt(p, currentRoom);
         std::string input;
-        if (!std::getline(std::cin, input)) {
+        //if (!std::getline(std::cin, input)) {
+        if (!term::readLine(input)) {
             break;
         }
 

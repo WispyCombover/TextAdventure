@@ -15,6 +15,7 @@
 #include "saveLoad.h"
 #include "Monster.h"
 #include "RoomBlueprint.h"
+#include "Terminal.h"
 
 std::optional<size_t> resolveInventoryItem(
     const std::string& rawQuery,
@@ -85,7 +86,8 @@ std::optional<size_t> resolveInventoryItem(
     std::cout << "  [0] Avbryt\n> ";
 
     std::string choice;
-    std::getline(std::cin, choice);
+    //std::getline(std::cin, choice);
+    term::readLine(choice);
     choice = toLowerNorwegian(trimCopy(choice));
 
     try {
@@ -368,7 +370,8 @@ const std::vector<Command>& commandTable() {
                               std::cout << ui::GREEN << riddle.question << "\n" << ui::RESET << "> ";
                           }
 
-                          std::getline(std::cin, userAnswer);
+                          //std::getline(std::cin, userAnswer);
+                          term::readLine(userAnswer);
 
                           std::string cleaned = toLowerNorwegian(trimCopy(userAnswer));
                           cleaned.erase(std::remove_if(cleaned.begin(), cleaned.end(), [](char ch) {

@@ -257,6 +257,11 @@ namespace term {
         if (monoFont.texture.id == 0) {
             monoFont = GetFontDefault();
         }
+        std::vector<int> codepoints;
+        for (int cp = 32; cp <= 255; ++cp) codepoints.push_back(cp);        // ASCII + æøåÆØÅ
+        for (int cp = 0x2500; cp <= 0x259F; ++cp) codepoints.push_back(cp); // Box Drawing + Block Elements
+        codepoints.push_back(0x25CF); // ● (SYSTEM ONLINE dot)
+        Font monoFont = LoadFontEx("assets/JetBrainsMono-Regular.ttf", 20, codepoints.data(), static_cast<int>(codepoints.size()));
 
         std::thread gameThread([&]() {
             gameEntry(argc, argv);
@@ -295,6 +300,11 @@ namespace term {
             if (IsKeyPressed(KEY_ESCAPE)) pushRawKey(27);
             if (IsKeyPressed(KEY_W))      pushRawKey('w');
             if (IsKeyPressed(KEY_Q))      pushRawKey('q');
+            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) pushRawKey('\n');
+            if (IsKeyPressed(KEY_ONE)   || IsKeyPressed(KEY_KP_1))     pushRawKey('1');
+            if (IsKeyPressed(KEY_TWO)   || IsKeyPressed(KEY_KP_2))     pushRawKey('2');
+            if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3))     pushRawKey('3');
+            if (IsKeyPressed(KEY_FOUR)  || IsKeyPressed(KEY_KP_4))     pushRawKey('4');
 
             // Backspace (UTF-8 aware)
             if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {

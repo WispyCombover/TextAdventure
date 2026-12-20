@@ -4,7 +4,10 @@ GameSettings gSettings;
 #include <vector>
 #include <utility>
 #include <fstream>
+#include <thread>
+#include <chrono>
 #include "Localization.h"
+#include "Terminal.h"
 
 #ifdef _WIN32
 #include <conio.h>
@@ -16,7 +19,13 @@ GameSettings gSettings;
 namespace {
 
 int waitKey() {
-#ifdef _WIN32
+#ifdef USE_RAYLIB_GUI
+    while (true) {
+        char k = term::pollKey();
+        if (k != 0) return static_cast<unsigned char>(k);
+        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+    }
+#elif defined(_WIN32)
     int ch = _getch();
     if (ch == 0 || ch == 224) {
         int arrow = _getch();
@@ -122,7 +131,11 @@ void showSettingsMenu(GameSettings& settings) {
 
     while (true) {
         SettingsPalette pal = getSettingsPalette(settings.theme);
-        std::cout << "\033[H";
+        #ifdef USE_RAYLIB_GUI
+            term::clear();
+        #else
+            std::cout << "\033[H";
+        #endif
 
         std::cout << pal.primary << BOLD;
         std::cout << "  ========================================================================\n";
