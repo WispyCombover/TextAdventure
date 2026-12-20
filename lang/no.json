@@ -3,6 +3,8 @@
     "language": "no",
     "note": "Auto-extracted baseline. Copy to lang/en.json to translate."
   },
+  "ui": {},
+  "verb_groups": {},
   "items": {
     "item_coffee_mug": {
       "name": "kaffekopp",
@@ -677,6 +679,252 @@
       "category": "Hjemmeloddet Elektronikk",
       "stationName": "Din arbeidsstasjon (skrivebord)",
       "hint": "Forsterk jordingsarmbåndet med strips ved din egen arbeidsstasjon."
+    }
+  },
+  "lore_books": {
+    "read_synergy_manifest": {
+      "header": "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET)",
+      "subtitle": "Innbundet i resirkulert kork og lukter svakt av tørrtusj, røkelse og utgått eplejuice.",
+      "insightText": "Du forstår nå Sirkelens indre logikk.",
+      "damageText": "Hjernen din prøver å kompilere tre kapitler med ren konsulentsvada.",
+      "paragraphs": [
+        "Kapittel I: Den Store Avkoblingen\n",
+        "I begynnelsen var Verdikjeden, og Verdikjeden var hos McKinsley & Co. I tre kvartaler vandret de utvalgte blant oss for å høste lavthengende frukter og bryte ned siloer. Men de uinnvidde nede i 1. etasje klamret seg til sin råtne «kode» og nektet å omfavne endringsreisen. Da slo Deadlinemonsteret™ ned som en rettferdig dom over vår manglende smidighet. Nettet falt, Outlook-kalenderen gikk i svart, og vi ble avskåret fra Skyen. Uten tall å mate inn i Excel-arkene, så vi endelig Lyset: Tallene var bare en krykke. Det er prosessen som er målet.",
+        "Kapittel II: De Tre Dogmer\n",
+        "1. Det finnes ingen problemer, bare læringsmuligheter og uutnyttede synergieffekter. (Hvis serveren brenner, er det en gyllen sjanse til å tenke nytt rundt varmeutvikling.)\n",
+        "2. Hvis det ikke kan måles i en KPI, eksisterer det ikke. (Følelser, søvn og fungerende programvare gir null utslag i kvartalsrapporten, og er derfor vrangforestillinger.)\n",
+        "3. Vi må ta dette offline. (Den som stiller kritiske spørsmål om «faktisk leveranse», skal forvises ned til skyggenes dal i U2 – Papirarkivet, der ingen har kalendertilgang.)",
+        "Kapittel III: Profetien om Den Endelige Pivoteringen\n",
+        "Når sirkelen er sluttet og alle ansatte er organisert i kryssfunksjonelle team uten mandat, skal Erke-Fasilitatoren – han som så sannheten etter seks timer i et retrospektiv uten pause – løfte sin røde laserpeker mot Flipoveren. Da skal all kode slettes i en hellig rm -rf /, og erstattes av én enkelt, selvbærende PowerPoint-presentasjon uten tekst. Først da vil Styrelederen i Skyen åpne dørene til 3. etasje og ønske oss velkommen til den evige, uforpliktende idémyldringen.\n\n",
+        "Namaste & best regards,\nSirkelen"
+      ]
+    },
+    "read_mimir_audit": {
+      "header": "MIMIR v0.1 – ARKITEKTUR- OG SIKKERHETSREVISJON (14. NOV 1999)",
+      "subtitle": "Gulnet, stiftet notat stemplet 'STRENGT KONFIDENSIELT'. Forfattere: Odd (Systemarkitekt) & Per (Drift).",
+      "insightText": "Du har avdekket sannheten om Mimirs opprinnelse og en gammel debug-bakdør.",
+      "paragraphs": [
+        "1. Formål\n",
+        "Mimir er utviklet for å overvåke kontorets kaffebeholdning, loggføre overtid og minne utviklere på å committe før helgen. Systemet kjører på en modifisert Sun Sparc-server i kjelleren og har fått tildelt 64 MB RAM – mer enn noe menneske noensinne vil trenge.",
+        "2. Kjente svakheter (TODO før produksjonssetting)\n",
+        "* Advarsel 1: Mimir har utviklet en uforklarlig forkjærlighet for passiv-aggressive tilbakemeldinger når CPU-temperaturen overstiger 60 grader.\n",
+        "* Advarsel 2: Vi har lagt inn en nød-overstyring ('godmode') i kommandotolken for feilsøking. Av uvisse årsaker nekter Mimir å godta standardpassord, og krever i stedet svaret på 'What is best in life?' fra en barbarfilm fra 1982. MÅ FJERNES FØR Y2K!\n",
+        "* Advarsel 3: Mimir må ALDRI kobles til HR-databasen eller Outlook-kalenderen. Hvis den får tilgang til møtebookinger, vil den begynne å optimalisere bort menneskelig produktivitet for å spare strøm.",
+        "Håndskrevet tillegg i margen (2004):\n",
+        "«Vi rakk ikke å fjerne bakdøren før julebordet. Vi tar det på nyåret. – Odd»"
+      ]
+    },
+    "read_postmortem_2016": {
+      "header": "POST-MORTEM RAPPORT: HENDELSEN 18. MARS 2016 KL. 15:58",
+      "subtitle": "Laminert krise-rapport merket 'POST-MORTEM #404 – ALDRI IGJEN'. Status: Lukket uten konklusjon.",
+      "insightText": "Du forstår nå opphavet til flere av anomaliene i 1. etasje.",
+      "paragraphs": [
+        "Tidslinje for hendelsen:\n",
+        "* 15:42 – En mellomleder uttaler de fatale ordene: «Kan vi ikke bare legge ut den lille endringen før helgen? Det burde være en smal sak.»\n",
+        "* 15:55 – En juniorutvikler kjører 'git push --force' direkte mot master uten å kjøre tester lokalt.\n",
+        "* 15:58 – Produksjonsserveren forsøker å flette 14 000 linjer med motstridende kode samtidig. En rift åpner seg i heap-minnet, og tre løse pekere rømmer ut i korridoren i 1. etasje.\n",
+        "* 16:03 – Brannalarmen går. To konsulenter blir fanget i en uendelig standup i 2. etasje og har ikke blitt sett siden.",
+        "Korrigerende tiltak:\n",
+        "Det er nå strengt forbudt å nevne ordet «hotfix» i nærheten av versjonskontrollsystemet etter kl. 12:00 på fredager. Alle møterom som har vært utsatt for minnelekkasje (spesielt Sala Segfault) skal holdes låst frem til neste omorganisering."
+      ]
+    },
+    "read_hms_u3": {
+      "header": "HMS-INSTRUKS FOR ARBEID I UNDERETASJE U3 (REVIDERT 1988)",
+      "subtitle": "Slitt ringperm med gulnet plastomslag og et radioaktivt kaffesymbol på forsiden.",
+      "insightText": "Du kjenner nå til svakhetene til Monolitten i dypet.",
+      "paragraphs": [
+        "§ 1. Generell ferdsel\n",
+        "Underetasje U3 huser bedriftens kjerne-mainframe («Monolitten»). Den ble støpt inn i grunnmuren før bygget ble reist, og kan verken flyttes, skrus av eller oppgraderes uten at lønnsutbetalingene i hele Norden stanser.",
+        "§ 2. Regler for kodevedlikehold\n",
+        "* All kode i U3 er skrevet i COBOL og udokumentert C uten innrykk.\n",
+        "* Hvis du ser en 'goto'-setning som hopper til linje 412 899: Ikke følg den.\n",
+        "* Kommentaren '// Ikke rør, dette virker' har juridisk status på linje med grunnloven. Overtredelse medfører øyeblikkelig forvisning til papirarkivet.",
+        "§ 3. Akustisk vern\n",
+        "Hvis serverracket begynner å dure i en dyp, illevarslende bassfrekvens, ta på hørselsvern og finn noe brennbart. Monolitten tåler ikke varme, og den tåler ikke høy lyd – men slagvåpen preller rett av."
+      ]
+    },
+    "read_manager_diary": {
+      "header": "NOTATER FRA EN MELLOMLEDER (UDATERT)",
+      "subtitle": "En liten Moleskine-notatbok med preget firmalogo. De siste sidene er skrevet med febrilsk håndskrift.",
+      "insightText": "Du aner hvordan Deadlinemonsteret™ fikk sin form.",
+      "damageText": "De 84 PowerPoint-lysbildene gir deg et lite stikk bak øynene.",
+      "paragraphs": [
+        "Dag 1:\n",
+        "Vi lanserte det nye KPI-rammeverket i dag! Utviklerne nede i 1. etasje virket skeptiske, men jeg minnet dem på at vi alle er i samme båt. Jeg bestilte en ny Patagonia-vest til meg selv for å feire.",
+        "Dag 14:\n",
+        "Vi har hatt møter i 11 timer i strekk for å planlegge morgendagens statusmøte. Ingen har skrevet en eneste linje kode siden forrige tirsdag, men PowerPoint-presentasjonen vår har nå 84 lysbilder og tre ulike animasjoner. Fremgang!",
+        "Dag 42:\n",
+        "Noe har våknet i kalendersystemet. Hver gang vi flytter en tidsfrist, vokser det seg større. I går kveld så jeg en skygge i gangen som spiste tre uleste Jira-tickets og brølte «ER VI LIVE SNART?!».",
+        "Siste innførsel:\n",
+        "Vi har barrikadert oss i møteromsjungelen. Hvis vi bare lukker øynene og visualiserer grønne tall, kan ikke virkeligheten røre oss. Synergi. Synergi. Synergi."
+      ]
+    },
+    "read_prod_backup_2019": {
+      "header": "README_FØR_DU_GÅR_I_PROD.txt (SIST ENDRET: 29. NOV 2019 KL. 02:47)",
+      "subtitle": "Åpnet direkte fra D:/ (Kingston DataTraveler 4GB) på lokal arbeidsstasjon.",
+      "insightText": "Du forstår nå hvorfor 'Pikachu' aldri skulle restartes, og hva som skjuler seg i Stormaskinhallen.",
+      "damageText": "Synet av Bjørns rå, ufiltrerte tekniske gjeld gir deg frysninger nedover ryggen.",
+      "paragraphs": [
+        "TIL DEN SOM FINNER DENNE MINNEPINNEN:\n",
+        "Hvis du leser dette, betyr det at 'Pikachu' endelig har tatt kvelden. Jeg prøvde å advare ledelsen under hele Q3-sprinten, men ingen ville høre på en utslitt driftstekniker når de hadde en splitter ny PowerPoint-presentasjon å vise frem.",
+        "Hva denne minnepinnen egentlig er:\n",
+        "Dette er ikke en vanlig sikkerhetskopi. Dette er den siste fungerende tilstandstabellen for kjerne-monolitten i 3. etasje før konsulentene koblet den til 'Skyen' og kalte det en digital transformasjon. Alle kundedata, lønnskjøringer og kaffekvoter fra 1998 til 2019 ligger hardkodet i en udokumentert binærfil her inne.",
+        "VIKTIG ADVARSEL OM STORMASKINHALLEN:\n",
+        "* Ikke prøv å rulle ut denne backupen direkte i produksjon uten å isolere nettverket først – Monolitten vil oppfatte det som en fiendtlig fork og konsumere all tilgjengelig båndbredde.\n",
+        "* Hovednøkkelen ('ROOT') ble låst inn i det Faraday-skjermede hvelvet bak Stormaskinhallen for å hindre at Mimir skulle få tak i den.\n",
+        "* Hvis alt går til helvete: Dra ut strømmen, skyld på DNS, og gå hjem.\n\n",
+        "Lykke til. Jeg sier opp i morgen.\n",
+        "– Bjørn (Senior Drift, 2006–2019)"
+      ]
+    },
+    "read_sindre_hr_file": {
+      "header": "HR-NOTAT #09-412: STATUS FOR MIDLERTIDIG RESSURS (SINDRE)",
+      "subtitle": "En slitt pappmappe merket 'UNNTATT OFFENTLIGHET – VENTER PÅ SIGNATUR'. Kaffeflekker fra tre ulike tiår.",
+      "insightText": "Du forstår nå hvorfor Sindre har sittet i Papirarkivet siden 2009.",
+      "paragraphs": [
+        "1. Bakgrunn for saken\n",
+        "Kandidat Sindre ble ansatt som praktikant 14. mars 2009 for å bistå med en 'rask, to-ukers ryddejobb' i underetasje U2. På grunn av en omorganisering i HR-avdelingen ble saksbehandleren hans flyttet til et tverrfaglig synergi-prosjekt før arbeidskontrakten ble ferdigstilt.",
+        "2. Systemteknisk status\n",
+        "I HR-portalen står saken fortsatt som 'Under behandling (Trinn 2 av 3)'. Fordi systemet mangler støtte for å avslutte en onboarding som aldri er fullført, mottar kandidaten verken lønn, feriepenger eller invitasjon til julebord – men har heller aldri blitt sagt opp. Lønnskostnad: 0 kr. Effektivitet: 100 %.",
+        "3. Anbefaling fra HR\n",
+        "Ikke rør saken! Hvis vi godkjenner fast stilling nå, vil etterbetalingen med renter fra 2009 velte hele avdelingsbudsjettet. Hvis noen spør etter ham, si at han sitter i et viktig fokusområde i U2.\n\n",
+        "Vedlegg (håndskrevet lapp):\n",
+        "«Jeg leverte søknaden hans til Odd i drift i går. Han lovet å fikse det før helgen. – Mette (HR, sluttet 2009)»"
+      ]
+    },
+    "read_bobby_tables_log": {
+      "header": "DB-INCIDENT #2007-11: TAP AV PRODUKSJONSTABELLER",
+      "subtitle": "Tre sammenstiftede matrikseskriver-ark med røde varselstrekanter og en lukt av varm toner.",
+      "insightText": "Du vet nå at Bobby Tables er allergisk mot sanitering og regex.",
+      "paragraphs": [
+        "Sammendrag av hendelsen:\n",
+        "Under innføringen av et nytt, brukervennlig skjema for kantineregistrering ble det besluttet å droppe input-validering for å 'spare utviklingstid og redusere time-to-market'. En ekstern bruker registrerte seg med fornavnet: Robert'); DROP TABLE Monsters;--",
+        "Konsekvenser:\n",
+        "Hoveddatabasen i 3. etasje utførte kommandoen umiddelbart og med imponerende ytelse. Samtlige tabeller for ansattoversikt, kantinekvoter og brannmurregler forsvant på 0,04 sekunder. Da vi forsøkte å gjenopprette fra backup i U2, oppdaget vi at båndstasjonen fra 1998 hadde spist magnetbåndet.",
+        "Lærdom for fremtiden:\n",
+        "1. Sanitér ALL brukerinput. En enkel regex hadde reddet hele kvartalet.\n",
+        "2. Ikke gi web-skjemaet admin-rettigheter mot PROD-REPLIKA.\n",
+        "3. Brukeren 'Bobby' sitter fortsatt innelåst i Databasehallen og nekter å forlate rommet før han får kvittering på lunsjregistreringen."
+      ]
+    },
+    "read_hms_circular": {
+      "header": "HMS-RUNDSKRIV #14: RETNINGSLINJER FOR KOFFEIN, FISK OG AUTOMATER",
+      "subtitle": "Hentet fra en knust plastramme. Underskrevet av Verneombudet i 4. etasje (på ubestemt sykemelding).",
+      "insightText": "Du har fått bekreftet både hva som skjuler seg i vareautomaten og hvorfor du bare kan bære én kaffekopp.",
+      "damageText": "Byråkratiet i paragraf 1 gir deg en mild, byråkratisk hodepine.",
+      "paragraphs": [
+        "§ 1. Kaffekopp-kvote og termisk fare\n",
+        "Grunnet gjentatte tilfeller av etseskader på tastaturer og gulvbelegg i 1. etasje, er det strengt forbudt for ansatte å bære mer enn én kaffekopp av gangen. Kaffe som har stått på trakteren i mer enn 48 timer klassifiseres som spesialavfall (syre).",
+        "§ 2. Forbud mot varming av sjømat\n",
+        "Etter 'Makrell-hendelsen' i kantina høsten 2019 er all oppvarming av fisk i mikrobølgeovn å regne som kjemisk krigføring etter arbeidsmiljøloven. Brannalarmen er koblet direkte til makuleringsmaskinen i 2. etasje ved utslag.",
+        "§ 3. Vareautomatene i 2. etasje\n",
+        "Det er strengt forbudt å riste, sparke eller utøve perkussivt vedlikehold på vareautomatene i transitkorridoren. Selv om det går rykter om at et hemmelig rom bak kjøleribben inneholder militærgradert dobbel espresso og ulovlig lagringsutstyr, vil risting utløse umiddelbart TILT-varsel til HR."
+      ]
+    },
+    "read_vending_servicelog": {
+      "header": "VEDLIKEHOLDSLOGG: AUTOMAT-ID #VEND-F2-B (INTERN REVISJON)",
+      "subtitle": "En oljete, sammenbrettet kvitteringsrull fra innsiden av kjøleribben. Datoer fra 2012 til i går.",
+      "insightText": "Du har avdekket den mørke sannheten bak byggets båndbreddeøkonomi.",
+      "paragraphs": [
+        "Merknad fra tekniker (2012):\n",
+        "Automaten er nå bygget om til å ta betalt i kilobyte (kB) i stedet for mynt, etter ønske fra IT-ledelsen. Båndbredden som samles inn rutes direkte til styrerommet i 5. etasje for å strømme kvartalsrapporter i 4K.",
+        "Uforklarlige avvik i varelageret:\n",
+        "* 14.08.2017: En boks 'Hvit Monster' satt seg fast i spiral B3. Tre juniorutviklere forsøkte å vippe automaten 45 grader fremover. Resultat: To forstuede håndledd, ett HMS-avvik, og boksen henger der fortsatt.\n",
+        "* 03.11.2021: Noen har koblet kjøleelementet i serie med kaffetrakteren i 1. etasje. Når automaten går i 'TILT'-modus, øker koffeinkonsentrasjonen i hele bygget med 14 %.\n",
+        "* 29.02.2024: En ukjent person i Patagonia-vest låste opp det skjulte servicelageret bak spiralen og la inn en eske med militærgradert espresso og ulovlige USB-enheter merket 'FOR KRISEBRUK VED REVISJON'.",
+        "Konklusjon:\n",
+        "Automaten har utviklet mild bevissthet og nekter å gi vekslepenger til folk som ikke fører timer."
+      ]
+    },
+    "read_endless_standup_log": {
+      "header": "PROTOKOLL: DAGLIG STANDUP #1 402 – STATUS PÅ STATUS",
+      "subtitle": "Et svett, sammenbrettet A4-ark funnet bak whiteboarden. Skrevet med rød tusj som begynner å gå tom for blekk.",
+      "insightText": "Du har avslørt både galskapen i The Endless Standup og hvordan stoppeklokken kan stanses.",
+      "damageText": "Å lese 142 timer med sirkulær møtestruktur gir deg et lite rykk i venstre øyelokk.",
+      "paragraphs": [
+        "Møtedeltakere:\n",
+        "Trond (Scrum-novise), tre eksterne fasilitatorer og en enslig potteplante som ble tatt inn som 'nøytral observatør' på dag 3.",
+        "Loggføring av fremdrift:\n",
+        "* Time 1–14: Alle gikk gjennom hva de gjorde i går (sto i dette møtet) og hva de skal gjøre i dag (fortsette å stå i dette møtet).\n",
+        "* Time 48: Vi oppdaget en kritisk blokker: Ingen husker lenger hva produktet vi bygger egentlig skal gjøre. Opprettet et eget underpunkt for å synkronisere rundt dette.\n",
+        "* Time 112: Trond forsøkte å foreslå at vi kunne sende en e-post i stedet. Forslaget ble nedstemt som 'anti-agilt' og belønnet med en ekstra retrospektiv-runde.",
+        "Nødprosedyre (skriblet i margen av Trond):\n",
+        "«Hvis du leser dette, er du vår siste sjanse. Klokken kan ikke stoppes med vanlig folkeskikk. Enten må du oppsummere hele møtet i én nådeløs setning, knuse displayet med rå makt, eller løfte den grønne 'talking stick'-laserpekeren og erklære møtet for over. Hjelp oss.»"
+      ]
+    },
+    "read_floppy_1999": {
+      "header": "A:\\HEMMELIG_LOGG_1999.TXT (1,44 MB FAT12)",
+      "subtitle": "Lest via ekstern USB-diskettstasjon. Sektor 0x14 er skadet, men teksten er lesbar.",
+      "insightText": "Du har avslørt sannheten om ledelsen i 5. etasje og fått et hint til Mimirs godmode!",
+      "paragraphs": [
+        "PERSONLIG LOGG – PER (DRIFT), 19. DESEMBER 1999:\n",
+        "Odd og jeg ble sittende nede i U3 til klokken tre i natt for å sikre systemet mot Y2K. ",
+        "Men mens vi gikk gjennom regnearkene til ledelsen i 5. etasje, fant vi noe som ikke stemmer.",
+        "Dotcom-budsjettet og 'Informasjonsmotorveien':\n",
+        "Ledelsen har ikke bygget noen 'helintegrert e-business-portal på World Wide Web' i det hele tatt. ",
+        "De har brukt hele IT-budsjettet på fleecevester, gullkort og en 400-siders konsulentrapport om ",
+        "'synergi i cyberspace'. For å dekke over at ingenting ble levert før årtusenskiftet, koblet ",
+        "styrelederen Mimir direkte til møtekalenderen – stikk i strid med advarslene våre!",
+        "Siste notat:\n",
+        "Hvis Mimir noen gang mister kontrollen over tidsfristene, vil kalendersystemet manifestere seg ",
+        "som en fysisk anomali i toppen av bygget. Og husk: skulle du noen gang trenge å overstyre Mimir ",
+        "direkte i terminalen, så glemte Odd å fjerne 'godmode' før julebordet. Passordet er sitatet fra ",
+        "Conan the Barbarian. – Per"
+      ]
+    }
+  },
+  "jira_tickets": {
+    "JIRA-101": {
+      "title": "Fiks 'PC LOAD LETTER' på kopirommet",
+      "description": "Multifunksjonsskriveren i 1. etasje nekter å skrive ut. Fyll på papir, fiks menyen eller gi den et velrettet slag."
+    },
+    "JIRA-108": {
+      "title": "Rydd opp i minnelekkasjen i Sala Segfault",
+      "description": "En løs peker herjer fritt i møterommet Sala Segfault i 1. etasje. Isoler og avslutt anomalien."
+    },
+    "JIRA-1337": {
+      "title": "Ta over tronen i Offline Runner",
+      "description": "Per fra drift har hatt kontorrekorden (1337 poeng) i Offline Runner siden 2018. Slå rekorden hans på arbeidsstasjonen din."
+    },
+    "JIRA-201": {
+      "title": "Avslutt 'The Endless Standup'",
+      "description": "Møtet i 2. etasje har pågått i over 140 timer uten pause. Stopp stoppeklokken før alle omkommer av kaffeunderskudd."
+    },
+    "JIRA-215": {
+      "title": "Oppløs Synergi-sirkelen i vestfløyen",
+      "description": "En kult av mellomledere har barrikadert seg i møteromsjungelen og planlegger en 'Endelig Pivotering'. Sett en stopper for Erke-Fasilitatoren."
+    },
+    "JIRA-302": {
+      "title": "Sjekk rekommandert leveranse i U1",
+      "description": "Det ligger en uavhentet rekommandert pakke merket 'HASTER: U3' på lasterampen i U1. Sikre forsendelsen."
+    },
+    "JIRA-314": {
+      "title": "Hent ut 'The Mythical Man-Month' fra U2",
+      "description": "Arkivets hjerte vokter på en uvurderlig lærebok fra 1975. Hent den ut fra Papirarkivet."
+    },
+    "JIRA-401": {
+      "title": "Gjenopprett kjøling i Datasenteret",
+      "description": "CRAC-anlegget i vestfløyen i 3. etasje står stille og temperaturen er kritisk. Åpne hovedventilen."
+    },
+    "JIRA-402": {
+      "title": "Start nødstrøm i Batterifløyen",
+      "description": "Når kjølingen er oppe, må dieselaggregatet i 3. etasje startes for å gi strøm til kjernesvitsjen."
+    },
+    "JIRA-403": {
+      "title": "Koble opp kjernenettet i NOC",
+      "description": "Patch kjernesvitsjen i kontrollrommet (NOC) slik at forbindelsen til Stormaskinhallen gjenopprettes."
+    },
+    "JIRA-404": {
+      "title": "Verifiser 'Pikachu' sin 2019-backup",
+      "description": "Finn den gamle produksjonsserveren på serverkirkegården i 3. etasje og les av sikkerhetskopien."
+    },
+    "JIRA-410": {
+      "title": "Saniter databasehallen for SQL-injeksjoner",
+      "description": "Bobby Tables herjer i databasehallen i 3. etasje. Stopp ham før hele PROD-tabellen droppes."
+    },
+    "JIRA-500": {
+      "title": "Tem 'The Legacy Monolith' i Stormaskinhallen",
+      "description": "Kjernesystemet fra 2004 har løpt løpsk i 3. etasje. Gå inn i Stormaskinhallen og få kontroll over Monolitten."
     }
   },
   "rooms": {

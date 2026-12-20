@@ -10,6 +10,8 @@ from pathlib import Path
 
 SRC_DIR = Path("src")
 OUT_FILE = Path("lang/no.json")
+NO_FILE = OUT_FILE
+EN_FILE = Path("lang/en.json")
 
 
 def strip_comments(code: str) -> str:
@@ -496,32 +498,158 @@ def extract_npcs(npc_cpp: Path) -> dict:
 
     return npcs_out
 
+
+
+def extract_lore_books(cmd_items_cpp: Path) -> dict:
+    """Extract LoreBook entries from getLoreBooks() in Cmd_Items.cpp."""
+    code = strip_comments(cmd_items_cpp.read_text(encoding="utf-8"))
+    books_out = {}
+
+    pattern = r"getLoreBooks\(\)\s*\{[\s\S]*?books\s*=\s*\{"
+    for raw in extract_vector_structs(code, pattern):
+        item_name = raw.get("itemName")
+        flag_name = raw.get("flagName")
+        key = raw.get("id") or flag_name
+        if not key and isinstance(item_name, str):
+            key = slugify(item_name)
+        if not key:
+            continue
+
+        entry = {}
+        for field in ("header", "subtitle", "insightText", "damageText"):
+            if isinstance(raw.get(field), str) and raw[field]:
+                entry[field] = raw[field]
+
+        paragraphs = raw.get("paragraphs")
+        if isinstance(paragraphs, str):
+            entry["paragraphs"] = parse_string_list(paragraphs)
+
+        books_out[key] = entry
+
+    return books_out
+
+
+def extract_jira_tickets(player_pc_cpp: Path) -> dict:
+    """Extract positional JiraTicket entries from getJiraTickets()."""
+    code = strip_comments(player_pc_cpp.read_text(encoding="utf-8"))
+    tickets_out = {}
+
+    match = re.search(
+        r"getJiraTickets\(\)\s*\{[\s\S]*?tickets\s*=\s*\{", code
+    )
+    if not match:
+        return tickets_out
+
+    brace_start = code.find("{", match.end() - 1)
+    if brace_start == -1:
+        return tickets_out
+    brace_end = find_matching_brace(code, brace_start)
+    if brace_end == -1:
+        return tickets_out
+
+    for ticket_block in split_top_level_structs(code[brace_start : brace_end + 1]):
+        strings = parse_string_list(ticket_block)
+        if len(strings) >= 3 and strings[0].startswith("JIRA-"):
+            tickets_out[strings[0]] = {
+                "title": strings[1],
+                "description": strings[2],
+            }
+
+    return tickets_out
+
+
+def report_missing_en(no_bundle: dict) -> None:
+    """Report extracted keys that do not yet exist in the English bundle."""
+    if not EN_FILE.exists():
+        return
+
+    en_bundle = json.loads(EN_FILE.read_text(encoding="utf-8"))
+    missing = []
+    sections = (
+        "items",
+        "recipes",
+        "lore_books",
+        "jira_tickets",
+        "rooms",
+        "monsters",
+        "npcs",
+    )
+    for section in sections:
+        no_section = no_bundle.get(section, {})
+        en_section = en_bundle.get(section, {})
+        for key in no_section:
+            if key not in en_section:
+                missing.append(f"{section}.{key}")
+
+    if missing:
+        print(
+            f"\n[i18n] {len(missing)} keys in lang/no.json "
+            "are not yet in lang/en.json:"
+        )
+        for key in missing[:20]:
+            print(f"  - {key}")
+        if len(missing) > 20:
+            print(f"  ... and {len(missing) - 20} more.")
+
+
+
 def main() -> None:
-    items, recipes = extract_items(SRC_DIR / "Item.cpp")
+    """Extract all supported string sections and write the Norwegian bundle."""
+    required_files = {
+        "items": SRC_DIR / "Item.cpp",
+        "monsters": SRC_DIR / "Monster.cpp",
+        "npcs": SRC_DIR / "NPC.cpp",
+    }
+    missing = [str(path) for path in required_files.values() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(
+            "Required source file(s) not found: " + ", ".join(missing)
+        )
+
+    items, recipes = extract_items(required_files["items"])
     rooms = extract_rooms(list(SRC_DIR.glob("Floor*.cpp")))
-    monsters = extract_monsters(SRC_DIR / "Monster.cpp")
-    npcs = extract_npcs(SRC_DIR / "NPC.cpp")
+    monsters = extract_monsters(required_files["monsters"])
+    npcs = extract_npcs(required_files["npcs"])
+
+    lore_path = SRC_DIR / "Cmd_Items.cpp"
+    jira_path = SRC_DIR / "PlayerPC.cpp"
+    lore_books = extract_lore_books(lore_path) if lore_path.is_file() else {}
+    jira_tickets = extract_jira_tickets(jira_path) if jira_path.is_file() else {}
+
+    # Preserve manually maintained sections from the existing Norwegian bundle.
+    existing = {}
+    if NO_FILE.exists():
+        existing = json.loads(NO_FILE.read_text(encoding="utf-8"))
 
     bundle = {
         "_meta": {
             "language": "no",
             "note": "Auto-extracted baseline. Copy to lang/en.json to translate.",
         },
+        "ui": existing.get("ui", {}),
+        "verb_groups": existing.get("verb_groups", {}),
         "items": items,
         "recipes": recipes,
+        "lore_books": lore_books,
+        "jira_tickets": jira_tickets,
         "rooms": rooms,
         "monsters": monsters,
         "npcs": npcs,
     }
 
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    OUT_FILE.write_text(
-        json.dumps(bundle, indent=2, ensure_ascii=False), encoding="utf-8"
+    NO_FILE.parent.mkdir(parents=True, exist_ok=True)
+    NO_FILE.write_text(
+        json.dumps(bundle, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
     )
+
     print(
         f"Extracted {len(items)} items, {len(recipes)} recipes, "
-        f"{len(rooms)} rooms, {len(monsters)} monsters, {len(npcs)} NPCs -> {OUT_FILE}"
+        f"{len(lore_books)} lore books, {len(jira_tickets)} Jira tickets, "
+        f"{len(rooms)} rooms, {len(monsters)} monsters, "
+        f"{len(npcs)} NPCs -> {NO_FILE}"
     )
+    report_missing_en(bundle)
 
 
 if __name__ == "__main__":
