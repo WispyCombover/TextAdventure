@@ -157,6 +157,7 @@ int gameMain(int argc, char** argv) {
 
         switch (choice) {
             case MenuChoice::NewGame:
+                term::setFullscreenMode(false);
                 if (!startNewSession(p, allRooms, inventory, currentRoom)) {
                     return 0;
                 }
@@ -164,6 +165,7 @@ int gameMain(int argc, char** argv) {
                 break;
 
             case MenuChoice::LoadGame:
+                term::setFullscreenMode(false);
                 allRooms.clear();
                 inventory.clear();
                 currentRoom = buildWorld(allRooms);
@@ -176,6 +178,7 @@ int gameMain(int argc, char** argv) {
                     std::string dummy;
                     //std::getline(std::cin, dummy);
                     term::readLine(dummy);
+                    term::setFullscreenMode(true);
                 }
                 break;
 

@@ -36,6 +36,7 @@ std::vector<std::string> g_quickActions = { "se", "sekk", "status", "hjelp" };
 term::HudState g_hudState;
 std::atomic<bool> g_appRunning{true};
 std::atomic<bool> g_scrollToBottom{true};
+std::atomic<bool> g_fullscreenMode{true}; // Starts in fullscreen for SplashScreen
 
 term::Color g_currentColor = term::Color::Default;
 bool g_currentBold = false;
@@ -153,6 +154,46 @@ protected:
 
 TermStreamBuf g_termBuf;
 std::streambuf* g_origCoutBuf = nullptr;
+
+Font loadBestMonospaceFont(int fontSize) {
+    std::vector<int> codepoints;
+    for (int cp = 32; cp <= 255; ++cp) codepoints.push_back(cp);        // ASCII + æøåÆØÅ
+    for (int cp = 0x2500; cp <= 0x259F; ++cp) codepoints.push_back(cp); // Box Drawing + Block Elements
+    codepoints.push_back(0x25CF); // ●
+    codepoints.push_back(0x2190); // ←
+    codepoints.push_back(0x2191); // ↑
+    codepoints.push_back(0x2192); // →
+    codepoints.push_back(0x2193); // ↓
+
+    const char* candidates[] = {
+        "assets/JetBrainsMono-Regular.ttf",
+        "../assets/JetBrainsMono-Regular.ttf",
+        "../../assets/JetBrainsMono-Regular.ttf",
+#ifdef _WIN32
+        "C:/Windows/Fonts/consola.ttf",
+        "C:/Windows/Fonts/lucon.ttf",
+        "C:/Windows/Fonts/cour.ttf",
+#elif defined(__APPLE__)
+        "/System/Library/Fonts/Menlo.ttc",
+        "/System/Library/Fonts/Monaco.ttf",
+#else
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+#endif
+    };
+
+    for (const char* path : candidates) {
+        if (FileExists(path)) {
+            Font f = LoadFontEx(path, fontSize, codepoints.data(), static_cast<int>(codepoints.size()));
+            if (f.texture.id != 0) {
+                SetTextureFilter(f.texture, TEXTURE_FILTER_BILINEAR);
+                return f;
+            }
+        }
+    }
+
+    return GetFontDefault();
+}
 
 void drawMinimapPanel(Font font, const term::HudState& hud, Rectangle box) {
     DrawRectangleRounded(box, 0.03f, 6, { 14, 21, 28, 255 });
@@ -293,6 +334,10 @@ void drawStatusAndInventoryPanel(
 
 namespace term {
 
+void setFullscreenMode(bool enabled) {
+    g_fullscreenMode = enabled;
+}
+
 void updateHud(const HudState& state) {
     std::lock_guard<std::mutex> lock(g_ioMutex);
     g_hudState = state;
@@ -398,17 +443,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
     InitWindow(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH), "MIMIR OS // Text Adventure");
     SetTargetFPS(60);
 
-    // Load TTF font with Norwegian + Box Drawing + Block Elements codepoints
-    std::vector<int> codepoints;
-    for (int cp = 32; cp <= 255; ++cp) codepoints.push_back(cp);
-    for (int cp = 0x2500; cp <= 0x259F; ++cp) codepoints.push_back(cp);
-    codepoints.push_back(0x25CF);
-
-    Font monoFont = LoadFontEx("assets/JetBrainsMono-Regular.ttf", 20,
-                               codepoints.data(), static_cast<int>(codepoints.size()));
-    if (monoFont.texture.id == 0) {
-        monoFont = GetFontDefault();
-    }
+    Font monoFont = loadBestMonospaceFont(20);
 
     // Virtual CRT RenderTexture + optional GLSL CRT shader
     RenderTexture2D crtTarget = LoadRenderTexture(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH));
@@ -417,12 +452,16 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
     Shader crtShader = { 0 };
     int timeLoc = -1;
     int resLoc = -1;
-    if (FileExists("assets/crt.fs")) {
-        crtShader = LoadShader(nullptr, "assets/crt.fs");
-        timeLoc = GetShaderLocation(crtShader, "time");
-        resLoc = GetShaderLocation(crtShader, "resolution");
-        float res[2] = { kVirtualW, kVirtualH };
-        if (resLoc != -1) SetShaderValue(crtShader, resLoc, res, SHADER_UNIFORM_VEC2);
+    const char* shaderCandidates[] = { "assets/crt.fs", "../assets/crt.fs", "../../assets/crt.fs" };
+    for (const char* sp : shaderCandidates) {
+        if (FileExists(sp)) {
+            crtShader = LoadShader(nullptr, sp);
+            timeLoc = GetShaderLocation(crtShader, "time");
+            resLoc = GetShaderLocation(crtShader, "resolution");
+            float res[2] = { kVirtualW, kVirtualH };
+            if (resLoc != -1) SetShaderValue(crtShader, resLoc, res, SHADER_UNIFORM_VEC2);
+            break;
+        }
     }
 
     // Redirect std::cout before starting the game thread
@@ -440,6 +479,8 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
     while (!WindowShouldClose() && g_appRunning) {
         steam::runCallbacks();
 
+        const bool fullscreen = g_fullscreenMode.load();
+
         // Compute letterboxed virtual mouse coordinates so clicks work at any window size
         const float winW = static_cast<float>(GetScreenWidth());
         const float winH = static_cast<float>(GetScreenHeight());
@@ -452,7 +493,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         // --- Keyboard text input (UTF-8 safe for æøå) ---
         int codepoint = GetCharPressed();
         while (codepoint > 0) {
-            if (codepoint >= 32) {
+            if (codepoint >= 32 && !fullscreen) {
                 int byteCount = 0;
                 const char* utf8 = CodepointToUTF8(codepoint, &byteCount);
                 currentInput.append(utf8, byteCount);
@@ -467,6 +508,9 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         if (IsKeyPressed(KEY_RIGHT))  pushRawKey('D');
         if (IsKeyPressed(KEY_ESCAPE)) pushRawKey(27);
         if (IsKeyPressed(KEY_W))      pushRawKey('w');
+        if (IsKeyPressed(KEY_S))      pushRawKey('s');
+        if (IsKeyPressed(KEY_A))      pushRawKey('a');
+        if (IsKeyPressed(KEY_D))      pushRawKey('d');
         if (IsKeyPressed(KEY_Q))      pushRawKey('q');
         if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) pushRawKey('\n');
         if (IsKeyPressed(KEY_ONE)   || IsKeyPressed(KEY_KP_1))     pushRawKey('1');
@@ -474,28 +518,30 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3))     pushRawKey('3');
         if (IsKeyPressed(KEY_FOUR)  || IsKeyPressed(KEY_KP_4))     pushRawKey('4');
 
-        // Backspace (UTF-8 aware)
-        if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
-            while (!currentInput.empty()) {
-                unsigned char last = static_cast<unsigned char>(currentInput.back());
-                currentInput.pop_back();
-                if ((last & 0xC0) != 0x80) break;
+        if (!fullscreen) {
+            // Backspace (UTF-8 aware)
+            if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
+                while (!currentInput.empty()) {
+                    unsigned char last = static_cast<unsigned char>(currentInput.back());
+                    currentInput.pop_back();
+                    if ((last & 0xC0) != 0x80) break;
+                }
             }
-        }
 
-        // Command history (Up/Down arrows)
-        if (IsKeyPressed(KEY_UP) && !cmdHistory.empty()) {
-            if (historyIdx < 0) historyIdx = static_cast<int>(cmdHistory.size()) - 1;
-            else if (historyIdx > 0) historyIdx--;
-            currentInput = cmdHistory[historyIdx];
-        }
-        if (IsKeyPressed(KEY_DOWN) && historyIdx >= 0) {
-            historyIdx++;
-            if (historyIdx >= static_cast<int>(cmdHistory.size())) {
-                historyIdx = -1;
-                currentInput.clear();
-            } else {
+            // Command history (Up/Down arrows)
+            if (IsKeyPressed(KEY_UP) && !cmdHistory.empty()) {
+                if (historyIdx < 0) historyIdx = static_cast<int>(cmdHistory.size()) - 1;
+                else if (historyIdx > 0) historyIdx--;
                 currentInput = cmdHistory[historyIdx];
+            }
+            if (IsKeyPressed(KEY_DOWN) && historyIdx >= 0) {
+                historyIdx++;
+                if (historyIdx >= static_cast<int>(cmdHistory.size())) {
+                    historyIdx = -1;
+                    currentInput.clear();
+                } else {
+                    currentInput = cmdHistory[historyIdx];
+                }
             }
         }
 
@@ -510,14 +556,14 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
             g_inputCv.notify_one();
         };
 
-        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) {
+        if (!fullscreen && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) {
             submitCommand(currentInput);
             currentInput.clear();
         }
 
         const float lineHeight = 25.0f;
         float wheel = GetMouseWheelMove();
-        if (wheel != 0.0f) {
+        if (wheel != 0.0f && !fullscreen) {
             scrollOffsetY += wheel * lineHeight * 3.0f;
             if (scrollOffsetY > 0.0f) scrollOffsetY = 0.0f;
         }
@@ -531,11 +577,11 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         const float screenW    = kVirtualW - bezel * 2.0f;
         const float screenH    = kVirtualH - bezel * 2.0f;
         const float sidebarW   = 320.0f;
-        const float mainW      = screenW - sidebarW - 12.0f;
+        const float mainW      = fullscreen ? screenW : (screenW - sidebarW - 12.0f);
         const float sidebarX   = screenX + mainW + 12.0f;
         const float fontSize   = 19.0f;
-        const float margin     = screenX + 16.0f;
-        const float bottomBarH = 88.0f;
+        const float margin     = screenX + (fullscreen ? 42.0f : 16.0f);
+        const float bottomBarH = fullscreen ? 0.0f : 88.0f;
 
         const ::Color bg          = { 10, 14, 20, 255 };
         const ::Color panel       = { 16, 23, 31, 255 };
@@ -547,7 +593,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
 
         ClearBackground(bg);
 
-        // Top Header Bar (spans left main column)
+        // Top Header Bar
         DrawRectangle(static_cast<int>(screenX), static_cast<int>(screenY),
                       static_cast<int>(mainW), 48, panel);
         DrawRectangleLinesEx({ screenX, screenY, mainW, 48.0f }, 1.0f, edge);
@@ -560,24 +606,28 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         DrawTextEx(monoFont, liveLabel, { screenX + mainW - liveSize.x - 14.0f, screenY + 17.0f },
                    12.0f, 1.0f, g_appRunning ? accent : muted);
 
-        // Main Transcript Panel (left)
+        // Main Transcript Panel (full width on Splash/Settings, left column in gameplay)
         const float outputTop    = screenY + 56.0f;
-        const float outputBottom = screenY + screenH - bottomBarH - 8.0f;
+        const float outputBottom = fullscreen
+            ? (screenY + screenH)
+            : (screenY + screenH - bottomBarH - 8.0f);
         DrawRectangleRounded({ screenX, outputTop, mainW, outputBottom - outputTop }, 0.02f, 8, panel);
         DrawRectangleLinesEx({ screenX, outputTop, mainW, outputBottom - outputTop }, 1.0f, edge);
 
-        BeginScissorMode(static_cast<int>(margin), static_cast<int>(outputTop + 6),
-                         static_cast<int>(mainW - 32), static_cast<int>(outputBottom - outputTop - 12));
+        BeginScissorMode(static_cast<int>(screenX + 8), static_cast<int>(outputTop + 6),
+                         static_cast<int>(mainW - 16), static_cast<int>(outputBottom - outputTop - 12));
         {
             std::lock_guard<std::mutex> lock(g_ioMutex);
             float contentH = g_lines.size() * lineHeight;
             float viewH = outputBottom - outputTop - 12.0f;
-            if (g_scrollToBottom) {
+            if (g_scrollToBottom || fullscreen) {
                 scrollOffsetY = 0.0f;
                 g_scrollToBottom = false;
             }
-            float startY = viewH - contentH + outputTop + 6.0f - scrollOffsetY;
-            if (startY > outputTop + 6.0f) startY = outputTop + 6.0f;
+            float startY = fullscreen
+                ? (outputTop + 26.0f)
+                : (viewH - contentH + outputTop + 6.0f - scrollOffsetY);
+            if (startY > outputTop + 6.0f && !fullscreen) startY = outputTop + 6.0f;
 
             for (size_t i = 0; i < g_lines.size(); ++i) {
                 float y = startY + i * lineHeight;
@@ -597,54 +647,56 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         }
         EndScissorMode();
 
-        // Bottom Command Dock (left)
-        float barY = screenY + screenH - bottomBarH;
-        DrawRectangleRounded({ screenX, barY, mainW, bottomBarH }, 0.04f, 8, panel);
-        DrawRectangleLinesEx({ screenX, barY, mainW, bottomBarH }, 1.0f, edge);
-        DrawTextEx(monoFont, "QUICK", { margin, barY + 12.0f }, 11.0f, 1.0f, muted);
+        if (!fullscreen) {
+            // Bottom Command Dock (left)
+            float barY = screenY + screenH - bottomBarH;
+            DrawRectangleRounded({ screenX, barY, mainW, bottomBarH }, 0.04f, 8, panel);
+            DrawRectangleLinesEx({ screenX, barY, mainW, bottomBarH }, 1.0f, edge);
+            DrawTextEx(monoFont, "QUICK", { margin, barY + 12.0f }, 11.0f, 1.0f, muted);
 
-        float btnX = margin + 52.0f;
-        std::vector<std::string> actionsCopy;
-        HudState hudCopy;
-        {
-            std::lock_guard<std::mutex> lock(g_ioMutex);
-            actionsCopy = g_quickActions;
-            hudCopy = g_hudState;
-        }
-
-        for (const auto& act : actionsCopy) {
-            const float buttonWidth = std::max(72.0f, MeasureTextEx(monoFont, act.c_str(), 14.0f, 1.0f).x + 24.0f);
-            Rectangle btnRect = { btnX, barY + 6.0f, buttonWidth, 28.0f };
-            const bool hover = CheckCollisionPointRec(virtualMouse, btnRect);
-            DrawRectangleRounded(btnRect, 0.35f, 8, hover ? ::Color{ 35, 69, 76, 255 } : panelRaised);
-            DrawRectangleLinesEx(btnRect, 1.0f, hover ? accent : edge);
-            DrawTextEx(monoFont, act.c_str(), { btnX + 12.0f, barY + 13.0f }, 14.0f, 1.0f, hover ? bright : accent);
-
-            if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                submitCommand(act);
+            float btnX = margin + 52.0f;
+            std::vector<std::string> actionsCopy;
+            HudState hudCopy;
+            {
+                std::lock_guard<std::mutex> lock(g_ioMutex);
+                actionsCopy = g_quickActions;
+                hudCopy = g_hudState;
             }
-            btnX += buttonWidth + 8.0f;
-        }
 
-        // Input prompt line
-        DrawRectangleRounded({ margin, barY + 44.0f, 3.0f, 24.0f }, 0.5f, 4, accent);
-        const std::string cursor = (static_cast<int>(GetTime() * 2.0) % 2 == 0) ? "_" : " ";
-        const std::string promptLine = ">  " + currentInput + cursor;
-        DrawTextEx(monoFont, promptLine.c_str(), { margin + 12.0f, barY + 46.0f },
-                   fontSize, 1.0f, { 139, 232, 181, 255 });
+            for (const auto& act : actionsCopy) {
+                const float buttonWidth = std::max(72.0f, MeasureTextEx(monoFont, act.c_str(), 14.0f, 1.0f).x + 24.0f);
+                Rectangle btnRect = { btnX, barY + 6.0f, buttonWidth, 28.0f };
+                const bool hover = CheckCollisionPointRec(virtualMouse, btnRect);
+                DrawRectangleRounded(btnRect, 0.35f, 8, hover ? ::Color{ 35, 69, 76, 255 } : panelRaised);
+                DrawRectangleLinesEx(btnRect, 1.0f, hover ? accent : edge);
+                DrawTextEx(monoFont, act.c_str(), { btnX + 12.0f, barY + 13.0f }, 14.0f, 1.0f, hover ? bright : accent);
 
-        // Right Sidebar: Minimap (top) + Status/Inventory (bottom)
-        const float minimapH = 240.0f;
-        const float statusY  = screenY + minimapH + 10.0f;
-        const float statusH  = screenH - minimapH - 10.0f;
-        std::string clickedSidebarCmd;
+                if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    submitCommand(act);
+                }
+                btnX += buttonWidth + 8.0f;
+            }
 
-        drawMinimapPanel(monoFont, hudCopy, { sidebarX, screenY, sidebarW, minimapH });
-        drawStatusAndInventoryPanel(monoFont, hudCopy, { sidebarX, statusY, sidebarW, statusH },
-                                    virtualMouse, clickedSidebarCmd);
+            // Input prompt line
+            DrawRectangleRounded({ margin, barY + 44.0f, 3.0f, 24.0f }, 0.5f, 4, accent);
+            const std::string cursor = (static_cast<int>(GetTime() * 2.0) % 2 == 0) ? "_" : " ";
+            const std::string promptLine = ">  " + currentInput + cursor;
+            DrawTextEx(monoFont, promptLine.c_str(), { margin + 12.0f, barY + 46.0f },
+                       fontSize, 1.0f, { 139, 232, 181, 255 });
 
-        if (!clickedSidebarCmd.empty()) {
-            submitCommand(clickedSidebarCmd);
+            // Right Sidebar: Minimap (top) + Status/Inventory (bottom)
+            const float minimapH = 240.0f;
+            const float statusY  = screenY + minimapH + 10.0f;
+            const float statusH  = screenH - minimapH - 10.0f;
+            std::string clickedSidebarCmd;
+
+            drawMinimapPanel(monoFont, hudCopy, { sidebarX, screenY, sidebarW, minimapH });
+            drawStatusAndInventoryPanel(monoFont, hudCopy, { sidebarX, statusY, sidebarW, statusH },
+                                        virtualMouse, clickedSidebarCmd);
+
+            if (!clickedSidebarCmd.empty()) {
+                submitCommand(clickedSidebarCmd);
+            }
         }
 
         EndTextureMode();
@@ -659,9 +711,9 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
             int themeLoc = GetShaderLocation(crtShader, "themeMode");
             int curveLoc = GetShaderLocation(crtShader, "crtCurvature");
             int scanLoc  = GetShaderLocation(crtShader, "scanlineStrength");
-            int themeVal = static_cast<int>(gSettings.theme); // 0 = Default, 1 = COBOL Green, 2 = BSOD Blue
-            float curveVal = gSettings.crtCurvature;          // e.g. 1.0f (or 0.0f if disabled in settings)
-            float scanVal  = gSettings.crtScanlines;          // e.g. 1.0f (or 0.0f if disabled in settings)
+            int themeVal = static_cast<int>(gSettings.theme);
+            float curveVal = gSettings.crtCurvature;
+            float scanVal  = gSettings.crtScanlines;
 
             if (themeLoc != -1) SetShaderValue(crtShader, themeLoc, &themeVal, SHADER_UNIFORM_INT);
             if (curveLoc != -1) SetShaderValue(crtShader, curveLoc, &curveVal, SHADER_UNIFORM_FLOAT);
@@ -669,17 +721,15 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
             BeginShaderMode(crtShader);
         }
 
-        // Flip Y source rect because OpenGL RenderTextures are inverted vertically
         Rectangle srcRect = { 0.0f, 0.0f, kVirtualW, -kVirtualH };
         Rectangle dstRect = { offsetX, offsetY, kVirtualW * scale, kVirtualH * scale };
         DrawTexturePro(crtTarget.texture, srcRect, dstRect, { 0.0f, 0.0f }, 0.0f, ::Color{ 255, 255, 255, 255 });
-
 
         if (crtShader.id > 0) {
             EndShaderMode();
         }
 
-        // Outer retro CRT monitor plastic frame (drawn crisp over the curved screen edge)
+        // Outer retro CRT monitor plastic frame
         const float b = bezel * scale;
         DrawRectangleLinesEx({ offsetX, offsetY, kVirtualW * scale, kVirtualH * scale }, b, { 34, 38, 44, 255 });
         DrawRectangleLinesEx({ offsetX + b - 3.0f, offsetY + b - 3.0f,

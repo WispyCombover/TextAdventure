@@ -73,6 +73,9 @@ void setQuickActions(const std::vector<std::string>& actions);
 // Updates the right-hand minimap & status/inventory sidebar
 void updateHud(const HudState& state);
 
+// Hides the right-hand HUD sidebar and bottom command dock (used on SplashScreen & Settings)
+void setFullscreenMode(bool enabled);
+
 // Runs the raylib render loop on the main thread (blocks until window closes)
 int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv);
 
