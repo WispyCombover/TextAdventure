@@ -2,6 +2,7 @@
 #include "Item.h"
 #include "Utils.h"
 #include "Player.h"
+#include "Localization.h"
 #include <iostream>
 #include <map>
 
@@ -1958,25 +1959,41 @@ std::unique_ptr<monster> monsterManual::getMonsterBlueprint(int level, const std
     if (it != db.end())
     {
         std::string wanted = toLowerNorwegian(trimCopy(query));
+        const monster* found = nullptr;
+
         // 1. Exact ID match
         for (const auto &m : it->second) {
             if (!m.id.empty() && toLowerNorwegian(m.id) == wanted) {
-                return std::make_unique<monster>(m);
+                found = &m;
+                break;
             }
         }
         // 2. Exact Name match
-        for (const auto &m : it->second) {
-            if (toLowerNorwegian(m.name) == wanted) {
-                return std::make_unique<monster>(m);
+        if (!found) {
+            for (const auto &m : it->second) {
+                if (toLowerNorwegian(m.name) == wanted) {
+                    found = &m;
+                    break;
+                }
             }
         }
         // 3. Alias match
-        for (const auto &m : it->second) {
-            for (const auto &alias : m.aliases) {
-                if (toLowerNorwegian(alias) == wanted) {
-                    return std::make_unique<monster>(m);
+        if (!found) {
+            for (const auto &m : it->second) {
+                for (const auto &alias : m.aliases) {
+                    if (toLowerNorwegian(alias) == wanted) {
+                        found = &m;
+                        break;
+                    }
                 }
+                if (found) break;
             }
+        }
+
+        if (found) {
+            auto mPtr = std::make_unique<monster>(*found);
+            Loc::applyToMonster(*mPtr);
+            return mPtr;
         }
     }
     return nullptr;
@@ -2003,7 +2020,9 @@ std::unique_ptr<monster> monsterManual::getRandomMonster(int level)
     {
         return nullptr;
     }
-    return std::make_unique<monster>(*pool[rollIndex(pool.size())]);
+    auto mPtr = std::make_unique<monster>(*pool[rollIndex(pool.size())]);
+    Loc::applyToMonster(*mPtr);
+    return mPtr;
 }
 
 void printBestiary(const player& p) {

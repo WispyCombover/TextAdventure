@@ -1,6 +1,7 @@
 #include "NPC.h"
 #include "Item.h"
 #include "Utils.h"
+#include "Localization.h"
 
 std::unique_ptr<NPC> createNpcById(const std::string& id) {
     static const std::map<std::string, std::function<std::unique_ptr<NPC>()>> registry = {
@@ -22,7 +23,14 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "odd_u3",                 createOdd } 
     };
     auto it = registry.find(id);
-    return (it != registry.end()) ? it->second() : nullptr;
+    if (it != registry.end()) {
+        auto npc = it->second();
+        if (npc) {
+            Loc::applyToNpc(*npc, id);
+        }
+        return npc;
+    }
+    return nullptr;
 }
 
 
@@ -1375,6 +1383,7 @@ std::unique_ptr<NPC> createLockedInSecopsVoice() {
 // ====== SECOPS-ANALYTIKEREN ======
 std::unique_ptr<NPC> createFreedSecops() {
     auto secops = std::make_unique<NPC>();
+    secops->id ="freed_secops";
     secops->name = "Utslitt SecOps-analytiker";
     secops->description = "En blek sikkerhetsanalytiker i sort hettegenser med en halvdrukket termos og et lettet blikk. Hun ser ut som om hun nettopp har overlevd en gisselsituasjon med en HP LaserJet.";
     secops->isMerchant = false;

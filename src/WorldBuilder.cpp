@@ -11,6 +11,7 @@
 #include "Player.h"
 #include "Room.h"
 #include "Utils.h"
+#include "Localization.h"
 
 
 static std::string getMemoryAddress(const Room* roomPtr) {
@@ -118,6 +119,17 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
             room->npcs.push_back(makeNpc());
         }
 
+        for (const auto& makeNpc : bp.npcFactories) {
+            auto npc = makeNpc();
+            if (npc && !npc->id.empty()) {
+                Loc::applyToNpc(*npc, npc->id);
+            }
+            room->npcs.push_back(std::move(npc));
+        }
+
+        // Oversetter romnavn, beskrivelse, scenery og interactables
+        Loc::applyToRoom(*room);
+
         roomLookup[bp.id] = room.get();
         allRooms.push_back(std::move(room));
     }
@@ -129,9 +141,11 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
         for (const auto& sc : bp.scenery) {
             if (!sc.addressTargetId.empty()) {
                 Room* addrRoom = roomLookup.at(sc.addressTargetId);
-                std::string resolvedText = injectAddress(sc.description, addrRoom);
                 for (const auto& alias : sc.aliases) {
-                    current->scenery[alias] = resolvedText;
+                    std::string key = toLowerNorwegian(alias);
+                    auto it = current->scenery.find(key);
+                    std::string baseText = (it != current->scenery.end()) ? it->second : sc.description;
+                    current->scenery[key] = injectAddress(baseText, addrRoom);
                 }
             }
         }
