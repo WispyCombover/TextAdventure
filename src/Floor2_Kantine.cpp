@@ -998,10 +998,10 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .id = "synergy_sanctum",
             .name = "Synergi-sirkelens Indre Helligdom",
             .description =
-                "Rommet er mørklagt, kun opplyst av det kalde blå lyset fra en prosjektor som viser en evig, roterende 3D-graf uten tall på aksene. Midt i rommet står fem skikkelser i identiske, mørkeblå fleecevester i ring rundt et alter bygget av tomme espresso-kapsler og en gullforgylt flipover."
-                "Lederen snur seg sakte mot deg. Øynene hans er tomme, men smilet er blendende og innøvd."
+                "Rommet er mørklagt, kun opplyst av det kalde blå lyset fra en prosjektor som viser en evig, roterende 3D-graf uten tall på aksene. Midt i rommet står fem skikkelser i identiske, mørkeblå fleecevester i ring rundt et alter bygget av tomme espresso-kapsler og en gullforgylt flipover. "
+                "Lederen snur seg sakte mot deg. Øynene hans er tomme, men smilet er blendende og innøvd. "
                 "'Velkommen til vår safe space,' sier han med en stemme som høres ut som en lydbok på 1.25x hastighet. 'Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?' "
-                "Midt på alteret ligger en hellig bok."
+                "Midt på alteret ligger en hellig bok. "
                 "Utgangen er tilbake gjennom DØR.",
             .discoveryXP = 25,
             .exits = {

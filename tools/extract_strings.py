@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""
-Extracts Norwegian game strings from TextAdventure C++ source files
-into lang/no.json, ready to duplicate & translate into lang/en.json.
-"""
 
 import json
 import re
@@ -19,7 +15,6 @@ def strip_comments(code: str) -> str:
     out = []
     i, n = 0, len(code)
     while i < n:
-        # Raw string literal R"(...)"
         if code[i : i + 3] == 'R"(':
             end = code.find(')"', i + 3)
             if end == -1:
@@ -27,7 +22,6 @@ def strip_comments(code: str) -> str:
                 break
             out.append(code[i : end + 2])
             i = end + 2
-        # Normal string literal "..."
         elif code[i] == '"':
             j = i + 1
             while j < n:
@@ -40,7 +34,6 @@ def strip_comments(code: str) -> str:
                 j += 1
             out.append(code[i:j])
             i = j
-        # Line comment //
         elif code[i : i + 2] == "//":
             end = code.find("\n", i)
             if end == -1:
@@ -91,7 +84,14 @@ def parse_cpp_string_expr(expr: str) -> str:
     parts = []
     i, n = 0, len(expr)
     while i < n:
-        if expr[i] == '"':
+        if expr[i : i + 3] == 'R"(':
+            end = expr.find(')"', i + 3)
+            if end == -1:
+                parts.append(expr[i + 3 :])
+                break
+            parts.append(expr[i + 3 : end])
+            i = end + 2
+        elif expr[i] == '"':
             j = i + 1
             buf = []
             while j < n:
@@ -114,34 +114,58 @@ def parse_cpp_string_expr(expr: str) -> str:
     return "".join(parts)
 
 
-def parse_string_list(brace_block: str) -> list[str]:
-    """Parses { "a", "b", "c" } into a Python list of strings."""
-    items = []
-    i, n = 0, len(brace_block)
+def split_top_level_args(brace_block: str) -> list[str]:
+    """Splits a { a, b, c } initializer into top-level comma-separated expressions."""
+    args = []
+    depth = 0
+    i, n = 1, len(brace_block) - 1
+    start = i
     while i < n:
+        if brace_block[i : i + 3] == 'R"(':
+            end = brace_block.find(')"', i + 3)
+            i = (end + 2) if end != -1 else n
+            continue
         if brace_block[i] == '"':
-            j = i + 1
-            while j < n:
-                if brace_block[j] == "\\":
-                    j += 2
-                    continue
-                if brace_block[j] == '"':
-                    j += 1
-                    break
-                j += 1
-            items.append(parse_cpp_string_expr(brace_block[i:j]))
-            i = j
-        else:
             i += 1
-    return items
+            while i < n:
+                if brace_block[i] == "\\":
+                    i += 2
+                    continue
+                if brace_block[i] == '"':
+                    i += 1
+                    break
+                i += 1
+            continue
+        if brace_block[i] in "{([":
+            depth += 1
+        elif brace_block[i] in "})]":
+            depth -= 1
+        elif brace_block[i] == "," and depth == 0:
+            arg = brace_block[start:i].strip()
+            if arg:
+                args.append(arg)
+            start = i + 1
+        i += 1
+    tail = brace_block[start:n].strip()
+    if tail:
+        args.append(tail)
+    return args
+
+
+def parse_string_list(brace_block: str) -> list[str]:
+    """Parses { "a", "b" \n "c" } into a Python list of evaluated strings."""
+    return [
+        parse_cpp_string_expr(arg)
+        for arg in split_top_level_args(brace_block)
+        if '"' in arg
+    ]
 
 
 def extract_fields(block: str) -> dict[str, str | list]:
     """Extracts top-level .field = value pairs inside a { ... } struct block."""
     fields = {}
-    i, n = 1, len(block) - 1  # skip outer { and }
+    i, n = 1, len(block) - 1
     while i < n:
-        # Look for .identifier =
         m = re.search(r"\.([a-zA-Z_][a-zA-Z0-9_]*)\s*=", block[i:n])
         if not m:
             break
@@ -153,7 +177,6 @@ def extract_fields(block: str) -> dict[str, str | list]:
         if val_start >= n:
             break
 
-        # Nested brace block { ... }
         if block[val_start] == "{":
             end_brace = find_matching_brace(block, val_start)
             if end_brace != -1:
@@ -161,7 +184,6 @@ def extract_fields(block: str) -> dict[str, str | list]:
                 i = end_brace + 1
                 continue
 
-        # Raw string literal R"(...)"
         if block[val_start : val_start + 3] == 'R"(':
             end_raw = block.find(')"', val_start + 3)
             if end_raw != -1:
@@ -169,7 +191,6 @@ def extract_fields(block: str) -> dict[str, str | list]:
                 i = end_raw + 2
                 continue
 
-        # Standard string literal (possibly multi-line concatenated)
         if block[val_start] == '"':
             j = val_start
             while j < n:
@@ -191,7 +212,6 @@ def extract_fields(block: str) -> dict[str, str | list]:
             i = j
             continue
 
-        # Scalar value (int, bool, identifier) -> skip to next comma at depth 0
         comma = block.find(",", val_start)
         i = (comma + 1) if comma != -1 else n
 
@@ -270,11 +290,192 @@ def extract_items(item_cpp: Path) -> tuple[dict, dict]:
     return items_out, recipes_out
 
 
+def extract_spells(spells_cpp: Path) -> dict:
+    """Extracts spell entries from spellDatabase in Spells.cpp."""
+    code = strip_comments(spells_cpp.read_text(encoding="utf-8"))
+    spells_out = {}
+
+    for raw in extract_vector_structs(code, r"spellDatabase\s*=\s*\{"):
+        name = raw.get("name")
+        if not isinstance(name, str) or not name:
+            continue
+        key = raw.get("id") or slugify(name)
+        entry = {"name": name}
+        for field in ("description", "castMessage", "fizzleMessage", "statusName"):
+            if isinstance(raw.get(field), str) and raw[field]:
+                entry[field] = raw[field]
+        spells_out[key] = entry
+
+    return spells_out
+
+
+def extract_mimir(mimir_cpp: Path) -> dict:
+    """Extracts Mimir lines, mood lines, and hints from Mimir.cpp."""
+    code = strip_comments(mimir_cpp.read_text(encoding="utf-8"))
+    mimir_out = {
+        "lines": [],
+        "moods": {
+            "Friday1555": [],
+            "SynergyCoach": [],
+        },
+        "hints": {},
+    }
+
+    # 1. General & room-specific lines in lines()
+    for block in split_top_level_structs(
+        code[
+            code.find("{", re.search(r"lines\(\)\s*\{[\s\S]*?all\s*=\s*\{", code).end() - 1) :
+            find_matching_brace(code, code.find("{", re.search(r"lines\(\)\s*\{[\s\S]*?all\s*=\s*\{", code).end() - 1)) + 1
+        ]
+    ):
+        args = split_top_level_args(block)
+        if len(args) >= 6:
+            ev = args[0].replace("Event::", "").strip()
+            room_id = parse_cpp_string_expr(args[1]) if '"' in args[1] else None
+            once_key = parse_cpp_string_expr(args[2]) if '"' in args[2] else None
+            text = parse_cpp_string_expr(args[5])
+            item_entry = {"event": ev, "text": text}
+            if room_id:
+                item_entry["roomId"] = room_id
+            if once_key:
+                item_entry["onceKey"] = once_key
+            mimir_out["lines"].append(item_entry)
+
+    # 2. Mood lines in moodLines()
+    for var_name, mood_key in [("fridayLines", "Friday1555"), ("synergyLines", "SynergyCoach")]:
+        m = re.search(rf"{var_name}\s*=\s*\{{", code)
+        if m:
+            b_start = code.find("{", m.end() - 1)
+            b_end = find_matching_brace(code, b_start)
+            if b_start != -1 and b_end != -1:
+                for block in split_top_level_structs(code[b_start : b_end + 1]):
+                    args = split_top_level_args(block)
+                    if len(args) >= 6:
+                        ev = args[0].replace("Event::", "").strip()
+                        text = parse_cpp_string_expr(args[5])
+                        mimir_out["moods"][mood_key].append({"event": ev, "text": text})
+
+    # 3. Hints in hints()
+    hm = re.search(r"hints\(\)\s*\{[\s\S]*?all\s*=\s*\{", code)
+    if hm:
+        b_start = code.find("{", hm.end() - 1)
+        b_end = find_matching_brace(code, b_start)
+        if b_start != -1 and b_end != -1:
+            for block in split_top_level_structs(code[b_start : b_end + 1]):
+                args = split_top_level_args(block)
+                if len(args) >= 4:
+                    key = parse_cpp_string_expr(args[0])
+                    tiers = parse_string_list(args[3])
+                    if key and tiers:
+                        mimir_out["hints"][key] = tiers
+
+    return mimir_out
+
+
+def extract_commands(cmd_handler_cpp: Path) -> tuple[dict, dict]:
+    """Extracts command help metadata and godmode riddles from CommandHandler.cpp."""
+    code = strip_comments(cmd_handler_cpp.read_text(encoding="utf-8"))
+    commands_out = {}
+    riddles_out = []
+
+    m = re.search(r"commandTable\(\)[\s\S]*?t\s*=\s*\{", code)
+    if m:
+        b_start = code.find("{", m.end() - 1)
+        b_end = find_matching_brace(code, b_start)
+        if b_start != -1 and b_end != -1:
+            for block in split_top_level_structs(code[b_start : b_end + 1]):
+                args = split_top_level_args(block)
+                if len(args) >= 7:
+                    names = parse_string_list(args[0])
+                    if not names:
+                        continue
+                    key = slugify(names[0])
+                    missing_msg = parse_cpp_string_expr(args[2]) if '"' in args[2] else ""
+                    usage = parse_cpp_string_expr(args[5]) if '"' in args[5] else ""
+                    help_desc = parse_cpp_string_expr(args[6]) if '"' in args[6] else ""
+                    entry = {"names": names}
+                    if missing_msg:
+                        entry["missingArgsMsg"] = missing_msg
+                    if usage:
+                        entry["usage"] = usage
+                    if help_desc:
+                        entry["description"] = help_desc
+                    commands_out[key] = entry
+
+    rm = re.search(r"riddles\s*=\s*\{", code)
+    if rm:
+        b_start = code.find("{", rm.end() - 1)
+        b_end = find_matching_brace(code, b_start)
+        if b_start != -1 and b_end != -1:
+            for block in split_top_level_structs(code[b_start : b_end + 1]):
+                args = split_top_level_args(block)
+                if len(args) >= 2:
+                    q = parse_cpp_string_expr(args[0])
+                    ans = parse_string_list(args[1])
+                    if q and ans:
+                        riddles_out.append({"question": q, "answers": ans})
+
+    return commands_out, {"godmode_riddles": riddles_out}
+
+
+def parse_scenery_list(scenery_block: str) -> list[dict]:
+    """Parses scenery entries supporting both positional and designated initializers."""
+    scenery_list = []
+    for s_block in split_top_level_structs(scenery_block):
+        s_fields = extract_fields(s_block)
+        if "description" in s_fields:
+            aliases = (
+                parse_string_list(s_fields["aliases"])
+                if isinstance(s_fields.get("aliases"), str)
+                else []
+            )
+            desc = (
+                s_fields["description"]
+                if isinstance(s_fields["description"], str)
+                else ""
+            )
+        else:
+            args = split_top_level_args(s_block)
+            aliases = parse_string_list(args[0]) if len(args) >= 1 and args[0].startswith("{") else []
+            desc = parse_cpp_string_expr(args[1]) if len(args) >= 2 else ""
+
+        if aliases or desc:
+            scenery_list.append({"aliases": aliases, "description": desc})
+    return scenery_list
+
+
+def parse_exits_list(exits_block: str) -> list[dict]:
+    """Parses exits entries supporting both positional and designated initializers."""
+    exits_list = []
+    for e_block in split_top_level_structs(exits_block):
+        e_fields = extract_fields(e_block)
+        if "direction" in e_fields:
+            direction = e_fields.get("direction", "")
+            inspect_text = e_fields.get("inspectText", "")
+        else:
+            args = split_top_level_args(e_block)
+            direction = parse_cpp_string_expr(args[0]) if len(args) >= 1 else ""
+            inspect_text = (
+                parse_cpp_string_expr(args[3])
+                if len(args) >= 4 and '"' in args[3]
+                else ""
+            )
+
+        entry = {}
+        if isinstance(direction, str) and direction:
+            entry["direction"] = direction
+        if isinstance(inspect_text, str) and inspect_text:
+            entry["inspectText"] = inspect_text
+        if entry:
+            exits_list.append(entry)
+    return exits_list
+
+
 def extract_rooms(floor_files: list[Path]) -> dict:
     rooms_out = {}
     for path in sorted(floor_files):
         code = strip_comments(path.read_text(encoding="utf-8"))
-        for raw in extract_vector_structs(code, r"getFloor\w*Rooms\(\)\s*\{[\s\S]*?rooms\s*=\s*\{"):
+        for raw in extract_vector_structs(code, r"getFloor\w*Rooms\(\)[\s\S]*?rooms\s*=\s*\{"):
             room_id = raw.get("id")
             if not isinstance(room_id, str) or not room_id:
                 continue
@@ -283,25 +484,17 @@ def extract_rooms(floor_files: list[Path]) -> dict:
                 if isinstance(raw.get(field), str) and raw[field]:
                     entry[field] = raw[field]
 
-            # Scenery entries: { {"alias1", "alias2"}, "description", ... }
-            if "scenery" in raw and isinstance(raw["scenery"], str):
-                scenery_list = []
-                for s_block in split_top_level_structs(raw["scenery"]):
-                    parts = split_top_level_structs(s_block)
-                    aliases = parse_string_list(parts[0]) if parts else []
-                    # Extract strings after the alias list
-                    after = s_block[s_block.find("}") + 1 :] if "}" in s_block else ""
-                    texts = parse_string_list(after)
-                    if aliases or texts:
-                        scenery_list.append({
-                            "aliases": aliases,
-                            "description": texts[0] if texts else "",
-                        })
+            if isinstance(raw.get("scenery"), str):
+                scenery_list = parse_scenery_list(raw["scenery"])
                 if scenery_list:
                     entry["scenery"] = scenery_list
 
-            # Interactables
-            if "interactables" in raw and isinstance(raw["interactables"], str):
+            if isinstance(raw.get("exits"), str):
+                exits_list = parse_exits_list(raw["exits"])
+                if exits_list:
+                    entry["exits"] = exits_list
+
+            if isinstance(raw.get("interactables"), str):
                 inter_out = {}
                 for i_block in split_top_level_structs(raw["interactables"]):
                     ifields = extract_fields(i_block)
@@ -330,24 +523,25 @@ def extract_rooms(floor_files: list[Path]) -> dict:
                         for solution_block in split_top_level_structs(ifields["solutions"]):
                             solution_fields = extract_fields(solution_block)
                             solution_entry = {}
-
                             if isinstance(solution_fields.get("verbs"), str):
                                 solution_entry["verbs"] = parse_string_list(
                                     solution_fields["verbs"]
                                 )
-
                             for field in ("startText", "successText", "failText"):
                                 if (
                                     isinstance(solution_fields.get(field), str)
                                     and solution_fields[field]
                                 ):
                                     solution_entry[field] = solution_fields[field]
-
                             if solution_entry:
                                 solutions.append(solution_entry)
-
                         if solutions:
                             ientry["solutions"] = solutions
+
+                    if isinstance(ifields.get("sceneryAfter"), str):
+                        sa = parse_scenery_list(ifields["sceneryAfter"])
+                        if sa:
+                            ientry["sceneryAfter"] = sa
 
                     inter_out[iid] = ientry
 
@@ -362,7 +556,7 @@ def extract_rooms(floor_files: list[Path]) -> dict:
 def extract_monsters(monster_cpp: Path) -> dict:
     code = strip_comments(monster_cpp.read_text(encoding="utf-8"))
     monsters_out = {}
-    match = re.search(r"db\s*=\s*{", code)
+    match = re.search(r"db\s*=\s*\{", code)
     if not match:
         return monsters_out
 
@@ -373,7 +567,6 @@ def extract_monsters(monster_cpp: Path) -> dict:
 
     level_blocks = split_top_level_structs(code[brace_start : brace_end + 1])
     for level_block in level_blocks:
-        # Each level entry is { 1, { {monster1}, {monster2} } }
         inner_lists = split_top_level_structs(level_block)
         if not inner_lists:
             continue
@@ -393,23 +586,23 @@ def extract_monsters(monster_cpp: Path) -> dict:
             if isinstance(raw.get("specialMove"), str):
                 special_move = extract_fields(raw["specialMove"])
                 entry["specialMove"] = {
-                    key: special_move[key]
-                    for key in (
+                    k: special_move[k]
+                    for k in (
                         "name",
                         "message",
                         "saveSuccessText",
                         "saveFailText",
                         "statusName",
                     )
-                    if isinstance(special_move.get(key), str) and special_move[key]
+                    if isinstance(special_move.get(k), str) and special_move[k]
                 }
 
             if isinstance(raw.get("phraseTrigger"), str):
                 phrase_trigger = extract_fields(raw["phraseTrigger"])
                 entry["phraseTrigger"] = {
-                    key: phrase_trigger[key]
-                    for key in ("phrase", "message", "mimirComment")
-                    if isinstance(phrase_trigger.get(key), str) and phrase_trigger[key]
+                    k: phrase_trigger[k]
+                    for k in ("phrase", "message", "mimirComment")
+                    if isinstance(phrase_trigger.get(k), str) and phrase_trigger[k]
                 }
 
             monsters_out[key] = entry
@@ -421,7 +614,6 @@ def extract_npcs(npc_cpp: Path) -> dict:
     code = strip_comments(npc_cpp.read_text(encoding="utf-8"))
     npcs_out = {}
 
-    # Split by std::unique_ptr create...()
     for match in re.finditer(
         r"std::unique_ptr\s*(?:<[^;{}]+>)?\s+(create[a-zA-Z0-9_]+)\s*\(\)", code
     ):
@@ -439,7 +631,6 @@ def extract_npcs(npc_cpp: Path) -> dict:
         for field in ("name", "description", "vestReaction"):
             field_match = re.search(rf"->{field}\s*=\s*", body)
             if field_match:
-                # Reuse extract_fields by wrapping from the field's assignment.
                 snippet = (
                     "{ ."
                     + field
@@ -451,15 +642,14 @@ def extract_npcs(npc_cpp: Path) -> dict:
                 if isinstance(parsed.get(field), str) and parsed[field]:
                     entry[field] = parsed[field]
 
-        # Extract dialogue nodes (push_back({ ... }) or dialogueTree = { ... }).
         nodes = []
-        for push_match in re.finditer(r"dialogueTree\.push_back\s*\(\s*{", body):
+        for push_match in re.finditer(r"dialogueTree\.push_back\s*\(\s*\{", body):
             node_start = body.find("{", push_match.end() - 1)
             node_end = find_matching_brace(body, node_start)
             if node_start != -1 and node_end != -1:
                 nodes.append(body[node_start : node_end + 1])
 
-        dialogue_match = re.search(r"dialogueTree\s*=\s*{", body)
+        dialogue_match = re.search(r"dialogueTree\s*=\s*\{", body)
         if dialogue_match:
             dialogue_start = body.find("{", dialogue_match.end() - 1)
             dialogue_end = find_matching_brace(body, dialogue_start)
@@ -470,7 +660,6 @@ def extract_npcs(npc_cpp: Path) -> dict:
 
         parsed_nodes = []
         for node_block in nodes:
-            # First string in node is npcText (positional or .npcText =).
             node_fields = extract_fields(node_block)
             npc_text = node_fields.get("npcText")
             if not isinstance(npc_text, str):
@@ -480,7 +669,6 @@ def extract_npcs(npc_cpp: Path) -> dict:
                 if first_string_match:
                     npc_text = parse_cpp_string_expr(first_string_match.group(1))
 
-            # Options list is the inner { { .playerText = ... }, ... }.
             inner_lists = split_top_level_structs(node_block)
             options_out = []
             if inner_lists:
@@ -497,7 +685,6 @@ def extract_npcs(npc_cpp: Path) -> dict:
         npcs_out[fn_name] = entry
 
     return npcs_out
-
 
 
 def extract_lore_books(cmd_items_cpp: Path) -> dict:
@@ -534,9 +721,7 @@ def extract_jira_tickets(player_pc_cpp: Path) -> dict:
     code = strip_comments(player_pc_cpp.read_text(encoding="utf-8"))
     tickets_out = {}
 
-    match = re.search(
-        r"getJiraTickets\(\)\s*\{[\s\S]*?tickets\s*=\s*\{", code
-    )
+    match = re.search(r"getJiraTickets\(\)\s*\{[\s\S]*?tickets\s*=\s*\{", code)
     if not match:
         return tickets_out
 
@@ -558,6 +743,90 @@ def extract_jira_tickets(player_pc_cpp: Path) -> dict:
     return tickets_out
 
 
+def default_verb_groups() -> dict:
+    return {
+        "look": ["se", "look", "l"],
+        "examine": ["undersøk", "inspiser", "examine", "inspect", "x"],
+        "move": ["gå", "go"],
+        "open": ["åpne", "open"],
+        "unlock": ["lås opp", "unlock"],
+        "code": ["tast", "kode"],
+        "stairs": ["trapp", "trappen", "etasje", "etasjer", "stairs", "floor"],
+        "buy": ["kjøp", "buy", "bestill"],
+        "take": ["ta", "take", "plukk", "hent", "grab"],
+        "use": ["bruk", "use", "utstyr", "equip", "plugg", "koble", "ta på"],
+        "fill": ["fyll", "fill"],
+        "drink": ["drikk", "drink"],
+        "craft": ["kombiner", "craft", "lag", "mekk"],
+        "inventory": ["inventar", "sekk", "i", "inv", "inventory"],
+        "reload": ["lad", "reload"],
+        "talk": ["snakk", "talk", "prat"],
+        "spellbook": ["bok", "spellbook", "trylleformler", "spells"],
+        "read": ["les", "read"],
+        "cast": ["cast"],
+        "bestiary": ["logbook", "loggbok", "bestiary", "monstre"],
+        "recipes": ["oppskrifter", "recipes", "kokebok", "crafting"],
+        "balance": ["saldo", "lommebok", "wallet", "balance"],
+        "rest": ["hvil", "rest", "pause"],
+        "save": ["lagre", "save"],
+        "load": ["last", "load"],
+        "hint": ["mimir", "hint", "hjelp meg"],
+        "help": ["hjelp", "help", "?"],
+        "quit": ["avslutt", "quit", "exit"]
+    }
+
+
+def default_ui_strings() -> dict:
+    return {
+        "prompt": {
+            "enter_name": "Oppgi brukernavn / navn: > ",
+            "invalid_name": "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'",
+            "welcome": "[MIMIR]: 'Autentisering godkjent. Velkommen, {name}!'",
+            "session_init": "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille).",
+            "session_loaded": "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, {name}.",
+            "no_save_found": "[MIMIR]: 'Fant ingen gyldig lagringsfil.' Trykk ENTER for å gå tilbake...",
+            "autosaved": "[SYSTEM] Autolagret i trygg sone.",
+            "goodbye": "Takk for spillet!"
+        },
+        "commands": {
+            "unknown": "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.",
+            "item_not_in_inv": "Du har ingen '{item}' i sekken.",
+            "multiple_items": "Flere gjenstander matcher '{query}'. {context}",
+            "cancel": "Avbrutt.",
+            "invalid_choice": "Ugyldig valg.",
+            "need_stairwell": "Du må stå i en trappegang for å bytte etasje.",
+            "nothing_to_buy": "Det er ingenting å kjøpe her.",
+            "bandwidth_balance": "Tilgjengelig båndbredde: {balance}",
+            "categories": {
+                "move": "Bevegelse & Utforskning",
+                "items": "Gjenstander & Utstyr",
+                "social": "Sosialt & Magi",
+                "system": "Karakter & System"
+            }
+        },
+        "spells": {
+            "no_spellbook": "Du har ingen trylleformelbok. Kanskje det finnes en et sted?",
+            "no_spellbook_cast": "Du står og gestikulerer, men uten trylleformelbok vet du ikke hva du skal si.",
+            "not_found": "bash: {spell}: command not found. (Skriv 'cast' for å se formlene dine.)",
+            "level_too_low": "Boken åpner seg på feil side. '{spell}' krever level {level}.",
+            "no_target": "Det er ingenting å bruke '{spell}' på her.",
+            "missing_item": "Du trenger '{item}' for å bruke '{spell}'.",
+            "sudo_active": "[sudo] Ingen mana brukt, og ingenting kan gå galt.",
+            "fumble": "Segmentation fault (core dumped). Trylleformelen går av i hendene på deg!",
+            "super_effective": "Det er supereffektivt! ({type})",
+            "resisted": "{target} motstår deler av skaden. ({type})",
+            "spell_damage": "Trylleformelen gjør {damage} skade på {target}.",
+            "healed": "Du får tilbake {heal} HP. Din HP: {hp}/{maxHp}",
+            "recoil": "Tilbakeslag! Du tar {damage} skade. Din HP: {hp}/{maxHp}"
+        },
+        "death": {
+            "default": "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.",
+            "combat": "Du falt i kamp mot {monster}. Mimir loggfører hendelsen som 'uplanlagt nedetid'.",
+            "self_segfault": "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen."
+        }
+    }
+
+
 def report_missing_en(no_bundle: dict) -> None:
     """Report extracted keys that do not yet exist in the English bundle."""
     if not EN_FILE.exists():
@@ -568,6 +837,7 @@ def report_missing_en(no_bundle: dict) -> None:
     sections = (
         "items",
         "recipes",
+        "spells",
         "lore_books",
         "jira_tickets",
         "rooms",
@@ -592,7 +862,6 @@ def report_missing_en(no_bundle: dict) -> None:
             print(f"  ... and {len(missing) - 20} more.")
 
 
-
 def main() -> None:
     """Extract all supported string sections and write the Norwegian bundle."""
     required_files = {
@@ -611,25 +880,43 @@ def main() -> None:
     monsters = extract_monsters(required_files["monsters"])
     npcs = extract_npcs(required_files["npcs"])
 
+    spells_path = SRC_DIR / "Spells.cpp"
+    mimir_path = SRC_DIR / "Mimir.cpp"
+    cmd_path = SRC_DIR / "CommandHandler.cpp"
     lore_path = SRC_DIR / "Cmd_Items.cpp"
     jira_path = SRC_DIR / "PlayerPC.cpp"
+
+    spells = extract_spells(spells_path) if spells_path.is_file() else {}
+    mimir_data = extract_mimir(mimir_path) if mimir_path.is_file() else {}
+    commands, riddles = extract_commands(cmd_path) if cmd_path.is_file() else ({}, {})
     lore_books = extract_lore_books(lore_path) if lore_path.is_file() else {}
     jira_tickets = extract_jira_tickets(jira_path) if jira_path.is_file() else {}
 
-    # Preserve manually maintained sections from the existing Norwegian bundle.
     existing = {}
     if NO_FILE.exists():
         existing = json.loads(NO_FILE.read_text(encoding="utf-8"))
+
+    ui_section = default_ui_strings()
+    if isinstance(existing.get("ui"), dict):
+        ui_section.update(existing["ui"])
+    ui_section["commands_help"] = commands
+    ui_section.update(riddles)
+
+    verb_groups = default_verb_groups()
+    if isinstance(existing.get("verb_groups"), dict):
+        verb_groups.update(existing["verb_groups"])
 
     bundle = {
         "_meta": {
             "language": "no",
             "note": "Auto-extracted baseline. Copy to lang/en.json to translate.",
         },
-        "ui": existing.get("ui", {}),
-        "verb_groups": existing.get("verb_groups", {}),
+        "ui": ui_section,
+        "verb_groups": verb_groups,
         "items": items,
         "recipes": recipes,
+        "spells": spells,
+        "mimir": mimir_data,
         "lore_books": lore_books,
         "jira_tickets": jira_tickets,
         "rooms": rooms,
@@ -645,9 +932,9 @@ def main() -> None:
 
     print(
         f"Extracted {len(items)} items, {len(recipes)} recipes, "
-        f"{len(lore_books)} lore books, {len(jira_tickets)} Jira tickets, "
-        f"{len(rooms)} rooms, {len(monsters)} monsters, "
-        f"{len(npcs)} NPCs -> {NO_FILE}"
+        f"{len(spells)} spells, {len(lore_books)} lore books, "
+        f"{len(jira_tickets)} Jira tickets, {len(rooms)} rooms, "
+        f"{len(monsters)} monsters, {len(npcs)} NPCs -> {NO_FILE}"
     )
     report_missing_en(bundle)
 

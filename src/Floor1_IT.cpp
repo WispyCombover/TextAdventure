@@ -297,7 +297,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .scenery = {
                 { {"alter", "steve jobs"}, "En pidestall i børstet aluminium, belyst av én enkelt spot med eksakt 4000K fargetemperatur. Oppå ligger en svart pologenser, et halvt oppspist eple og en AirPods-eske uten ladestatus. Et messingskilt i San Francisco-font sier: 'Du holder den feil.'"},
                 { {"skuff"}, "En minimalistisk hvit skuffeseksjon under en pult. Den står på gløtt.", "blålysbriller" },
-                { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \033[9msjelløs\033[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"},
+                { {"pulter", "pult", "tastaturer"}, "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \u001b[9msjelløs\u001b[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp.", "post-it med passord"},
                 { {"tavle", "fargeprøver"}, "Ved siden av diskusjonen om 4px vs 6px padding henger et utkast til en GDPR-popup med 47 undermenyer. Med rød tusj har UX-designeren skrevet: 'Ingen kommer noen gang til å finne knappen for avvis alle!' Under henger en sikkerhetsplakat fra SecOps: 'Ser e-posten eller pizzaen for god ut til å være sann? Ikke klikk – rapporter phishing!'" }
             }
         },

@@ -152,7 +152,6 @@ void Loc::applyToItem(item& it) {
     const json* items = resolvePath("items");
     if (!items || !items->is_object()) return;
 
-    //const std::string key = makeSlug(it.name);
     const std::string key = !it.id.empty() ? it.id : makeSlug(it.name);
     if (!items->contains(key)) return;
 
@@ -206,6 +205,28 @@ void Loc::applyToRoom(Room& room) {
         }
     }
 
+    // Overlay translated exit descriptions
+    if (obj.contains("exits") && obj["exits"].is_array()) {
+        const auto& exArr = obj["exits"];
+        std::vector<std::pair<std::string, Room::Exit>> orderedExits(room.exits.begin(), room.exits.end());
+        if (exArr.size() == orderedExits.size()) {
+            std::map<std::string, Room::Exit> translatedExits;
+            for (size_t i = 0; i < orderedExits.size(); ++i) {
+                std::string dir = orderedExits[i].first;
+                Room::Exit ex = orderedExits[i].second;
+                if (exArr[i].is_object()) {
+                    if (exArr[i].contains("direction") && exArr[i]["direction"].is_string()) {
+                        std::string newDir = toLowerNorwegian(exArr[i]["direction"].get<std::string>());
+                        if (!newDir.empty()) dir = newDir;
+                    }
+                    copyIfString(exArr[i], "inspectText", ex.description);
+                }
+                translatedExits[dir] = std::move(ex);
+            }
+            room.exits = std::move(translatedExits);
+        }
+    }
+
     // Overlay interactables by their stable .id
     if (obj.contains("interactables") && obj["interactables"].is_object()) {
         const json& interMap = obj["interactables"];
@@ -227,6 +248,16 @@ void Loc::applyToRoom(Room& room) {
                     copyIfString(solArr[i], "startText", inter.solutions[i].startText);
                     copyIfString(solArr[i], "successText", inter.solutions[i].successText);
                     copyIfString(solArr[i], "failText", inter.solutions[i].failText);
+                }
+            }
+
+            if (iObj.contains("sceneryAfter") && iObj["sceneryAfter"].is_array()) {
+                const auto& saArr = iObj["sceneryAfter"];
+                for (size_t i = 0; i < inter.sceneryAfter.size() && i < saArr.size(); ++i) {
+                    if (saArr[i].is_object()) {
+                        copyIfStringVec(saArr[i], "aliases", inter.sceneryAfter[i].aliases);
+                        copyIfString(saArr[i], "description", inter.sceneryAfter[i].description);
+                    }
                 }
             }
         }
