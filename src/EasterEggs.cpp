@@ -32,7 +32,7 @@ const std::vector<EasterEggDef> kEasterEggs = {
     { "bofh",          "Bastard Operator",          "Når brukerne klager, trenger drift en god forklaring.", 15 },
     { "emacs",         "Editor-krigen",             "Rivalen til editoren du ikke kommer deg ut av.", 15 },
     { "uptime",        "Eldre enn internett",       "Sjekk hvor lenge systemet har kjørt uten omstart.", 15 },
-    { "sandwich",      "XKCD #149",                 "Den klassiske kommandoen for å få servert mat.", 15 },
+    { "sandwich",      "XKCD #149",               "Den klassiske kommandoen for å få servert mat.", 15 },
     { "hr",            "Anonymt varsel",            "Hvem ringer du når arbeidsmiljøet består av monstre?", 10 },
     { "timer",         "Fakturerbar helt",          "Ukas viktigste oppgave fredag ettermiddag.", 10 },
     { "gdpr",          "Personvernforordningen",    "Fire bokstaver som får enhver leder til å kaldsvette.", 15 },
@@ -44,7 +44,7 @@ const std::vector<EasterEggDef> kEasterEggs = {
     { "larry",         "Passordet til Lefty's",     "Hvem sendte deg til bakdøren i 1987?", 15 },
     { "teapot",        "RFC 2324",                  "En veldig spesifikk HTTP-statuskode fra 1998.", 15 },
     { "force_push",    "Lever farlig",              "Hvordan man overskriver kollegaenes arbeid på ett sekund.", 20 },
-    { "duck_debug", "Rubber Duck Debugging", "Forklar koden din til en gul gummiand i 1. etasje.", 15 },
+    { "duck_debug",    "Rubber Duck Debugging",     "Forklar koden din til en gul gummiand i 1. etasje.", 15 },
 
     // ================= ROM-SPESIFIKKE EASTER EGGS =================
     { "steve_jobs",    "Courage™",                  "Hyllest ved et minimalistisk alter i Frontend-avdelingen.", 15 },
@@ -52,7 +52,7 @@ const std::vector<EasterEggDef> kEasterEggs = {
     { "fish_micro",    "Krigserklæring i kantina",  "Det mest forbudte man kan varme opp til lunsj.", 15 },
     { "bikeshedding",  "Parkinsons lov",            "Delta i fargedebatten i The Bikeshed.", 15 },
     { "git_flush",     "git branch -D",             "Kvitt deg med gamle synder på IT-toalettet.", 15 },
-    { "usb_killer_pc", "Curiosity Fried the PC", "Du ignorerte en tydelig advarsel på en ukjent minnepinne.", 25 },
+    { "usb_killer_pc", "Curiosity Fried the PC",    "Du ignorerte en tydelig advarsel på en ukjent minnepinne.", 25 },
 
 };
 

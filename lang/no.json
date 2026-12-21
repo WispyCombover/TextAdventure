@@ -1307,6 +1307,12 @@
       "fizzleMessage": "No local changes to save. (Og ingen mana.)"
     },
     "sudo": {
+      "name": "sudo",
+      "description": "Det mektigste av alle småord. Neste trylleformel koster ingenting og kan ikke gå galt, så lenge du vet hva du gjør.",
+      "castMessage": "Du uttaler det magiske ordet. Virkeligheten nøler, og gir så etter: 'OK. Du er root. Ikke gjør noe dumt.'",
+      "fizzleMessage": "Du er ikke i sudoers-filen. Denne hendelsen vil bli rapportert."
+    },
+    "sudo_wish": {
       "name": "sudo !!",
       "description": "Tvinger universet til å kjøre din forrige kommando med absolutte root-privilegier. Kan kun brukes ÉN gang per gjennomspilling.",
       "castMessage": "Du slår hardt i Enter-tasten og brøler: 'SUDO !!' Selve kildekoden til kontorbygget bøyer seg etter din vilje!",

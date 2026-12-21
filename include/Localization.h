@@ -10,6 +10,8 @@ class Room;
 struct monster;
 struct NPC;
 
+struct spell; // forward declaration
+
 class Loc {
 public:
     // Loads lang/no.json or lang/en.json and updates quick-action buttons
@@ -33,4 +35,5 @@ public:
     static void applyToRoom(Room& room);
     static void applyToMonster(monster& m);
     static void applyToNpc(NPC& npc, const std::string& factoryKey);
+    static void applyToSpell(spell& s);
 };

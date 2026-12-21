@@ -3,6 +3,7 @@
 #include "Room.h"
 #include "Monster.h"
 #include "NPC.h"
+#include "Spells.h"
 #include "Terminal.h"
 #include "Utils.h"
 #include <nlohmann/json.hpp>
@@ -179,6 +180,23 @@ void Loc::applyToRecipe(Recipe& rec) {
     copyIfString(obj, "hint", rec.hint);
 }
 
+void Loc::applyToSpell(spell& s) {
+    const json* spells = resolvePath("spells");
+    if (!spells || !spells->is_object()) return;
+
+    std::string key = makeSlug(s.name);
+    if (s.special == spellSpecial::SudoWish) {
+        key = "sudo_wish";
+    }
+    if (!spells->contains(key)) return;
+
+    const json& obj = (*spells)[key];
+    copyIfString(obj, "description", s.description);
+    copyIfString(obj, "castMessage", s.castMessage);
+    copyIfString(obj, "fizzleMessage", s.fizzleMessage);
+    copyIfString(obj, "statusName", s.statusName);
+}
+
 void Loc::applyToRoom(Room& room) {
     const json* rooms = resolvePath("rooms");
     if (!rooms || !rooms->is_object() || !rooms->contains(room.id)) return;
@@ -256,7 +274,7 @@ void Loc::applyToRoom(Room& room) {
                 for (size_t i = 0; i < inter.sceneryAfter.size() && i < saArr.size(); ++i) {
                     if (saArr[i].is_object()) {
                         copyIfStringVec(saArr[i], "aliases", inter.sceneryAfter[i].aliases);
-                        copyIfString(saArr[i], "description", inter.sceneryAfter[i].description);
+                        copyIfString(saArr[i], "description", inter.sceneryAfter[i].text);
                     }
                 }
             }
