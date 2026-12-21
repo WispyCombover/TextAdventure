@@ -615,11 +615,16 @@ void clear() {
     std::lock_guard<std::mutex> lock(g_ioMutex);
     g_lines.clear();
     g_lines.emplace_back();
+    while (!g_rawKeyQueue.empty()) g_rawKeyQueue.pop();
+    g_hoverRectActive = false;
+    g_mouseState.leftClicked = false;
+    g_mouseState.rightClicked = false;
     g_scrollToBottom = true;
 #else
     std::cout << "\033[2J\033[H" << std::flush;
 #endif
 }
+
 
 void setQuickActions(const std::vector<std::string>& actions) {
     std::lock_guard<std::mutex> lock(g_ioMutex);
@@ -722,22 +727,25 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
             codepoint = GetCharPressed();
         }
 
-        if (IsKeyPressed(KEY_SPACE))  pushRawKey(' ');
-        if (IsKeyPressed(KEY_UP))     pushRawKey('W');
-        if (IsKeyPressed(KEY_DOWN))   pushRawKey('S');
-        if (IsKeyPressed(KEY_LEFT))   pushRawKey('A');
-        if (IsKeyPressed(KEY_RIGHT))  pushRawKey('D');
-        if (IsKeyPressed(KEY_ESCAPE)) pushRawKey(27);
-        if (IsKeyPressed(KEY_W))      pushRawKey('w');
-        if (IsKeyPressed(KEY_S))      pushRawKey('s');
-        if (IsKeyPressed(KEY_A))      pushRawKey('a');
-        if (IsKeyPressed(KEY_D))      pushRawKey('d');
-        if (IsKeyPressed(KEY_Q))      pushRawKey('q');
-        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) pushRawKey('\n');
-        if (IsKeyPressed(KEY_ONE)   || IsKeyPressed(KEY_KP_1))     pushRawKey('1');
-        if (IsKeyPressed(KEY_TWO)   || IsKeyPressed(KEY_KP_2))     pushRawKey('2');
-        if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3))     pushRawKey('3');
-        if (IsKeyPressed(KEY_FOUR)  || IsKeyPressed(KEY_KP_4))     pushRawKey('4');
+        if (!waitingForLine) {
+            if (IsKeyPressed(KEY_SPACE))  pushRawKey(' ');
+            if (IsKeyPressed(KEY_UP))     pushRawKey('W');
+            if (IsKeyPressed(KEY_DOWN))   pushRawKey('S');
+            if (IsKeyPressed(KEY_LEFT))   pushRawKey('A');
+            if (IsKeyPressed(KEY_RIGHT))  pushRawKey('D');
+            if (IsKeyPressed(KEY_ESCAPE)) pushRawKey(27);
+            if (IsKeyPressed(KEY_W))      pushRawKey('w');
+            if (IsKeyPressed(KEY_S))      pushRawKey('s');
+            if (IsKeyPressed(KEY_A))      pushRawKey('a');
+            if (IsKeyPressed(KEY_D))      pushRawKey('d');
+            if (IsKeyPressed(KEY_Q))      pushRawKey('q');
+            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) pushRawKey('\n');
+            if (IsKeyPressed(KEY_ONE)   || IsKeyPressed(KEY_KP_1))     pushRawKey('1');
+            if (IsKeyPressed(KEY_TWO)   || IsKeyPressed(KEY_KP_2))     pushRawKey('2');
+            if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3))     pushRawKey('3');
+            if (IsKeyPressed(KEY_FOUR)  || IsKeyPressed(KEY_KP_4))     pushRawKey('4');
+        }
+
 
         if (!fullscreen && waitingForLine) {
             if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {

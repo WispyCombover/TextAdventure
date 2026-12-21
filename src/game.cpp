@@ -150,118 +150,132 @@ int gameMain(int argc, char** argv) {
     std::vector<std::shared_ptr<item>> inventory;
     Room* currentRoom = nullptr;
 
-    // HOVEDMENY / SPLASH-SCREEN
-    bool inMainMenu = true;
-    while (inMainMenu) {
-        MenuChoice choice = showSplashScreen(gSettings);
+        bool appActive = true;
 
-        switch (choice) {
-            case MenuChoice::NewGame:
-                term::setFullscreenMode(false);
-                if (!startNewSession(p, allRooms, inventory, currentRoom)) {
-                    return 0;
-                }
-                inMainMenu = false;
-                break;
+    while (appActive) {
+        // HOVEDMENY / SPLASH-SCREEN
+        term::setFullscreenMode(true);
+        term::clear();
 
-            case MenuChoice::LoadGame:
-                term::setFullscreenMode(false);
-                allRooms.clear();
-                inventory.clear();
-                currentRoom = buildWorld(allRooms);
-                if (loadGame(p, currentRoom, allRooms, inventory)) {
-                    printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, " + p.name + ".");
-                    syncHud(p, currentRoom, inventory);
-                    inMainMenu = false;
-                } else {
-                    std::cout << ui::RED << "\n[MIMIR]: 'Fant ingen gyldig lagringsfil.' " << ui::RESET << "Trykk ENTER for å gå tilbake...";
-                    std::string dummy;
-                    //std::getline(std::cin, dummy);
-                    term::readLine(dummy);
-                    term::setFullscreenMode(true);
-                }
-                break;
+        bool inMainMenu = true;
+        while (inMainMenu) {
+            MenuChoice choice = showSplashScreen(gSettings);
 
-            case MenuChoice::Settings:
-                showSettingsMenu(gSettings);
-                ui::applyTheme(gSettings.theme);
-                break;
-
-            case MenuChoice::Quit:
-                std::cout << "Takk for spillet!\n";
-                return 0;
-        }
-    }
-
-    bool running = true;
-
-    // GAME-LOOP
-    while (running) {
-        std::string deathReason = "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.";
-
-        if (currentRoom->occupant != nullptr && currentRoom->occupant->hp > 0) {
-            std::string monsterName = currentRoom->occupant->name;
-            if (!handleCombat(p, currentRoom, inventory)) {
-                if (p.playerHP <= 0) {
-                    deathReason = "Du falt i kamp mot " + monsterName + ". Mimir loggfører hendelsen som 'uplanlagt nedetid'.";
-                } else {
-                    running = false;
-                    break;
-                }
-            }
-        }
-
-        if (p.playerHP <= 0) {
-            mimir::react(mimir::Event::Death, p);
-            while (true) {
-                ui::GameOverChoice choice = ui::showGameOverScreen(deathReason);
-
-                if (choice == ui::GameOverChoice::Load) {
-                    if (loadGame(p, currentRoom, allRooms, inventory)) {
-                        printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon ble gjenopprettet fra backup.");
-                        break;
-                    } else {
-                        std::cout << ui::RED << "Fant ingen gyldig lagringsfil! Velg et annet alternativ." << ui::RESET << "\n";
-                    }
-                }
-                else if (choice == ui::GameOverChoice::Restart) {
+            switch (choice) {
+                case MenuChoice::NewGame:
+                    term::setFullscreenMode(false);
                     if (!startNewSession(p, allRooms, inventory, currentRoom)) {
-                        running = false;
+                        return 0;
+                    }
+                    inMainMenu = false;
+                    break;
+
+                case MenuChoice::LoadGame:
+                    term::setFullscreenMode(false);
+                    allRooms.clear();
+                    inventory.clear();
+                    currentRoom = buildWorld(allRooms);
+                    if (loadGame(p, currentRoom, allRooms, inventory)) {
+                        printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, " + p.name + ".");
+                        syncHud(p, currentRoom, inventory);
+                        inMainMenu = false;
+                    } else {
+                        std::cout << ui::RED << "\n[MIMIR]: 'Fant ingen gyldig lagringsfil.' " << ui::RESET << "Trykk ENTER for å gå tilbake...";
+                        std::string dummy;
+                        if (!term::readLine(dummy)) {
+                            return 0;
+                        }
+                        term::setFullscreenMode(true);
+                        term::clear();
                     }
                     break;
-                }
-                else {
-                    std::cout << "Takk for spillet!\n";
-                    running = false;
+
+                case MenuChoice::Settings:
+                    showSettingsMenu(gSettings);
+                    ui::applyTheme(gSettings.theme);
                     break;
+
+                case MenuChoice::Quit:
+                    std::cout << "Takk for spillet!\n";
+                    return 0;
+            }
+        }
+
+        bool running = true;
+
+        // GAME-LOOP
+        while (running) {
+            std::string deathReason = "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.";
+
+            if (currentRoom->occupant != nullptr && currentRoom->occupant->hp > 0) {
+                std::string monsterName = currentRoom->occupant->name;
+                if (!handleCombat(p, currentRoom, inventory)) {
+                    if (p.playerHP <= 0) {
+                        deathReason = "Du falt i kamp mot " + monsterName + ". Mimir loggfører hendelsen som 'uplanlagt nedetid'.";
+                    } else {
+                        // Spilleren skrev 'avslutt'/'quit' i kamp -> tilbake til hovedmeny
+                        running = false;
+                        break;
+                    }
                 }
             }
-            continue;
-        }
 
-        syncHud(p, currentRoom, inventory);
-        ui::printPrompt(p, currentRoom);
-        std::string input;
-        //if (!std::getline(std::cin, input)) {
-        if (!term::readLine(input)) {
-            break;
-        }
-
-        Room* prevRoom = currentRoom;
-        if (!processCommand(input, p, currentRoom, allRooms, inventory)) {
             if (p.playerHP <= 0) {
-                deathReason = "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen.";
+                mimir::react(mimir::Event::Death, p);
+                while (true) {
+                    ui::GameOverChoice choice = ui::showGameOverScreen(deathReason);
+
+                    if (choice == ui::GameOverChoice::Load) {
+                        if (loadGame(p, currentRoom, allRooms, inventory)) {
+                            printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon ble gjenopprettet fra backup.");
+                            break;
+                        } else {
+                            std::cout << ui::RED << "Fant ingen gyldig lagringsfil! Velg et annet alternativ." << ui::RESET << "\n";
+                        }
+                    }
+                    else if (choice == ui::GameOverChoice::Restart) {
+                        if (!startNewSession(p, allRooms, inventory, currentRoom)) {
+                            appActive = false;
+                        }
+                        break;
+                    }
+                    else {
+                        // Tilbake til hovedmeny i stedet for å lukke programmet
+                        running = false;
+                        break;
+                    }
+                }
+                if (!appActive || !running) break;
                 continue;
             }
-            running = false;
-        }
-        else if (currentRoom != prevRoom && gSettings.autosaveOnRoomChange && currentRoom && currentRoom->safeZone) {
-            saveGame(p, currentRoom, allRooms, inventory);
-            std::cout << ui::GRAY << "[SYSTEM] Autolagret i sikker sone.\n" << ui::RESET;
+
+            syncHud(p, currentRoom, inventory);
+            ui::printPrompt(p, currentRoom);
+            std::string input;
+            if (!term::readLine(input)) {
+                // Vinduet ble lukket (X-knappen / EOF) -> avslutt helt
+                appActive = false;
+                break;
+            }
+
+            Room* prevRoom = currentRoom;
+            if (!processCommand(input, p, currentRoom, allRooms, inventory)) {
+                if (p.playerHP <= 0) {
+                    deathReason = "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen.";
+                    continue;
+                }
+                // Spilleren skrev 'avslutt'/'quit' -> tilbake til hovedmeny
+                running = false;
+            }
+            else if (currentRoom != prevRoom && gSettings.autosaveOnRoomChange && currentRoom && currentRoom->safeZone) {
+                saveGame(p, currentRoom, allRooms, inventory);
+                std::cout << ui::GRAY << "[SYSTEM] Autolagret i sikker sone.\n" << ui::RESET;
+            }
         }
     }
 
     return 0;
+
 }
 
 int main(int argc, char** argv) {
