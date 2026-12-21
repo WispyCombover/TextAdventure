@@ -12,43 +12,6 @@
 
 using json = nlohmann::json;
 
-bool Loc::setLanguage(Language lang) {
-    g_currentLang = lang;
-    const std::string relPath = (lang == Language::English) ? "lang/en.json" : "lang/no.json";
-
-    std::string resolvedPath = relPath;
-    for (const auto& candidate : { relPath, "../" + relPath, "../../" + relPath }) {
-        if (std::filesystem::exists(candidate)) {
-            resolvedPath = candidate;
-            break;
-        }
-    }
-
-    std::ifstream in(resolvedPath);
-    if (!in.is_open()) {
-        std::cout << "\033[33m[i18n] Could not open " << resolvedPath << " (cwd: "
-                  << std::filesystem::current_path().string() << "), using built-in strings.\033[0m\n";
-        g_root = json::object();
-        return false;
-    }
-
-    try {
-        in >> g_root;
-    } catch (const std::exception& e) {
-        std::cout << "\033[31m[i18n] JSON parse error in " << resolvedPath << ": " << e.what() << "\033[0m\n";
-        g_root = json::object();
-        return false;
-    }
-
-    if (lang == Language::English) {
-        term::setQuickActions({ "look", "inv", "stats", "help" });
-    } else {
-        term::setQuickActions({ "se", "sekk", "status", "hjelp" });
-    }
-
-    return true;
-}
-
 namespace {
 
 Language g_currentLang = Language::Norwegian;

@@ -280,6 +280,10 @@ MenuChoice showSplashScreen(const GameSettings& settings) {
 
                 if (wizard.x < 20) {
                     size_t needed = static_cast<size_t>(wizard.x) + art.size();
+                    if (line.empty()) {
+                        line.assign(needed, ' ');
+                        endCol = static_cast<int>(needed);
+                    }
                     if (line.size() >= needed && line.substr(0, needed) == std::string(needed, ' ')) {
                         line.replace(wizard.x, art.size(), coloredArt);
                     }
