@@ -441,6 +441,41 @@ MenuChoice showSplashScreen(const GameSettings& settings) {
         std::cout.flush();
 
         for (int step = 0; step < 5; ++step) {
+            #ifdef USE_RAYLIB_GUI
+                        term::MouseEvent mouse = term::pollMouse();
+                        const float charW = 9.8f;
+                        const float lineH = 25.0f;
+                        const float baseX = 68.0f;
+                        const float baseY = 108.0f;
+
+                        // 17 (margin) + 4 + 20 + 4 = 45 chars start; 42 chars wide (45 + 42 = 87)
+                        float menuMinX = baseX + 45.0f * charW - 6.0f;
+                        float menuMaxX = baseX + 76.0f * charW + 6.0f;
+
+                        bool isHovering = false;
+                        if (mouse.x >= menuMinX && mouse.x <= menuMaxX) {
+                            for (int i = 0; i < 4; ++i) {
+                                float rowTop = baseY + (17 + i) * lineH;
+                                if (mouse.y >= rowTop && mouse.y < rowTop + lineH) {
+                                    selected = i;
+                                    isHovering = true;
+                                    term::setHoverRect(menuMinX, rowTop - 1.0f, menuMaxX - menuMinX, lineH, true);
+                                    if (mouse.leftClicked) {
+                                        term::setHoverRect(0, 0, 0, 0, false);
+                                        setCursorVisible(true);
+                                        term::clear();
+                                        return static_cast<MenuChoice>(selected);
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        if (!isHovering) {
+                            term::setHoverRect(0, 0, 0, 0, false);
+                        }
+            #endif
+
+
             int key = pollKey();
             if (key != 0) {
                 if (key == 'w' || key == 'W') {

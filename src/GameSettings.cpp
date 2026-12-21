@@ -127,15 +127,18 @@ void showSettingsMenu(GameSettings& settings) {
     int selected = 0;
     std::string mimirComment = "Konfigurasjonsfilen '/etc/mimir/user.conf' er åpnet. Ikke ødelegg noe.";
 
+#ifndef USE_RAYLIB_GUI
     std::cout << "\033[2J\033[?25l";
+#endif
 
     while (true) {
         SettingsPalette pal = getSettingsPalette(settings.theme);
-        #ifdef USE_RAYLIB_GUI
-            term::clear();
-        #else
-            std::cout << "\033[H";
-        #endif
+#ifdef USE_RAYLIB_GUI
+        term::clear();
+        //term::setHoverRect(68.0f + 16.0f, 108.0f + (6 + selected) * 25.0f - 2.0f, 700.0f, 24.0f, true);
+#else
+        std::cout << "\033[H";
+#endif
 
         std::cout << pal.primary << BOLD;
         std::cout << "  ========================================================================\n";
@@ -177,7 +180,51 @@ void showSettingsMenu(GameSettings& settings) {
         std::cout << "  ------------------------------------------------------------------------\n";
         std::cout.flush();
 
-        int key = waitKey();
+        int key = 0;
+        while (key == 0) {
+        #ifdef USE_RAYLIB_GUI
+                    term::MouseEvent mouse = term::pollMouse();
+                    const float charW = 9.8f;
+                    const float lineH = 25.0f;
+                    const float baseX = 68.0f + 2.0f * charW - 6.0f;
+                    const float baseY = 108.0f;
+                    const float boxW  = 72.0f * charW + 12.0f;
+
+
+                    bool isHovering = false;
+                    if (mouse.x >= baseX && mouse.x <= baseX + boxW) {
+                        for (int i = 0; i < optionCount; ++i) {
+                            float rowTop = baseY + (6 + i) * lineH;
+                            if (mouse.y >= rowTop && mouse.y < rowTop + lineH) {
+                                isHovering = true;
+                                term::setHoverRect(baseX, rowTop - 1.0f, boxW, lineH, true);
+                                if (selected != i) {
+                                    selected = i;
+                                    key = -1;
+                                }
+                                if (mouse.leftClicked) {
+                                    key = '\n';
+                                } else if (mouse.rightClicked) {
+                                    key = 'a';
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    if (!isHovering) {
+                        term::setHoverRect(0, 0, 0, 0, false);
+                    }
+                    if (key != 0) break;
+                    char k = term::pollKey();
+                    if (k != 0) {
+                        key = static_cast<unsigned char>(k);
+                        break;
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        #else
+                    key = waitKey();
+        #endif
+        }
 
         if (key == 'w' || key == 'W') {
             selected = (selected - 1 + optionCount) % optionCount;
@@ -250,6 +297,7 @@ void showSettingsMenu(GameSettings& settings) {
                     break;
 
                 case 6:
+                    term::setHoverRect(0, 0, 0, 0, false);
                     std::cout << "\033[?25h\033[2J\033[H";
                     saveSettings(settings);
                     return;
@@ -257,8 +305,10 @@ void showSettingsMenu(GameSettings& settings) {
         }
     }
 
+    term::setHoverRect(0, 0, 0, 0, false);
     std::cout << "\033[?25h\033[2J\033[H";
 }
+
 void saveSettings(const GameSettings& settings) {
     std::ofstream out("settings.cfg");
     if (!out) return;

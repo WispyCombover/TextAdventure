@@ -257,7 +257,7 @@ int gameMain(int argc, char** argv) {
         }
         else if (currentRoom != prevRoom && gSettings.autosaveOnRoomChange && currentRoom && currentRoom->safeZone) {
             saveGame(p, currentRoom, allRooms, inventory);
-            std::cout << ui::GRAY << "[SYSTEM] Autolagret i trygg sone.\n" << ui::RESET;
+            std::cout << ui::GRAY << "[SYSTEM] Autolagret i sikker sone.\n" << ui::RESET;
         }
     }
 

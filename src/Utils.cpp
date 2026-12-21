@@ -324,9 +324,11 @@ namespace ui {
     std::cout << "\033[2J\033[3J\033[H" << std::flush;
     }
 
+        GameOverChoice showGameOverScreen(const std::string& causeOfDeath) {
+        const std::vector<std::string> prevActions = term::getQuickActions();
+        term::setQuickActions({ "1", "2", "3" });
+        auto restoreActions = [&prevActions]() { term::setQuickActions(prevActions); };
 
-
-    GameOverChoice showGameOverScreen(const std::string& causeOfDeath) {
         std::cout << "\n";
         std::cout << RED << BOLD;
         std::cout << "==============================================================================\n";
@@ -345,23 +347,25 @@ namespace ui {
         while (true) {
             std::cout << BOLD << "Ditt valg (1-3): > " << RESET;
             std::string input;
-            //if (!std::getline(std::cin, input)) {
             if (!term::readLine(input)) {
+                restoreActions();
                 return GameOverChoice::Quit;
             }
 
-            // Trim mellomrom
             size_t start = input.find_first_not_of(" \t\r\n");
             size_t end = input.find_last_not_of(" \t\r\n");
             std::string clean = (start == std::string::npos) ? "" : toLowerNorwegian(input.substr(start, end - start + 1));
 
             if (clean == "1" || clean == "last" || clean == "load") {
+                restoreActions();
                 return GameOverChoice::Load;
             }
             if (clean == "2" || clean == "start" || clean == "ny" || clean == "restart") {
+                restoreActions();
                 return GameOverChoice::Restart;
             }
             if (clean == "3" || clean == "avslutt" || clean == "quit") {
+                restoreActions();
                 return GameOverChoice::Quit;
             }
 

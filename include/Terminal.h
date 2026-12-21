@@ -4,6 +4,16 @@
 
 namespace term {
 
+struct MouseEvent {
+    float x = -1.0f;
+    float y = -1.0f;
+    bool leftClicked = false;
+    bool rightClicked = false;
+};
+
+MouseEvent pollMouse();
+void setHoverRect(float x, float y, float w, float h, bool active);
+
 enum class Color {
     Default,
     Cyan,

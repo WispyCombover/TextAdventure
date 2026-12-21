@@ -34,6 +34,9 @@ std::queue<std::string> g_inputQueue;
 std::queue<char> g_rawKeyQueue;
 std::vector<TerminalLine> g_lines(1);
 std::vector<std::string> g_quickActions = { "se", "sekk", "status", "hjelp" };
+term::MouseEvent g_mouseState;
+Rectangle g_hoverRect = { 0, 0, 0, 0 };
+bool g_hoverRectActive = false;
 term::HudState g_hudState;
 std::atomic<bool> g_appRunning{true};
 std::atomic<bool> g_scrollToBottom{true};
@@ -516,6 +519,28 @@ void drawStatusAndInventoryPanel(
 
 namespace term {
 
+MouseEvent pollMouse() {
+    #ifdef USE_RAYLIB_GUI
+        std::lock_guard<std::mutex> lock(g_ioMutex);
+        MouseEvent ev = g_mouseState;
+        g_mouseState.leftClicked = false;
+        g_mouseState.rightClicked = false;
+        return ev;
+    #else
+        return {};
+    #endif
+}
+
+void setHoverRect(float x, float y, float w, float h, bool active) {
+#ifdef USE_RAYLIB_GUI
+    std::lock_guard<std::mutex> lock(g_ioMutex);
+    g_hoverRect = { x, y, w, h };
+    g_hoverRectActive = active;
+#else
+    (void)x; (void)y; (void)w; (void)h; (void)active;
+#endif
+}
+
 void setFullscreenMode(bool enabled) {
     bool wasFullscreen = g_fullscreenMode.exchange(enabled);
     if (wasFullscreen && !enabled) {
@@ -678,6 +703,14 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
         const float offsetY = (winH - kVirtualH * scale) * 0.5f;
         Vector2 rawMouse = GetMousePosition();
         Vector2 virtualMouse = { (rawMouse.x - offsetX) / scale, (rawMouse.y - offsetY) / scale };
+
+        {
+            std::lock_guard<std::mutex> lock(g_ioMutex);
+            g_mouseState.x = virtualMouse.x;
+            g_mouseState.y = virtualMouse.y;
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))  g_mouseState.leftClicked = true;
+            if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) g_mouseState.rightClicked = true;
+        }
 
         int codepoint = GetCharPressed();
         while (codepoint > 0) {
@@ -842,6 +875,11 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
                 ? (outputTop + 26.0f)
                 : (viewH - contentH + outputTop + 6.0f - scrollOffsetY);
             if (startY > outputTop + 6.0f && !fullscreen) startY = outputTop + 6.0f;
+            
+            if (g_hoverRectActive) {
+                DrawRectangleRounded(g_hoverRect, 0.25f, 6, { 28, 52, 64, 255 });
+                DrawRectangleLinesEx(g_hoverRect, 1.0f, accent);
+            }
 
             for (size_t i = 0; i < displayLines.size(); ++i) {
                 float y = startY + i * lineHeight;
