@@ -7,6 +7,7 @@
 #include <vector>
 #include <thread>
 #include <chrono>
+#include <random>
 
 #ifdef _WIN32
 #include <conio.h>
@@ -19,7 +20,6 @@
 
 namespace {
 
-// Centers an ASCII line inside the ~108-char fullscreen CRT viewport
 std::string padCenter(const std::string& ansiText, int visibleLen, int viewportChars = 108) {
     int pad = (viewportChars - visibleLen) / 2;
     if (pad < 0) pad = 0;
@@ -103,21 +103,84 @@ SplashPalette getSplashPalette(TerminalTheme theme) {
     }
 }
 
+struct WizardGhost {
+    bool active = false;
+    int x = 0;
+    int y = 0;
+    int timer = 0;
+    int maxDuration = 24;
+    int cooldown = 8;
+
+    // Safe margin spots (x, y) around the 108-wide splash screen.
+    // Left spots have x < 20; Right spots have x >= 80.
+    const std::vector<std::pair<int, int>> spawnSpots = {
+        { 3,  2 },  // Top-left beside subtitle
+        { 95, 2 },  // Top-right beside subtitle
+        { 3,  12 }, // Mid-left above coffee cup
+        { 95, 13 }, // Mid-right beside menu
+        { 95, 17 }, // Bottom-right beside menu
+        { 3,  18 }  // Bottom-left below coffee cup
+    };
+
+    void update(std::mt19937& rng) {
+        if (!active) {
+            if (--cooldown <= 0) {
+                std::uniform_int_distribution<size_t> dist(0, spawnSpots.size() - 1);
+                auto spot = spawnSpots[dist(rng)];
+                x = spot.first;
+                y = spot.second;
+                timer = 0;
+                active = true;
+            }
+        } else {
+            if (++timer >= maxDuration) {
+                active = false;
+                std::uniform_int_distribution<int> cdDist(8, 22);
+                cooldown = cdDist(rng);
+            }
+        }
+    }
+
+    int getVisibilityStage() const {
+        if (!active) return 0;
+        if (timer < 4 || timer >= maxDuration - 4) return 1;
+        return 2;
+    }
+
+    // 4 lines tall, 8 chars wide (wizard only, no git conflict markers)
+    std::vector<std::string> getSprite() const {
+        bool facingLeft = (x >= 50);
+        bool isBlinking = (timer == 9 || timer == 10 || timer == 16);
+
+        std::string face;
+        if (facingLeft) {
+            face = isBlinking ? "( -_-) " : "(o_o ) ";
+        } else {
+            face = isBlinking ? "( -_-) " : "( o_o) ";
+        }
+
+        return {
+            R"(   /\   )",
+            R"(  /  \  )",
+            " " + face,
+            R"( /|__|\ )"
+        };
+    }
+};
+
 } // namespace
 
 MenuChoice showSplashScreen(const GameSettings& settings) {
     const SplashPalette pal = getSplashPalette(settings.theme);
-    const std::string RED    = "\033[31m";
-    const std::string GREEN  = "\033[32m";
-    const std::string BOLD   = "\033[1m";
-    const std::string STRIKE = "\033[9m";
-    const std::string RESET  = "\033[0m";
+    const std::string RED     = "\033[31m";
+    const std::string GREEN   = "\033[32m";
+    const std::string MAGENTA = "\033[35m";
+    const std::string BOLD    = "\033[1m";
+    const std::string STRIKE  = "\033[9m";
+    const std::string RESET   = "\033[0m";
 
     const bool isEn = (settings.language == Language::English);
 
-    // Every mug row is strictly 20 visible characters wide:
-    // Cup body sits in columns 0..13 (width 14), handle sits in columns 14..17, 2 trailing spaces.
-    // Steam is centered directly above columns 0..13!
     const std::vector<std::string> steamFrames = {
         "  (  )  (  )        ",
         "   ) (   ) (        ",
@@ -157,7 +220,15 @@ MenuChoice showSplashScreen(const GameSettings& settings) {
 
     const auto& menuItems = isEn ? menuItemsEn : menuItemsNo;
 
-    // Symmetrical 6-line block-art KONTORET logo (70 visible chars wide)
+    const std::vector<std::string> officeLogo = {
+        " ██████╗ ███████╗███████╗██╗ ██████╗███████╗",
+        "██╔═══██╗██╔════╝██╔════╝██║██╔════╝██╔════╝",
+        "██║   ██║█████╗  █████╗  ██║██║     █████╗  ",
+        "██║   ██║██╔══╝  ██╔══╝  ██║██║     ██╔══╝  ",
+        "╚██████╔╝██║     ██║     ██║╚██████╗███████╗",
+        " ╚═════╝ ╚═╝     ╚═╝     ╚═╝ ╚═════╝╚══════╝"
+    };
+
     const std::vector<std::string> kontoretLogo = {
         "██╗  ██╗ ██████╗ ███╗   ██╗████████╗ ██████╗ ██████╗ ███████╗████████╗",
         "██║ ██╔╝██╔═══██╗████╗  ██║╚══██╔══╝██╔═══██╗██╔══██╗██╔════╝╚══██╔══╝",
@@ -166,6 +237,12 @@ MenuChoice showSplashScreen(const GameSettings& settings) {
         "██║  ██╗╚██████╔╝██║ ╚████║   ██║   ╚██████╔╝██║  ██║███████╗   ██║   ",
         "╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝   ╚═╝   "
     };
+
+    const auto& activeLogo = isEn ? officeLogo : kontoretLogo;
+    const int logoWidth = isEn ? 44 : 70;
+
+    std::mt19937 rng(std::random_device{}());
+    WizardGhost wizard;
 
     int selected = 0;
     int frame = 0;
@@ -176,113 +253,189 @@ MenuChoice showSplashScreen(const GameSettings& settings) {
     while (true) {
         resetCursorTop();
 
+        wizard.update(rng);
+        int wizStage = wizard.getVisibilityStage();
+        std::vector<std::string> wizSprite = (wizStage > 0) ? wizard.getSprite() : std::vector<std::string>{};
+
+        int rowIdx = 0;
+
+        auto printRow = [&](std::string line, int visibleLen) {
+            int currentRow = rowIdx++;
+            int endCol = visibleLen;
+
+            if (wizStage > 0 && currentRow >= wizard.y && currentRow < wizard.y + static_cast<int>(wizSprite.size())) {
+                std::string art = wizSprite[currentRow - wizard.y];
+                int artLen = static_cast<int>(art.size());
+
+                if (wizStage == 1) {
+                    for (size_t i = 0; i < art.size(); ++i) {
+                        if (art[i] != ' ' && (i + frame) % 2 == 0) {
+                            art[i] = (i % 3 == 0) ? ':' : '.';
+                        }
+                    }
+                }
+
+                std::string wizColor = (wizStage == 1) ? pal.muted : MAGENTA;
+                std::string coloredArt = wizColor + art + RESET;
+
+                if (wizard.x < 20) {
+                    size_t needed = static_cast<size_t>(wizard.x) + art.size();
+                    if (line.size() >= needed && line.substr(0, needed) == std::string(needed, ' ')) {
+                        line.replace(wizard.x, art.size(), coloredArt);
+                    }
+                } else {
+                    int spacesNeeded = wizard.x - visibleLen;
+                    if (spacesNeeded >= 1) {
+                        line += std::string(static_cast<size_t>(spacesNeeded), ' ') + coloredArt;
+                        endCol = wizard.x + artLen;
+                    }
+                }
+            }
+
+            // Pad with spaces up to column 106 instead of \033[K (Raylib terminal renderer doesn't support \033[K)
+            int trailingSpaces = 106 - endCol;
+            if (trailingSpaces > 0) {
+                line += std::string(static_cast<size_t>(trailingSpaces), ' ');
+            }
+            std::cout << line << "\n";
+        };
+
         const std::string margin = leftMargin(108, 74);
+        const int marginLen = static_cast<int>(margin.size());
         const std::string divider(74, '=');
 
         bool isGlitching  = (frame % 24 >= 18 && frame % 24 <= 21);
         bool isHardGlitch = (frame % 24 == 20);
 
-        // Top border
-        std::cout << "\n" << margin << pal.primary << BOLD << divider << RESET << "\n\n";
+        // Row 0: Blank
+        printRow("", 0);
+        // Row 1: Top border
+        printRow(margin + pal.primary + BOLD + divider + RESET, marginLen + 74);
+        // Row 2: Blank
+        printRow("", 0);
 
-        // Spaced subtitle with VANLIG -> [SEGFAULT] strikethrough glitch
+        // Row 3: Subtitle
         if (isEn) {
             if (isHardGlitch) {
                 std::string styled = pal.primary + BOLD + "A   " + RESET
                                    + RED + BOLD + STRIKE + "R O U T I N E" + RESET
                                    + RED + BOLD + "  [ S E G F A U L T ]" + RESET;
-                std::cout << padCenter(styled, 38) << "\n\n";
+                printRow(padCenter(styled, 38), (108 - 38) / 2 + 38);
             } else if (isGlitching) {
                 std::string styled = pal.primary + BOLD + "A   " + RESET
                                    + RED + STRIKE + "R O U T I N E" + RESET
                                    + pal.primary + BOLD + "   D A Y   A T   T H E" + RESET;
-                std::cout << padCenter(styled, 39) << "\n\n";
+                printRow(padCenter(styled, 39), (108 - 39) / 2 + 39);
             } else {
                 std::string styled = pal.primary + BOLD + "A   " + RESET
                                    + pal.highlight + BOLD + "R O U T I N E" + RESET
                                    + pal.primary + BOLD + "   D A Y   A T   T H E" + RESET;
-                std::cout << padCenter(styled, 39) << "\n\n";
+                printRow(padCenter(styled, 39), (108 - 39) / 2 + 39);
             }
         } else {
             if (isHardGlitch) {
                 std::string styled = pal.primary + BOLD + "E N   " + RESET
                                    + RED + BOLD + STRIKE + "V A N L I G" + RESET
                                    + RED + BOLD + "  [ S E G F A U L T ]" + RESET;
-                std::cout << padCenter(styled, 38) << "\n\n";
+                printRow(padCenter(styled, 38), (108 - 38) / 2 + 38);
             } else if (isGlitching) {
                 std::string styled = pal.primary + BOLD + "E N   " + RESET
                                    + RED + STRIKE + "V A N L I G" + RESET
                                    + pal.primary + BOLD + "   D A G   P Å" + RESET;
-                std::cout << padCenter(styled, 31) << "\n\n";
+                printRow(padCenter(styled, 31), (108 - 31) / 2 + 31);
             } else {
                 std::string styled = pal.primary + BOLD + "E N   " + RESET
                                    + pal.highlight + BOLD + "V A N L I G" + RESET
                                    + pal.primary + BOLD + "   D A G   P Å" + RESET;
-                std::cout << padCenter(styled, 31) << "\n\n";
+                printRow(padCenter(styled, 31), (108 - 31) / 2 + 31);
             }
         }
 
-        // Main symmetrical KONTORET logo
-        for (const auto& line : kontoretLogo) {
-            std::cout << padCenter(pal.primary + BOLD + line + RESET, 70) << "\n";
+        // Row 4: Blank
+        printRow("", 0);
+
+        // Rows 5-10: ASCII Logo
+        for (const auto& line : activeLogo) {
+            int startPad = (108 - logoWidth) / 2;
+            printRow(padCenter(pal.primary + BOLD + line + RESET, logoWidth), startPad + logoWidth);
         }
 
+        // Row 11: Blank
+        printRow("", 0);
+
+        // Row 12: Tagline
         std::string tagline = isEn
             ? "CORPORATE DUNGEON CRAWLER  //  MIMIR OS v0.9-alpha"
             : "ET TEKSTBASERT KONTOR-RPG  //  MIMIR OS v0.9-alpha";
-        std::cout << "\n" << padCenter(pal.muted + tagline + RESET, static_cast<int>(tagline.size())) << "\n";
-        std::cout << margin << pal.primary << BOLD << divider << RESET << "\n\n";
+        int tagLen = static_cast<int>(tagline.size());
+        printRow(padCenter(pal.muted + tagline + RESET, tagLen), (108 - tagLen) / 2 + tagLen);
 
-        // Steam animation + Menu header (each left column is strictly 20 visible chars)
+        // Row 13: Bottom border
+        printRow(margin + pal.primary + BOLD + divider + RESET, marginLen + 74);
+        // Row 14: Blank
+        printRow("", 0);
+
         std::string steam = pal.muted + steamFrames[(frame / 3) % steamFrames.size()] + RESET;
         std::string menuHeader = isEn
             ? "MAIN MENU (Use Arrow Keys / 1-4 + Enter)"
             : "HOVEDMENY (Bruk piltaster / 1-4 + Enter)";
 
-        // Row -1: Steam centered over cup + Menu header
-        std::cout << margin << "    " << steam << "    " << BOLD << menuHeader << RESET << "\n";
+        // Row 15: Steam + Menu header
+        printRow(margin + "    " + steam + "    " + BOLD + menuHeader + RESET,
+                 marginLen + 4 + 20 + 4 + static_cast<int>(menuHeader.size()));
 
-        // Row 0: Cup rim (14 chars + 6 spaces = 20) + top separator
-        std::cout << margin << "    " << pal.highlight << "╔════════════╗      " << RESET
-                  << "    " << pal.muted << "------------------------------------------" << RESET << "\n";
+        // Row 16: Cup rim + top separator
+        printRow(margin + "    " + pal.highlight + "╔════════════╗      " + RESET
+                 + "    " + pal.muted + "------------------------------------------" + RESET,
+                 marginLen + 4 + 20 + 4 + 42);
 
-        // Row 1: Coffee surface + handle top + Menu item 1
-        std::cout << margin << "    " << pal.highlight << "║" << pal.primary << "▓▓▓▓▓▓▓▓▓▓▓▓" << pal.highlight << "╠══╗   " << RESET << "    ";
-        if (selected == 0) std::cout << pal.primary << BOLD << " > [1] " << menuItems[0] << " <" << RESET << "\n";
-        else               std::cout << "   [1] " << menuItems[0] << "\n";
+        // Rows 17-20: Coffee Cup + Menu Items 1-4
+        const std::vector<std::string> cupRows = {
+            pal.highlight + "║" + pal.primary + "▓▓▓▓▓▓▓▓▓▓▓▓" + pal.highlight + "╠══╗   " + RESET,
+            pal.highlight + "║  " + GREEN + "JAVA 1.8" + pal.highlight + "  ║  ║   " + RESET,
+            pal.highlight + "║            ╠══╝   " + RESET,
+            pal.highlight + "╚════════════╝      " + RESET
+        };
 
-        // Row 2: JAVA 1.8 label + handle middle + Menu item 2
-        std::cout << margin << "    " << pal.highlight << "║  " << GREEN << "JAVA 1.8" << pal.highlight << "  ║  ║   " << RESET << "    ";
-        if (selected == 1) std::cout << pal.primary << BOLD << " > [2] " << menuItems[1] << " <" << RESET << "\n";
-        else               std::cout << "   [2] " << menuItems[1] << "\n";
+        for (int i = 0; i < 4; ++i) {
+            std::string itemText;
+            int itemVisibleLen = 0;
+            if (selected == i) {
+                itemText = pal.primary + BOLD + " > [" + std::to_string(i + 1) + "] " + menuItems[i] + " <" + RESET;
+                itemVisibleLen = 9 + static_cast<int>(menuItems[i].size());
+            } else {
+                itemText = "   [" + std::to_string(i + 1) + "] " + menuItems[i];
+                itemVisibleLen = 7 + static_cast<int>(menuItems[i].size());
+            }
+            printRow(margin + "    " + cupRows[i] + "    " + itemText,
+                     marginLen + 4 + 20 + 4 + itemVisibleLen);
+        }
 
-        // Row 3: Cup lower wall + handle bottom + Menu item 3
-        std::cout << margin << "    " << pal.highlight << "║            ╠══╝   " << RESET << "    ";
-        if (selected == 2) std::cout << pal.primary << BOLD << " > [3] " << menuItems[2] << " <" << RESET << "\n";
-        else               std::cout << "   [3] " << menuItems[2] << "\n";
+        // Row 21: Cup saucer + bottom separator
+        printRow(margin + "   " + pal.muted + "▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     " + RESET
+                 + "    " + pal.muted + "------------------------------------------" + RESET,
+                 marginLen + 3 + 21 + 4 + 42);
 
-        // Row 4: Cup base + Menu item 4
-        std::cout << margin << "    " << pal.highlight << "╚════════════╝      " << RESET << "    ";
-        if (selected == 3) std::cout << pal.primary << BOLD << " > [4] " << menuItems[3] << " <" << RESET << "\n";
-        else               std::cout << "   [4] " << menuItems[3] << "\n";
+        // Row 22: Blank
+        printRow("", 0);
 
-        // Row 5: Saucer centered under cup + bottom separator
-        std::cout << margin << "   " << pal.muted << "▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀     " << RESET
-                  << "    " << pal.muted << "------------------------------------------" << RESET << "\n\n";
-
-        // Rotating MIMIR status ticker
+        // Row 23: Mimir quote
         const std::string& quote = mimirQuotes[(frame / 35) % mimirQuotes.size()];
-        std::cout << margin << "  " << GREEN << "[MIMIR]: " << RESET << quote << "\n\n";
+        printRow(margin + "  " + GREEN + "[MIMIR]: " + RESET + quote,
+                 marginLen + 2 + 9 + static_cast<int>(quote.size()));
 
-        // Subtle footer showing active theme & language
+        // Row 24: Blank
+        printRow("", 0);
+
+        // Row 25: Footer
         std::string footer = (isEn ? "LANGUAGE: ENGLISH" : "SPRÅK: NORSK BOKMÅL")
                            + std::string("   |   ")
                            + (isEn ? "THEME: " : "TEMA: ") + settings.getThemeLabel();
-        std::cout << padCenter(pal.muted + footer + RESET, static_cast<int>(footer.size())) << "\n";
+        int footerLen = static_cast<int>(footer.size());
+        printRow(padCenter(pal.muted + footer + RESET, footerLen), (108 - footerLen) / 2 + footerLen);
 
         std::cout.flush();
 
-        // Poll input across 5 x 20ms slices (~100ms per frame) for snappy menu response
         for (int step = 0; step < 5; ++step) {
             int key = pollKey();
             if (key != 0) {

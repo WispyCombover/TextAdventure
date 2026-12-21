@@ -19,7 +19,7 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "exhausted_sre",          createExhaustedSre },
         { "standup_trond",          createStandupTrond },
         { "shadow_it_admin",        createShadowItAdmin },
-        { "odd_u3",                 createOdd } // move createOdd() out of FloorU3.cpp!
+        { "odd_u3",                 createOdd } 
     };
     auto it = registry.find(id);
     return (it != registry.end()) ? it->second() : nullptr;

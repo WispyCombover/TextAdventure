@@ -44,9 +44,8 @@
 // -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
 // -Localization: opprette engelsk json, oversette
-// -Terminal: Jobbe med visuell presentasjon: -> CRT-screen frame
-// -Terminal ->minimap, top right corner
-// -Terminal ->statuswindow
+// -U3 og U3 ODD: 1999 - het det "IT" da? Eller var det fremdeles "EDB"? My memory fails me!
+// -EDB i de eldste dokumentene på åttitallet, IT utover mot slutten av 90-tallet.
 // -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 // -Etasjeoversikt:
 // -Floor U3 - WIP...tror jeg har klart å forene F1 Odd med U3 Odd...Litt humor og litt melankoli, er det OK?

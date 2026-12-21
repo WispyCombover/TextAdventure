@@ -16,7 +16,6 @@ namespace {
 Language g_currentLang = Language::Norwegian;
 json g_root = json::object();
 
-// Matches slugify() in tools/extract_strings.py so existing items/monsters match automatically
 std::string makeSlug(const std::string& text) {
     std::string lower = toLowerNorwegian(trimCopy(text));
     std::string out;
