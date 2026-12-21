@@ -24,6 +24,13 @@ enum class Color {
     Gray
 };
 
+struct RoomActionItem {
+    std::string label;       // F.eks. "nord", "Kaffekopp", "Odd"
+    std::string leftCmd;     // Kommando ved venstreklikk (f.eks. "gå nord", "ta Kaffekopp", "snakk Odd")
+    std::string rightCmd;    // Kommando ved høyreklikk (f.eks. "se Kaffekopp")
+    term::Color color = term::Color::Default;
+};
+
 struct MinimapNode {
     std::string id;
     std::string label;
@@ -57,6 +64,9 @@ struct HudState {
     std::vector<std::string> inventoryItems;
     std::vector<std::string> activeEffects;
     std::vector<MinimapNode> minimap;
+
+    std::vector<RoomActionItem> roomEntities;
+    std::vector<RoomActionItem> inventoryEntries;
 };
 
 // Lifecycle

@@ -3,7 +3,9 @@
 #include "Player.h"
 #include "Room.h"
 #include "Item.h"
+#include "Localization.h"
 #include "Utils.h"
+#include "CommandHandlers.h"
 #include <queue>
 #include <set>
 #include <unordered_map>
@@ -156,12 +158,41 @@ void syncHud(const player& p,
     hud.bandwidthText = formatDataCurrency(p.dataBalanceKB);
     hud.equippedWeapon = p.equippedWeapon ? p.equippedWeapon->name : "Ingen";
 
+    const bool isEn = (Loc::currentLanguage() == Language::English);
+
     for (const auto& it : inventory) {
         if (!it) continue;
-        std::string label = it->name;
+
+        std::string tag = "[*] ";
+        term::Color col = term::Color::Default;
+
+        if (it->type == "weapon") {
+            tag = "[W] ";
+            col = term::Color::Red;
+        } else if (it->type == "armour") {
+            tag = "[A] ";
+            col = term::Color::Cyan;
+        } else if (it->type == "consumable" || (it->isContainer && it->isFilled)) {
+            tag = "[+] ";
+            col = term::Color::Green;
+        } else if (it->type == "spellpage" || !it->teachesRecipe.empty()) {
+            tag = "[?] ";
+            col = term::Color::Magenta;
+        } else if (it->isQuestItem) {
+            tag = "[!] ";
+            col = term::Color::Yellow;
+        }
+
+        std::string label = tag + it->name;
         if (it->isFilled) label += " (full)";
-        hud.inventoryItems.push_back(std::move(label));
+        if (isItemEquipped(p, it)) label += " [E]";
+
+        std::string lookCmd = (isEn ? "look " : "se ") + it->name;
+        std::string useCmd  = (isEn ? "use "  : "bruk ") + it->name;
+
+        hud.inventoryEntries.push_back({ std::move(label), std::move(lookCmd), std::move(useCmd), col });
     }
+
 
     for (const auto& eff : p.activeEffects) {
         hud.activeEffects.push_back(eff.name + " (" + std::to_string(eff.turnsRemaining) + ")");
@@ -171,6 +202,93 @@ void syncHud(const player& p,
         hud.floorLabel = detectFloorLabel(currentRoom->id);
         hud.roomName = currentRoom->name;
         hud.minimap = buildFloorMinimap(currentRoom);
+        
+        //NYTT FOR KLIKKBARE ROM-ELEMENTER - FJERN DERSOM DET BLIR FOR TRAVELT
+
+        const bool isEn = (Loc::currentLanguage() == Language::English);
+
+        // 1. Utganger (Cyan) - slå sammen aliaser og prioriter kompassretning
+        auto isCompassDir = [](const std::string& d) {
+            std::string low = toLowerNorwegian(trimCopy(d));
+            return low == "nord" || low == "sør" || low == "øst" || low == "vest" ||
+                   low == "north" || low == "south" || low == "east" || low == "west";
+        };
+
+        struct ExitGroup {
+            std::string primaryDir;
+            std::vector<std::string> aliases;
+            bool isLocked = false;
+        };
+        std::vector<ExitGroup> exitGroups;
+        std::unordered_map<const Room*, size_t> destToGroup;
+
+        for (const auto& [dir, exit] : currentRoom->exits) {
+            if (!exit.destination) continue;
+            if (exit.hidden && !exit.destination->visited) continue;
+
+            if (currentRoom->id.rfind("stairwell_", 0) == 0 && exit.destination->id.rfind("stairwell_", 0) == 0) continue;
+
+            auto it = destToGroup.find(exit.destination);
+            if (it == destToGroup.end()) {
+                destToGroup[exit.destination] = exitGroups.size();
+                bool locked = (exit.door && exit.door->isLocked);
+                exitGroups.push_back({ dir, {}, locked });
+            } else {
+                auto& grp = exitGroups[it->second];
+                if (isCompassDir(dir) && !isCompassDir(grp.primaryDir)) {
+                    if (grp.primaryDir.size() > 1) {
+                        grp.aliases.insert(grp.aliases.begin(), grp.primaryDir);
+                    }
+                    grp.primaryDir = dir;
+                } else if (dir.size() > 1) {
+                    grp.aliases.push_back(dir);
+                }
+            }
+        }
+
+        for (const auto& grp : exitGroups) {
+            std::string lbl = grp.primaryDir;
+            if (!grp.aliases.empty()) {
+                lbl += " (" + grp.aliases[0] + ")";
+            }
+            if (grp.isLocked) {
+                lbl += " [Låst]";
+            }
+            std::string goCmd = (isEn ? "go " : "gå ") + grp.primaryDir;
+            std::string lookCmd = (isEn ? "look " : "se ") + grp.primaryDir;
+            hud.roomEntities.push_back({ lbl, goCmd, lookCmd, term::Color::Cyan });
+        }
+
+        // 2. NPC-er i rommet (Grønn) - dedupliser etter navn
+        std::set<std::string> seenNpcs;
+        for (const auto& npc : currentRoom->npcs) {
+            if (!npc || !seenNpcs.insert(npc->name).second) continue;
+            std::string talkCmd = (isEn ? "talk " : "snakk ") + npc->name;
+            std::string lookCmd = (isEn ? "look " : "se ") + npc->name;
+            hud.roomEntities.push_back({ npc->name, talkCmd, lookCmd, term::Color::Green });
+        }
+
+         // 3. Gjenstander på gulvet/bordet (Gul)
+        for (const auto& it : currentRoom->items) {
+            std::string takeCmd = (isEn ? "take " : "ta ") + it.name;
+            std::string lookCmd = (isEn ? "look " : "se ") + it.name;
+            hud.roomEntities.push_back({ it.name, takeCmd, lookCmd, term::Color::Yellow });
+        }
+
+        //NED TIL HIT
+
+        // Kontekstuelle Quickbar-knapper basert på rommet spilleren står i
+        std::vector<std::string> actions = isEn
+            ? std::vector<std::string>{ "look", "bag", "status", "help" }
+            : std::vector<std::string>{ "se", "sekk", "status", "hjelp" };
+
+        if (currentRoom->id.rfind("stairwell_", 0) == 0) {
+            actions.push_back(isEn ? "stairs" : "trapp");
+        } else if (currentRoom->id == "open_office_four") {
+            actions.push_back(isEn ? "login" : "logg inn");
+        }
+
+        term::setQuickActions(actions);
     }
 
     term::updateHud(hud);

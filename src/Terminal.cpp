@@ -475,39 +475,112 @@ void drawStatusAndInventoryPanel(
     DrawLineEx({ x, y }, { x + innerW, y }, 1.0f, edge);
     y += 10.0f;
 
+    //const bool isEn = (Loc::currentLanguage() == Language::English);
+
+    // ROMELEMENTER
+    static float roomScrollY = 0.0f;
+    static float invScrollY  = 0.0f;
+
+    const float wheel = GetMouseWheelMove();
     const bool isEn = (Loc::currentLanguage() == Language::English);
+
+    // --- SEKSJON 1: I ROMMET (Utganger, NPC-er, Gjenstander) ---
+    const char* roomHeader = isEn
+        ? "IN ROOM (L-CLICK: ACT | R-CLICK: LOOK)"
+        : "I ROMMET (V-KLIKK: HANDLING | H-KLIKK: SE)";
+    DrawTextEx(font, normalizeToUtf8(roomHeader).c_str(), { x, y }, 11.0f, 1.0f, muted);
+    y += 18.0f;
+
+    const float roomBoxH = 148.0f;
+    Rectangle roomArea = { box.x + 4.0f, y, box.width - 8.0f, roomBoxH };
+    const float roomContentH = static_cast<float>(hud.roomEntities.size()) * 21.0f;
+    const float maxRoomScroll = std::max(0.0f, roomContentH - roomBoxH);
+
+    if (wheel != 0.0f && CheckCollisionPointRec(virtualMouse, roomArea)) {
+        roomScrollY = std::clamp(roomScrollY - wheel * 21.0f, 0.0f, maxRoomScroll);
+    }
+    if (roomScrollY > maxRoomScroll) roomScrollY = maxRoomScroll;
+
+    BeginScissorMode(static_cast<int>(roomArea.x), static_cast<int>(roomArea.y),
+                     static_cast<int>(roomArea.width), static_cast<int>(roomArea.height));
+
+    if (hud.roomEntities.empty()) {
+        DrawTextEx(font, isEn ? "(Nothing notable)" : "(Ingenting spesielt)", { x, y }, 14.0f, 1.0f, muted);
+    } else {
+        float itemY = y - roomScrollY;
+        for (const auto& ent : hud.roomEntities) {
+            if (itemY + 20.0f >= roomArea.y && itemY <= roomArea.y + roomBoxH) {
+                Rectangle rowRect = { x - 4.0f, itemY - 1.0f, innerW + 8.0f, 20.0f };
+                bool hover = CheckCollisionPointRec(virtualMouse, rowRect) && CheckCollisionPointRec(virtualMouse, roomArea);
+
+                if (hover) {
+                    DrawRectangleRec(rowRect, { 28, 46, 56, 255 });
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !ent.leftCmd.empty()) {
+                        outClickedCommand = ent.leftCmd;
+                    } else if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON) && !ent.rightCmd.empty()) {
+                        outClickedCommand = ent.rightCmd;
+                    }
+                }
+
+                std::string prefix = (ent.color == term::Color::Cyan) ? "-> "
+                                   : (ent.color == term::Color::Green) ? "@  "
+                                   : "*  ";
+                std::string rowText = normalizeToUtf8(prefix + ent.label);
+                ::Color itemCol = hover ? bright : toRaylibColor(ent.color);
+                DrawTextEx(font, rowText.c_str(), { x, itemY }, 14.0f, 1.0f, itemCol);
+            }
+            itemY += 21.0f;
+        }
+    }
+    EndScissorMode();
+
+    y += roomBoxH + 6.0f;
+    DrawLineEx({ x, y }, { x + innerW, y }, 1.0f, edge);
+    y += 8.0f;
+
+    //ROMELEMENTER SLUTT
+
+    // --- SEKSJON 2: RYGGSEKK ---
     const char* invHeader = isEn
         ? "INVENTORY (L-CLICK: LOOK | R-CLICK: USE)"
         : "RYGGSEKK (V-KLIKK: SE | H-KLIKK: BRUK)";
-    DrawTextEx(font, normalizeToUtf8(invHeader).c_str(), { x, y }, 12.0f, 1.0f, muted);
-    y += 22.0f;
+    DrawTextEx(font, normalizeToUtf8(invHeader).c_str(), { x, y }, 11.0f, 1.0f, muted);
+    y += 20.0f;
 
-    BeginScissorMode(static_cast<int>(box.x + 4), static_cast<int>(y),
-                     static_cast<int>(box.width - 8), static_cast<int>(box.y + box.height - y - 6));
+        const float invBoxH = (box.y + box.height - 6.0f) - y;
+    Rectangle invArea = { box.x + 4.0f, y, box.width - 8.0f, invBoxH };
+    const float invContentH = static_cast<float>(hud.inventoryEntries.size()) * 23.0f;
+    const float maxInvScroll = std::max(0.0f, invContentH - invBoxH);
 
-    if (hud.inventoryItems.empty()) {
+    if (wheel != 0.0f && CheckCollisionPointRec(virtualMouse, invArea)) {
+        invScrollY = std::clamp(invScrollY - wheel * 23.0f, 0.0f, maxInvScroll);
+    }
+    if (invScrollY > maxInvScroll) invScrollY = maxInvScroll;
+
+    BeginScissorMode(static_cast<int>(invArea.x), static_cast<int>(invArea.y),
+                     static_cast<int>(invArea.width), static_cast<int>(invArea.height));
+
+    if (hud.inventoryEntries.empty()) {
         DrawTextEx(font, isEn ? "(Empty)" : "(Tom)", { x, y }, 15.0f, 1.0f, muted);
     } else {
-        for (const auto& itemName : hud.inventoryItems) {
-            if (y > box.y + box.height - 20.0f) break;
-            Rectangle rowRect = { x - 4.0f, y - 1.0f, innerW + 8.0f, 22.0f };
-            bool hover = CheckCollisionPointRec(virtualMouse, rowRect);
-            if (hover) {
-                DrawRectangleRec(rowRect, { 28, 46, 56, 255 });
-                std::string cleanName = itemName;
-                size_t parenPos = cleanName.find(" (");
-                if (parenPos != std::string::npos) {
-                    cleanName = cleanName.substr(0, parenPos);
+        float itemY = y - invScrollY;
+        for (const auto& entry : hud.inventoryEntries) {
+            if (itemY + 22.0f >= invArea.y && itemY <= invArea.y + invBoxH) {
+                Rectangle rowRect = { x - 4.0f, itemY - 1.0f, innerW + 8.0f, 22.0f };
+                bool hover = CheckCollisionPointRec(virtualMouse, rowRect) && CheckCollisionPointRec(virtualMouse, invArea);
+                if (hover) {
+                    DrawRectangleRec(rowRect, { 28, 46, 56, 255 });
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                        outClickedCommand = entry.leftCmd;
+                    } else if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
+                        outClickedCommand = entry.rightCmd;
+                    }
                 }
-                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                    outClickedCommand = (isEn ? "look " : "se ") + cleanName;
-                } else if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
-                    outClickedCommand = (isEn ? "use " : "bruk ") + cleanName;
-                }
+                std::string rowText = normalizeToUtf8(entry.label);
+                ::Color col = hover ? bright : toRaylibColor(entry.color);
+                DrawTextEx(font, rowText.c_str(), { x, itemY }, 14.0f, 1.0f, col);
             }
-            std::string rowText = normalizeToUtf8("- " + itemName);
-            DrawTextEx(font, rowText.c_str(), { x, y }, 15.0f, 1.0f, hover ? accent : bright);
-            y += 23.0f;
+            itemY += 23.0f;
         }
     }
 
@@ -792,7 +865,7 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
 
         const float lineHeight = 25.0f;
         float wheel = GetMouseWheelMove();
-        if (wheel != 0.0f && !fullscreen) {
+        if (wheel != 0.0f && !fullscreen && virtualMouse.x < 934.0f) {
             scrollOffsetY -= wheel * lineHeight * 3.0f;
             if (scrollOffsetY > 0.0f) scrollOffsetY = 0.0f;
         }
