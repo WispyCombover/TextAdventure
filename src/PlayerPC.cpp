@@ -648,11 +648,14 @@ namespace {
         term::clear();
         term::setQuickActions({ "SPACE", "Q" });
         bool firstFrame = true;
-        std::cout << "\033[?25l"; // Skjul blinkende tekstmarkør
+        #ifndef USE_RAYLIB_GUI
+                std::cout << "\033[?25l"; // Skjul markør kun i ekte konsoll
+        #endif
+
         while (!gameOver) {
             // 1. INPUT
             char key = getNonBlockingKey();
-            if (key == 'q' || key == 'Q' || key == 27) { // Q eller ESC avslutter
+            if (key == 'q' || key == 'Q' || key == 27) {
                 break;
             }
             if ((key == ' ' || key == 'w' || key == 'W') && playerY <= 0.01f) {
@@ -710,25 +713,27 @@ namespace {
                 }
             }
             score += 1; // Poeng for overlevelse
-            // 5. TEGN FRAME (Overskriv fra topp-venstre uten å tømme skjermen)
-            std::string frame = "\033[H";
+            // 5. TEGN FRAME
+            std::string frame;
+#ifndef USE_RAYLIB_GUI
+            frame += "\033[H";
+#endif
             frame += ui::CYAN + std::string(ui::BOLD) + "=== MIMIR OFFLINE RUNNER v1.0 (NO INTERNET) ===\n" + ui::RESET;
             frame += "Poeng: " + std::string(ui::YELLOW) + std::to_string(score) + ui::RESET +
-            "   Rekord: " + std::to_string(std::max(score, highScore)) +
-            ui::GRAY + "   [SPACE/W] Hopp  [Q] Avslutt\n\n" + ui::RESET;
+                     "   Rekord: " + std::to_string(std::max(score, highScore)) +
+                     ui::GRAY + "   [SPACE/W] Hopp  [Q] Avslutt\n\n" + ui::RESET;
+
             for (int row = HEIGHT - 1; row >= 0; --row) {
                 std::string line(WIDTH, ' ');
-                // Tegn entiteter på denne raden
                 for (const auto& e : entities) {
                     if (e.y == row && e.x >= 0 && e.x < WIDTH) {
                         line[e.x] = e.symbol;
                     }
                 }
-                // Tegn spilleren
                 if (row == py) {
                     line[PLAYER_X] = '@';
                 }
-                // Fargelegg symbolene for penere ASCII-grafikk
+
                 frame += " |";
                 for (char c : line) {
                     if (c == '@') frame += std::string(ui::GREEN) + ui::BOLD + "@" + ui::RESET;
@@ -739,17 +744,21 @@ namespace {
                 frame += "|\n";
             }
             frame += " +" + std::string(WIDTH, '=') + "+\n";
-            frame += std::string(ui::GRAY) + "  @ = Deg   " + ui::RED + "B = Bug (Hopp på!)   " + ui::YELLOW + "C = Kaffe (+50p)\n" + ui::RESET;
+            frame += std::string(ui::GRAY) + "  @ = Deg   " + ui::RED + "B = Bug (Hopp på!)   " + ui::YELLOW + "C = Kaffe (+50p)" + ui::RESET;
+
             if (firstFrame) {
                 term::print(frame);
                 firstFrame = false;
             } else {
+                // 12 linjer over den nåværende linjen (totalt 13 linjer i frame uten avsluttende \n)
                 term::overwriteTail(12, frame);
             }
-            // ~18 FPS (juster ned for raskere spill)
+
             std::this_thread::sleep_for(std::chrono::milliseconds(55));
         }
-        std::cout << "\033[?25h"; // Vis tekstmarkøren igjen
+        #ifndef USE_RAYLIB_GUI
+                std::cout << "\033[?25h";
+        #endif
         // 6. SCOREBOARD & LAGRING AV REKORD
         std::cout << "\n" << ui::RED << ui::BOLD << "=== SEGMENTATION FAULT // GAME OVER ===" << ui::RESET << "\n";
         std::cout << "  Din poengsum denne runden: " << ui::YELLOW << score << " poeng" << ui::RESET << "\n";

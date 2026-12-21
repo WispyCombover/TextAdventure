@@ -645,6 +645,7 @@ void overwriteTail(int lineCount, const std::string& text) {
         for (int i = 0; i < lineCount && g_lines.size() > 1; ++i) {
             g_lines.pop_back();
         }
+        g_lines.back().spans.clear(); // Tøm også resten av linjen vi lander på!
     }
     appendToBuffer(text);
 #else
@@ -1006,8 +1007,14 @@ int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
                 DrawRectangleLinesEx(btnRect, 1.0f, hover ? accent : edge);
                 DrawTextEx(monoFont, act.c_str(), { btnX + 12.0f, barY + 13.0f }, 14.0f, 1.0f, hover ? bright : accent);
 
-                if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && waitingForLine) {
-                    submitCommand(act);
+                if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    if (waitingForLine) {
+                        submitCommand(act);
+                    } else if (act == "SPACE") {
+                        pushRawKey(' ');
+                    } else if (act == "Q") {
+                        pushRawKey('q');
+                    }
                 }
                 btnX += buttonWidth + 8.0f;
             }

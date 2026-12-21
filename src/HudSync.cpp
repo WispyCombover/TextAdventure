@@ -218,7 +218,9 @@ void syncHud(const player& p,
             std::string primaryDir;
             std::vector<std::string> aliases;
             bool isLocked = false;
+            bool isOpen = false;
         };
+
         std::vector<ExitGroup> exitGroups;
         std::unordered_map<const Room*, size_t> destToGroup;
 
@@ -232,7 +234,8 @@ void syncHud(const player& p,
             if (it == destToGroup.end()) {
                 destToGroup[exit.destination] = exitGroups.size();
                 bool locked = (exit.door && exit.door->isLocked);
-                exitGroups.push_back({ dir, {}, locked });
+                bool closed = (exit.door && !exit.door->isOpen);
+                exitGroups.push_back({ dir, {}, locked, closed });
             } else {
                 auto& grp = exitGroups[it->second];
                 if (isCompassDir(dir) && !isCompassDir(grp.primaryDir)) {
@@ -253,8 +256,18 @@ void syncHud(const player& p,
             }
             if (grp.isLocked) {
                 lbl += " [Låst]";
+            } else if (grp.isOpen) {
+                lbl += " [Lukket]";
             }
-            std::string goCmd = (isEn ? "go " : "gå ") + grp.primaryDir;
+            std::string goCmd;
+            if (grp.isLocked) {
+                goCmd = (isEn ? "go " : "gå ") + grp.primaryDir; // Viser låst-melding
+            } else if (grp.isOpen) {
+                goCmd = (isEn ? "open " : "åpne ") + grp.primaryDir;
+            } else {
+                goCmd = (isEn ? "go " : "gå ") + grp.primaryDir;
+            }
+
             std::string lookCmd = (isEn ? "look " : "se ") + grp.primaryDir;
             hud.roomEntities.push_back({ lbl, goCmd, lookCmd, term::Color::Cyan });
         }
