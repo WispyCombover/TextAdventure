@@ -520,6 +520,12 @@ const std::vector<Command>& commandTable() {
                 return done;
             },
             nullptr, "", "" },
+            { {"testfx glitch"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) {
+                term::triggerGlitch(0.8f, 1.8f);
+                return done;
+            },
+            nullptr, "", "" },
 
             // ---------- GODMODE END ----------
 

@@ -117,6 +117,8 @@ std::atomic<bool> g_ignoreNextEnter{false};
 std::atomic<int> g_pendingSoundMask{0};
 std::atomic<float> g_shakeIntensity{0.0f};
 std::atomic<float> g_shakeDuration{0.0f};
+std::atomic<float> g_glitchIntensity{0.0f};
+std::atomic<float> g_glitchDuration{0.0f};
 
 std::atomic<int> g_pendingFlashColor{0};
 std::atomic<float> g_pendingFlashDuration{0.0f};
@@ -669,6 +671,15 @@ void drawStatusAndInventoryPanel(
 
 namespace term {
 
+    void triggerGlitch(float intensity, float durationSec) {
+    #ifdef USE_RAYLIB_GUI
+        g_glitchIntensity.store(intensity);
+        g_glitchDuration.store(durationSec);
+    #else
+        (void)intensity; (void)durationSec;
+    #endif
+    }
+
     void playSound(SoundCue cue) {
     if (!gSettings.soundEffects) return;
     #ifdef USE_RAYLIB_GUI
@@ -1185,19 +1196,42 @@ namespace term {
             BeginDrawing();
             ClearBackground({ 8, 9, 12, 255 });
 
-            if (crtShader.id > 0) {
+                        if (crtShader.id > 0) {
                 float t = static_cast<float>(GetTime());
                 if (timeLoc != -1) SetShaderValue(crtShader, timeLoc, &t, SHADER_UNIFORM_FLOAT);
-                int themeLoc = GetShaderLocation(crtShader, "themeMode");
-                int curveLoc = GetShaderLocation(crtShader, "crtCurvature");
-                int scanLoc  = GetShaderLocation(crtShader, "scanlineStrength");
-                int themeVal = static_cast<int>(gSettings.theme);
+                int themeLoc  = GetShaderLocation(crtShader, "themeMode");
+                int curveLoc  = GetShaderLocation(crtShader, "crtCurvature");
+                int scanLoc   = GetShaderLocation(crtShader, "scanlineStrength");
+                int glitchLoc = GetShaderLocation(crtShader, "glitchStrength");
+
+                int themeVal   = static_cast<int>(gSettings.theme);
                 float curveVal = gSettings.crtCurvature;
                 float scanVal  = gSettings.crtScanlines;
 
-                if (themeLoc != -1) SetShaderValue(crtShader, themeLoc, &themeVal, SHADER_UNIFORM_INT);
-                if (curveLoc != -1) SetShaderValue(crtShader, curveLoc, &curveVal, SHADER_UNIFORM_FLOAT);
-                if (scanLoc  != -1) SetShaderValue(crtShader, scanLoc,  &scanVal,  SHADER_UNIFORM_FLOAT);
+                static float activeGlitchTimer  = 0.0f;
+                static float activeGlitchMaxDur = 1.0f;
+                static float activeGlitchPeak   = 0.0f;
+
+                float newGlitchDur = g_glitchDuration.exchange(0.0f);
+                if (newGlitchDur > 0.0f) {
+                    activeGlitchTimer  = newGlitchDur;
+                    activeGlitchMaxDur = newGlitchDur;
+                    activeGlitchPeak   = g_glitchIntensity.load();
+                }
+
+                float burstGlitch = 0.0f;
+                if (activeGlitchTimer > 0.0f) {
+                    activeGlitchTimer -= GetFrameTime();
+                    float ratio = std::clamp(activeGlitchTimer / activeGlitchMaxDur, 0.0f, 1.0f);
+                    burstGlitch = activeGlitchPeak * ratio;
+                }
+
+                float totalGlitch = std::max(hudCopy.ambientInstability, burstGlitch);
+
+                if (themeLoc  != -1) SetShaderValue(crtShader, themeLoc,  &themeVal,    SHADER_UNIFORM_INT);
+                if (curveLoc  != -1) SetShaderValue(crtShader, curveLoc,  &curveVal,    SHADER_UNIFORM_FLOAT);
+                if (scanLoc   != -1) SetShaderValue(crtShader, scanLoc,   &scanVal,     SHADER_UNIFORM_FLOAT);
+                if (glitchLoc != -1) SetShaderValue(crtShader, glitchLoc, &totalGlitch, SHADER_UNIFORM_FLOAT);
                 BeginShaderMode(crtShader);
             }
 

@@ -9,16 +9,23 @@ uniform vec2 resolution;
 uniform int themeMode;          // 0 = Default, 1 = 1983 COBOL Phosphor, 2 = BSOD Blue
 uniform float crtCurvature;     // 0.0 = flat, 1.0 = subtle CRT curve
 uniform float scanlineStrength; // 0.0 = off, 1.0 = subtle scanlines
+uniform float glitchStrength;   // 0.0 = stable, >0.0 = CRT instability / flicker
 
 out vec4 finalColor;
 
 vec2 curveUV(vec2 uv) {
     if (crtCurvature <= 0.001) return uv;
     uv = uv * 2.0 - 1.0;
-    vec2 offset = abs(uv.yx) / vec2(22.0, 18.0); // Very subtle CRT glass curve
+    vec2 offset = abs(uv.yx) / vec2(22.0, 18.0);
     uv = uv + uv * offset * offset * crtCurvature;
     uv = uv * 0.5 + 0.5;
     return uv;
+}
+
+float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
 }
 
 void main() {
@@ -29,15 +36,39 @@ void main() {
         return;
     }
 
-    vec3 col = texture(texture0, uv).rgb;
+    float flickerDip = 1.0;
+    vec3 col;
 
-    // Ultra-clean scanlines that never blur small sidebar text
+    if (glitchStrength > 0.001) {
+        // Intermittent burst envelope so low-level instability pulses naturally instead of shaking constantly
+        float pulse = hash12(vec2(floor(time * 14.0), 1.0));
+        float activeBurst = (glitchStrength > 0.30) ? 1.0 : smoothstep(0.68, 0.95, pulse);
+        float amt = glitchStrength * activeBurst;
+
+        // Horizontal scanline tearing on random bands
+        float band = floor(uv.y * 55.0);
+        float bandNoise = hash12(vec2(band, floor(time * 24.0))) * 2.0 - 1.0;
+        float tear = (abs(bandNoise) > 0.65) ? (bandNoise * 0.012 * amt) : 0.0;
+
+        // Subtle RGB chromatic split during glitch bursts
+        float split = 0.0035 * amt;
+        float r = texture(texture0, clamp(uv + vec2(tear + split, 0.0), 0.001, 0.999)).r;
+        float g = texture(texture0, clamp(uv + vec2(tear, 0.0), 0.001, 0.999)).g;
+        float b = texture(texture0, clamp(uv + vec2(tear - split, 0.0), 0.001, 0.999)).b;
+        col = vec3(r, g, b);
+
+        // Brief phosphor voltage dip ("flimmer")
+        float dipNoise = hash12(vec2(floor(time * 30.0), 7.0));
+        flickerDip = 1.0 - (dipNoise * 0.22 * amt);
+    } else {
+        col = texture(texture0, uv).rgb;
+    }
+
     if (scanlineStrength > 0.001) {
         float scanline = sin(uv.y * resolution.y * 3.14159) * 0.012 * scanlineStrength;
         col -= scanline;
     }
 
-    // Theme tinting
     if (themeMode == 1) {
         float lum = dot(col, vec3(0.299, 0.587, 0.114));
         col = vec3(lum * 0.22, lum * 1.12 + 0.02, lum * 0.30);
@@ -46,10 +77,9 @@ void main() {
         col = vec3(lum * 0.20, lum * 0.45 + 0.03, lum * 1.15 + 0.08);
     }
 
-    // Gentle corner vignette
     float vig = uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
     vig = clamp(pow(16.0 * vig, 0.05), 0.90, 1.0);
-    col *= vig;
+    col *= vig * flickerDip;
 
     finalColor = vec4(col, 1.0) * fragColor;
 }

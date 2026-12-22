@@ -3,7 +3,7 @@
 #include <vector>
 
 namespace term {
-    
+
     enum class FlashColor {
         None,
         CritGold,   // Nat 20 / Big Crit
@@ -86,6 +86,7 @@ namespace term {
 
         std::vector<RoomActionItem> roomEntities;
         std::vector<RoomActionItem> inventoryEntries;
+        float ambientInstability = 0.0f; // 0.0 = stable, ~0.18 = subtle room flicker
     };
 
     // Lifecycle
@@ -118,5 +119,7 @@ namespace term {
 
     // Runs the raylib render loop on the main thread (blocks until window closes)
     int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv);
+
+    void triggerGlitch(float intensity = 0.65f, float durationSec = 1.4f);
 
 } // namespace term
