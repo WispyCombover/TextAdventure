@@ -542,6 +542,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                         if (oppAttack.hit) {
                             int dmg = p.adjustIncomingDamage(rollMonsterDamage(*m, oppAttack.crit));
                             p.playerHP -= dmg;
+                            if (dmg >= p.playerMaxHP / 4) {
+                                term::playSound(term::SoundCue::HeavyHit); term::triggerShake(12.0f, 0.35f);
+                            }
                             std::cout << ui::RED << "AU! Du tar " << dmg << " skade mens du bråsnur og flykter tappert! (HP: "
                                       << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
 

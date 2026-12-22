@@ -40,7 +40,9 @@ std::size_t rollIndex(std::size_t count);        // 0..count-1 (gir 0 dersom cou
 namespace rng {
     void seed(std::uint32_t value);              // Fast seed: samme seed + samme input = samme spill (feilsøking, tester)
     std::uint32_t currentSeed();                 // Seeden som er i bruk (tilfeldig valgt hvis seed() ikke er kalt)
+    void forceNextD20(int value);  //Forcer 1-20 - bruk 0 for å tømme
 }
+
 std::optional<long long> convertToKB(long long amount, const std::string& unit);
 
 std::string formatDataCurrency(long long kb);

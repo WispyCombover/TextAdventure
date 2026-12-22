@@ -40,6 +40,7 @@ struct GameSettings {
     std::string getMoodLabel() const;
     int getDelayMs() const;
     bool animateDiceRolls = true;
+    bool soundEffects = true;
 };
 
 void showSettingsMenu(GameSettings& settings);

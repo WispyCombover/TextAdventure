@@ -62,9 +62,10 @@ namespace {
     struct Engine {
         std::mt19937 gen;
         std::uint32_t seedValue = 0;
+        int forcedD20 = 0;
 
         Engine() { reseed(std::random_device{}()); }
-        void reseed(std::uint32_t s) { seedValue = s; gen.seed(s); }
+        void reseed(std::uint32_t s) { seedValue = s; gen.seed(s); forcedD20 = 0; }
     };
 
     Engine& engine() {
@@ -137,8 +138,23 @@ void animateMultiDiceRoll(
 {
     if (finalRolls.empty()) return;
 
+    auto triggerLockInFeedback = [&]() {
+        if (sides == 20 && finalRolls.size() == 1) {
+            if (finalRolls[0] == 20) {
+                term::playSound(term::SoundCue::CritSuccess);
+                term::triggerShake(10.0f, 0.30f);
+                term::triggerFlash(term::FlashColor::CritGold, 0.30f);
+            } else if (finalRolls[0] == 1) {
+                term::playSound(term::SoundCue::CritFail);
+                term::triggerShake(7.0f, 0.25f);
+                term::triggerFlash(term::FlashColor::DamageRed, 0.25f);
+            }
+        }
+    };
+
     if (!gSettings.animateDiceRolls) {
         std::cout << formatDiceLine(label, sides, finalRolls, modifier, targetDC, true);
+        triggerLockInFeedback();
         return;
     }
 
@@ -153,6 +169,8 @@ void animateMultiDiceRoll(
             fakeRolls[i] = rollVisualDie(sides);
         }
 
+        term::playSound(term::SoundCue::DiceTick);
+
         std::string frameText = formatDiceLine(label, sides, fakeRolls, modifier, targetDC, false);
         if (!printedFirstFrame) {
             std::cout << frameText << std::flush;
@@ -163,6 +181,8 @@ void animateMultiDiceRoll(
 
         std::this_thread::sleep_for(std::chrono::milliseconds(30 + f * 12));
     }
+
+    triggerLockInFeedback();
 
     std::string finalLine = formatDiceLine(label, sides, finalRolls, modifier, targetDC, true);
     if (!printedFirstFrame) {
@@ -179,6 +199,7 @@ void animateDiceRoll(const std::string& label, int sides, int finalRoll, int mod
 namespace rng {
     void seed(std::uint32_t value) { engine().reseed(value); }
     std::uint32_t currentSeed()    { return engine().seedValue; }
+    void forceNextD20(int value)   { engine().forcedD20 = value; }
 }
 
 long long rollRange(long long min, long long max) {
@@ -226,6 +247,11 @@ std::string formatDataCurrency(long long kb) {
 
 int rollDice(int sides) {
     if (sides <= 0) return 0;
+    if (sides == 20 && engine().forcedD20 > 0) {
+        int val = engine().forcedD20;
+        engine().forcedD20 = 0; // One-shot override
+        return val;
+    }
     return static_cast<int>(rollRange(1, sides));
 }
 

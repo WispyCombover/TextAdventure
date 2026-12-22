@@ -10,9 +10,38 @@
 #include <atomic>
 #include <algorithm>
 #include <streambuf>
+#include <cmath>
+#include <cstring>
 
 #ifdef USE_RAYLIB_GUI
 #include "raylib.h"
+    Sound createRetroTone(float startFreq, float endFreq, float durationSec, float volume, bool squareWave) {
+    const int sampleRate = 44100;
+    const int sampleCount = static_cast<int>(sampleRate * durationSec);
+    short* samples = static_cast<short*>(RL_MALLOC(sampleCount * sizeof(short)));
+
+    float phase = 0.0f;
+    for (int i = 0; i < sampleCount; ++i) {
+        float t = static_cast<float>(i) / static_cast<float>(sampleCount);
+        float freq = startFreq + (endFreq - startFreq) * t;
+        float env = (1.0f - t) * (1.0f - t); // Smooth exponential decay
+
+        phase += (2.0f * 3.14159265f * freq) / static_cast<float>(sampleRate);
+        float raw = squareWave ? (std::sin(phase) >= 0.0f ? 1.0f : -1.0f) : std::sin(phase);
+        samples[i] = static_cast<short>(raw * env * volume * 32767.0f);
+    }
+
+    Wave wave = { 0 };
+    wave.frameCount = static_cast<unsigned int>(sampleCount);
+    wave.sampleRate = sampleRate;
+    wave.sampleSize = 16;
+    wave.channels = 1;
+    wave.data = samples;
+
+    Sound snd = LoadSoundFromWave(wave);
+    UnloadWave(wave);
+    return snd;
+}
 #endif
 
 namespace {
@@ -43,6 +72,13 @@ std::atomic<bool> g_scrollToBottom{true};
 std::atomic<bool> g_fullscreenMode{true};
 std::atomic<bool> g_waitingForLine{false};
 std::atomic<bool> g_ignoreNextEnter{false};
+
+std::atomic<int> g_pendingSoundMask{0};
+std::atomic<float> g_shakeIntensity{0.0f};
+std::atomic<float> g_shakeDuration{0.0f};
+
+std::atomic<int> g_pendingFlashColor{0};
+std::atomic<float> g_pendingFlashDuration{0.0f};
 
 term::Color g_currentColor = term::Color::Default;
 bool g_currentBold = false;
@@ -592,510 +628,611 @@ void drawStatusAndInventoryPanel(
 
 namespace term {
 
-MouseEvent pollMouse() {
+    void playSound(SoundCue cue) {
+    if (!gSettings.soundEffects) return;
+    #ifdef USE_RAYLIB_GUI
+        g_pendingSoundMask.fetch_or(1 << static_cast<int>(cue));
+    #else
+        if (cue == SoundCue::CritSuccess || cue == SoundCue::CritFail) {
+            std::cout << "\a" << std::flush;
+        }
+    #endif
+    }
+
+
+    void triggerShake(float intensity, float durationSec) {
+    #ifdef USE_RAYLIB_GUI
+        g_shakeIntensity.store(intensity);
+        g_shakeDuration.store(durationSec);
+    #else
+        (void)intensity; (void)durationSec;
+    #endif
+    }
+
+    void triggerFlash(FlashColor color, float durationSec) {
+    #ifdef USE_RAYLIB_GUI
+        g_pendingFlashColor.store(static_cast<int>(color));
+        g_pendingFlashDuration.store(durationSec);
+    #else
+        (void)color; (void)durationSec;
+    #endif
+    }
+
+
+    MouseEvent pollMouse() {
+        #ifdef USE_RAYLIB_GUI
+            std::lock_guard<std::mutex> lock(g_ioMutex);
+            MouseEvent ev = g_mouseState;
+            g_mouseState.leftClicked = false;
+            g_mouseState.rightClicked = false;
+            return ev;
+        #else
+            return {};
+        #endif
+    }
+
+    void setHoverRect(float x, float y, float w, float h, bool active) {
     #ifdef USE_RAYLIB_GUI
         std::lock_guard<std::mutex> lock(g_ioMutex);
-        MouseEvent ev = g_mouseState;
+        g_hoverRect = { x, y, w, h };
+        g_hoverRectActive = active;
+    #else
+        (void)x; (void)y; (void)w; (void)h; (void)active;
+    #endif
+    }
+
+    void setFullscreenMode(bool enabled) {
+        bool wasFullscreen = g_fullscreenMode.exchange(enabled);
+        if (wasFullscreen && !enabled) {
+            g_ignoreNextEnter = true;
+        }
+    }
+
+    void updateHud(const HudState& state) {
+        std::lock_guard<std::mutex> lock(g_ioMutex);
+        g_hudState = state;
+    }
+
+    char pollKey() {
+    #ifdef USE_RAYLIB_GUI
+        std::lock_guard<std::mutex> lock(g_ioMutex);
+        if (g_rawKeyQueue.empty()) return 0;
+        char k = g_rawKeyQueue.front();
+        g_rawKeyQueue.pop();
+        return k;
+    #else
+        return 0;
+    #endif
+    }
+
+    void overwriteTail(int lineCount, const std::string& text) {
+    #ifdef USE_RAYLIB_GUI
+        {
+            std::lock_guard<std::mutex> lock(g_ioMutex);
+            for (int i = 0; i < lineCount && g_lines.size() > 1; ++i) {
+                g_lines.pop_back();
+            }
+            g_lines.back().spans.clear();
+        }
+        appendToBuffer(text);
+    #else
+        for (int i = 0; i < lineCount; ++i) {
+            std::cout << "\033[1A\033[2K";
+        }
+        std::cout << text << std::flush;
+    #endif
+    }
+
+    void init() {
+    #ifdef USE_RAYLIB_GUI
+        if (!g_origCoutBuf) {
+            g_origCoutBuf = std::cout.rdbuf(&g_termBuf);
+        }
+    #endif
+    }
+
+    void shutdown() {
+        g_appRunning = false;
+        g_inputCv.notify_all();
+    #ifdef USE_RAYLIB_GUI
+        if (g_origCoutBuf) {
+            std::cout.rdbuf(g_origCoutBuf);
+            g_origCoutBuf = nullptr;
+        }
+    #endif
+    }
+
+    void print(const std::string& text) {
+    #ifdef USE_RAYLIB_GUI
+        appendToBuffer(text);
+    #else
+        std::cout << text << std::flush;
+    #endif
+    }
+
+    void println(const std::string& text) {
+        print(text + "\n");
+    }
+
+    void clear() {
+    #ifdef USE_RAYLIB_GUI
+        std::lock_guard<std::mutex> lock(g_ioMutex);
+        g_lines.clear();
+        g_lines.emplace_back();
+        while (!g_rawKeyQueue.empty()) g_rawKeyQueue.pop();
+        g_hoverRectActive = false;
         g_mouseState.leftClicked = false;
         g_mouseState.rightClicked = false;
-        return ev;
+        g_scrollToBottom = true;
     #else
-        return {};
+        std::cout << "\033[2J\033[H" << std::flush;
     #endif
-}
-
-void setHoverRect(float x, float y, float w, float h, bool active) {
-#ifdef USE_RAYLIB_GUI
-    std::lock_guard<std::mutex> lock(g_ioMutex);
-    g_hoverRect = { x, y, w, h };
-    g_hoverRectActive = active;
-#else
-    (void)x; (void)y; (void)w; (void)h; (void)active;
-#endif
-}
-
-void setFullscreenMode(bool enabled) {
-    bool wasFullscreen = g_fullscreenMode.exchange(enabled);
-    if (wasFullscreen && !enabled) {
-        g_ignoreNextEnter = true;
     }
-}
 
-void updateHud(const HudState& state) {
-    std::lock_guard<std::mutex> lock(g_ioMutex);
-    g_hudState = state;
-}
 
-char pollKey() {
-#ifdef USE_RAYLIB_GUI
-    std::lock_guard<std::mutex> lock(g_ioMutex);
-    if (g_rawKeyQueue.empty()) return 0;
-    char k = g_rawKeyQueue.front();
-    g_rawKeyQueue.pop();
-    return k;
-#else
-    return 0;
-#endif
-}
-
-void overwriteTail(int lineCount, const std::string& text) {
-#ifdef USE_RAYLIB_GUI
-    {
+    void setQuickActions(const std::vector<std::string>& actions) {
         std::lock_guard<std::mutex> lock(g_ioMutex);
-        for (int i = 0; i < lineCount && g_lines.size() > 1; ++i) {
-            g_lines.pop_back();
-        }
-        g_lines.back().spans.clear();
-    }
-    appendToBuffer(text);
-#else
-    for (int i = 0; i < lineCount; ++i) {
-        std::cout << "\033[1A\033[2K";
-    }
-    std::cout << text << std::flush;
-#endif
-}
-
-void init() {
-#ifdef USE_RAYLIB_GUI
-    if (!g_origCoutBuf) {
-        g_origCoutBuf = std::cout.rdbuf(&g_termBuf);
-    }
-#endif
-}
-
-void shutdown() {
-    g_appRunning = false;
-    g_inputCv.notify_all();
-#ifdef USE_RAYLIB_GUI
-    if (g_origCoutBuf) {
-        std::cout.rdbuf(g_origCoutBuf);
-        g_origCoutBuf = nullptr;
-    }
-#endif
-}
-
-void print(const std::string& text) {
-#ifdef USE_RAYLIB_GUI
-    appendToBuffer(text);
-#else
-    std::cout << text << std::flush;
-#endif
-}
-
-void println(const std::string& text) {
-    print(text + "\n");
-}
-
-void clear() {
-#ifdef USE_RAYLIB_GUI
-    std::lock_guard<std::mutex> lock(g_ioMutex);
-    g_lines.clear();
-    g_lines.emplace_back();
-    while (!g_rawKeyQueue.empty()) g_rawKeyQueue.pop();
-    g_hoverRectActive = false;
-    g_mouseState.leftClicked = false;
-    g_mouseState.rightClicked = false;
-    g_scrollToBottom = true;
-#else
-    std::cout << "\033[2J\033[H" << std::flush;
-#endif
-}
-
-
-void setQuickActions(const std::vector<std::string>& actions) {
-    std::lock_guard<std::mutex> lock(g_ioMutex);
-    g_quickActions = actions;
-}
-
-std::vector<std::string> getQuickActions() {
-    std::lock_guard<std::mutex> lock(g_ioMutex);
-    return g_quickActions;
-}
-
-bool readLine(std::string& outLine) {
-#ifdef USE_RAYLIB_GUI
-    g_waitingForLine = true;
-    std::unique_lock<std::mutex> lock(g_ioMutex);
-    g_inputCv.wait(lock, [] { return !g_inputQueue.empty() || !g_appRunning; });
-    g_waitingForLine = false;
-    if (!g_appRunning && g_inputQueue.empty()) return false;
-
-    outLine = std::move(g_inputQueue.front());
-    g_inputQueue.pop();
-    return true;
-#else
-    return static_cast<bool>(std::getline(std::cin, outLine));
-#endif
-}
-
-int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
-#ifndef USE_RAYLIB_GUI
-    return gameEntry(argc, argv);
-#else
-    constexpr float kVirtualW = 1280.0f;
-    constexpr float kVirtualH = 800.0f;
-
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
-    steam::init();
-    InitWindow(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH), "MIMIR OS // Text Adventure");
-    SetTargetFPS(60);
-
-    Font monoFont = loadBestMonospaceFont(20);
-
-    RenderTexture2D crtTarget = LoadRenderTexture(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH));
-    SetTextureFilter(crtTarget.texture, TEXTURE_FILTER_BILINEAR);
-
-    Shader crtShader = { 0 };
-    int timeLoc = -1;
-    int resLoc = -1;
-    const char* shaderCandidates[] = { "assets/crt.fs", "../assets/crt.fs", "../../assets/crt.fs" };
-    for (const char* sp : shaderCandidates) {
-        if (FileExists(sp)) {
-            crtShader = LoadShader(nullptr, sp);
-            timeLoc = GetShaderLocation(crtShader, "time");
-            resLoc = GetShaderLocation(crtShader, "resolution");
-            float res[2] = { kVirtualW, kVirtualH };
-            if (resLoc != -1) SetShaderValue(crtShader, resLoc, res, SHADER_UNIFORM_VEC2);
-            break;
-        }
+        g_quickActions = actions;
     }
 
-    init();
-    std::thread gameThread([&]() {
-        gameEntry(argc, argv);
-        g_appRunning = false;
-    });
+    std::vector<std::string> getQuickActions() {
+        std::lock_guard<std::mutex> lock(g_ioMutex);
+        return g_quickActions;
+    }
 
-    std::string currentInput;
-    std::vector<std::string> cmdHistory;
-    int historyIdx = -1;
-    float scrollOffsetY = 0.0f;
+    bool readLine(std::string& outLine) {
+    #ifdef USE_RAYLIB_GUI
+        g_waitingForLine = true;
+        std::unique_lock<std::mutex> lock(g_ioMutex);
+        g_inputCv.wait(lock, [] { return !g_inputQueue.empty() || !g_appRunning; });
+        g_waitingForLine = false;
+        if (!g_appRunning && g_inputQueue.empty()) return false;
 
-    while (!WindowShouldClose() && g_appRunning) {
-        steam::runCallbacks();
+        outLine = std::move(g_inputQueue.front());
+        g_inputQueue.pop();
+        return true;
+    #else
+        return static_cast<bool>(std::getline(std::cin, outLine));
+    #endif
+    }
 
-        const bool fullscreen = g_fullscreenMode.load();
-        const bool waitingForLine = g_waitingForLine.load();
+    int runMainLoop(int (*gameEntry)(int, char**), int argc, char** argv) {
+    #ifndef USE_RAYLIB_GUI
+        return gameEntry(argc, argv);
+    #else
+        constexpr float kVirtualW = 1280.0f;
+        constexpr float kVirtualH = 800.0f;
 
-        const float winW = static_cast<float>(GetScreenWidth());
-        const float winH = static_cast<float>(GetScreenHeight());
-        const float scale = std::min(winW / kVirtualW, winH / kVirtualH);
-        const float offsetX = (winW - kVirtualW * scale) * 0.5f;
-        const float offsetY = (winH - kVirtualH * scale) * 0.5f;
-        Vector2 rawMouse = GetMousePosition();
-        Vector2 virtualMouse = { (rawMouse.x - offsetX) / scale, (rawMouse.y - offsetY) / scale };
+        SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
+        steam::init();
+        InitWindow(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH), "MIMIR OS // Text Adventure");
+        SetTargetFPS(60);
 
-        {
-            std::lock_guard<std::mutex> lock(g_ioMutex);
-            g_mouseState.x = virtualMouse.x;
-            g_mouseState.y = virtualMouse.y;
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))  g_mouseState.leftClicked = true;
-            if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) g_mouseState.rightClicked = true;
-        }
-
-        int codepoint = GetCharPressed();
-        while (codepoint > 0) {
-            if (codepoint >= 32 && !fullscreen && waitingForLine) {
-                int byteCount = 0;
-                const char* utf8 = CodepointToUTF8(codepoint, &byteCount);
-                currentInput.append(utf8, byteCount);
-            }
-            codepoint = GetCharPressed();
-        }
-
-        if (!waitingForLine) {
-            if (IsKeyPressed(KEY_SPACE))  pushRawKey(' ');
-            if (IsKeyPressed(KEY_UP))     pushRawKey('W');
-            if (IsKeyPressed(KEY_DOWN))   pushRawKey('S');
-            if (IsKeyPressed(KEY_LEFT))   pushRawKey('A');
-            if (IsKeyPressed(KEY_RIGHT))  pushRawKey('D');
-            if (IsKeyPressed(KEY_ESCAPE)) pushRawKey(27);
-            if (IsKeyPressed(KEY_W))      pushRawKey('w');
-            if (IsKeyPressed(KEY_S))      pushRawKey('s');
-            if (IsKeyPressed(KEY_A))      pushRawKey('a');
-            if (IsKeyPressed(KEY_D))      pushRawKey('d');
-            if (IsKeyPressed(KEY_Q))      pushRawKey('q');
-            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) pushRawKey('\n');
-            if (IsKeyPressed(KEY_ONE)   || IsKeyPressed(KEY_KP_1))     pushRawKey('1');
-            if (IsKeyPressed(KEY_TWO)   || IsKeyPressed(KEY_KP_2))     pushRawKey('2');
-            if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3))     pushRawKey('3');
-            if (IsKeyPressed(KEY_FOUR)  || IsKeyPressed(KEY_KP_4))     pushRawKey('4');
-        }
+        InitAudioDevice();
+        Sound sfxTick   = createRetroTone(950.0f, 650.0f, 0.025f, 0.12f, true);  // Crisp mechanical click
+        Sound sfxCrit   = createRetroTone(523.25f, 1046.5f, 0.28f, 0.25f, true); // Rising octave chime
+        Sound sfxFumble = createRetroTone(220.0f, 75.0f, 0.35f, 0.28f, true);    // Low descending buzz
+        Sound sfxHit    = createRetroTone(140.0f, 45.0f, 0.18f, 0.30f, false);   // Heavy thud
 
 
-        if (!fullscreen && waitingForLine) {
-            if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
-                while (!currentInput.empty()) {
-                    unsigned char last = static_cast<unsigned char>(currentInput.back());
-                    currentInput.pop_back();
-                    if ((last & 0xC0) != 0x80) break;
-                }
-            }
+        Font monoFont = loadBestMonospaceFont(20);
 
-            if (IsKeyPressed(KEY_UP) && !cmdHistory.empty()) {
-                if (historyIdx < 0) historyIdx = static_cast<int>(cmdHistory.size()) - 1;
-                else if (historyIdx > 0) historyIdx--;
-                currentInput = cmdHistory[historyIdx];
-            }
-            if (IsKeyPressed(KEY_DOWN) && historyIdx >= 0) {
-                historyIdx++;
-                if (historyIdx >= static_cast<int>(cmdHistory.size())) {
-                    historyIdx = -1;
-                    currentInput.clear();
-                } else {
-                    currentInput = cmdHistory[historyIdx];
-                }
+        RenderTexture2D crtTarget = LoadRenderTexture(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH));
+        SetTextureFilter(crtTarget.texture, TEXTURE_FILTER_BILINEAR);
+
+        Shader crtShader = { 0 };
+        int timeLoc = -1;
+        int resLoc = -1;
+        const char* shaderCandidates[] = { "assets/crt.fs", "../assets/crt.fs", "../../assets/crt.fs" };
+        for (const char* sp : shaderCandidates) {
+            if (FileExists(sp)) {
+                crtShader = LoadShader(nullptr, sp);
+                timeLoc = GetShaderLocation(crtShader, "time");
+                resLoc = GetShaderLocation(crtShader, "resolution");
+                float res[2] = { kVirtualW, kVirtualH };
+                if (resLoc != -1) SetShaderValue(crtShader, resLoc, res, SHADER_UNIFORM_VEC2);
+                break;
             }
         }
 
-        auto submitCommand = [&](const std::string& cmd) {
-            appendToBuffer("\033[32m> " + cmd + "\033[0m\n");
-            if (!cmd.empty()) cmdHistory.push_back(cmd);
-            historyIdx = -1;
+        init();
+        std::thread gameThread([&]() {
+            gameEntry(argc, argv);
+            g_appRunning = false;
+        });
+
+        std::string currentInput;
+        std::vector<std::string> cmdHistory;
+        int historyIdx = -1;
+        float scrollOffsetY = 0.0f;
+
+        while (!WindowShouldClose() && g_appRunning) {
+            steam::runCallbacks();
+
+            const bool fullscreen = g_fullscreenMode.load();
+            const bool waitingForLine = g_waitingForLine.load();
+
+            const float winW = static_cast<float>(GetScreenWidth());
+            const float winH = static_cast<float>(GetScreenHeight());
+            const float scale = std::min(winW / kVirtualW, winH / kVirtualH);
+            const float offsetX = (winW - kVirtualW * scale) * 0.5f;
+            const float offsetY = (winH - kVirtualH * scale) * 0.5f;
+            Vector2 rawMouse = GetMousePosition();
+            Vector2 virtualMouse = { (rawMouse.x - offsetX) / scale, (rawMouse.y - offsetY) / scale };
+
             {
                 std::lock_guard<std::mutex> lock(g_ioMutex);
-                g_inputQueue.push(cmd);
+                g_mouseState.x = virtualMouse.x;
+                g_mouseState.y = virtualMouse.y;
+                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))  g_mouseState.leftClicked = true;
+                if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) g_mouseState.rightClicked = true;
             }
-            g_inputCv.notify_one();
-        };
 
-        if (!fullscreen && waitingForLine && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) {
-            if (!g_ignoreNextEnter.exchange(false)) {
-                submitCommand(currentInput);
-                currentInput.clear();
+            int codepoint = GetCharPressed();
+            while (codepoint > 0) {
+                if (codepoint >= 32 && !fullscreen && waitingForLine) {
+                    int byteCount = 0;
+                    const char* utf8 = CodepointToUTF8(codepoint, &byteCount);
+                    currentInput.append(utf8, byteCount);
+                }
+                codepoint = GetCharPressed();
             }
-        }
 
-        const float lineHeight = 25.0f;
-        float wheel = GetMouseWheelMove();
-        if (wheel != 0.0f && !fullscreen && virtualMouse.x < 934.0f) {
-            scrollOffsetY -= wheel * lineHeight * 3.0f;
-            if (scrollOffsetY > 0.0f) scrollOffsetY = 0.0f;
-        }
-        if (!fullscreen) {
-            if (IsKeyPressed(KEY_PAGE_UP) || IsKeyPressedRepeat(KEY_PAGE_UP)) {
-                scrollOffsetY -= lineHeight * 10.0f;
+            if (!waitingForLine) {
+                if (IsKeyPressed(KEY_SPACE))  pushRawKey(' ');
+                if (IsKeyPressed(KEY_UP))     pushRawKey('W');
+                if (IsKeyPressed(KEY_DOWN))   pushRawKey('S');
+                if (IsKeyPressed(KEY_LEFT))   pushRawKey('A');
+                if (IsKeyPressed(KEY_RIGHT))  pushRawKey('D');
+                if (IsKeyPressed(KEY_ESCAPE)) pushRawKey(27);
+                if (IsKeyPressed(KEY_W))      pushRawKey('w');
+                if (IsKeyPressed(KEY_S))      pushRawKey('s');
+                if (IsKeyPressed(KEY_A))      pushRawKey('a');
+                if (IsKeyPressed(KEY_D))      pushRawKey('d');
+                if (IsKeyPressed(KEY_Q))      pushRawKey('q');
+                if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) pushRawKey('\n');
+                if (IsKeyPressed(KEY_ONE)   || IsKeyPressed(KEY_KP_1))     pushRawKey('1');
+                if (IsKeyPressed(KEY_TWO)   || IsKeyPressed(KEY_KP_2))     pushRawKey('2');
+                if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3))     pushRawKey('3');
+                if (IsKeyPressed(KEY_FOUR)  || IsKeyPressed(KEY_KP_4))     pushRawKey('4');
             }
-            if (IsKeyPressed(KEY_PAGE_DOWN) || IsKeyPressedRepeat(KEY_PAGE_DOWN)) {
-                scrollOffsetY += lineHeight * 10.0f;
+
+
+            if (!fullscreen && waitingForLine) {
+                if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE)) {
+                    while (!currentInput.empty()) {
+                        unsigned char last = static_cast<unsigned char>(currentInput.back());
+                        currentInput.pop_back();
+                        if ((last & 0xC0) != 0x80) break;
+                    }
+                }
+
+                if (IsKeyPressed(KEY_UP) && !cmdHistory.empty()) {
+                    if (historyIdx < 0) historyIdx = static_cast<int>(cmdHistory.size()) - 1;
+                    else if (historyIdx > 0) historyIdx--;
+                    currentInput = cmdHistory[historyIdx];
+                }
+                if (IsKeyPressed(KEY_DOWN) && historyIdx >= 0) {
+                    historyIdx++;
+                    if (historyIdx >= static_cast<int>(cmdHistory.size())) {
+                        historyIdx = -1;
+                        currentInput.clear();
+                    } else {
+                        currentInput = cmdHistory[historyIdx];
+                    }
+                }
+            }
+
+            auto submitCommand = [&](const std::string& cmd) {
+                appendToBuffer("\033[32m> " + cmd + "\033[0m\n");
+                if (!cmd.empty()) cmdHistory.push_back(cmd);
+                historyIdx = -1;
+                {
+                    std::lock_guard<std::mutex> lock(g_ioMutex);
+                    g_inputQueue.push(cmd);
+                }
+                g_inputCv.notify_one();
+            };
+
+            if (!fullscreen && waitingForLine && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) {
+                if (!g_ignoreNextEnter.exchange(false)) {
+                    submitCommand(currentInput);
+                    currentInput.clear();
+                }
+            }
+
+            const float lineHeight = 25.0f;
+            float wheel = GetMouseWheelMove();
+            if (wheel != 0.0f && !fullscreen && virtualMouse.x < 934.0f) {
+                scrollOffsetY -= wheel * lineHeight * 3.0f;
                 if (scrollOffsetY > 0.0f) scrollOffsetY = 0.0f;
             }
-        }
-
-        // ================= 1. RENDER INSIDE VIRTUAL CRT GLASS =================
-        BeginTextureMode(crtTarget);
-
-        const float bezel      = 26.0f;
-        const float screenX    = bezel;
-        const float screenY    = bezel;
-        const float screenW    = kVirtualW - bezel * 2.0f;
-        const float screenH    = kVirtualH - bezel * 2.0f;
-        const float sidebarW   = 320.0f;
-        const float mainW      = fullscreen ? screenW : (screenW - sidebarW - 12.0f);
-        const float sidebarX   = screenX + mainW + 12.0f;
-        const float fontSize   = 18.0f;
-        const float margin     = screenX + (fullscreen ? 42.0f : 16.0f);
-        const float bottomBarH = fullscreen ? 0.0f : 88.0f;
-
-        const ::Color bg          = { 10, 14, 20, 255 };
-        const ::Color panel       = { 16, 23, 31, 255 };
-        const ::Color panelRaised = { 22, 32, 42, 255 };
-        const ::Color edge        = { 43, 68, 79, 255 };
-        const ::Color accent      = { 76, 210, 205, 255 };
-        const ::Color muted       = { 112, 137, 148, 255 };
-        const ::Color bright      = { 224, 237, 239, 255 };
-
-        ClearBackground(bg);
-
-        // Top Header Bar
-        DrawRectangle(static_cast<int>(screenX), static_cast<int>(screenY),
-                      static_cast<int>(mainW), 48, panel);
-        DrawRectangleLinesEx({ screenX, screenY, mainW, 48.0f }, 1.0f, edge);
-        DrawCircle(static_cast<int>(screenX + 20), static_cast<int>(screenY + 24), 5.0f, accent);
-        DrawTextEx(monoFont, "MIMIR OS", { screenX + 36.0f, screenY + 13.0f }, 18.0f, 1.0f, bright);
-        DrawTextEx(monoFont, "/  TEXT ADVENTURE", { screenX + 132.0f, screenY + 16.0f }, 12.0f, 1.0f, muted);
-
-        const char* liveLabel = g_appRunning ? "● ONLINE" : "● OFFLINE";
-        Vector2 liveSize = MeasureTextEx(monoFont, liveLabel, 12.0f, 1.0f);
-        DrawTextEx(monoFont, liveLabel, { screenX + mainW - liveSize.x - 14.0f, screenY + 17.0f },
-                   12.0f, 1.0f, g_appRunning ? accent : muted);
-
-        // Main Transcript Panel
-        const float outputTop    = screenY + 56.0f;
-        const float outputBottom = fullscreen
-            ? (screenY + screenH)
-            : (screenY + screenH - bottomBarH - 8.0f);
-        DrawRectangleRounded({ screenX, outputTop, mainW, outputBottom - outputTop }, 0.02f, 8, panel);
-        DrawRectangleLinesEx({ screenX, outputTop, mainW, outputBottom - outputTop }, 1.0f, edge);
-
-        std::vector<TerminalLine> rawSnapshot;
-        std::vector<std::string> actionsCopy;
-        HudState hudCopy;
-        {
-            std::lock_guard<std::mutex> lock(g_ioMutex);
-            rawSnapshot = g_lines;
-            actionsCopy = g_quickActions;
-            hudCopy = g_hudState;
-            if (g_scrollToBottom || fullscreen) {
-                scrollOffsetY = 0.0f;
-                g_scrollToBottom = false;
-            }
-        }
-
-        const float textMaxWidth = (screenX + mainW - 36.0f) - margin;
-        const std::vector<TerminalLine> displayLines = fullscreen
-            ? rawSnapshot
-            : buildWrappedLines(rawSnapshot, monoFont, fontSize, textMaxWidth);
-
-        const float contentH = displayLines.size() * lineHeight;
-        const float viewH = outputBottom - outputTop - 12.0f;
-        const float maxScrollUp = std::max(0.0f, contentH - viewH);
-        if (scrollOffsetY < -maxScrollUp) scrollOffsetY = -maxScrollUp;
-
-        BeginScissorMode(static_cast<int>(screenX + 8), static_cast<int>(outputTop + 6),
-                         static_cast<int>(mainW - 16), static_cast<int>(outputBottom - outputTop - 12));
-        {
-            float startY = fullscreen
-                ? (outputTop + 26.0f)
-                : (viewH - contentH + outputTop + 6.0f - scrollOffsetY);
-            if (startY > outputTop + 6.0f && !fullscreen) startY = outputTop + 6.0f;
-            
-            if (g_hoverRectActive) {
-                DrawRectangleRounded(g_hoverRect, 0.25f, 6, { 28, 52, 64, 255 });
-                DrawRectangleLinesEx(g_hoverRect, 1.0f, accent);
+            if (!fullscreen) {
+                if (IsKeyPressed(KEY_PAGE_UP) || IsKeyPressedRepeat(KEY_PAGE_UP)) {
+                    scrollOffsetY -= lineHeight * 10.0f;
+                }
+                if (IsKeyPressed(KEY_PAGE_DOWN) || IsKeyPressedRepeat(KEY_PAGE_DOWN)) {
+                    scrollOffsetY += lineHeight * 10.0f;
+                    if (scrollOffsetY > 0.0f) scrollOffsetY = 0.0f;
+                }
             }
 
-            for (size_t i = 0; i < displayLines.size(); ++i) {
-                float y = startY + i * lineHeight;
-                if (y + lineHeight < outputTop || y > outputBottom) continue;
+            // ================= 1. RENDER INSIDE VIRTUAL CRT GLASS =================
+            BeginTextureMode(crtTarget);
 
-                float x = margin;
-                for (const auto& span : displayLines[i].spans) {
-                    ::Color col = toRaylibColor(span.color);
-                    DrawTextEx(monoFont, span.text.c_str(), { x, y }, fontSize, 1.0f, col);
-                    Vector2 sz = MeasureTextEx(monoFont, span.text.c_str(), fontSize, 1.0f);
-                    if (span.strikethrough) {
-                        DrawLineEx({ x, y + fontSize * 0.55f }, { x + sz.x, y + fontSize * 0.55f }, 2.0f, col);
+            const float bezel      = 26.0f;
+            const float screenX    = bezel;
+            const float screenY    = bezel;
+            const float screenW    = kVirtualW - bezel * 2.0f;
+            const float screenH    = kVirtualH - bezel * 2.0f;
+            const float sidebarW   = 320.0f;
+            const float mainW      = fullscreen ? screenW : (screenW - sidebarW - 12.0f);
+            const float sidebarX   = screenX + mainW + 12.0f;
+            const float fontSize   = 18.0f;
+            const float margin     = screenX + (fullscreen ? 42.0f : 16.0f);
+            const float bottomBarH = fullscreen ? 0.0f : 88.0f;
+
+            const ::Color bg          = { 10, 14, 20, 255 };
+            const ::Color panel       = { 16, 23, 31, 255 };
+            const ::Color panelRaised = { 22, 32, 42, 255 };
+            const ::Color edge        = { 43, 68, 79, 255 };
+            const ::Color accent      = { 76, 210, 205, 255 };
+            const ::Color muted       = { 112, 137, 148, 255 };
+            const ::Color bright      = { 224, 237, 239, 255 };
+
+            ClearBackground(bg);
+
+            // Top Header Bar
+            DrawRectangle(static_cast<int>(screenX), static_cast<int>(screenY),
+                        static_cast<int>(mainW), 48, panel);
+            DrawRectangleLinesEx({ screenX, screenY, mainW, 48.0f }, 1.0f, edge);
+            DrawCircle(static_cast<int>(screenX + 20), static_cast<int>(screenY + 24), 5.0f, accent);
+            DrawTextEx(monoFont, "MIMIR OS", { screenX + 36.0f, screenY + 13.0f }, 18.0f, 1.0f, bright);
+            DrawTextEx(monoFont, "/  TEXT ADVENTURE", { screenX + 132.0f, screenY + 16.0f }, 12.0f, 1.0f, muted);
+
+            const char* liveLabel = g_appRunning ? "● ONLINE" : "● OFFLINE";
+            Vector2 liveSize = MeasureTextEx(monoFont, liveLabel, 12.0f, 1.0f);
+            DrawTextEx(monoFont, liveLabel, { screenX + mainW - liveSize.x - 14.0f, screenY + 17.0f },
+                    12.0f, 1.0f, g_appRunning ? accent : muted);
+
+            // Main Transcript Panel
+            const float outputTop    = screenY + 56.0f;
+            const float outputBottom = fullscreen
+                ? (screenY + screenH)
+                : (screenY + screenH - bottomBarH - 8.0f);
+            DrawRectangleRounded({ screenX, outputTop, mainW, outputBottom - outputTop }, 0.02f, 8, panel);
+            DrawRectangleLinesEx({ screenX, outputTop, mainW, outputBottom - outputTop }, 1.0f, edge);
+
+            std::vector<TerminalLine> rawSnapshot;
+            std::vector<std::string> actionsCopy;
+            HudState hudCopy;
+            {
+                std::lock_guard<std::mutex> lock(g_ioMutex);
+                rawSnapshot = g_lines;
+                actionsCopy = g_quickActions;
+                hudCopy = g_hudState;
+                if (g_scrollToBottom || fullscreen) {
+                    scrollOffsetY = 0.0f;
+                    g_scrollToBottom = false;
+                }
+            }
+
+            const float textMaxWidth = (screenX + mainW - 36.0f) - margin;
+            const std::vector<TerminalLine> displayLines = fullscreen
+                ? rawSnapshot
+                : buildWrappedLines(rawSnapshot, monoFont, fontSize, textMaxWidth);
+
+            const float contentH = displayLines.size() * lineHeight;
+            const float viewH = outputBottom - outputTop - 12.0f;
+            const float maxScrollUp = std::max(0.0f, contentH - viewH);
+            if (scrollOffsetY < -maxScrollUp) scrollOffsetY = -maxScrollUp;
+
+            BeginScissorMode(static_cast<int>(screenX + 8), static_cast<int>(outputTop + 6),
+                            static_cast<int>(mainW - 16), static_cast<int>(outputBottom - outputTop - 12));
+            {
+                float startY = fullscreen
+                    ? (outputTop + 26.0f)
+                    : (viewH - contentH + outputTop + 6.0f - scrollOffsetY);
+                if (startY > outputTop + 6.0f && !fullscreen) startY = outputTop + 6.0f;
+                
+                if (g_hoverRectActive) {
+                    DrawRectangleRounded(g_hoverRect, 0.25f, 6, { 28, 52, 64, 255 });
+                    DrawRectangleLinesEx(g_hoverRect, 1.0f, accent);
+                }
+
+                for (size_t i = 0; i < displayLines.size(); ++i) {
+                    float y = startY + i * lineHeight;
+                    if (y + lineHeight < outputTop || y > outputBottom) continue;
+
+                    float x = margin;
+                    for (const auto& span : displayLines[i].spans) {
+                        ::Color col = toRaylibColor(span.color);
+                        DrawTextEx(monoFont, span.text.c_str(), { x, y }, fontSize, 1.0f, col);
+                        Vector2 sz = MeasureTextEx(monoFont, span.text.c_str(), fontSize, 1.0f);
+                        if (span.strikethrough) {
+                            DrawLineEx({ x, y + fontSize * 0.55f }, { x + sz.x, y + fontSize * 0.55f }, 2.0f, col);
+                        }
+                        x += sz.x;
                     }
-                    x += sz.x;
                 }
             }
-        }
-        EndScissorMode();
+            EndScissorMode();
 
-        if (!fullscreen && contentH > viewH) {
-            float trackX = screenX + mainW - 8.0f;
-            float trackY = outputTop + 10.0f;
-            float trackH = viewH - 8.0f;
-            float thumbH = std::max(24.0f, trackH * (viewH / contentH));
-            float scrollRatio = (maxScrollUp > 0.0f) ? (1.0f - (-scrollOffsetY / maxScrollUp)) : 1.0f;
-            float thumbY = trackY + (trackH - thumbH) * scrollRatio;
-            DrawRectangleRounded({ trackX, trackY, 4.0f, trackH }, 0.5f, 4, { 24, 34, 44, 255 });
-            DrawRectangleRounded({ trackX, thumbY, 4.0f, thumbH }, 0.5f, 4, accent);
-        }
+            if (!fullscreen && contentH > viewH) {
+                float trackX = screenX + mainW - 8.0f;
+                float trackY = outputTop + 10.0f;
+                float trackH = viewH - 8.0f;
+                float thumbH = std::max(24.0f, trackH * (viewH / contentH));
+                float scrollRatio = (maxScrollUp > 0.0f) ? (1.0f - (-scrollOffsetY / maxScrollUp)) : 1.0f;
+                float thumbY = trackY + (trackH - thumbH) * scrollRatio;
+                DrawRectangleRounded({ trackX, trackY, 4.0f, trackH }, 0.5f, 4, { 24, 34, 44, 255 });
+                DrawRectangleRounded({ trackX, thumbY, 4.0f, thumbH }, 0.5f, 4, accent);
+            }
 
-        if (!fullscreen) {
-            float barY = screenY + screenH - bottomBarH;
-            DrawRectangleRounded({ screenX, barY, mainW, bottomBarH }, 0.04f, 8, panel);
-            DrawRectangleLinesEx({ screenX, barY, mainW, bottomBarH }, 1.0f, edge);
-            DrawTextEx(monoFont, "QUICK", { margin, barY + 12.0f }, 11.0f, 1.0f, muted);
+            if (!fullscreen) {
+                float barY = screenY + screenH - bottomBarH;
+                DrawRectangleRounded({ screenX, barY, mainW, bottomBarH }, 0.04f, 8, panel);
+                DrawRectangleLinesEx({ screenX, barY, mainW, bottomBarH }, 1.0f, edge);
+                DrawTextEx(monoFont, "QUICK", { margin, barY + 12.0f }, 11.0f, 1.0f, muted);
 
-            float btnX = margin + 52.0f;
-            for (const auto& act : actionsCopy) {
-                const float buttonWidth = std::max(72.0f, MeasureTextEx(monoFont, act.c_str(), 14.0f, 1.0f).x + 24.0f);
-                Rectangle btnRect = { btnX, barY + 6.0f, buttonWidth, 28.0f };
-                const bool hover = CheckCollisionPointRec(virtualMouse, btnRect);
-                DrawRectangleRounded(btnRect, 0.35f, 8, hover ? ::Color{ 35, 69, 76, 255 } : panelRaised);
-                DrawRectangleLinesEx(btnRect, 1.0f, hover ? accent : edge);
-                DrawTextEx(monoFont, act.c_str(), { btnX + 12.0f, barY + 13.0f }, 14.0f, 1.0f, hover ? bright : accent);
+                float btnX = margin + 52.0f;
+                for (const auto& act : actionsCopy) {
+                    const float buttonWidth = std::max(72.0f, MeasureTextEx(monoFont, act.c_str(), 14.0f, 1.0f).x + 24.0f);
+                    Rectangle btnRect = { btnX, barY + 6.0f, buttonWidth, 28.0f };
+                    const bool hover = CheckCollisionPointRec(virtualMouse, btnRect);
+                    DrawRectangleRounded(btnRect, 0.35f, 8, hover ? ::Color{ 35, 69, 76, 255 } : panelRaised);
+                    DrawRectangleLinesEx(btnRect, 1.0f, hover ? accent : edge);
+                    DrawTextEx(monoFont, act.c_str(), { btnX + 12.0f, barY + 13.0f }, 14.0f, 1.0f, hover ? bright : accent);
 
-                if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && waitingForLine) {
-                    submitCommand(act);
+                    if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && waitingForLine) {
+                        submitCommand(act);
+                    }
+                    btnX += buttonWidth + 8.0f;
                 }
-                btnX += buttonWidth + 8.0f;
+
+                DrawRectangleRounded({ margin, barY + 44.0f, 3.0f, 24.0f }, 0.5f, 4, accent);
+                const std::string cursor = (static_cast<int>(GetTime() * 2.0) % 2 == 0) ? "_" : " ";
+                const std::string promptLine = ">  " + currentInput + cursor;
+                DrawTextEx(monoFont, promptLine.c_str(), { margin + 12.0f, barY + 46.0f },
+                        19.0f, 1.0f, { 139, 232, 181, 255 });
+
+                const float minimapH = 240.0f;
+                const float statusY  = screenY + minimapH + 10.0f;
+                const float statusH  = screenH - minimapH - 10.0f;
+                std::string clickedSidebarCmd;
+
+                drawMinimapPanel(monoFont, hudCopy, { sidebarX, screenY, sidebarW, minimapH });
+                drawStatusAndInventoryPanel(monoFont, hudCopy, { sidebarX, statusY, sidebarW, statusH },
+                                            virtualMouse, clickedSidebarCmd);
+
+                if (!clickedSidebarCmd.empty() && waitingForLine) {
+                    submitCommand(clickedSidebarCmd);
+                }
             }
 
-            DrawRectangleRounded({ margin, barY + 44.0f, 3.0f, 24.0f }, 0.5f, 4, accent);
-            const std::string cursor = (static_cast<int>(GetTime() * 2.0) % 2 == 0) ? "_" : " ";
-            const std::string promptLine = ">  " + currentInput + cursor;
-            DrawTextEx(monoFont, promptLine.c_str(), { margin + 12.0f, barY + 46.0f },
-                       19.0f, 1.0f, { 139, 232, 181, 255 });
+            EndTextureMode();
 
-            const float minimapH = 240.0f;
-            const float statusY  = screenY + minimapH + 10.0f;
-            const float statusH  = screenH - minimapH - 10.0f;
-            std::string clickedSidebarCmd;
+            // Poll pending audio cues
+            int soundMask = g_pendingSoundMask.exchange(0);
+            if (soundMask & (1 << static_cast<int>(SoundCue::DiceTick)))    PlaySound(sfxTick);
+            if (soundMask & (1 << static_cast<int>(SoundCue::CritSuccess))) PlaySound(sfxCrit);
+            if (soundMask & (1 << static_cast<int>(SoundCue::CritFail)))    PlaySound(sfxFumble);
+            if (soundMask & (1 << static_cast<int>(SoundCue::HeavyHit)))    PlaySound(sfxHit);
 
-            drawMinimapPanel(monoFont, hudCopy, { sidebarX, screenY, sidebarW, minimapH });
-            drawStatusAndInventoryPanel(monoFont, hudCopy, { sidebarX, statusY, sidebarW, statusH },
-                                        virtualMouse, clickedSidebarCmd);
-
-            if (!clickedSidebarCmd.empty() && waitingForLine) {
-                submitCommand(clickedSidebarCmd);
+            // Update CRT screen shake offset
+            static float activeShakeTimer = 0.0f;
+            static float activeShakeMag = 0.0f;
+            float newDur = g_shakeDuration.exchange(0.0f);
+            if (newDur > 0.0f) {
+                activeShakeTimer = newDur;
+                activeShakeMag = g_shakeIntensity.load();
             }
+
+            float shakeX = 0.0f;
+            float shakeY = 0.0f;
+            if (activeShakeTimer > 0.0f) {
+                activeShakeTimer -= GetFrameTime();
+                float decay = std::max(0.0f, activeShakeTimer / 0.25f);
+                float mag = activeShakeMag * decay * scale;
+                shakeX = static_cast<float>(GetRandomValue(-100, 100)) / 100.0f * mag;
+                shakeY = static_cast<float>(GetRandomValue(-100, 100)) / 100.0f * mag;
+            }
+
+
+            // ================= 2. PRESENT CRT GLASS + DIEGETIC BEZEL =================
+            BeginDrawing();
+            ClearBackground({ 8, 9, 12, 255 });
+
+            if (crtShader.id > 0) {
+                float t = static_cast<float>(GetTime());
+                if (timeLoc != -1) SetShaderValue(crtShader, timeLoc, &t, SHADER_UNIFORM_FLOAT);
+                int themeLoc = GetShaderLocation(crtShader, "themeMode");
+                int curveLoc = GetShaderLocation(crtShader, "crtCurvature");
+                int scanLoc  = GetShaderLocation(crtShader, "scanlineStrength");
+                int themeVal = static_cast<int>(gSettings.theme);
+                float curveVal = gSettings.crtCurvature;
+                float scanVal  = gSettings.crtScanlines;
+
+                if (themeLoc != -1) SetShaderValue(crtShader, themeLoc, &themeVal, SHADER_UNIFORM_INT);
+                if (curveLoc != -1) SetShaderValue(crtShader, curveLoc, &curveVal, SHADER_UNIFORM_FLOAT);
+                if (scanLoc  != -1) SetShaderValue(crtShader, scanLoc,  &scanVal,  SHADER_UNIFORM_FLOAT);
+                BeginShaderMode(crtShader);
+            }
+
+            Rectangle srcRect = { 0.0f, 0.0f, kVirtualW, -kVirtualH };
+                    
+            const float drawX = offsetX + shakeX;
+            const float drawY = offsetY + shakeY;
+
+            Rectangle dstRect = { drawX, drawY, kVirtualW * scale, kVirtualH * scale };
+
+            DrawTexturePro(crtTarget.texture, srcRect, dstRect, { 0.0f, 0.0f }, 0.0f, ::Color{ 255, 255, 255, 255 });
+
+            if (crtShader.id > 0) {
+                EndShaderMode();
+            }
+
+            static term::FlashColor activeFlash = term::FlashColor::None;
+            static float activeFlashTimer = 0.0f;
+            static float activeFlashMaxDur = 0.25f;
+
+            float newFlashDur = g_pendingFlashDuration.exchange(0.0f);
+            if (newFlashDur > 0.0f) {
+                activeFlash = static_cast<term::FlashColor>(g_pendingFlashColor.load());
+                activeFlashTimer = newFlashDur;
+                activeFlashMaxDur = newFlashDur;
+            }
+
+            if (activeFlashTimer > 0.0f && activeFlash != term::FlashColor::None) {
+                activeFlashTimer -= GetFrameTime();
+                float ratio = std::clamp(activeFlashTimer / activeFlashMaxDur, 0.0f, 1.0f);
+                unsigned char alpha = static_cast<unsigned char>(ratio * ratio * 95.0f);
+
+                ::Color flashCol = { 0, 0, 0, 0 };
+                if (activeFlash == term::FlashColor::CritGold)       flashCol = { 255, 220, 90, alpha };
+                else if (activeFlash == term::FlashColor::DamageRed) flashCol = { 245, 55, 55, alpha };
+                else if (activeFlash == term::FlashColor::HealGreen) flashCol = { 80, 240, 140, alpha };
+
+                DrawRectangleRec(dstRect, flashCol);
+            }
+
+            const float b = bezel * scale;
+            DrawRectangleLinesEx({ drawX, drawY, kVirtualW * scale, kVirtualH * scale }, b, { 34, 38, 44, 255 });
+            DrawRectangleLinesEx({ drawX + b - 3.0f, drawY + b - 3.0f,
+                                (kVirtualW - bezel * 2.0f) * scale + 6.0f,
+                                (kVirtualH - bezel * 2.0f) * scale + 6.0f },
+                                3.0f, { 18, 21, 25, 255 });
+
+            DrawTextEx(monoFont, "MIMIR-TRON 9000 // CRT-14",
+                    { drawX + 34.0f * scale, drawY + (kVirtualH - 19.0f) * scale },
+                    12.0f * scale, 1.0f, { 130, 138, 145, 255 });
+            DrawCircle(static_cast<int>(drawX + (kVirtualW - 44.0f) * scale),
+                    static_cast<int>(drawY + (kVirtualH - 13.0f) * scale),
+                    4.5f * scale, { 80, 235, 120, 255 });
+            DrawRectangle(static_cast<int>(drawX + (kVirtualW - 75.0f) * scale),
+                        static_cast<int>(drawY + (kVirtualH - 16.0f) * scale),
+                        static_cast<int>(16.0f * scale),
+                        static_cast<int>(6.0f * scale), { 55, 62, 70, 255 });
+
+            EndDrawing();
         }
 
-        EndTextureMode();
-
-        // ================= 2. PRESENT CRT GLASS + DIEGETIC BEZEL =================
-        BeginDrawing();
-        ClearBackground({ 8, 9, 12, 255 });
-
-        if (crtShader.id > 0) {
-            float t = static_cast<float>(GetTime());
-            if (timeLoc != -1) SetShaderValue(crtShader, timeLoc, &t, SHADER_UNIFORM_FLOAT);
-            int themeLoc = GetShaderLocation(crtShader, "themeMode");
-            int curveLoc = GetShaderLocation(crtShader, "crtCurvature");
-            int scanLoc  = GetShaderLocation(crtShader, "scanlineStrength");
-            int themeVal = static_cast<int>(gSettings.theme);
-            float curveVal = gSettings.crtCurvature;
-            float scanVal  = gSettings.crtScanlines;
-
-            if (themeLoc != -1) SetShaderValue(crtShader, themeLoc, &themeVal, SHADER_UNIFORM_INT);
-            if (curveLoc != -1) SetShaderValue(crtShader, curveLoc, &curveVal, SHADER_UNIFORM_FLOAT);
-            if (scanLoc  != -1) SetShaderValue(crtShader, scanLoc,  &scanVal,  SHADER_UNIFORM_FLOAT);
-            BeginShaderMode(crtShader);
-        }
-
-        Rectangle srcRect = { 0.0f, 0.0f, kVirtualW, -kVirtualH };
-        Rectangle dstRect = { offsetX, offsetY, kVirtualW * scale, kVirtualH * scale };
-        DrawTexturePro(crtTarget.texture, srcRect, dstRect, { 0.0f, 0.0f }, 0.0f, ::Color{ 255, 255, 255, 255 });
-
-        if (crtShader.id > 0) {
-            EndShaderMode();
-        }
-
-        const float b = bezel * scale;
-        DrawRectangleLinesEx({ offsetX, offsetY, kVirtualW * scale, kVirtualH * scale }, b, { 34, 38, 44, 255 });
-        DrawRectangleLinesEx({ offsetX + b - 3.0f, offsetY + b - 3.0f,
-                               (kVirtualW - bezel * 2.0f) * scale + 6.0f,
-                               (kVirtualH - bezel * 2.0f) * scale + 6.0f },
-                             3.0f, { 18, 21, 25, 255 });
-
-        DrawTextEx(monoFont, "MIMIR-TRON 9000 // CRT-14",
-                   { offsetX + 34.0f * scale, offsetY + (kVirtualH - 19.0f) * scale },
-                   12.0f * scale, 1.0f, { 130, 138, 145, 255 });
-        DrawCircle(static_cast<int>(offsetX + (kVirtualW - 44.0f) * scale),
-                   static_cast<int>(offsetY + (kVirtualH - 13.0f) * scale),
-                   4.5f * scale, { 80, 235, 120, 255 });
-        DrawRectangle(static_cast<int>(offsetX + (kVirtualW - 75.0f) * scale),
-                      static_cast<int>(offsetY + (kVirtualH - 16.0f) * scale),
-                      static_cast<int>(16.0f * scale),
-                      static_cast<int>(6.0f * scale), { 55, 62, 70, 255 });
-
-        EndDrawing();
+        shutdown();
+        if (gameThread.joinable()) gameThread.join();
+        if (crtShader.id > 0) UnloadShader(crtShader);
+        UnloadRenderTexture(crtTarget);
+        if (monoFont.texture.id != GetFontDefault().texture.id) UnloadFont(monoFont);
+        
+        UnloadSound(sfxTick);
+        UnloadSound(sfxCrit);
+        UnloadSound(sfxFumble);
+        UnloadSound(sfxHit);
+        CloseAudioDevice();
+        
+        CloseWindow();
+        steam::shutdown();
+        return 0;
+    #endif
     }
-
-    shutdown();
-    if (gameThread.joinable()) gameThread.join();
-    if (crtShader.id > 0) UnloadShader(crtShader);
-    UnloadRenderTexture(crtTarget);
-    if (monoFont.texture.id != GetFontDefault().texture.id) UnloadFont(monoFont);
-    CloseWindow();
-    steam::shutdown();
-    return 0;
-#endif
-}
 
 } // namespace term

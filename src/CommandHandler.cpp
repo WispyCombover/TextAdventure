@@ -484,6 +484,43 @@ const std::vector<Command>& commandTable() {
                   return done;
               },
               nullptr, "", "" },
+            { {"forcecrit"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) {
+                if (!c.p.godMode) {
+                    mimir::say("Ingen tilgang. Aktiver godmode først.");
+                    return done;
+                }
+                rng::forceNextD20(20);
+                std::cout << ui::YELLOW << "[DEBUG] Neste D20-kast blir en garantert 20!" << ui::RESET << "\n";
+                return done;
+            },
+            nullptr, "", "" },
+            { {"forcefumble"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) {
+                if (!c.p.godMode) {
+                    mimir::say("Ingen tilgang. Aktiver godmode først.");
+                    return done;
+                }
+                rng::forceNextD20(1);
+                std::cout << ui::YELLOW << "[DEBUG] Neste D20-kast blir en garantert 1!" << ui::RESET << "\n";
+                return done;
+            },
+            nullptr, "", "" },
+            { {"testfx"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) {
+                if (c.argsLower == "fumble" || c.argsLower == "hit") {
+                    term::playSound(term::SoundCue::HeavyHit);
+                    term::triggerShake(11.0f, 0.30f);
+                    term::triggerFlash(term::FlashColor::DamageRed, 0.30f);
+                } else {
+                    term::playSound(term::SoundCue::CritSuccess);
+                    term::triggerShake(10.0f, 0.30f);
+                    term::triggerFlash(term::FlashColor::CritGold, 0.30f);
+                }
+                return done;
+            },
+            nullptr, "", "" },
+
             // ---------- GODMODE END ----------
 
         };
