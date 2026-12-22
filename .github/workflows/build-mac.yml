@@ -4,14 +4,25 @@ on: [push]
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+
       - name: Configure CMake
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
       - name: Build
-        run: cmake --build build --config Release
+        run: cmake --build build --config Release -j$(sysctl -n hw.ncpu)
+
+      - name: Package Release Folder
+        run: |
+          mkdir -p dist
+          cp build/MimirOS dist/
+          cp -R build/assets dist/ 2>/dev/null || true
+          cp -R build/lang dist/ 2>/dev/null || true
+
       - name: Upload Binary
         uses: actions/upload-artifact@v4
         with:
           name: MimirOS-macOS
-          path: build/mimir
+          path: dist/
