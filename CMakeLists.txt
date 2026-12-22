@@ -24,6 +24,16 @@ if(BUILD_GUI)
     add_executable(${PROJECT_NAME} ${SOURCES})
     target_include_directories(${PROJECT_NAME} PRIVATE include)
     target_link_libraries(${PROJECT_NAME} PRIVATE raylib)
+     if(APPLE)
+        target_link_libraries(${PROJECT_NAME} PRIVATE
+            "-framework IOKit"
+            "-framework Cocoa"
+            "-framework OpenGL"
+            "-framework CoreVideo"
+            "-framework CoreAudio"
+            "-framework AudioToolbox"
+        )
+    endif()
     target_compile_definitions(${PROJECT_NAME} PRIVATE USE_RAYLIB_GUI)
 else()
     add_executable(${PROJECT_NAME} ${SOURCES})
