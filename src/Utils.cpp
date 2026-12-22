@@ -34,30 +34,50 @@ namespace {
             return false;
         }
 
-    void printWithTypewriter(const std::string& text) {
-        int delayMs = gSettings.getDelayMs();
-        if (delayMs <= 0) {
-            std::cout << text;
-            return;
-        }
+        void printWithTypewriter(const std::string& text) {
+            int delayMs = gSettings.getDelayMs();
+            if (delayMs <= 0) {
+                std::cout << text;
+                return;
+            }
 
-        bool skipped = false;
-        for (size_t i = 0; i < text.size(); ++i) {
-            unsigned char c = static_cast<unsigned char>(text[i]);
-            std::cout << text[i];
+            bool skipped = false;
+            bool inAnsi = false;
+            int visibleCharCount = 0;
 
-            // Ikke vent midt i et UTF-8-tegn (som æ, ø, å) eller ANSI-fargekode
-            bool isUtf8Continuation = (c & 0xC0) == 0x80;
-            if (!skipped && !isUtf8Continuation && c != ' ' && c != '\n') {
-                std::cout.flush();
-                if (userPressedSkip()) {
-                    skipped = true;
-                } else {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
+            for (size_t i = 0; i < text.size(); ++i) {
+                unsigned char c = static_cast<unsigned char>(text[i]);
+                std::cout << text[i];
+
+                if (c == '\033') {
+                    inAnsi = true;
+                    continue;
+                }
+                if (inAnsi) {
+                    if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+                        inAnsi = false;
+                    }
+                    continue;
+                }
+
+                // Ikke vent midt i et UTF-8-tegn (som æ, ø, å)
+                bool isUtf8Continuation = (c & 0xC0) == 0x80;
+                if (!skipped && !isUtf8Continuation && c != ' ' && c != '\n' && c != '\r') {
+                    if (visibleCharCount % 3 == 0) {
+                        term::playSound(term::SoundCue::TypeBlip);
+                    }
+                    visibleCharCount++;
+
+                    std::cout.flush();
+                    if (userPressedSkip()) {
+                        skipped = true;
+                    } else {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
+                    }
                 }
             }
         }
-    }
+
     // Den ene og eneste tilfeldighetsgeneratoren i spillet.
     struct Engine {
         std::mt19937 gen;

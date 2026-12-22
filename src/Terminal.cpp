@@ -123,6 +123,8 @@ std::atomic<float> g_glitchDuration{0.0f};
 std::atomic<int> g_pendingFlashColor{0};
 std::atomic<float> g_pendingFlashDuration{0.0f};
 
+std::atomic<float> g_powerOffDuration{0.0f};
+
 term::Color g_currentColor = term::Color::Default;
 bool g_currentBold = false;
 bool g_currentStrike = false;
@@ -454,18 +456,25 @@ std::vector<TerminalLine> buildWrappedLines(
     return wrapped;
 }
 
-void drawMinimapPanel(Font font, const term::HudState& hud, Rectangle box) {
+void drawMinimapPanel(
+    Font font,
+    const term::HudState& hud,
+    Rectangle box,
+    Vector2 virtualMouse,
+    std::string& outClickedCommand)
+{
     DrawRectangleRounded(box, 0.03f, 6, { 14, 21, 28, 255 });
     DrawRectangleLinesEx(box, 1.0f, { 55, 85, 98, 255 });
     DrawTextEx(font, normalizeToUtf8(hud.floorLabel).c_str(), { box.x + 12.0f, box.y + 8.0f }, 15.0f, 1.0f, { 95, 230, 225, 255 });
 
     const float cx = box.x + box.width * 0.5f;
-    const float cy = box.y + box.height * 0.54f;
+    const float cy = box.y + box.height * 0.52f;
     const float cellW = 46.0f;
     const float cellH = 34.0f;
 
-    BeginScissorMode(static_cast<int>(box.x + 4), static_cast<int>(box.y + 28),
-                     static_cast<int>(box.width - 8), static_cast<int>(box.height - 32));
+    Rectangle radarArea = { box.x + 4.0f, box.y + 28.0f, box.width - 8.0f, box.height - 32.0f };
+    BeginScissorMode(static_cast<int>(radarArea.x), static_cast<int>(radarArea.y),
+                     static_cast<int>(radarArea.width), static_cast<int>(radarArea.height));
 
     for (const auto& node : hud.minimap) {
         float x1 = cx + node.gridX * cellW;
@@ -478,15 +487,32 @@ void drawMinimapPanel(Font font, const term::HudState& hud, Rectangle box) {
         }
     }
 
+    const term::MinimapNode* hoveredNode = nullptr;
+
     for (const auto& node : hud.minimap) {
         float rx = cx + node.gridX * cellW - 14.0f;
         float ry = cy + node.gridY * cellH - 10.0f;
         Rectangle r = { rx, ry, 28.0f, 20.0f };
 
-        ::Color fill = node.isCurrent ? ::Color{ 45, 135, 130, 255 } : ::Color{ 24, 38, 48, 255 };
-        ::Color border = node.isCurrent ? ::Color{ 150, 240, 190, 255 } : ::Color{ 75, 125, 138, 255 };
+        bool isHover = CheckCollisionPointRec(virtualMouse, r) && CheckCollisionPointRec(virtualMouse, radarArea);
+        if (isHover) {
+            hoveredNode = &node;
+            if (!node.clickCmd.empty() && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                outClickedCommand = node.clickCmd;
+            }
+        }
+
+        ::Color fill = node.isCurrent ? ::Color{ 45, 135, 130, 255 }
+                     : isHover        ? ::Color{ 36, 62, 74, 255 }
+                                      : ::Color{ 24, 38, 48, 255 };
+
+        ::Color border = node.isCurrent       ? ::Color{ 150, 240, 190, 255 }
+                       : (isHover && !node.clickCmd.empty()) ? ::Color{ 95, 230, 225, 255 }
+                       : node.isLocked        ? ::Color{ 230, 95, 95, 255 }
+                                              : ::Color{ 75, 125, 138, 255 };
+
         DrawRectangleRec(r, fill);
-        DrawRectangleLinesEx(r, node.isCurrent ? 2.0f : 1.0f, border);
+        DrawRectangleLinesEx(r, (node.isCurrent || isHover) ? 2.0f : 1.0f, border);
 
         if (node.hasMonster) {
             DrawTextEx(font, "!", { rx + 11.0f, ry + 2.0f }, 15.0f, 1.0f, { 250, 95, 95, 255 });
@@ -495,6 +521,18 @@ void drawMinimapPanel(Font font, const term::HudState& hud, Rectangle box) {
         } else if (node.hasItems) {
             DrawTextEx(font, "*", { rx + 10.0f, ry + 3.0f }, 15.0f, 1.0f, { 250, 215, 90, 255 });
         }
+    }
+
+    // Vis tooltip nederst i radarvinduet ved hover
+    if (hoveredNode) {
+        std::string tip = hoveredNode->label;
+        if (hoveredNode->isLocked) tip += " [Låst]";
+        else if (!hoveredNode->clickCmd.empty()) tip += " (Klikk: gå)";
+
+        std::string utfTip = normalizeToUtf8(tip);
+        Rectangle tipBg = { box.x + 6.0f, box.y + box.height - 24.0f, box.width - 12.0f, 18.0f };
+        DrawRectangleRec(tipBg, { 10, 16, 22, 235 });
+        DrawTextEx(font, utfTip.c_str(), { tipBg.x + 6.0f, tipBg.y + 2.0f }, 12.0f, 1.0f, { 224, 237, 239, 255 });
     }
 
     EndScissorMode();
@@ -601,8 +639,9 @@ void drawStatusAndInventoryPanel(
                     }
                 }
 
-                std::string prefix = (ent.color == term::Color::Cyan) ? "-> "
-                                   : (ent.color == term::Color::Green) ? "@  "
+                std::string prefix = (ent.color == term::Color::Cyan)    ? "-> "
+                                   : (ent.color == term::Color::Green)   ? "@  "
+                                   : (ent.color == term::Color::Magenta) ? "#  "
                                    : "*  ";
                 std::string rowText = normalizeToUtf8(prefix + ent.label);
                 ::Color itemCol = hover ? bright : toRaylibColor(ent.color);
@@ -681,7 +720,8 @@ namespace term {
     }
 
     void playSound(SoundCue cue) {
-    if (!gSettings.soundEffects) return;
+        if (!gSettings.soundEffects) return;
+        if (cue == SoundCue::TypeBlip && !gSettings.typewriterSound) return;
     #ifdef USE_RAYLIB_GUI
         g_pendingSoundMask.fetch_or(1 << static_cast<int>(cue));
     #else
@@ -690,6 +730,7 @@ namespace term {
         }
     #endif
     }
+
 
 
     void triggerShake(float intensity, float durationSec) {
@@ -707,6 +748,15 @@ namespace term {
         g_pendingFlashDuration.store(durationSec);
     #else
         (void)color; (void)durationSec;
+    #endif
+    }
+
+    void triggerPowerOff(float durationSec) {
+    #ifdef USE_RAYLIB_GUI
+        g_powerOffDuration.store(durationSec);
+        playSound(SoundCue::PowerOff);
+    #else
+        (void)durationSec;
     #endif
     }
 
@@ -867,6 +917,12 @@ namespace term {
         Sound sfxFumble = createRetroTone(220.0f, 75.0f, 0.35f, 0.28f, true);    // Low descending buzz
         Sound sfxHit    = createRetroTone(140.0f, 45.0f, 0.18f, 0.30f, false);   // Heavy thud
 
+        Sound sfxPowerOn  = createRetroTone(65.0f, 240.0f, 0.45f, 0.16f, false); // Myk CRT-oppvarming
+        Sound sfxPowerOff = createRetroTone(320.0f, 45.0f, 0.35f, 0.20f, false); // Strømmen kuttes
+        Sound sfxTypeBlip = createRetroTone(1350.0f, 1100.0f, 0.009f, 0.055f, true); // Lavt, skarpt tastatur-/terminal-klik
+
+
+        if (gSettings.soundEffects) PlaySound(sfxPowerOn);
 
         Font monoFont = loadBestMonospaceFont(20);
 
@@ -1154,7 +1210,8 @@ namespace term {
                 const float statusH  = screenH - minimapH - 10.0f;
                 std::string clickedSidebarCmd;
 
-                drawMinimapPanel(monoFont, hudCopy, { sidebarX, screenY, sidebarW, minimapH });
+                                drawMinimapPanel(monoFont, hudCopy, { sidebarX, screenY, sidebarW, minimapH },
+                                 virtualMouse, clickedSidebarCmd);
                 drawStatusAndInventoryPanel(monoFont, hudCopy, { sidebarX, statusY, sidebarW, statusH },
                                             virtualMouse, clickedSidebarCmd);
 
@@ -1167,10 +1224,31 @@ namespace term {
 
             // Poll pending audio cues
             int soundMask = g_pendingSoundMask.exchange(0);
-            if (soundMask & (1 << static_cast<int>(SoundCue::DiceTick)))    PlaySound(sfxTick);
-            if (soundMask & (1 << static_cast<int>(SoundCue::CritSuccess))) PlaySound(sfxCrit);
-            if (soundMask & (1 << static_cast<int>(SoundCue::CritFail)))    PlaySound(sfxFumble);
-            if (soundMask & (1 << static_cast<int>(SoundCue::HeavyHit)))    PlaySound(sfxHit);
+
+            if (soundMask & (1 << static_cast<int>(SoundCue::DiceTick))) {
+                float pitch = 0.92f + static_cast<float>(GetRandomValue(0, 16)) / 100.0f; // 0.92 - 1.08
+                SetSoundPitch(sfxTick, pitch);
+                PlaySound(sfxTick);
+            }
+            if (soundMask & (1 << static_cast<int>(SoundCue::CritSuccess))) {
+                PlaySound(sfxCrit);
+            }
+            if (soundMask & (1 << static_cast<int>(SoundCue::CritFail))) {
+                PlaySound(sfxFumble);
+            }
+            if (soundMask & (1 << static_cast<int>(SoundCue::HeavyHit))) {
+                float pitch = 0.90f + static_cast<float>(GetRandomValue(0, 20)) / 100.0f; // 0.90 - 1.10
+                SetSoundPitch(sfxHit, pitch);
+                PlaySound(sfxHit);
+            }
+            if (soundMask & (1 << static_cast<int>(SoundCue::PowerOff))) {
+                PlaySound(sfxPowerOff);
+            }
+            if (soundMask & (1 << static_cast<int>(SoundCue::TypeBlip))) {
+                float pitch = 0.94f + static_cast<float>(GetRandomValue(0, 12)) / 100.0f; // 0.94 - 1.06
+                SetSoundPitch(sfxTypeBlip, pitch);
+                PlaySound(sfxTypeBlip);
+            }
 
             // Update CRT screen shake offset
             static float activeShakeTimer = 0.0f;
@@ -1196,7 +1274,31 @@ namespace term {
             BeginDrawing();
             ClearBackground({ 8, 9, 12, 255 });
 
-                        if (crtShader.id > 0) {
+            if (crtShader.id > 0) {
+                static float powerOnTimer = 0.0f;
+                constexpr float kPowerOnDuration = 0.60f;
+                if (powerOnTimer < kPowerOnDuration) {
+                    powerOnTimer += GetFrameTime();
+                }
+                float powerAmount = std::clamp(powerOnTimer / kPowerOnDuration, 0.0f, 1.0f);
+
+                // Sjekk om spilleren har valgt avslutt (power-off collapse)
+                static float powerOffTimer = 0.0f;
+                static float powerOffMax = 0.0f;
+                float reqOff = g_powerOffDuration.exchange(0.0f);
+                if (reqOff > 0.0f) {
+                    powerOffTimer = reqOff;
+                    powerOffMax = reqOff;
+                }
+                if (powerOffTimer > 0.0f) {
+                    powerOffTimer = std::max(0.0f, powerOffTimer - GetFrameTime());
+                    powerAmount = (powerOffMax > 0.0f) ? (powerOffTimer / powerOffMax) : 0.0f;
+                }
+
+                int powerLoc = GetShaderLocation(crtShader, "powerAmount");
+                if (powerLoc != -1) SetShaderValue(crtShader, powerLoc, &powerAmount, SHADER_UNIFORM_FLOAT);
+    
+
                 float t = static_cast<float>(GetTime());
                 if (timeLoc != -1) SetShaderValue(crtShader, timeLoc, &t, SHADER_UNIFORM_FLOAT);
                 int themeLoc  = GetShaderLocation(crtShader, "themeMode");
@@ -1303,6 +1405,9 @@ namespace term {
         UnloadSound(sfxCrit);
         UnloadSound(sfxFumble);
         UnloadSound(sfxHit);
+        UnloadSound(sfxPowerOn);
+        UnloadSound(sfxPowerOff);
+        UnloadSound(sfxTypeBlip);
         CloseAudioDevice();
         
         CloseWindow();

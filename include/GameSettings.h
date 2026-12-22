@@ -41,6 +41,7 @@ struct GameSettings {
     int getDelayMs() const;
     bool animateDiceRolls = true;
     bool soundEffects = true;
+    bool typewriterSound = true;
 };
 
 void showSettingsMenu(GameSettings& settings);

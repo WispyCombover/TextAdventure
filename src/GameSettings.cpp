@@ -123,7 +123,7 @@ void showSettingsMenu(GameSettings& settings) {
     const std::string BOLD  = "\033[1m";
     const std::string RESET = "\033[0m";
 
-    const int optionCount = 9;
+    const int optionCount = 10;
     int selected = 0;
     std::string mimirComment = "Konfigurasjonsfilen '/etc/mimir/user.conf' er åpnet. Ikke ødelegg noe.";
 
@@ -155,6 +155,7 @@ void showSettingsMenu(GameSettings& settings) {
             { "Autolagring ved rombytte",  settings.autosaveOnRoomChange ? "< PÅ >" : "< AV >" },
             { "Terninganimasjon", settings.animateDiceRolls ? "< PÅ >" : "< AV >" },
             { "Lydeffekter (CRT-synth)", settings.soundEffects ? "< PÅ >" : "< AV >" },
+            { "Skrivemaskintikking (Tekst)", settings.typewriterSound ? "< PÅ >" : "< AV >" },
             { "Tillat deploy på fredager", settings.allowFridayDeploy ? (RED + "< JA (ADVARSEL!) >" + RESET) : "< NEI (Anbefalt) >" },
             { "Lagre og gå tilbake",       "" }
         };
@@ -311,15 +312,26 @@ void showSettingsMenu(GameSettings& settings) {
                     break;
 
                 case 7:
+                    settings.typewriterSound = !settings.typewriterSound;
+                    if (settings.typewriterSound) {
+                        term::playSound(term::SoundCue::TypeBlip);
+                        mimirComment = "Teleprinter-klikking aktivert. Høres ut som 1984 i kjelleren.";
+                    } else {
+                        mimirComment = "Stille tekstutskrift valgt. Ingen unødvendige forstyrrelser.";
+                    }
+                    break;
+
+                case 8:
                     mimirComment = "ERROR 403: SecOps har låst denne bryteren! Ingen deployer på en fredag.";
                     settings.allowFridayDeploy = false;
                     break;
 
-                case 8:
+                case 9:
                     term::setHoverRect(0, 0, 0, 0, false);
                     std::cout << "\033[?25h\033[2J\033[H";
                     saveSettings(settings);
                     return;
+
             }
         }
     }
@@ -337,13 +349,14 @@ void saveSettings(const GameSettings& settings) {
         << static_cast<int>(settings.mimirMood) << "\n"
         << (settings.autosaveOnRoomChange ? 1 : 0) << "\n"
         << (settings.animateDiceRolls ? 1 : 0) << "\n"
-        << (settings.soundEffects ? 1 : 0) << "\n";
+        << (settings.soundEffects ? 1 : 0) << "\n"
+        << (settings.typewriterSound ? 1 : 0) << "\n";
 }
 
 void loadSettings(GameSettings& settings) {
     std::ifstream in("settings.cfg");
     if (!in) return;
-    int lang = 0, theme = 0, speed = 1, mood = 0, autosave = 1, animDice = 1, sfx = 1;
+    int lang = 0, theme = 0, speed = 1, mood = 0, autosave = 1, animDice = 1, sfx = 1, typeSfx = 1;
     if (in >> lang >> theme >> speed >> mood >> autosave) {
         settings.language = static_cast<Language>(lang);
         settings.theme = static_cast<TerminalTheme>(theme);
@@ -352,6 +365,7 @@ void loadSettings(GameSettings& settings) {
         settings.autosaveOnRoomChange = (autosave != 0);
         if (in >> animDice) settings.animateDiceRolls = (animDice != 0);
         if (in >> sfx)      settings.soundEffects = (sfx != 0);
+        if (in >> typeSfx)  settings.typewriterSound = (typeSfx != 0);
     }
 }
 

@@ -48,6 +48,29 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
         int y;
     };
 
+    struct DirectExitInfo {
+        std::string cmd;
+        bool isLocked = false;
+    };
+    std::unordered_map<const Room*, DirectExitInfo> directExits;
+    const bool isEn = (Loc::currentLanguage() == Language::English);
+
+    for (const auto& [dir, exit] : startRoom->exits) {
+        if (!exit.destination || exit.hidden) continue;
+        if (startRoom->id.rfind("stairwell_", 0) == 0 && exit.destination->id.rfind("stairwell_", 0) == 0) continue;
+
+        bool locked = (exit.door && exit.door->isLocked);
+        auto it = directExits.find(exit.destination);
+        // Prioriter kompassretning hvis rommet har flere aliaser
+        std::string low = toLowerNorwegian(trimCopy(dir));
+        bool isCompass = (low == "nord" || low == "sør" || low == "øst" || low == "vest" ||
+                          low == "north" || low == "south" || low == "east" || low == "west");
+
+        if (it == directExits.end() || isCompass) {
+            directExits[exit.destination] = { (isEn ? "go " : "gå ") + dir, locked };
+        }
+    }
+
     std::unordered_map<const Room*, std::pair<int, int>> coords;
     std::set<std::pair<int, int>> occupied;
     std::queue<QueueEntry> q;
@@ -76,6 +99,12 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
         node.hasMonster = (r->occupant != nullptr && r->occupant->hp > 0);
         node.hasNpc = !r->npcs.empty();
         node.hasItems = !r->items.empty();
+
+        auto dirIt = directExits.find(r);
+        if (dirIt != directExits.end()) {
+            node.clickCmd = dirIt->second.cmd;
+            node.isLocked = dirIt->second.isLocked;
+        }
 
         // Deduplicate multiple exit aliases pointing to the same destination room
         std::set<const Room*> seenNeighbors;
@@ -312,6 +341,64 @@ void syncHud(const player& p,
             std::string takeCmd = (isEn ? "take " : "ta ") + it.name;
             std::string lookCmd = (isEn ? "look " : "se ") + it.name;
             hud.roomEntities.push_back({ it.name, takeCmd, lookCmd, term::Color::Yellow });
+        }
+
+        // 4. Interaktive objekter & viktige detaljer (Magenta)
+        std::set<std::string> listedTargets;
+        for (const auto& ent : hud.roomEntities) {
+            listedTargets.insert(toLowerNorwegian(ent.label));
+        }
+
+        // A. Uutførte puzzles / automater (skjul hvis de krever et flagg spilleren ikke har)
+        for (const auto& it : currentRoom->interactables) {
+            if (!it.repeatable && p.hasFlag(it.solvedFlagName())) continue;
+            if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag) && it.lockedText.empty()) continue;
+            if (it.nouns.empty()) continue;
+
+            std::string displayNoun = it.nouns.front();
+            std::string lowNoun = toLowerNorwegian(displayNoun);
+            if (!listedTargets.insert(lowNoun).second) continue;
+
+            // Velg smart standardkommando for venstreklikk
+            std::string actVerb = isEn ? "use " : "bruk ";
+            if (!it.solutions.empty() && !it.solutions.front().verbs.empty()) {
+                const std::string& firstVerb = it.solutions.front().verbs.front();
+                // Hvis første verb allerede inneholder objektet (f.eks. "kjøp 1"), bruk "se" i stedet
+                if (firstVerb.find(' ') != std::string::npos) {
+                    actVerb = isEn ? "look " : "se ";
+                } else {
+                    actVerb = firstVerb + " ";
+                }
+            }
+
+            std::string leftCmd  = actVerb + displayNoun;
+            std::string rightCmd = (isEn ? "look " : "se ") + displayNoun;
+            std::string label    = displayNoun + (it.repeatable ? " [Bruk]" : " [Interaktiv]");
+
+            hud.roomEntities.push_back({ label, leftCmd, rightCmd, term::Color::Magenta });
+        }
+
+        // B. Viktige faste installasjoner i rommet (kaffemaskin, kodepanel, PC, tappekran)
+        static const std::vector<std::pair<std::string, std::string>> kKeyFixtures = {
+            { "kaffemaskin",    "fyll kaffekopp" },
+            { "espressomaskin", "fyll kaffekopp" },
+            { "kaffetrakter",   "fyll kaffekopp" },
+            { "vannkjøler",     "fyll kaffekopp" },
+            { "vask",           "fyll kaffekopp" },
+            { "kodepanel",      "se kodepanel" },
+            { "pc",             "logg inn" },
+            { "oversikt",       "se oversikt" }
+        };
+
+        for (const auto& [keyword, defaultLeftCmd] : kKeyFixtures) {
+            if (currentRoom->scenery.count(keyword) == 0) continue;
+            if (!listedTargets.insert(keyword).second) continue;
+
+            std::string label    = keyword;
+            label[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(label[0])));
+            std::string rightCmd = (isEn ? "look " : "se ") + keyword;
+
+            hud.roomEntities.push_back({ label, defaultLeftCmd, rightCmd, term::Color::Magenta });
         }
 
         //NED TIL HIT

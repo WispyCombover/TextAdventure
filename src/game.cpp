@@ -10,6 +10,8 @@
 #include <fstream>
 #include <cstdlib>
 #include <cstring>
+#include <thread>
+#include <chrono>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -197,6 +199,8 @@ int gameMain(int argc, char** argv) {
 
                 case MenuChoice::Quit:
                     std::cout << "Takk for spillet!\n";
+                    term::triggerPowerOff(0.45f);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(480));
                     return 0;
             }
         }

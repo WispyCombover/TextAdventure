@@ -17,11 +17,15 @@ namespace term {
         DiceTick,
         CritSuccess,
         CritFail,
-        HeavyHit
+        HeavyHit,
+        PowerOn,
+        PowerOff,
+        TypeBlip
     };
 
     void playSound(SoundCue cue);
     void triggerShake(float intensity = 8.0f, float durationSec = 0.25f);
+    void triggerPowerOff(float durationSec = 0.45f);
 
     struct MouseEvent {
         float x = -1.0f;
@@ -66,6 +70,8 @@ namespace term {
             bool locked = false;
         };
         std::vector<Edge> edges;
+        std::string clickCmd;
+        bool isLocked = false;
     };
 
     struct HudState {

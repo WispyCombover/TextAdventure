@@ -10,6 +10,7 @@ uniform int themeMode;          // 0 = Default, 1 = 1983 COBOL Phosphor, 2 = BSO
 uniform float crtCurvature;     // 0.0 = flat, 1.0 = subtle CRT curve
 uniform float scanlineStrength; // 0.0 = off, 1.0 = subtle scanlines
 uniform float glitchStrength;   // 0.0 = stable, >0.0 = CRT instability / flicker
+uniform float powerAmount;      // 1.0 = normal, 0.0 -> 1.0 = CRT warm-up / collapse
 
 out vec4 finalColor;
 
@@ -30,6 +31,29 @@ float hash12(vec2 p) {
 
 void main() {
     vec2 uv = curveUV(fragTexCoord);
+
+    // CRT Power-On / Power-Off beam collapse
+    float pwr = clamp(powerAmount, 0.0, 1.0);
+    if (pwr < 0.999) {
+        // Første halvdel (0.0 -> 0.5): horisontal strek utvider seg fra midten
+        // Andre halvdel (0.5 -> 1.0): vertikal høyde åpner seg til full skjerm
+        float expandX = smoothstep(0.0, 0.45, pwr);
+        float expandY = smoothstep(0.40, 1.0, pwr);
+
+        vec2 centered = uv - 0.5;
+        float halfW = max(0.002, 0.5 * expandX);
+        float halfH = max(0.003, 0.5 * expandY);
+
+        if (abs(centered.x) > halfW || abs(centered.y) > halfH) {
+            finalColor = vec4(0.03, 0.04, 0.05, 1.0);
+            return;
+        }
+
+        // Skaler UV til det synlige feltet og legg på ekstra fosforglød mens strålen er komprimert
+        uv.x = 0.5 + (centered.x / max(0.02, expandX));
+        uv.y = 0.5 + (centered.y / max(0.02, expandY));
+    }
+
 
     if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
         finalColor = vec4(0.03, 0.04, 0.05, 1.0);
@@ -80,6 +104,12 @@ void main() {
     float vig = uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
     vig = clamp(pow(16.0 * vig, 0.05), 0.90, 1.0);
     col *= vig * flickerDip;
+
+    if (pwr < 0.999) {
+        float flashBoost = (1.0 - smoothstep(0.45, 1.0, pwr)) * 0.85;
+        col += vec3(0.45, 0.85, 0.95) * flashBoost;
+    }
+
 
     finalColor = vec4(col, 1.0) * fragColor;
 }
