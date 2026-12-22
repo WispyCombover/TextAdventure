@@ -116,10 +116,6 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
         }
 
         for (const auto& makeNpc : bp.npcFactories) {
-            room->npcs.push_back(makeNpc());
-        }
-
-        for (const auto& makeNpc : bp.npcFactories) {
             auto npc = makeNpc();
             if (npc && !npc->id.empty()) {
                 Loc::applyToNpc(*npc, npc->id);
