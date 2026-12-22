@@ -19,6 +19,8 @@
 #include <conio.h>
 #endif
 
+
+
 namespace {
     bool userPressedSkip() {
         #ifdef USE_RAYLIB_GUI
@@ -69,6 +71,109 @@ namespace {
         static Engine e;
         return e;
     }
+
+    int rollVisualDie(int sides) {
+        static std::mt19937 visualRng(std::random_device{}());
+        std::uniform_int_distribution<int> dist(1, std::max(1, sides));
+        return dist(visualRng);
+    }
+
+    std::string formatDiceLine(
+        const std::string& label,
+        int sides,
+        const std::vector<int>& rolls,
+        int modifier,
+        int targetDC,
+        bool lockedIn)
+    {
+        std::ostringstream oss;
+        oss << label << ": ";
+
+        int sum = 0;
+        for (size_t i = 0; i < rolls.size(); ++i) {
+            int r = rolls[i];
+            sum += r;
+
+            std::string col = lockedIn ? ui::CYAN : ui::YELLOW;
+            if (lockedIn && sides == 20 && rolls.size() == 1) {
+                if (r == 20) col = ui::GREEN + ui::BOLD;
+                else if (r == 1) col = ui::RED + ui::BOLD;
+            }
+
+            oss << col << "[" << (lockedIn ? "" : " ") << r << (lockedIn ? "" : " ") << "]" << ui::RESET;
+            if (i + 1 < rolls.size()) oss << " ";
+        }
+
+        if (lockedIn) {
+            int total = sum + modifier;
+            if (rolls.size() > 1 || modifier != 0) {
+                oss << " (";
+                if (rolls.size() > 1) oss << sum;
+                if (modifier != 0) {
+                    if (rolls.size() > 1) oss << (modifier >= 0 ? " + " : " - ") << std::abs(modifier);
+                    else oss << (modifier >= 0 ? "+" : "") << modifier;
+                }
+                oss << " = " << ui::BOLD << total << ui::RESET << ")";
+            }
+            if (targetDC > 0) {
+                bool success = (total >= targetDC);
+                oss << " mot DC " << targetDC << " -> "
+                    << (success ? (ui::GREEN + "TREFF / BESTÅTT") : (ui::RED + "BOM / FEILET"))
+                    << ui::RESET;
+            }
+        }
+
+        oss << "\n";
+        return oss.str();
+    }
+}
+
+void animateMultiDiceRoll(
+    const std::string& label,
+    int sides,
+    const std::vector<int>& finalRolls,
+    int modifier,
+    int targetDC)
+{
+    if (finalRolls.empty()) return;
+
+    if (!gSettings.animateDiceRolls) {
+        std::cout << formatDiceLine(label, sides, finalRolls, modifier, targetDC, true);
+        return;
+    }
+
+    const int frames = 10;
+    std::vector<int> fakeRolls(finalRolls.size(), 1);
+    bool printedFirstFrame = false;
+
+    for (int f = 0; f < frames; ++f) {
+        if (userPressedSkip()) break;
+
+        for (size_t i = 0; i < fakeRolls.size(); ++i) {
+            fakeRolls[i] = rollVisualDie(sides);
+        }
+
+        std::string frameText = formatDiceLine(label, sides, fakeRolls, modifier, targetDC, false);
+        if (!printedFirstFrame) {
+            std::cout << frameText << std::flush;
+            printedFirstFrame = true;
+        } else {
+            term::overwriteTail(1, frameText);
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(30 + f * 12));
+    }
+
+    std::string finalLine = formatDiceLine(label, sides, finalRolls, modifier, targetDC, true);
+    if (!printedFirstFrame) {
+        std::cout << finalLine << std::flush;
+    } else {
+        term::overwriteTail(1, finalLine);
+    }
+}
+
+void animateDiceRoll(const std::string& label, int sides, int finalRoll, int modifier, int targetDC) {
+    animateMultiDiceRoll(label, sides, { finalRoll }, modifier, targetDC);
 }
 
 namespace rng {
@@ -256,9 +361,6 @@ bool promptInt(const std::string& prompt, int& outValue, const std::string& erro
     }
 }
 
-
-
-
 namespace ui {
         void applyTheme(TerminalTheme theme) {
         RESET = "\033[0m";
@@ -374,3 +476,4 @@ namespace ui {
     }
 
 }
+

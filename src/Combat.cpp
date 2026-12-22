@@ -463,7 +463,10 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             AttackRoll a = rollToHit(playerMeleeAttackBonus(p), m->monsterAC);
 
-            std::cout << "\nDu triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
+            //std::cout << "\nDu triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
+            std::cout << "\n";
+            animateDiceRoll("Angrepskast (D20)", 20, a.roll, a.total - a.roll, m->monsterAC);
+
 
             if (a.hit) {
                 if (p.equippedWeapon != nullptr) {
@@ -521,8 +524,11 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             //Sjekk om spilleren faktisk klarer å flykte. DEX-check
             AttackRoll escapeRoll = rollToHit(p.getModifier(p.dex), m->dc);
-            std::cout << "\nDu prøver å rømme (triller " << escapeRoll.roll
-                      << " + " << p.getModifier(p.dex) << " DEX = " << escapeRoll.total << " mot DC " << m->dc << ")...\n";
+            //std::cout << "\nDu prøver å rømme (triller " << escapeRoll.roll
+                      //<< " + " << p.getModifier(p.dex) << " DEX = " << escapeRoll.total << " mot DC " << m->dc << ")...\n";
+            std::cout << "\n";
+            animateDiceRoll("Fluktforsøk (DEX)", 20, escapeRoll.roll, p.getModifier(p.dex), m->dc);
+
 
                       if (escapeRoll.hit) {
                         currentRoom = p.lastRoom;
@@ -693,7 +699,8 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
                 AttackRoll b = rollToHit(monsterAttackBonus(*m)+ dazzlePenalty, p.getTotalAC());
 
-                std::cout << m->name << " triller for å treffe deg... Det fikk " << b.total << " mot din AC " << p.getTotalAC() << ".\n";
+                //std::cout << m->name << " triller for å treffe deg... Det fikk " << b.total << " mot din AC " << p.getTotalAC() << ".\n";
+                animateDiceRoll(m->name + " angriper (D20)", 20, b.roll, b.total - b.roll, p.getTotalAC());
 
                 if (b.hit) {
                     int totalMonsterDamage = p.adjustIncomingDamage(rollMonsterDamage(*m, b.crit));

@@ -4,12 +4,29 @@
 #include <string>
 #include <utility>
 #include <optional>
+#include <vector>
 #include "GameSettings.h"
 
 struct player;
 struct Room;
 
 int rollDice(int sides);
+
+void animateDiceRoll(
+    const std::string& label, 
+    int sides, 
+    int finalRoll, 
+    int modifier = 0, 
+    int targetDC = 0
+);
+
+void animateMultiDiceRoll(
+    const std::string& label,
+    int sides,
+    const std::vector<int>& finalRolls,
+    int modifier = 0,
+    int targetDC = 0
+);
 
 long long rollRange(long long min, long long max);
 

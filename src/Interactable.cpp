@@ -155,10 +155,22 @@ namespace {
         }
 
         const bool hasCheck = !sol->stat.empty() && sol->dc > 0;
+        int d20 = 0;
+        int mod = 0;
         int roll = 0;
-        if (hasCheck) roll = rollDice(20) + statModifier(p, sol->stat);
+        if (hasCheck) {
+            d20 = rollDice(20);
+            mod = statModifier(p, sol->stat);
+            roll = d20 + mod;
+        }
 
         if (!sol->startText.empty()) std::cout << "\n" << fillTokens(sol->startText, roll, sol->dc) << "\n";
+
+        if (hasCheck) {
+            std::string statUpper = sol->stat;
+            std::transform(statUpper.begin(), statUpper.end(), statUpper.begin(), ::toupper);
+            animateDiceRoll("Ferdighetssjekk (" + statUpper + ")", 20, d20, mod, sol->dc);
+        }
 
         if (hasCheck && roll < sol->dc) {
             if (!sol->failText.empty()) std::cout << fillTokens(sol->failText, roll, sol->dc) << "\n";

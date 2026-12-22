@@ -17,10 +17,21 @@ namespace {
         return s.substr(start, end - start + 1);
     }
 
-    int rollDamage(int count, int sides) {
+    int rollAnimatedSpellDice(const std::string& label, int count, int sides, int flatBonus = 0) {
+        if (count <= 0) return flatBonus;
+
+        std::vector<int> results;
+        results.reserve(count);
         int total = 0;
-        for (int i = 0; i < count; ++i) total += rollDice(sides);
-        return total;
+        for (int i = 0; i < count; ++i) {
+            int r = rollDice(sides);
+            results.push_back(r);
+            total += r;
+        }
+
+        std::string fullLabel = label + " (" + std::to_string(count) + "d" + std::to_string(sides) + ")";
+        animateMultiDiceRoll(fullLabel, sides, results, flatBonus, 0);
+        return total + flatBonus;
     }
 
 const std::vector<spell> baseSpellDatabase = {
@@ -531,12 +542,19 @@ castResult castSpell(
     }
 
     //Fumble - nat 1 på D20, men ikke med sudo
-    if (!sudoWasActive && rollDice(20) == 1) {
-        std::cout << Loc::str("ui.spells.fumble", "Segmentation fault (core dumped). Trylleformelen går av i hendene på deg!") << "\n";
-        p.playerHP -= 2;
-        std::cout << "Du tok 2 skade. Din HP: " << p.playerHP << "/" << p.playerMaxHP << "\n";
-        return (p.playerHP <= 0) ? castResult::PlayerDied : castResult::Fumbled;
+        if (!sudoWasActive) {
+        int stabilityRoll = rollDice(20);
+        if (s->level >= 3) {
+            animateDiceRoll("Kompileringskontroll (D20)", 20, stabilityRoll, 0, 2);
+        }
+        if (stabilityRoll == 1) {
+            std::cout << Loc::str("ui.spells.fumble", "Segmentation fault (core dumped). Trylleformelen går av i hendene på deg!") << "\n";
+            p.playerHP -= 2;
+            std::cout << "Du tok 2 skade. Din HP: " << p.playerHP << "/" << p.playerMaxHP << "\n";
+            return (p.playerHP <= 0) ? castResult::PlayerDied : castResult::Fumbled;
+        }
     }
+
 
     std::cout << s->castMessage << "\n";
 
@@ -648,12 +666,13 @@ castResult castSpell(
 
         case spellSpecial::KillStop: {
             p.setFlag("combat_timestop_2");
-            int manaBack = rollDamage(2, 4);
+            int manaBack = rollAnimatedSpellDice("Mana-gjenvinning", 2, 4, 0);
             p.playerMana = std::min(p.playerMaxMana, p.playerMana + manaBack);
             std::cout << target->name << " henger frosset i luften (SIGSTOP)! Du får 2 gratis runder og gjenvinner "
-                      << manaBack << " Mana.\n";
-            return castResult::Cast;
+            << manaBack << " Mana.\n";
+        return castResult::Cast;
         }
+
 
         case spellSpecial::DropDatabase: {
             long long cloudCost = 1500;
@@ -711,14 +730,12 @@ castResult castSpell(
     }
 
     // ------ Generelle effekter -------
-    if (s->damageDiceCount > 0 && target) {
-        int dmg = rollDamage(s->damageDiceCount, s->damageDiceSides) + std::max(0, p.getModifier(p.intel));
+        if (s->damageDiceCount > 0 && target) {
+        int spellBonus = std::max(0, p.getModifier(p.intel))
+                       + (p.spec == Specialization::Backend ? 2 : 0)
+                       + p.spellFromEffects();
 
-        if (p.spec == Specialization::Backend) {
-            dmg += 2;
-        }
-
-        dmg = std::max(1, dmg + p.spellFromEffects());
+        int dmg = std::max(1, rollAnimatedSpellDice("Formelskade", s->damageDiceCount, s->damageDiceSides, spellBonus));
 
         if (!s->damageType.empty()) {
             const std::string dtype = toLowerNorwegian(s->damageType);
@@ -764,7 +781,7 @@ castResult castSpell(
     }
 
     if (s->healDiceCount > 0) {
-        int heal = rollDamage(s->healDiceCount, s->healDiceSides);
+        int heal = rollAnimatedSpellDice("Helbredelse", s->healDiceCount, s->healDiceSides, 0);
         p.playerHP = std::min(p.playerMaxHP, p.playerHP + heal);
         std::cout << Loc::fmt("ui.spells.healed", "Du får tilbake {heal} HP. Din HP: {hp}/{maxHp}", {
             {"heal", std::to_string(heal)},

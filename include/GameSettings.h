@@ -39,6 +39,7 @@ struct GameSettings {
     std::string getSpeedLabel() const;
     std::string getMoodLabel() const;
     int getDelayMs() const;
+    bool animateDiceRolls = true;
 };
 
 void showSettingsMenu(GameSettings& settings);

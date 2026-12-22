@@ -4,11 +4,22 @@
 #include <iostream>
 
 namespace {
-    int rollDiceSum(int count, int sides, bool crit) {
+    int rollAnimatedSum(const std::string& label, int count, int sides, bool crit, int flatBonus = 0) {
         int rolls = crit ? count * 2 : count;
+        if (rolls <= 0) return flatBonus;
+
+        std::vector<int> results;
+        results.reserve(rolls);
         int total = 0;
-        for (int i = 0; i < rolls; ++i) total += rollDice(sides);
-        return total;
+        for (int i = 0; i < rolls; ++i) {
+            int r = rollDice(sides);
+            results.push_back(r);
+            total += r;
+        }
+
+        std::string fullLabel = label + " (" + std::to_string(rolls) + "d" + std::to_string(sides) + ")";
+        animateMultiDiceRoll(fullLabel, sides, results, flatBonus, 0);
+        return total + flatBonus;
     }
 
     bool hasType(const std::vector<std::string>& list, const std::string& type) {
@@ -86,12 +97,12 @@ int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
     }
 
     const item& w = *p.equippedWeapon;
-    int primaryDmg = rollDiceSum(w.damageDiceCount, w.damageDiceSides, crit) + flatBonus;
+    int primaryDmg = rollAnimatedSum("Våpenskade", w.damageDiceCount, w.damageDiceSides, crit, flatBonus);
     int totalDamage = applyDamageModifiers(primaryDmg, w.damageType, m);
 
     if (w.extraDiceCount > 0) {
         if (!w.isContainer || w.isFilled) {
-            int extraDmg = rollDiceSum(w.extraDiceCount, w.extraDiceSides, crit);
+            int extraDmg = rollAnimatedSum("Ekstraskade (" + w.extraDamageType + ")", w.extraDiceCount, w.extraDiceSides, crit, 0);
             totalDamage += applyDamageModifiers(extraDmg, w.extraDamageType, m);
         }
     }
@@ -109,12 +120,12 @@ int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster
     int diceSides = (thrownItem.damageDiceSides > 0) ? thrownItem.damageDiceSides : 4;
     std::string dmgType = thrownItem.damageType.empty() ? "bludgeoning" : thrownItem.damageType;
 
-    int baseDmg = rollDiceSum(diceCount, diceSides, crit) + flatBonus;
+        int baseDmg = rollAnimatedSum("Kasteskade", diceCount, diceSides, crit, flatBonus);
     int totalDamage = applyDamageModifiers(std::max(1, baseDmg), dmgType, m);
 
     if (thrownItem.extraDiceCount > 0) {
         if (toLowerNorwegian(thrownItem.name) != "kaffekopp" || thrownItem.isFilled) {
-            int extraDmg = rollDiceSum(thrownItem.extraDiceCount, thrownItem.extraDiceSides, crit);
+            int extraDmg = rollAnimatedSum("Ekstraskade (" + thrownItem.extraDamageType + ")", thrownItem.extraDiceCount, thrownItem.extraDiceSides, crit, 0);
             totalDamage += applyDamageModifiers(extraDmg, thrownItem.extraDamageType, m);
         }
     }
@@ -122,7 +133,8 @@ int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster
 }
 
 int rollMonsterDamage(const monster& m, bool crit) {
-    return std::max(0, rollDiceSum(m.damageDiceCount, m.damageDiceSides, crit) + m.attackDamage);
+    int rolled = rollAnimatedSum(m.name + " skade", m.damageDiceCount, m.damageDiceSides, crit, m.attackDamage);
+    return std::max(0, rolled);
 }
 
 bool rollSavingThrow(const player& p, const std::string& stat, int dc) {
@@ -139,10 +151,8 @@ bool rollSavingThrow(const player& p, const std::string& stat, int dc) {
     int total = roll + mod;
     bool success = (roll == 20) || (roll != 1 && total >= dc);
 
-    std::cout << "  [" << label << " Saving Throw] Du triller " << roll 
-              << " (" << (mod >= 0 ? "+" : "") << mod << ") = " << total 
-              << " mot DC " << dc << " -> " 
-              << (success ? "BESTÅTT!" : "FEILET!") << "\n";
+    animateDiceRoll("  [" + label + " Saving Throw]", 20, roll, mod, dc);
 
     return success;
 }
+
