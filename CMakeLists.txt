@@ -63,3 +63,7 @@ if(USE_STEAMWORKS)
             $<TARGET_FILE_DIR:${PROJECT_NAME}>)
     endif()
 endif()
+
+if(MSVC)
+    add_compile_options(/FS)
+endif()

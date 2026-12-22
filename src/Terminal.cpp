@@ -42,6 +42,45 @@
     UnloadWave(wave);
     return snd;
 }
+
+Sound createPowTone(float durationSec, float volume) {
+    const int sampleRate = 44100;
+    const int sampleCount = static_cast<int>(sampleRate * durationSec);
+    short* samples = static_cast<short*>(RL_MALLOC(sampleCount * sizeof(short)));
+
+    float phase = 0.0f;
+    uint32_t noiseState = 0x1337BEEF; // Fast deterministic LFSR/LCG for retro white noise
+
+    for (int i = 0; i < sampleCount; ++i) {
+        float t = static_cast<float>(i) / static_cast<float>(sampleCount);
+
+        // 1. Rapid downward pitch sweep (320 Hz -> 42 Hz) for the heavy punch
+        float freq = 42.0f + 278.0f * std::pow(1.0f - t, 3.0f);
+        phase += (2.0f * 3.14159265f * freq) / static_cast<float>(sampleRate);
+        float punch = std::sin(phase) * std::pow(1.0f - t, 1.5f);
+
+        // 2. Crisp white noise burst that decays quickly for the "POW!" snap
+        noiseState = noiseState * 1664525u + 1013904223u;
+        float noise = (static_cast<float>((noiseState >> 16) & 0xFFFF) / 32767.5f) - 1.0f;
+        float noiseEnv = std::pow(1.0f - t, 4.0f);
+
+        // Mix 60% punch + 40% noise burst, with a touch of soft clipping for retro grit
+        float mixed = std::clamp((punch * 0.65f + noise * noiseEnv * 0.55f) * 1.4f, -1.0f, 1.0f);
+        samples[i] = static_cast<short>(mixed * volume * 32767.0f);
+    }
+
+    Wave wave = { 0 };
+    wave.frameCount = static_cast<unsigned int>(sampleCount);
+    wave.sampleRate = sampleRate;
+    wave.sampleSize = 16;
+    wave.channels = 1;
+    wave.data = samples;
+
+    Sound snd = LoadSoundFromWave(wave);
+    UnloadWave(wave);
+    return snd;
+}
+
 #endif
 
 namespace {
@@ -64,7 +103,9 @@ std::queue<char> g_rawKeyQueue;
 std::vector<TerminalLine> g_lines(1);
 std::vector<std::string> g_quickActions = { "se", "sekk", "status", "hjelp" };
 term::MouseEvent g_mouseState;
-Rectangle g_hoverRect = { 0, 0, 0, 0 };
+#ifdef USE_RAYLIB_GUI
+    Rectangle g_hoverRect = { 0, 0, 0, 0 };
+#endif
 bool g_hoverRectActive = false;
 term::HudState g_hudState;
 std::atomic<bool> g_appRunning{true};
@@ -810,7 +851,8 @@ namespace term {
 
         InitAudioDevice();
         Sound sfxTick   = createRetroTone(950.0f, 650.0f, 0.025f, 0.12f, true);  // Crisp mechanical click
-        Sound sfxCrit   = createRetroTone(523.25f, 1046.5f, 0.28f, 0.25f, true); // Rising octave chime
+        //Sound sfxCrit = createPowTone(0.32f, 0.32f); // Punchy retro POW! impact
+        Sound sfxCrit = createPowTone(0.32f, 0.32f); // Punchy retro POW! impact
         Sound sfxFumble = createRetroTone(220.0f, 75.0f, 0.35f, 0.28f, true);    // Low descending buzz
         Sound sfxHit    = createRetroTone(140.0f, 45.0f, 0.18f, 0.30f, false);   // Heavy thud
 
