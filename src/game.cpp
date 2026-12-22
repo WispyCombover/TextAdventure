@@ -45,6 +45,8 @@
 // -Puzzles! Klart vi må ha puzzles! WIP
 // -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
+// -Flere secrets på øvrige etasjer - særlig 4 og 3 tror jeg.
+// -Flere lydeffekter til andre hendelser?
 // -Localization: opprette engelsk json, oversette
 // -U3 og U3 ODD: 1999 - het det "IT" da? Eller var det fremdeles "EDB"? My memory fails me!
 // -EDB i de eldste dokumentene på åttitallet, IT utover mot slutten av 90-tallet.
@@ -60,7 +62,13 @@
 // -Floor 5 - Økonomi, Controlling & Juridisk (Deadlinemonster showdown early Floor 5)
 // -Floor 6 - Ledelse
 // -Floor 7 - Styret/The Process/Mimir Core (BBEG and endgame)
-//....
+// -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+// -Player Classes:
+// -Selvlært koder = åpenbart mage/spellcaster - eller warlock? usikker siden alle kan bruke spells, og jeg tror jeg vil beholde det slik
+// -Drift og support = åpenbart fighter - eller battlemage?
+// -Informatikkstudent = Cleric? - virker naturlig...kanskje
+// -Sjefens nevø = bard? - muligens?
+// -vibe coder = ?
 
 namespace {
 

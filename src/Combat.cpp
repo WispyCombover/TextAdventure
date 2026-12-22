@@ -9,6 +9,7 @@
 #include "Terminal.h"
 #include "SteamIntegration.h"
 #include "Localization.h"
+#include "HudSync.h"
 #include <iostream>
 #include <algorithm>
 
@@ -186,6 +187,7 @@ static void printTacticalSummary(
 }
 
 bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
+    syncHud(p, currentRoom, inventory);
     CombatQuickbarGuard quickbarGuard;
     p.clearFlag("combat_timestop_1"); p.clearFlag("combat_timestop_2");
     monster* m = currentRoom->occupant.get();

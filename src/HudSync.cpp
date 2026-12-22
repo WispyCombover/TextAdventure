@@ -243,17 +243,17 @@ void syncHud(const player& p,
             (currentRoom->id == "mainframe_hall" && hasLivingMonster) ||
             (currentRoom->id == "u3_monolith_hall" && hasLivingMonster) ||
             (currentRoom->id == "cooling_plant" && !p.hasFlag("dc_cooling"))) {
-            hud.ambientInstability = 0.22f;
+            hud.ambientInstability = 0.32f;
         }
 
         // 2. One-shot entry glitch: fires once upon entering corrupted/broken rooms
         if (enteredNewRoom) {
-            if (currentRoom->id == "room_404") {
+            if (currentRoom->id == "room_404" || currentRoom->id == "sala_segfault") {
                 term::triggerGlitch(0.75f, 1.6f);
                 term::playSound(term::SoundCue::CritFail);
             } else if (currentRoom->id == "service_unavailable" ||
                        currentRoom->id == "elevator_f1" ||
-                       currentRoom->id == "elevator_f2") {
+                       currentRoom->id == "elevator_f2" || currentRoom->id == "sala_segfault") {
                 term::triggerGlitch(0.45f, 0.9f);
             }
         }
