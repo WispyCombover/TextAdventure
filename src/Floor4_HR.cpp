@@ -7,18 +7,22 @@
 // Nå gjenstår 5, 6 og 7. Disse siste fjerde etasjene må være like innholdsrike som alle andre.
 // Sjekk linearitet.
 // Få inn side-quests her også. Flere NPCer? Medarbeiderunsersøkelse på PC-en kanskje?
+// Side quest idéer: -> HR-parallell til Synergi-kulten i 2. etasje?
+//                   -> 
 // Det føles litt tynt...
 
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor4Doors() {
     static const std::vector<DoorBlueprint> doors = {
-        { .id = "hr_main_door",       .locked = true, .keyName = "root-adgangskort" },
-        { .id = "shadow_it_door",     .locked = true, .keyName = "kun-skyggen-vet" },
+        { .id = "hr_main_door",               .locked = true, .keyName = "root-adgangskort" },
+        { .id = "shadow_it_door",             .locked = true, .keyName = "kun-skyggen-vet" },
         { .id = "hms_clinic_door" },
+        { .id = "hr_meeting_rooms_wing_door" },
+        { .id = "hr_secret_wing_door",        .locked = true, .keyName = "kun-passordterminal" },
         { .id = "hr_appraisal_door" },
         { .id = "hr_conflict_door" },
         { .id = "hr_office_door" },
-        { .id = "hr_executive_gate",  .locked = true, .keyName = "kun-hr-godkjent" }
+        { .id = "hr_executive_gate",          .locked = true, .keyName = "kun-hr-godkjent" }
     };
     return doors;
 }
@@ -65,14 +69,14 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .description =
                 "Et blendende lyst venterom innredet med pastellfargede balansestoler, motivasjonsplakater og en vannkjøler "
                 "som bobler med et passiv-aggressivt sukk. På disken står en kølappmaskin med blinkende rødt display. "
-                "Mot NORD leder en glassdør inn til HR-korridoren og samtalerommene, og mot ØST ligger døren til "
+                "Mot NORD leder en glassdør inn til HR-korridoren, og mot ØST ligger døren til "
                 "Bedriftshelsetjenesten. I det vestre hjørnet står en mistenkelig stor plastplante foran et umerket veggfelt. "
                 "Utgangen til trappegangen er mot SØR.",
             .discoveryXP = 15,
             .exits = {
                 { "sør",  "stairwell_f4",     "hr_main_door" },
                 { "nord", "hr_corridor",      "",
-                  "En glassdør med frostet folie inn mot HR-avdelingens møterom og kontorlandskap." },
+                  "En glassdør med frostet folie inn mot HR-avdelingens korridor og fløyer." },
                 { "øst",  "hms_clinic",       "hms_clinic_door",
                   "Hvit dør merket 'BEDRIFTSHELSETJENESTEN & ERGONOMILAB'." },
                 { .direction = "vest",
@@ -142,7 +146,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "På innsiden av døren henger en krøllete jukselapp for 4. etasje:\n"
                   "'1. Hvis HMS-galningen tar deg: si \"jeg har hev-senk-pult\".\n"
                   " 2. Hvis trivselsundersøkelsen angriper: kryss av 5 og si \"alt er bra, ingen kommentarer\".\n"
-                  " 3. Trenger du å endre stats/skills? Ta medarbeidersamtalen på møterommet i vest!'" }
+                  " 3. Trenger du å endre stats/skills? Ta medarbeidersamtalen i møteromsfløyen mot vest!'" }
             },
             .npcFactories = { createShadowItAdmin },
             .safeZone = true
@@ -174,31 +178,81 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .fixedMonsterName = "The Ergonomic Inquisitor"
         },
 
-        // ===================== HR-KORRIDOREN (DIALOGFLØYEN) =====================
+        // ===================== HR-KORRIDOREN (HOVEDAKSE) =====================
         {
             .id = "hr_corridor",
-            .name = "HR-korridoren - Dialogfløyen",
+            .name = "HR-korridoren - Kulturaksen",
             .description =
                 "En dempet korridor med lydisolerte glassvegger og potteplanter i resirkulert filt. "
-                "På hver side ligger det diskrete samtalerom med røde og grønne opptatt-lamper. "
-                "Mot VEST ligger møterommet '1-TIL-1 & TAKHØYDE', og mot ØST ligger 'KONFLIKTHÅNDTERING & SYKEFRAVÆR'. "
-                "Rett frem mot NORD åpner korridoren seg mot HR-avdelingens åpne landskap. Venterommet ligger mot SØR.",
+                "Mot VEST leder en glassdør inn til Møteromsfløyen, mens en tung dør mot ØST vokter inngangen til "
+                "Kultur- & Administrasjonsfløyen. Rett til høyre for den østlige døren er det montert en liten "
+                "passordterminal på veggen. Rett frem mot NORD åpner korridoren seg mot HR-avdelingens åpne "
+                "landskap. Venterommet ligger tilbake mot SØR.",
             .discoveryXP = 10,
             .exits = {
                 { "sør",  "hr_reception" },
-                { "nord", "hr_open_office",    "hr_office_door",
+                { "nord", "hr_open_office",        "hr_office_door",
                   "Dobbel glassdør med folierte ord i kursiv: 'Vi spiller hverandre gode'." },
-                { "vest", "hr_appraisal_room", "hr_appraisal_door",
+                { "vest", "hr_meeting_rooms_wing", "hr_meeting_rooms_wing_door",
+                  "Glassdør merket 'MØTEROMSFLØYEN: 1-TIL-1, TAKHØYDE & KONFLIKTHÅNDTERING'." },
+                { "øst",  "hr_secret_wing",        "hr_secret_wing_door",
+                  "En diskré, lydisolert dør merket 'KULTURUTVIKLING & INTERNE PROSESSER'. Til høyre for døren henger en liten passordterminal." }
+            },
+            .scenery = {
+                { {"skilt", "veiviser", "dør"},
+                  "Skiltet mot vest peker inn mot samtalerommene (401 og 402). Skiltet mot øst har en post-it-lapp: "
+                  "'Husk pusteteknikk før du går inn i kulturfløyen'." },
+                { {"terminal", "passordterminal", "skjerm", "tastatur"},
+                  "En liten berøringsterminal montert på veggen til høyre for den østlige døren. På skjermen står det: "
+                  "'ADGANGSKONTROLL – KULTURFLØYEN. TAST INN PASSORD:'." },
+                { {"vegg", "kunst", "bilde"},
+                  "Et abstrakt maleri i pastellfarger. Under står det: 'Kjøpt inn for 45 000 kr fra trivselsbudsjettet i stedet for julebord'." }
+            },
+            .interactables = {
+                {
+                    .id = "hr_secret_wing_terminal",
+                    .nouns = { "terminal", "passordterminal", "passord", "skjerm", "dør" },
+                    .solutions = {
+                        {
+                            .verbs = { "Sommer2026!", "sommer2026!" },
+                            .successText = "Du taster inn 'Sommer2026!' på terminalen. Skjermen blinker grønt: 'PASSORD GODKJENT – VELKOMMEN TIL KULTURFLØYEN!' Låsen i døren mot ØST klikker opp."
+                        }
+                    },
+                    .noSolutionText = "Terminalen til høyre for døren ber om et passord. Kanskje noen i bygget har skrevet ned årets sesongpassord?",
+                    .alreadySolvedText = "Passordterminalen lyser grønt med teksten 'ULÅST'. Døren mot ØST står åpen.",
+                    .solvedText = "[DØR LÅST OPP] Du kan nå gå mot ØST inn i Kulturfløyen!",
+                    .rewardXp = 20,
+                    .setsFlags = { "unlocked_hr_secret_wing", "unlock_door:hr_secret_wing_door" },
+                    .sceneryAfter = {
+                        { {"terminal", "passordterminal", "skjerm", "tastatur"},
+                          "Passordterminalen til høyre for den østlige døren lyser grønt: 'TILGANG INNVILGET'." }
+                    }
+                }
+            }
+        },
+
+        // ===================== MØTEROMSFLØYEN (VEST-FLØY HUB) =====================
+        {
+            .id = "hr_meeting_rooms_wing",
+            .name = "Møteromsfløyen - Dialogsonen",
+            .description =
+                "En rolig sidegang med dempet belysning, lyddempende spilevegger og en ubetjent kaffestasjon med koffeinfri "
+                "urte-espresso. Mot NORD ligger møterommet '1-TIL-1 & TAKHØYDE', og mot SØR ligger "
+                "'KONFLIKTHÅNDTERING & SYKEFRAVÆR'. Hovedkorridoren ligger tilbake mot ØST.",
+            .discoveryXP = 10,
+            .exits = {
+                { "øst",  "hr_corridor",       "hr_meeting_rooms_wing_door" },
+                { "nord", "hr_appraisal_room", "hr_appraisal_door",
                   "Lydisolert dør merket 'MØTEROM 401: 1-TIL-1 & TAKHØYDE'. Lampen over døren lyser grønt." },
-                { "øst",  "hr_conflict_room",  "hr_conflict_door",
+                { "sør",  "hr_conflict_room",  "hr_conflict_door",
                   "Lydisolert dør merket 'MØTEROM 402: KONFLIKTHÅNDTERING & SYKEFRAVÆR'." }
             },
             .scenery = {
                 { {"lampe", "opptatt", "skilt"},
                   "Over møterom 401 henger et messingskilt: 'Medarbeidersamtaler & Kompetanse-rekalibrering. Alt som sies her, logges i personalmappen din.' "
                   "Over møterom 402 henger en gul lapp: 'Midlertidig stengt pga. dårlig stemning'." },
-                { {"vegg", "kunst", "bilde"},
-                  "Et abstrakt maleri i pastellfarger. Under står det: 'Kjøpt inn for 45 000 kr fra trivselsbudsjettet i stedet for julebord'." }
+                { {"kaffestasjon", "kaffe", "maskin"},
+                  "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'." }
             }
         },
 
@@ -210,10 +264,10 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 "Et lite, lydisolert samtalerom uten klokke på veggen. To lave lenestoler står vinklet mot hverandre i en "
                 "nøye oppmålt 'ikke-konfronterende 45-graders vinkel' rundt et lite bord med en boks Kleenex, et glass vann "
                 "og en bunke fargekodede personlighetstester. I den ene stolen sitter en HR-rådgiver med en iPad klar til å "
-                "rekalibrere din kompetanseprofil. Utgangen er tilbake mot ØST.",
+                "rekalibrere din kompetanseprofil. Utgangen tilbake til møteromsfløyen er mot SØR.",
             .discoveryXP = 15,
             .exits = {
-                { "øst", "hr_corridor", "hr_appraisal_door" }
+                { "sør", "hr_meeting_rooms_wing", "hr_appraisal_door" }
             },
             .scenery = {
                 { {"kleenex", "servietter", "bord"},
@@ -236,10 +290,10 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 "Et klaustrofobisk møterom der persiennene er trukket helt ned. På bordet ligger to uåpnede pakker med "
                 "«Dialogduk-kort», et krøllete utkast til en sluttavtale og en halvfull eske med nikotintyggis. "
                 "I hjørnet står et låst arkivskap merket 'SENSITIVE PERSONALSAGER – 5. & 6. ETASJE'. "
-                "Utgangen er tilbake mot VEST.",
+                "Utgangen tilbake til møteromsfløyen er mot NORD.",
             .discoveryXP = 15,
             .exits = {
-                { "vest", "hr_corridor", "hr_conflict_door" }
+                { "nord", "hr_meeting_rooms_wing", "hr_conflict_door" }
             },
             .items = { "utbetalingsbilag" },
             .scenery = {
@@ -280,6 +334,27 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                     }
                 }
             }
+        },
+
+        // ===================== ØST-FLØYEN (NY FLØY FOR SIDE-QUESTS / INNHOLD) =====================
+        {
+            .id = "hr_secret_wing",
+            .name = "Kulturfløyen - Senter for Psykologisk Trygghet",
+            .description =
+                "En overraskende stor fløy opplyst av levende lys og saltlamper. Langs veggene henger innrammede "
+                "sertifikater i 'Agile Mindfulness' og 'Kreativ Nedbemanning'. Midt i rommet står en sirkel av "
+                "yogasmatter rundt et alter av post-it-lapper. Utgangen tilbake til hovedkorridoren er mot VEST.",
+            .discoveryXP = 20,
+            .exits = {
+                { "vest", "hr_corridor", "hr_secret_wing_door" }
+            },
+            .scenery = {
+                { {"post-it", "lapper", "alter"},
+                  "Tusenvis av gule og rosa post-it-lapper stablet i en pyramide. På toppen står det: 'VI ER EN FAMILIE'." },
+                { {"sertifikater", "vegg", "diplom"},
+                  "Et diplom signert av HR-direktøren: 'Sertifisert Verdibærer – Nivå 3'." }
+            }
+            // TODO: Legg til NPCer, flere rom eller side-quest (f.eks. HR-parallell til Synergi-kulten) her!
         },
 
         // ===================== ÅPENT HR-LANDSKAP & BOSS =====================
