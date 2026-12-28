@@ -70,7 +70,8 @@ std::unique_ptr<NPC> createBoardChairman() {
               .giveItemName = "styrelederens kryptonøkkel",
               .requiresState = 0,
               .setsState = 1,
-              .xpReward = 40 },
+              .xpReward = 40,
+              .setsFlags = { "f7_east_lock_open" } },
             { .playerText = "Hva er Mimirs svakhet der inne?",
               .nextNodeIndex = 4 },
             { .playerText = "Hold ut, Bjarne. Jeg ordner opp. (Avslutt samtalen)",
@@ -104,7 +105,8 @@ std::unique_ptr<NPC> createBoardChairman() {
               .giveItemName = "styrelederens kryptonøkkel",
               .requiresState = 0,
               .setsState = 1,
-              .xpReward = 40 },
+              .xpReward = 40,
+              .setsFlags = { "f7_east_lock_open" } },
             { .playerText = "(Tilbake)",
               .nextNodeIndex = 0 }
         }
@@ -119,8 +121,7 @@ std::unique_ptr<NPC> createBoardChairman() {
         {
             { .playerText = "Det er en avtale. (Tilbake)",
               .nextNodeIndex = 0 }
-        },
-        "f7_east_lock_open"
+        } 
     });
 
     // Node 4: Hint til BBEG-triggeren ("koble fra kalenderen")

@@ -42,11 +42,9 @@
 // -Bør monstre få regenerere dersom man flykter fra dem?
 // -Randomiserte item drops på utvalgte steder. Faste items utplasseres manuelt
 // -Respawning monsters...bortsett fra bossene? Kanskje?
-// -Puzzles! Klart vi må ha puzzles! WIP
-// -Passordet fra post-it med passord (Sommer2026!) brukes ingen steder enda...må gjøres noe med, men hva?...
 // -Flere lore-books WIP
 // -Flere secrets på øvrige etasjer - særlig 4 og 3 tror jeg.
-// -Flere lydeffekter til andre hendelser?
+// -Flere lydeffekter til andre hendelser? Bakgrunnsmusikk?
 // -Localization: opprette engelsk json, oversette
 // -Fast-travel mekanisme? Nå er det masse backtracking gjennom tomme rom dersom man må tilbake til PC-en for eksempel.
 // -Random encounters bør kanskje inn i sånne tilfeller? 
