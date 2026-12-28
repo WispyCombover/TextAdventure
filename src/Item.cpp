@@ -1325,6 +1325,15 @@ namespace {
             .type = "key",
             .isQuestItem = true
         },
+        {
+            .id = "item_board_chairman_crypto_key",
+            .name = "styrelederens kryptonøkkel",
+            .description = "En tung, gullbelagt fysisk sikkerhetsnøkkel med styrets våpenskjold og et blinkende LED-lys. Den fungerer som den østlige halvdelen av nøkkelsystemet inn til Kjernesalen.",
+            .value = 0,
+            .currency = "kB",
+            .type = "key",
+            .isQuestItem = true
+        },
 
 
         // ====== SPELLBOOK PAGES ======

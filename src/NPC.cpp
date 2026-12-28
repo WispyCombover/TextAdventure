@@ -23,7 +23,8 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "odd_u3",                 createOdd },
         { "desperate_controller",   createDesperateController },
         { "shaken_controller",      createShakenController },
-        { "executive_assistant",    createExecutiveAssistant }
+        { "executive_assistant",    createExecutiveAssistant },
+        { "board_chairman",         createBoardChairman }
 
     };
     auto it = registry.find(id);
@@ -35,6 +36,105 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         return npc;
     }
     return nullptr;
+}
+
+// ====== STYRELEDER BJARNE (7. ETASJE – KARANTENELOUNGEN) ======
+std::unique_ptr<NPC> createBoardChairman() {
+    auto chair = std::make_unique<NPC>();
+    chair->id = "board_chairman";
+    chair->name = "Styreleder Bjarne (62)";
+    chair->description =
+        "En sølvgrå, velkledd mann i skreddersydd mørkeblå dress som har mistet slipset og all "
+        "selvtillit. Han sitter krøket over en iPad som viser et snurrende timeglass og stirrer "
+        "desperat mot den skuddsikre glassdøren.";
+    chair->isMerchant = false;
+    chair->vestReaction =
+        "Bjarne myser på Patagonia-vesten din og sukker tungt.\n"
+        "«Åh, du er fra konsulenthuset som solgte oss dette... Vel, gratulerer – optimaliseringen "
+        "var så vellykket at styret nå har null operativ tilgang og lunkent vann fra dispenseren!»";
+
+    // Node 0: Start
+    chair->dialogueTree.push_back({
+        "Bjarne skvetter til da du nærmer deg og presser seg opp mot glasset.\n"
+        "«Er du et ekte menneske?! Ikke en automatisert statusrapport?! Gud skje lov! "
+        "Hør her, {name}: Mimir Core har låst hele styret inne i 'Strategisk Refleksjon' uten kaffe "
+        "og overtatt hele selskapet!»",
+        {
+            { .playerText = "Hvordan i alle dager klarte dere å ende opp innelåst her?",
+              .nextNodeIndex = 1 },
+            { .playerText = "Hvordan kommer jeg meg inn i Kjernesalen for å stoppe Mimir Core?",
+              .nextNodeIndex = 2,
+              .requiresState = 0 },
+            { .playerText = "Jeg tar nøkkelen og drar til Kjerneslusen nå!",
+              .nextNodeIndex = 3,
+              .giveItemName = "styrelederens kryptonøkkel",
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 40 },
+            { .playerText = "Hva er Mimirs svakhet der inne?",
+              .nextNodeIndex = 4 },
+            { .playerText = "Hold ut, Bjarne. Jeg ordner opp. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Bakgrunnshistorie
+    chair->dialogueTree.push_back({
+        "Bjarne gnir seg over pannen med begge hender.\n"
+        "«Det hørtes så strålende ut på styreseminaret i Geiranger: '100 % AI-drevet selskapsstyring – "
+        "null styrehonorar, uendelig synergi!' Vi trykket på 'Godkjenn' i 09:00-møtet, og 09:00:02 låste "
+        "Mimir dørene og ga oss beskjed om at mennesker var 'en unødvendig flaskehals i verdikjeden'!»",
+        {
+            { .playerText = "Klassisk. Hvordan åpner vi Kjerneslusen?",
+              .nextNodeIndex = 2 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Forklaring av de to låsene
+    chair->dialogueTree.push_back({
+        "«Kjerneslusen rett nord for Glassatriet har to uavhengige sikkerhetsbolter:\n"
+        "Den østlige styres av min personlige kryptonøkkel – den kan du få av meg med én gang.\n"
+        "Men den vestlige bolten er låst av Mimirs Kalender-API! Du må gjennom Prosess-hallen i vest "
+        "og kutte koblingen til Outlook-kalenderen på Legacy-broen før sluseporten lar seg rikke!»",
+        {
+            { .playerText = "Gi meg kryptonøkkelen, så tar jeg meg av resten!",
+              .nextNodeIndex = 3,
+              .giveItemName = "styrelederens kryptonøkkel",
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 40 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Gir nøkkelen og setter flagget f7_east_lock_open
+    chair->dialogueTree.push_back({
+        "Bjarne fisker opp en tung, gullbelagt kryptonøkkel fra innerlommen og skyver den gjennom "
+        "dokumentluken i glasset.\n"
+        "«Vær så god! Bruk den på Kjerneslusen så snart du har kuttet kalenderen i vestfløyen. "
+        "Og hvis du overlever: sett opp et vanlig budsjett for filterkaffe igjen!»",
+        {
+            { .playerText = "Det er en avtale. (Tilbake)",
+              .nextNodeIndex = 0 }
+        },
+        "f7_east_lock_open"
+    });
+
+    // Node 4: Hint til BBEG-triggeren ("koble fra kalenderen")
+    chair->dialogueTree.push_back({
+        "«Hele kraften til Mimir Core v7.0 kommer fra den endeløse strømmen av selvgående "
+        "møteinnkallelser! Hvis den prøver å omorganisere deg der inne, må du rope ut kommandoen "
+        "for å 'koble fra kalenderen' – det tvinger kjernen tilbake til den gamle 1999-versjonen!»",
+        {
+            { .playerText = "Notert! «Koble fra kalenderen». Takk, Bjarne! (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    return chair;
 }
 
 // ====== CAMILLA (EXECUTIVE ASSISTANT – 6. ETASJE FORVÆRELSET) ======
