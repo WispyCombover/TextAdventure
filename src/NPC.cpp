@@ -22,7 +22,9 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "shadow_it_admin",        createShadowItAdmin },
         { "odd_u3",                 createOdd },
         { "desperate_controller",   createDesperateController },
-        { "shaken_controller",      createShakenController } 
+        { "shaken_controller",      createShakenController },
+        { "executive_assistant",    createExecutiveAssistant }
+
     };
     auto it = registry.find(id);
     if (it != registry.end()) {
@@ -34,6 +36,117 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
     }
     return nullptr;
 }
+
+// ====== CAMILLA (EXECUTIVE ASSISTANT – 6. ETASJE FORVÆRELSET) ======
+std::unique_ptr<NPC> createExecutiveAssistant() {
+    auto ea = std::make_unique<NPC>();
+    ea->id = "executive_assistant";
+    ea->name = "Camilla (Executive Assistant to the CEO)";
+    ea->description =
+        "En plettfri kvinne i mørkeblå drakt som sitter bak en buet resepsjonsdisk i valnøtt. "
+        "Hun har en Bluetooth-øreplugg i det ene øret, en gullbelagt iPad i hånden og et smil som "
+        "er så stramt at det ser ut til å være holdt oppe av ren viljestyrke og tørrsjampo.";
+    ea->isMerchant = true;
+    ea->vestReaction =
+        "Camilla retter seg øyeblikkelig opp i ryggen og klikker sammen hælene.\n"
+        "«Åh, god ettermiddag! Jeg ser styreuniformen er på plass! Koden til CEO-suiten er selvfølgelig 4200 "
+        "som vanlig – si bare fra hvis du trenger ekstra konsulentbudsjett på gullkortet!»";
+
+    // Node 0: Start
+    ea->dialogueTree.push_back({
+        "Camilla ser opp fra iPaden uten at blikket hennes noen gang møter ditt helt.\n"
+        "«Velkommen til 6. etasje, {name}. Dessverre sitter toppledelsen i en uavbrutt strategisk synk i 7. etasje "
+        "på ubestemt tid. Jeg kan sette deg opp på en 15-minutters uforpliktende kaffeprat i Q3 2028 hvis du ønsker?»",
+        {
+            { .playerText = "Hvor er egentlig CEO-en og resten av ledergruppen?",
+              .nextNodeIndex = 1 },
+            { .playerText = "Hvordan kommer jeg meg inn på Hjørnekontoret og videre opp til 7. etasje?",
+              .nextNodeIndex = 2 },
+            { .playerText = "Har du noen forsyninger fra direktør-lageret til salgs?",
+              .nextNodeIndex = 3,
+              .opensShop = true },
+            { .playerText = "[Utbetalingsbilag] Jeg har signert avviksbilag fra 5. etasje til konsernregnskapet. (gi utbetalingsbilag)",
+              .nextNodeIndex = 4,
+              .giveItemName = "brannmur-kappe (enterprise firewall)",
+              .requiresItem = "utbetalingsbilag",
+              .takesItem = "utbetalingsbilag",
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 45 },
+            { .playerText = "Jeg tar en titt rundt i galleriet. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Hva skjedde med ledelsen
+    ea->dialogueTree.push_back({
+        "Camilla senker stemmen og kaster et nervøst blikk mot den glødende grønne fiberkabelen i taket.\n"
+        "«De hyret inn et konsulenthus for å optimalisere bort alle unødvendige mellomledd. Konsulentene konkluderte "
+        "med at toppledelsen selv var det dyreste mellomleddet, og koblet Mimir Core direkte til styrerommet i 7. etasje. "
+        "Nå sitter det bare en utstillingsdukke med Patagonia-vest inne på CEO-kontoret og gjentar nøkkelord fra årsrapporten.»",
+        {
+            { .playerText = "Så Mimir styrer hele selskapet fra 7. etasje nå?",
+              .nextNodeIndex = 5 },
+            { .playerText = "Hvordan kommer jeg meg opp dit?",
+              .nextNodeIndex = 2 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Hint til kodepanel (4200) og styreheis
+    ea->dialogueTree.push_back({
+        "«Privatheisen helt nord i Strategi-galleriet er låst fra CEO-kontoret i østfløyen. "
+        "For å komme inn på Hjørnekontoret må du taste inn årets synergimål i prosent på kodepanelet utenfor. "
+        "Jeg har ikke lov til å si det høyt, men konsulentene i vestfløyen skrev det ned på en gullkantet blokk "
+        "for fem minutter siden – et sted rundt fire tusen og to hundre prosent, hvis jeg hørte riktig.»",
+        {
+            { .playerText = "4200 prosent synergi. Selvfølgelig. Takk! (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Butikk
+    ea->dialogueTree.push_back({
+        "«Alt her er belastet 'Strategisk Beredskap & Representasjon'. Betal i ren båndbredde.»",
+        {
+            { .playerText = "(Avslutt samtale)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 4: Bytt utbetalingsbilag mot Brannmur-kappe
+    ea->dialogueTree.push_back({
+        "Camilla stempler bilaget med en lydløs gullpenn og legger det ned i en mahogniskuff.\n"
+        "«Nydelig. Endelig et bilag som balanserer konsulentbruken i Q4! Her – ta denne beslaglagte "
+        "nettverkskappen som IT-sikkerhet la igjen før de ble outsourcet. Den kan være kjekk å ha oppe i styrerommet.»",
+        {
+            { .playerText = "Takk for handelen, Camilla! (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 5: Lore om 7. etasje
+    ea->dialogueTree.push_back({
+        "«Styret gikk inn i 7. etasje for å feire '100 % AI-drevet selskapsstyring'. Fem sekunder senere låste "
+        "Mimir dørene og avlyste alle fremtidige styremøter med begrunnelsen: 'Menneskelig input er ikke lenger "
+        "kritisk sti for kjerneleveransen'. Jeg har holdt kalenderen hans tom siden da.»",
+        {
+            { .playerText = "Da er det på tide å trekke ut støpselet. (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // End-game butikkvarer
+    ea->shopInventory.push_back(getItem("svart hull-brygg"));
+    ea->shopInventory.push_back(getItem("radioaktivt kontorbrygg"));
+    ea->shopInventory.push_back(getItem("overklokket monster-brygg"));
+    ea->shopInventory.push_back(getItem("løs side (rm -rf /)"));
+    ea->shopInventory.push_back(getItem("løs side (git push --force)"));
+
+    return ea;
+}
+
 
 // ====== SIRI (SHAKEN INTERIM PROJECT CONTROLLER – F5 ANTECHAMBER) ======
 std::unique_ptr<NPC> createShakenController() {
