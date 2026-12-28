@@ -2,8 +2,7 @@
 #include "NPC.h"
 #include <memory>
 
-// Femte etasje - WIP!
-// Dette er ALT FOR tynt, men det er en start.
+// Femte etasje - WIP, men nå med mer kjøtt på beina
 
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor5Doors() {
@@ -12,7 +11,8 @@ const std::vector<DoorBlueprint>& getFloor5Doors() {
         { .id = "f5_controlling_door" },
         { .id = "f5_legal_door" },
         { .id = "f5_vault_door",       .locked = true, .keyName = "2026" },
-        { .id = "f5_exec_stairs_door", .locked = true, .keyName = "kun-signert-fullmakt" }
+        { .id = "f5_exec_stairs_door", .locked = true, .keyName = "kun-signert-fullmakt" },
+        { .id = "f5_deadline_hall_door" }
     };
     return doors;
 }
@@ -28,19 +28,20 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .description =
                 "Trappen ender her i en massiv eikedør med messingskilt: '5. ETASJE – ØKONOMI, CONTROLLING & JURIDISK'. "
                 "Gulvet er dekket av mørkegrønn marmorimitasjon, og luften lukter av dyr kaffe, ferskt blekk og "
-                "passiv-aggressiv budsjettdisiplin. Gjennom dørsprekken hører du en øredøvende, tikkende lyd og et "
-                "sint brøl som får lysrørene til å flimre. Døren INN står på gløtt. Skriv 'trapp' eller 'etasje' for å gå nedover.",
+                "passiv-aggressiv budsjettdisiplin. Fra den andre siden av døren høres en jevn, mekanisk ticking "
+                "og et lavt, sint brøl som får lysrørene til å flimre. Døren INN står på gløtt. "
+                "Skriv 'trapp' eller 'etasje' for å gå nedover.",
             .discoveryXP = 15,
             .exits = {
-                { "inn", "f5_deadline_hall", "f5_main_door",
-                  "Dobbel eikedør med messingskilt. Noe enormt og tikkende beveger seg på innsiden." }
+                { "inn", "f5_antechamber", "f5_main_door",
+                  "Dobbel eikedør med messingskilt. Noe stort rører seg bak den." }
             },
             .scenery = {
                 { {"oversikt", "skilt", "etasjer"},
                   "Etasjeoversikt:\n"
                   "  7. etasje: Styret / The Process / Mimir Core (Kun intern heis)\n"
                   "  6. etasje: Ledelse (Krever signert fullmakt fra Juridisk)\n"
-                  "  5. etasje: Økonomi, Controlling & Juridisk (Du er her)\n" },
+                  "  5. etasje: Økonomi, Controlling & Juridisk (Du er her)\n"},
                 { {"messingskilt", "dør"},
                   "Under avdelingsnavnet har noen gravert inn: 'Tid er penger, og du er allerede på overtid'." }
             }
@@ -52,25 +53,27 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .name = "Kvartalsavslutnings-foajeen",
             .description =
                 "Du kommer ut i en lav, dempet foaje med mørkegrønn marmor og en tung eikedør mot NORD. "
-                "Gjennom den smale glassstripen i døren skimter du den gigantiske nedtellingsklokken og noe som beveger seg. "
+                "Gjennom den smale glassstripen i døren skimter du den gigantiske nedtellingsklokken og noe enormt som beveger seg. "
                 "Luften er tett av papirstøv og en nesten fysisk følelse av forsinkelse. "
-                "Til VEST står en umerket dør på gløtt. En blek mann i krøllete skjorte lener seg tungt mot veggen og prøver å få pusten under kontroll.",
+                "Til VEST står en umerket dør på gløtt. En blek kvinne i krøllete bluse lener seg tungt mot veggen og prøver å få pusten under kontroll.",
             .discoveryXP = 15,
             .exits = {
-                { "sør",  "stairwell_f5",        "f5_main_door" },
-                { "nord", "f5_deadline_hall",    "",
-                "Den tunge eikedøren. Gjennom glasset ser du den røde klokken og fiberkabelen. Noe stort rører seg der inne." },
+                { "sør",  "stairwell_f5",         "f5_main_door" },
+                { "nord", "f5_deadline_hall",     "f5_deadline_hall_door",
+                  "Den tunge eikedøren. Gjennom glasset ser du den røde klokken og fiberkabelen. Noe stort rører seg der inne." },
                 { "vest", "f5_controller_closet", "",
-                "En smal, umerket dør. Det lukter kaffe og panikk der inne." }
+                  "En smal, umerket dør. Det lukter kaffe og panikk der inne." }
             },
             .scenery = {
                 { {"dør", "eikedør", "glass"},
-                "Gjennom den smale glassstripen ser du den røde nedtellingsklokken låst på -00:00:01 og den tykke grønne fiberkabelen som går rett inn i ryggen på noe enormt." },
+                  "Gjennom den smale glassstripen ser du den røde nedtellingsklokken låst på -00:00:01 og den tykke grønne fiberkabelen som går rett inn i ryggen på noe enormt." },
                 { {"gulv", "marmor"},
-                "Mørkegrønn marmor med fine hvite årer. Noen har sølt kaffe i form av et fotavtrykk som peker mot døren i nord." }
+                  "Mørkegrønn marmor med fine hvite årer. Noen har sølt kaffe i form av et fotavtrykk som peker mot døren i nord." },
+                { {"benk", "sofa", "sittegruppe"},
+                  "En hard, designet sittegruppe i grått stoff. Den er ment for å se imøtekommende ut. Den er det ikke." }
             },
-            .npcFactories = { createShakenController },   // ny NPC
-            .safeZone = true   // valgfritt – gjør foajeen trygg, eller fjern hvis du vil at spilleren skal føle press
+            .npcFactories = { createShakenController },
+            .safeZone = false
         },
 
         // ===================== TRYGT SIDE-ROM =====================
@@ -85,11 +88,15 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .exits = {
                 { "øst", "f5_antechamber" }
             },
+            .items = { "utbetalingsbilag" },
             .scenery = {
                 { {"termos", "kaffe"},
-                "En termos merket 'Kostnadssted 404 – IKKE RØR'. Innholdet er kaldt, men teknisk sett kaffe." },
-                { {"papirer", "budsjett"},
-                "Utskrifter merket 'Q4 Forecast – DO NOT SHOW TO MANAGEMENT'. Tallene er røde overalt." }
+                  "En termos merket 'Kostnadssted 404 – IKKE RØR'. Innholdet er kaldt, men teknisk sett kaffe." },
+                { {"papirer", "budsjett", "utskrifter"},
+                  "Utskrifter merket 'Q4 Forecast – DO NOT SHOW TO MANAGEMENT'. Tallene er røde overalt. "
+                  "Én side er merket med rød tusj: 'Hvis Deadlinemonsteret ser denne, er vi ferdige.'" },
+                { {"stol", "kontorstol"},
+                  "En skjev, justerbar kontorstol. Ryggstøtten er knekt i den nøyaktige vinkelen en controller sitter i etter 14 timer." }
             },
             .safeZone = true,
             .liquidSource = "kaffe",
@@ -109,7 +116,8 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 "og mot NORD vokter en gitterport trappen opp til 6. etasje.",
             .discoveryXP = 25,
             .exits = {
-                { "sør",  "stairwell_f5",        "f5_main_door" },
+                { "sør",  "f5_antechamber",      "f5_deadline_hall_door",
+                  "Tilbake til foajeen. Døren føles plutselig veldig tynn." },
                 { "vest", "f5_controlling_wing", "f5_controlling_door",
                   "Glassdør merket 'CONTROLLING & BUDSJETTSTYRING'." },
                 { "øst",  "f5_legal_wing",       "f5_legal_door",
@@ -126,7 +134,10 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                   "Nedtellingsklokken har låst seg på '-00:00:01' og piper hvert sekund. Under står det med rød skrift: "
                   "'PRODUKSJONSNØKLENE ER DEAKTIVERT AV MIMIR CORE v7.0 (7. ETASJE). MANUELL OVERSTYRING KREVES I STYREROMMET.'" },
                 { {"alter", "eposter", "timelister"},
-                  "Hauger med utskrifter merket 'HASTER!', 'ASAP!' og 'KAN VI TA EN KJAPP SYNK FØR HELGEN?'." }
+                  "Hauger med utskrifter merket 'HASTER!', 'ASAP!' og 'KAN VI TA EN KJAPP SYNK FØR HELGEN?'. "
+                  "Noen av dem er halvveis oppspist." },
+                { {"gulv", "kaffekopper", "bokser"},
+                  "Knuste porselenskopper og tomme Monster-bokser. Det ser ut som om flere folk prøvde å kjempe eller flykte." }
             },
             .fixedMonsterLevel = 6,
             .fixedMonsterName = "The Deadline Monster"
@@ -154,10 +165,30 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                   "'Kaffebudsjett IT-avdelingen: 0,00 kr. Konsulentbudsjett Ledelsen: 14 800 000,00 kr'." },
                 { {"skjermer", "skjerm", "makro"},
                   "Skjermene flimrer med tusenvis av sirkulære referanser. En gul lapp på skjermkanten sier: "
-                  "'Husk å lagre før du rører celle Z994 – en eneste #REF!-feil får hele arbeidsboken til å krasje!'." }
+                  "'Husk å lagre før du rører celle Z994 – en eneste #REF!-feil får hele arbeidsboken til å krasje!'." },
+                { {"pult", "tastatur", "mus"},
+                  "Tastaturet er dekket av et tynt lag støv og kaffegrut. Enter-tasten er slitt helt ned." },
+                { {"post-it", "lapper"},
+                  "En rad med gule lapper: 'IKKE RØR MAKROENE', 'Backup tatt 2019', 'Hvor ble det av Q3?'." }
             },
             .fixedMonsterLevel = 6,
-            .fixedMonsterName = "The Spreadsheet Lich"
+            .fixedMonsterName = "The Spreadsheet Lich",
+            .interactables = {
+                {
+                    .id = "f5_excel_note",
+                    .nouns = { "lapp", "post-it", "gul lapp", "z994" },
+                    .solutions = {
+                        {
+                            .verbs = { "les", "se", "undersøk" },
+                            .successText =
+                                "Du leser lappen en gang til. Under den primære advarselen står det med bleknet tusj:\n"
+                                "'Hvis Lich-en noen gang våkner: si #REF! høyt. Den har aldri skrudd på AutoSave.'"
+                        }
+                    },
+                    .alreadySolvedText = "Lappen er allerede lest. Du husker advarselen om #REF!.",
+                    .rewardXp = 10
+                }
+            }
         },
 
         {
@@ -175,9 +206,11 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 { {"kaffemaskin", "maskin", "myntinnkast"},
                   "En kaffemaskin utstyrt med kortleser for båndbredde-kvote. Et skilt sier: 'Kun for ansatte med godkjent kostnadssted'." },
                 { {"ringpermer", "mur", "permer"},
-                  "Hundrevis av permer merket 'Avviste reiseregninger 2018–2026'." },
+                  "Hundrevis av permer merket 'Avviste reiseregninger 2018–2026'. Noen av permene er så tunge at de har bøyd hyllene." },
                 { {"kalkulator", "papirrull", "pult"},
-                  "En tung bordkalkulator som spytter ut metervis med strimler der alle tallene ender i rødt minus." }
+                  "En tung bordkalkulator som spytter ut metervis med strimler der alle tallene ender i rødt minus." },
+                { {"øyenskygger", "briller"},
+                  "Et par grønne regnskapsfører-øyenskygger ligger på pulten. De er fortsatt varme." }
             },
             .npcFactories = { createDesperateController },
             .safeZone = true
@@ -203,10 +236,31 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                   "Tusenvis av lovsamlinger. Mellom 'Lov om arbeidsmiljø' og 'GDPR for dummies' ligger det en løs side!",
                   "løs side (iptables -j drop)" },
                 { {"hvelvdør", "lås", "kombinasjonslås"},
-                  "Døren inn til fullmaktshvelvet. Over låsen står det inngravert: 'Koden er inneværende budsjettår (4 siffer)'." }
+                  "Døren inn til fullmaktshvelvet. Over låsen står det inngravert: 'Koden er inneværende budsjettår (4 siffer)'." },
+                { {"fakturaer", "papir", "gulv"},
+                  "Kilometervis med spesifiserte konsulentfakturaer for 'Strategisk Forankring', 'Pre-Workshop' og 'Synergikartlegging'. "
+                  "De fleste mangler PO-nummer." },
+                { {"pult", "stempel", "blekk"},
+                  "En gammel stempelpute med nesten tørket blått blekk. Noen har skrevet 'GODKJENT' så mange ganger at puten er ødelagt." }
             },
             .fixedMonsterLevel = 6,
-            .fixedMonsterName = "The Phantom Invoice"
+            .fixedMonsterName = "The Phantom Invoice",
+            .interactables = {
+                {
+                    .id = "f5_invoice_pile",
+                    .nouns = { "fakturaer", "papir", "bunke", "faktura" },
+                    .solutions = {
+                        {
+                            .verbs = { "les", "undersøk", "bla", "søk" },
+                            .successText =
+                                "Du blar gjennom haugen. Nesten alle fakturaene mangler PO-nummer. "
+                                "Én av dem har en håndskrevet lapp limt på: 'Uten PO-nummer dør vi i SAP. – Torstein'."
+                        }
+                    },
+                    .alreadySolvedText = "Du har allerede sett det: nesten ingen av fakturaene har gyldig PO-nummer.",
+                    .rewardXp = 10
+                }
+            }
         },
 
         {
@@ -224,7 +278,9 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .scenery = {
                 { {"pult", "fullmakt", "dokument", "stempelpute"},
                   "Et offisielt dokument på tykt kremfarget papir: 'FULLMAKT – GIR INNEHAVEREN ADGANG TIL 6. ETASJE (LEDELSE)'. "
-                  "Nederst mangler det bare et offisielt 'GODKJENT'-stempel for å være juridisk bindende!" }
+                  "Nederst mangler det bare et offisielt 'GODKJENT'-stempel for å være juridisk bindende!" },
+                { {"hyller", "mapper"},
+                  "Noen få mapper merket 'Styrevedtak 2019–2025'. De fleste er tomme." }
             },
             .interactables = {
                 {
@@ -275,7 +331,9 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .scenery = {
                 { {"malerier", "portretter", "vegg"},
                   "Oljemalerier av menn i dress med identiske, tomme smil. Under det nyeste portrettet står det: "
-                  "'2024–?: Automatisert av Mimir Core'." }
+                  "'2024–?: Automatisert av Mimir Core'." },
+                { {"fiber", "kabel", "taklist"},
+                  "Den samme grønnlige fiberkabelen som går gjennom hele bygget. Her oppe pulserer den svakt, som en vene." }
             }
         }
     };
