@@ -939,6 +939,7 @@ namespace term {
         tml_message* g_midiHead = nullptr;
         tml_message* g_midiCurrent = nullptr;
         double g_midiTimeMs = 0.0;
+        float g_midiGain = 0.0f;
 
         const char* sfCandidates[]  = {
             "assets/GeneralUser-GS.sf2",
@@ -1317,13 +1318,22 @@ namespace term {
 
             // --- UPDATE MIDI STREAM ---
             if (g_tsf && g_midiHead && IsAudioStreamProcessed(midiStream)) {
-                if (g_splashMusicPlaying.load() && gSettings.soundEffects) {
+                const bool wantMusic = g_splashMusicPlaying.load() && gSettings.soundEffects;
+                const float bufferSec = static_cast<float>(midiBufferSize) / midiSampleRate; // ~0.093s per buffer
+                const float fadeSpeed = 1.0f / 0.8f; // 0.8 second fade-out (adjust to taste)
+
+                if (wantMusic) {
+                    g_midiGain = std::min(1.0f, g_midiGain + bufferSec * 4.0f); // Quick 0.25s fade-in
+                } else {
+                    g_midiGain = std::max(0.0f, g_midiGain - bufferSec * fadeSpeed);
+                }
+
+                if (g_midiGain > 0.001f) {
                     int sampleBlock = 64;
                     for (int offset = 0; offset < midiBufferSize; offset += sampleBlock) {
                         int count = std::min(sampleBlock, midiBufferSize - offset);
                         g_midiTimeMs += (count * 1000.0) / midiSampleRate;
 
-                        // Loop track seamlessly when it reaches the end
                         if (!g_midiCurrent) {
                             g_midiCurrent = g_midiHead;
                             g_midiTimeMs = 0.0;
@@ -1333,7 +1343,7 @@ namespace term {
                         while (g_midiCurrent && g_midiCurrent->time <= g_midiTimeMs) {
                             switch (g_midiCurrent->type) {
                                 case TML_PROGRAM_CHANGE:
-                                    tsf_channel_set_program(g_tsf, g_midiCurrent->channel, g_midiCurrent->program);
+                                    tsf_channel_set_presetnumber(g_tsf, g_midiCurrent->channel, g_midiCurrent->program, (g_midiCurrent->channel == 9));
                                     break;
                                 case TML_NOTE_ON:
                                     tsf_channel_note_on(g_tsf, g_midiCurrent->channel, g_midiCurrent->key, g_midiCurrent->velocity / 127.0f);
@@ -1353,8 +1363,15 @@ namespace term {
 
                         tsf_render_short(g_tsf, midiAudioBuf.data() + (offset * 2), count, 0);
                     }
+
+                    // Apply fade gain to the rendered stereo samples
+                    if (g_midiGain < 0.999f) {
+                        for (short& s : midiAudioBuf) {
+                            s = static_cast<short>(s * g_midiGain);
+                        }
+                    }
                 } else {
-                    // Silence & reset to beginning when leaving the splash screen
+                    // Only silence & rewind once the fade-out has completely finished
                     if (g_midiCurrent != g_midiHead) {
                         tsf_note_off_all(g_tsf);
                         g_midiCurrent = g_midiHead;
@@ -1364,8 +1381,7 @@ namespace term {
                 }
 
                 UpdateAudioStream(midiStream, midiAudioBuf.data(), midiBufferSize);
-}
-
+            }
 
             // Update CRT screen shake offset
             static float activeShakeTimer = 0.0f;
