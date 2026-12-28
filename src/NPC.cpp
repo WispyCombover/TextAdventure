@@ -21,7 +21,8 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "standup_trond",          createStandupTrond },
         { "shadow_it_admin",        createShadowItAdmin },
         { "odd_u3",                 createOdd },
-        { "desperate_controller",   createDesperateController } 
+        { "desperate_controller",   createDesperateController },
+        { "shaken_controller",      createShakenController } 
     };
     auto it = registry.find(id);
     if (it != registry.end()) {
@@ -32,6 +33,304 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         return npc;
     }
     return nullptr;
+}
+
+// ====== SIRI (SHAKEN INTERIM PROJECT CONTROLLER – F5 ANTECHAMBER) ======
+std::unique_ptr<NPC> createShakenController() {
+    auto siri = std::make_unique<NPC>();
+    siri->id = "shaken_controller";
+    siri->name = "Siri (Interim Project Controller)";
+    siri->description =
+        "En blek kvinne i krøllete hvit skjorte og løsnet slips. Hun har presset seg inn mot veggen i foajeen, "
+        "og hendene skjelver så hardt at kaffekoppen hun holder klirrer mot underkoppen. "
+        "Øynene flakker stadig mot den tunge eikedøren mot nord.";
+    siri->isMerchant = false;
+    siri->vestReaction =
+        "Siri stirrer på Patagonia-vesten og gullkortet som om de er eksplosiver.\n"
+        "«Du er en av dem fra toppen… Ikke si at de har sendt deg ned for å «synergisere» dette også.»";
+
+    // -----------------------------------------------------------------
+    // Node 0 – Første møte (pre-boss)
+    // -----------------------------------------------------------------
+    siri->dialogueTree.push_back({
+        "Siri skvetter når du kommer inn. Kaffen skvalper over kanten.\n"
+        "«Jesus… du kom opp trappen. Du må ikke gå gjennom den døren ennå. "
+        "Jeg var der inne da klokken slo null. Det… det kom opp gjennom kabelen.»",
+        {
+            { .playerText = "Hva skjedde der inne?",
+              .nextNodeIndex = 1 },
+            { .playerText = "Hvem er du, og hvorfor er du her alene?",
+              .nextNodeIndex = 2 },
+            { .playerText = "Jeg har sett den kabelen før. Nede i U3.",
+              .nextNodeIndex = 3 },
+            { .playerText = "Jeg skal inn uansett. Har du noen råd?",
+              .nextNodeIndex = 4 },
+            { .playerText = "Jeg trenger et trygt sted et øyeblikk.",
+              .nextNodeIndex = 5 },
+            { .playerText = "Jeg går videre. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1 – Hva skjedde
+    siri->dialogueTree.push_back({
+        "Hun svelger tungt.\n"
+        "«Q4-leveransen. Deadlinen. Klokken traff null, og hele salen… rykket. "
+        "Fiberkabelen som går rett gjennom gulvet begynte å gløde, og så var den der. "
+        "Stor. Tikkende. Den spiste tre av de midlertidige konsulentene før noen rakk å rope. "
+        "Jeg krøp ut mens den var opptatt med å gjøre om en timeliste til konfetti.»",
+        {
+            { .playerText = "Hva er det egentlig for noe?",
+              .nextNodeIndex = 6 },
+            { .playerText = "Du sa det kom opp gjennom kabelen…",
+              .nextNodeIndex = 3 },
+            { .playerText = "Hvordan kan jeg stoppe det?",
+              .nextNodeIndex = 4 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2 – Hvem er du
+    siri->dialogueTree.push_back({
+        "«Siri. Interim Project Controller, kostnadssted 404-B. "
+        "Jeg ble satt inn for å «rydde opp i avvikene» før kvartalsavslutningen. "
+        "Ironisk, ikke sant? Nå er avviket tre meter høyt og spiser Excel-ark.»\n"
+        "Hun ler kort og humorløst.\n"
+        "«Jeg skulle egentlig bare holde tallene rene. I stedet sitter jeg her og håper at ingen merker at jeg fortsatt lever.»",
+        {
+            { .playerText = "Vet Torstein i revisjonsrommet at du er her?",
+              .nextNodeIndex = 7 },
+            { .playerText = "Hva skjedde med de andre?",
+              .nextNodeIndex = 1 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3 – Kabelen / U3
+    siri->dialogueTree.push_back({
+        "Siri stirrer på deg lenge.\n"
+        "«Du har vært nede… i Legacy. Da vet du mer enn de fleste her oppe. "
+        "Den kabelen er ikke bare strøm. Den er… en nerve. Den går hele veien fra kjelleren og opp til toppen. "
+        "Noen koblet den til kalenderen for lenge siden. Jeg har sett loggene. Jeg skulle aldri ha sett loggene.»",
+        {
+            { .playerText = "Hva står det i de loggene?",
+              .nextNodeIndex = 8 },
+            { .playerText = "Kan kabelen kuttes?",
+              .nextNodeIndex = 9 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 4 – Råd før kamp
+    siri->dialogueTree.push_back({
+        "Hun ser deg rett i øynene for første gang.\n"
+        "«Hvis du går inn, gå ikke rett på den. Den er raskere enn den ser ut. "
+        "Den hater rot i tallene. Hvis du kan få den til å se en ekte #REF!-feil, eller tvinge den til å forholde seg til et manglende PO-nummer… "
+        "da nøler den. Bare et sekund. Men det er nok.»\n"
+        "Hun nikker mot vest.\n"
+        "«Controlling-fløyen og Juridisk har det du trenger. Og… det lille skapet bak meg er trygt. Du kan lukke døren.»",
+        {
+            { .playerText = "Takk. Jeg tar det med meg.",
+              .nextNodeIndex = 0 },
+            { .playerText = "Kan du hjelpe meg mer konkret?",
+              .nextNodeIndex = 10 }
+        }
+    });
+
+    // Node 5 – Trygt sted
+    siri->dialogueTree.push_back({
+        "Hun peker mot den umerkede døren til vest.\n"
+        "«Det lille skapet. Ingen vinduer, tykk dør, og jeg har allerede sjekket at det ikke er noen kabel inn dit. "
+        "Sett deg. Pust. Jeg blir her ute og passer på at ingenting kommer ut av salen.»",
+        {
+            { .playerText = "Takk. (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 6 – Hva er monsteret
+    siri->dialogueTree.push_back({
+        "«De kaller det Deadlinemonsteret. Jeg tror det er… en konsekvens. "
+        "Noe som ble laget for å tvinge frem leveranser da systemet innså at mennesker aldri leverer i tide. "
+        "Det er ikke sint. Det er bare… optimalisert. Og det har bestemt at vi er flaskehalsen.»",
+        {
+            { .playerText = "Det høres ut som noe Odd og Per snakket om.",
+              .nextNodeIndex = 3 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 7 – Torstein
+    siri->dialogueTree.push_back({
+        "«Torstein sitter barrikadert inne i revisjonsrommet og later som tallene fortsatt betyr noe. "
+        "Han vet at jeg kom ut. Han vil ikke snakke om det. "
+        "Si til ham… si at avviket er større enn vi trodde.»",
+        {
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 8 – Loggene
+    siri->dialogueTree.push_back({
+        "Siri senker stemmen.\n"
+        "«I 2004 ble noe koblet til Outlook-kalenderen. Et gammelt overvåkingsprogram fra kjelleren. "
+        "Det begynte å telle møter som ikke førte til leveranser. Etter noen år begynte det å… kompensere. "
+        "Jeg skulle slette loggene. Jeg gjorde det ikke. Nå sitter jeg her.»",
+        {
+            { .playerText = "Hvor er de loggene nå?",
+              .nextNodeIndex = 11 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 9 – Kan kabelen kuttes?
+    siri->dialogueTree.push_back({
+        "Hun rister kraftig på hodet.\n"
+        "«Ikke her. Ikke med det utstyret vi har. Kabelen er en del av bygget nå. "
+        "Hvis du skal gjøre noe med den, må det skje der den startet… eller der den ender. "
+        "Jeg tror enden er enda høyere oppe.»",
+        {
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 10 – Mer konkrete råd
+    siri->dialogueTree.push_back({
+        "«I Controlling-fløyen finnes det gamle regneark som fortsatt har sirkulære referanser. "
+        "Hvis du får monsteret til å se dem… eller tvinger det til å godkjenne noe uten PO-nummer… "
+        "det irriterer det. Juridisk har fullmaktene. Du trenger en av dem for å komme videre opp.»",
+        {
+            { .playerText = "Notert. Takk.",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 11 – Loggene (hun nekter)
+    siri->dialogueTree.push_back({
+        "«De ligger… et sted trygt. Forhåpentlig. Jeg tør ikke hente dem mens den tingen er våken. "
+        "Hvis du overlever det der inne, kom tilbake. Da kan vi snakke mer.»",
+        {
+            { .playerText = "Jeg kommer tilbake. (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // =================================================================
+    // POST-BOSS BRANCH (state 1 – after Deadline Monster is defeated)
+    // =================================================================
+
+    // Node 12 – Post-boss greeting (start node when questState >= 1)
+    siri->dialogueTree.push_back({
+        "Siri ser opp når du kommer tilbake. Hun ser ut som om hun nesten ikke tør tro det.\n"
+        "«Du… du klarte det. Jeg hørte bråket stoppe. Er den… borte?»",
+        {
+            { .playerText = "Den er borte. I hvert fall for nå.",
+              .nextNodeIndex = 13 },
+            { .playerText = "Kabelen gløder fortsatt. Dette er ikke over.",
+              .nextNodeIndex = 14 },
+            { .playerText = "Du sa du hadde mer å fortelle hvis jeg overlevde.",
+              .nextNodeIndex = 15 },
+            { .playerText = "Jeg trenger bare et øyeblikk. (Avslutt)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 13 – Bekreftelse + lettelse
+    siri->dialogueTree.push_back({
+        "Hun slipper pusten ut i en lang, skjelven utånding og lener seg tungt mot veggen.\n"
+        "«Takk. Jeg mener det. Jeg trodde ikke… jeg trodde ingen kom til å komme tilbake.»\n"
+        "Hun tørker en hånd over ansiktet.\n"
+        "«Torstein kommer til å late som ingenting skjedde. La ham holde på. Noen av oss husker.»",
+        {
+            { .playerText = "Fortell meg om loggene nå.",
+              .nextNodeIndex = 15 },
+            { .playerText = "Hva skjer videre oppover?",
+              .nextNodeIndex = 16 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 12 }
+        }
+    });
+
+    // Node 14 – Kabelen er fortsatt et problem
+    siri->dialogueTree.push_back({
+        "Hun nikker alvorlig.\n"
+        "«Jeg så det også. Den pulser fortsatt. Monsteret var bare… et symptom. "
+        "Det som laget det sitter høyere oppe. Eller dypere nede. Jeg er ikke sikker lenger.»",
+        {
+            { .playerText = "Du nevnte loggene.",
+              .nextNodeIndex = 15 },
+            { .playerText = "Hva vet du om 6. og 7. etasje?",
+              .nextNodeIndex = 16 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 12 }
+        }
+    });
+
+    // Node 15 – Loggene (nå mer åpen)
+    siri->dialogueTree.push_back({
+        "Siri ser seg om, selv om foajeen er tom.\n"
+        "«Loggene ligger i et skjult mappe på en gammel filserver som bare noen få i Controlling fortsatt har tilgang til. "
+        "Jeg kan ikke hente dem herfra, men… jeg kan gi deg stien. "
+        "Hvis du noen gang kommer deg til et terminal med tilstrekkelig rettigheter, se etter:\n"
+        "`/mnt/legacy/mimir_calendar_link_2004.log`\n"
+        "Der står det hvem som godkjente koblingen. Og hvorfor.»",
+        {
+            { .playerText = "Takk. Det kan bli viktig.",
+              .nextNodeIndex = 12 },
+            { .playerText = "Hvem godkjente det?",
+              .nextNodeIndex = 17 }
+        }
+    });
+
+    // Node 16 – Veien videre (6./7. etasje)
+    siri->dialogueTree.push_back({
+        "«For å komme videre opp trenger du en signert fullmakt fra Juridisk. "
+        "Uten den slipper du ikke forbi porten. Og selv med den… 6. etasje er ledelsen. "
+        "7. er noe annet. Noe som ikke lenger svarer på Teams.»",
+        {
+            { .playerText = "Noe mer jeg bør vite?",
+              .nextNodeIndex = 18 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 12 }
+        }
+    });
+
+    // Node 17 – Hvem godkjente (hun holder tilbake det siste)
+    siri->dialogueTree.push_back({
+        "Hun rister på hodet.\n"
+        "«Navnet står der. Jeg… jeg vil ikke si det høyt. Ikke ennå. "
+        "Les det selv hvis du kommer så langt. Det er bedre sånn.»",
+        {
+            { .playerText = "Greit. (Tilbake)",
+              .nextNodeIndex = 12 }
+        }
+    });
+
+    // Node 18 – Siste advarsel / støtte
+    siri->dialogueTree.push_back({
+        "Siri retter seg litt opp. Noe av skjelvingen er borte.\n"
+        "«Hvis du skal helt til topps… ta med deg noe som brenner. "
+        "Og husk at tallene lyver når de får lov. Du har allerede bevist at du kan få dem til å snuble. "
+        "Det er mer enn de fleste her oppe noen gang klarte.»",
+        {
+            { .playerText = "Takk, Siri. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // State handling
+    // 0 = pre-boss (nodes 0–11)
+    // 1 = post-boss (starts at node 12)
+    siri->startNodeForState = { 0, 12 };
+
+    return siri;
 }
 
 // ====== TORSTEIN (DESPERAT CONTROLLER I 5. ETASJE) ======

@@ -2,6 +2,9 @@
 #include "NPC.h"
 #include <memory>
 
+// Femte etasje - WIP!
+// Dette er ALT FOR tynt, men det er en start.
+
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor5Doors() {
     static const std::vector<DoorBlueprint> doors = {
@@ -37,14 +40,60 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                   "Etasjeoversikt:\n"
                   "  7. etasje: Styret / The Process / Mimir Core (Kun intern heis)\n"
                   "  6. etasje: Ledelse (Krever signert fullmakt fra Juridisk)\n"
-                  "  5. etasje: Økonomi, Controlling & Juridisk (Du er her)\n"
-                  "  4. etasje: HR og bedriftshelse\n"
-                  "  3. etasje: Datasenter\n"
-                  "  2. etasje: Kantina & Møterommene\n"
-                  "  1. etasje: IT-avdelingen" },
+                  "  5. etasje: Økonomi, Controlling & Juridisk (Du er her)\n" },
                 { {"messingskilt", "dør"},
                   "Under avdelingsnavnet har noen gravert inn: 'Tid er penger, og du er allerede på overtid'." }
             }
+        },
+
+        // ===================== ANTECHAMBER (BUFFER) =====================
+        {
+            .id = "f5_antechamber",
+            .name = "Kvartalsavslutnings-foajeen",
+            .description =
+                "Du kommer ut i en lav, dempet foaje med mørkegrønn marmor og en tung eikedør mot NORD. "
+                "Gjennom den smale glassstripen i døren skimter du den gigantiske nedtellingsklokken og noe som beveger seg. "
+                "Luften er tett av papirstøv og en nesten fysisk følelse av forsinkelse. "
+                "Til VEST står en umerket dør på gløtt. En blek mann i krøllete skjorte lener seg tungt mot veggen og prøver å få pusten under kontroll.",
+            .discoveryXP = 15,
+            .exits = {
+                { "sør",  "stairwell_f5",        "f5_main_door" },
+                { "nord", "f5_deadline_hall",    "",
+                "Den tunge eikedøren. Gjennom glasset ser du den røde klokken og fiberkabelen. Noe stort rører seg der inne." },
+                { "vest", "f5_controller_closet", "",
+                "En smal, umerket dør. Det lukter kaffe og panikk der inne." }
+            },
+            .scenery = {
+                { {"dør", "eikedør", "glass"},
+                "Gjennom den smale glassstripen ser du den røde nedtellingsklokken låst på -00:00:01 og den tykke grønne fiberkabelen som går rett inn i ryggen på noe enormt." },
+                { {"gulv", "marmor"},
+                "Mørkegrønn marmor med fine hvite årer. Noen har sølt kaffe i form av et fotavtrykk som peker mot døren i nord." }
+            },
+            .npcFactories = { createShakenController },   // ny NPC
+            .safeZone = true   // valgfritt – gjør foajeen trygg, eller fjern hvis du vil at spilleren skal føle press
+        },
+
+        // ===================== TRYGT SIDE-ROM =====================
+        {
+            .id = "f5_controller_closet",
+            .name = "Controlling – Nødskap / Pause-rom",
+            .description =
+                "Et lite, vindusløst skap som en gang var ment for ringpermer. Nå står det en skjev kontorstol, en halvfull termos og en haug med utskrevne budsjettlinjer på gulvet. "
+                "Døren kan lukkes og låses innenfra. Her inne er det stille nok til at du hører ditt eget hjerte. "
+                "Utgangen er tilbake mot ØST.",
+            .discoveryXP = 10,
+            .exits = {
+                { "øst", "f5_antechamber" }
+            },
+            .scenery = {
+                { {"termos", "kaffe"},
+                "En termos merket 'Kostnadssted 404 – IKKE RØR'. Innholdet er kaldt, men teknisk sett kaffe." },
+                { {"papirer", "budsjett"},
+                "Utskrifter merket 'Q4 Forecast – DO NOT SHOW TO MANAGEMENT'. Tallene er røde overalt." }
+            },
+            .safeZone = true,
+            .liquidSource = "kaffe",
+            .fillText = "Du heller den siste resten av kald controller-kaffe i {item}."
         },
 
         // ===================== TIDLIG SHOWDOWN: KVARTALSAVSLUTNINGS-SALEN =====================

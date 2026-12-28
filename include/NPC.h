@@ -75,5 +75,7 @@ std::unique_ptr<NPC> createStandupTrond();
 std::unique_ptr<NPC> createShadowItAdmin();
 std::unique_ptr<NPC> createHrAppraisalRep();
 std::unique_ptr<NPC> createOdd();
+std::unique_ptr<NPC> createDesperateController();
+std::unique_ptr<NPC> createShakenController();
 
 std::unique_ptr<NPC> createNpcById(const std::string& id);
