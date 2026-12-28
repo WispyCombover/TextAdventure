@@ -942,9 +942,9 @@ namespace term {
         float g_midiGain = 0.0f;
 
         const char* sfCandidates[]  = {
-            "assets/GeneralUser-GS.sf2",
-            "../assets/GeneralUser-GS.sf2",
-            "../../assets/GeneralUser-GS.sf2"
+            "assets/TimGM6mb.sf2",
+            "../assets/TimGM6mb.sf2",
+            "../../assets/TimGM6mb.sf2"
         };
 
         const char* midCandidates[] = {
