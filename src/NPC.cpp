@@ -20,7 +20,8 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "exhausted_sre",          createExhaustedSre },
         { "standup_trond",          createStandupTrond },
         { "shadow_it_admin",        createShadowItAdmin },
-        { "odd_u3",                 createOdd } 
+        { "odd_u3",                 createOdd },
+        { "desperate_controller",   createDesperateController } 
     };
     auto it = registry.find(id);
     if (it != registry.end()) {
@@ -33,7 +34,90 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
     return nullptr;
 }
 
+// ====== TORSTEIN (DESPERAT CONTROLLER I 5. ETASJE) ======
+std::unique_ptr<NPC> createDesperateController() {
+    auto ctrl = std::make_unique<NPC>();
+    ctrl->id = "desperate_controller";
+    ctrl->name = "Torstein (Senior Controller, Kostnadssted 404)";
+    ctrl->description = "En utslitt tallknuser i krøllete hvit skjorte, slips på halv tolv og en grønn regnskapsfører-skjerm på pannen. Han har barrikadert seg bak en festning av permer og tviholder på en kalkulator.";
+    ctrl->isMerchant = true;
+    ctrl->vestReaction = "Torstein kaster seg bak ringpermene med et kvalt hyl når han ser Patagonia-vesten og gullkortet ditt.\n"
+                         "«IKKE SIGNER NOE! Jeg godkjenner ikke én eneste konsulentfaktura uten tre anbud og et gyldig PO-nummer!»";
 
+    // Node 0: Start
+    ctrl->dialogueTree.push_back({
+        "Torstein titter forsiktig frem over en mur av gulnede bilagspermer. Øynene hans flakker nervøst mot døren.\n"
+        "«Er... er du fra konsulenthuset? Nei? Puh. Jeg er Torstein. Jeg har sittet her inne siden budsjettmodellen "
+        "ble selvbevisst og begynte å generere sirkulære referanser. Hele etasjen er oversvømt av fakturaer uten PO-nummer!»",
+        {
+            { .playerText = "Har du noe utstyr eller forsyninger til salgs?",
+              .nextNodeIndex = 1,
+              .opensShop = true },
+            { .playerText = "Hvordan kommer jeg meg forbi Juridisk og opp til 6. etasje?",
+              .nextNodeIndex = 2 },
+            { .playerText = "Har du noen tips mot regneark-monstre og konsulentfakturaer?",
+              .nextNodeIndex = 3 },
+            { .playerText = "[Utbetalingsbilag] Jeg har et godkjent utbetalingsbilag her – trenger du dokumentasjon? (gi utbetalingsbilag)",
+              .nextNodeIndex = 4,
+              .giveItemName = "zero-trust rustning",
+              .requiresItem = "utbetalingsbilag",
+              .takesItem = "utbetalingsbilag",
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 40 },
+            { .playerText = "Hold hodet lavt, Torstein. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Butikk
+    ctrl->dialogueTree.push_back({
+        "«Jeg har avskrevet disse varene som 'ekstraordinært svinn i Q3'. Betal i ren båndbredde – vi trenger all kapasiteten vi kan få!»",
+        {
+            { .playerText = "(Avslutt samtale)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 2: Veien videre til 6. etasje
+    ctrl->dialogueTree.push_back({
+        "«Direktørtrappen bak Kvartalsavslutnings-salen er låst av Juridisk avdeling i østfløyen. "
+        "Inne i hvelvet deres ligger en forhåndssignert fullmakt til 6. etasje. Hvelvkoden er bare inneværende budsjettår (2026) – "
+        "juristene tør aldri å bytte passord i tilfelle det bryter en ISO-standard. Når du kommer inn, trenger du bare å stemple "
+        "fullmakten med et offisielt GODKJENT-stempel, eller forfalske signaturen hvis du har stødig hånd!»",
+        {
+            { .playerText = "Smart. Takk for tipset! (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Hint til bosser i 5. etasje + 6./7. etasje
+    ctrl->dialogueTree.push_back({
+        "«Hvis den gamle sjefen min ute i Controlling-landskapet angriper deg med makroer, så si bare '#REF!' – han skrur alltid "
+        "av AutoSave, så hele regnearket hans krasjer! Og mot det fakturaspøkelset hos Juridisk: avvis det med at regningen "
+        "'mangler po-nummer'. Ingen i SAP betaler ut en krone uten PO-nummer!»",
+        {
+            { .playerText = "Notert! (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 4: Bytt utbetalingsbilag mot Zero-Trust Rustning
+    ctrl->dialogueTree.push_back({
+        "Torstein stirrer på utbetalingsbilaget med tårer i øynene og presser det til brystet.\n"
+        "«Et ekte, balansert bilag... med stempel og kontokode! Endelig går regnskapet i null! "
+        "Her, ta denne beslaglagte sikkerhetsrustningen vi tok fra IT-budsjettet i fjor – du kommer til å trenge den mot ledelsen i 6. etasje!»",
+        {
+            { .playerText = "Takk for handelen, Torstein! (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Varer i butikken (late-game)
+    ctrl->shopInventory.push_back(getItem("svart hull-brygg"));
+    ctrl->shopInventory.push_back(getItem("radioaktivt kontorbrygg"));
+    ctrl->shopInventory.push_back(getItem("boks med trykkluft"));
+    ctrl->shopInventory.push_back(getItem("løs side (fork bomb)"));
+    ctrl->shopInventory.push_back(getItem("løs side (git revert)"));
+
+    return ctrl;
+}
 
 // ====== LEGCAY ODD ======
 std::unique_ptr<NPC> createOdd() {
@@ -269,16 +353,18 @@ std::unique_ptr<NPC> createHrRep() {
               .forbidsFlag = "sindre_case_closed" },
             { .playerText = "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
               .nextNodeIndex = 6,
+              .xpReward = 25,
               .requiresFlag = "sindre_paid",
               .forbidsFlag = "bente_sindre_resolved",
-              .setsFlags = { "bente_sindre_resolved" },
-              .xpReward = 25 },
+              .setsFlags = { "bente_sindre_resolved" }
+               },
             { .playerText = "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
               .nextNodeIndex = 7,
+              .xpReward = 25,
               .requiresFlag = "sindre_rejected",
               .forbidsFlag = "bente_sindre_resolved",
-              .setsFlags = { "bente_sindre_resolved" },
-              .xpReward = 25 },
+              .setsFlags = { "bente_sindre_resolved" }
+               },
             { .playerText = "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)",
               .nextNodeIndex = -1 }
         }
@@ -335,16 +421,18 @@ std::unique_ptr<NPC> createHrRep() {
         {
             { .playerText = "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
               .nextNodeIndex = 6,
+              .xpReward = 25,
               .requiresFlag = "sindre_paid",
               .forbidsFlag = "bente_sindre_resolved",
-              .setsFlags = { "bente_sindre_resolved" },
-              .xpReward = 25 },
+              .setsFlags = { "bente_sindre_resolved" }
+               },
             { .playerText = "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
               .nextNodeIndex = 7,
+              .xpReward = 25,
               .requiresFlag = "sindre_rejected",
               .forbidsFlag = "bente_sindre_resolved",
-              .setsFlags = { "bente_sindre_resolved" },
-              .xpReward = 25 },
+              .setsFlags = { "bente_sindre_resolved" }
+               },
             { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });

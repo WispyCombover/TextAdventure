@@ -194,21 +194,31 @@ namespace {
         }
         if (!sol->successText.empty()) std::cout << sol->successText << "\n";
         
-        if (sol->costKB > 0) {
+                if (sol->costKB > 0) {
             if (p.dataBalanceKB < sol->costKB) {
                 std::cout << ui::RED << "Du har ikke nok båndbredde. Du mangler "
-                        << formatDataCurrency(sol->costKB - p.dataBalanceKB)
-                        << ".\n" << ui::RESET;
+                          << formatDataCurrency(sol->costKB - p.dataBalanceKB)
+                          << ".\n" << ui::RESET;
                 return;          // Abort – do not give the item
             }
             p.dataBalanceKB -= sol->costKB;
             std::cout << ui::GRAY << "(-" << formatDataCurrency(sol->costKB) << ")" << ui::RESET << "\n";
+        } else if (sol->costKB < 0) {
+            long long gain = -sol->costKB;
+            p.dataBalanceKB += gain;
+            std::cout << ui::GREEN << "(+" << formatDataCurrency(gain) << " båndbredde mottatt!)" << ui::RESET << "\n";
         }
 
         if (!sol->giveItem.empty()) {
             inventory.push_back(std::make_shared<item>(getItem(sol->giveItem)));
-            std::cout << "[AUTOMAT] Du fikk: " << sol->giveItem << "\n";
+            if (sol->costKB > 0) {
+                std::cout << "[AUTOMAT] Du fikk: " << sol->giveItem << "\n";
+            } else {
+                std::cout << "[MOTTATT] Du fikk: " << sol->giveItem << "\n";
+            }
         }
+
+
 
         markSolved(p, room, it, inventory);
     }

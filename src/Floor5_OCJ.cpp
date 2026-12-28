@@ -1,0 +1,234 @@
+#include "RoomBlueprint.h"
+#include "NPC.h"
+#include <memory>
+
+// ===================== DØRER =====================
+const std::vector<DoorBlueprint>& getFloor5Doors() {
+    static const std::vector<DoorBlueprint> doors = {
+        { .id = "f5_main_door" },
+        { .id = "f5_controlling_door" },
+        { .id = "f5_legal_door" },
+        { .id = "f5_vault_door",       .locked = true, .keyName = "2026" },
+        { .id = "f5_exec_stairs_door", .locked = true, .keyName = "kun-signert-fullmakt" }
+    };
+    return doors;
+}
+
+// ===================== ROM =====================
+const std::vector<RoomBlueprint>& getFloor5Rooms() {
+    static const std::vector<RoomBlueprint> rooms = {
+
+        // ===================== TRAPPEGANG =====================
+        {
+            .id = "stairwell_f5",
+            .name = "Trappegangen - 5. etasje",
+            .description =
+                "Trappen ender her i en massiv eikedør med messingskilt: '5. ETASJE – ØKONOMI, CONTROLLING & JURIDISK'. "
+                "Gulvet er dekket av mørkegrønn marmorimitasjon, og luften lukter av dyr kaffe, ferskt blekk og "
+                "passiv-aggressiv budsjettdisiplin. Gjennom dørsprekken hører du en øredøvende, tikkende lyd og et "
+                "sint brøl som får lysrørene til å flimre. Døren INN står på gløtt. Skriv 'trapp' eller 'etasje' for å gå nedover.",
+            .discoveryXP = 15,
+            .exits = {
+                { "inn", "f5_deadline_hall", "f5_main_door",
+                  "Dobbel eikedør med messingskilt. Noe enormt og tikkende beveger seg på innsiden." }
+            },
+            .scenery = {
+                { {"oversikt", "skilt", "etasjer"},
+                  "Etasjeoversikt:\n"
+                  "  7. etasje: Styret / The Process / Mimir Core (Kun intern heis)\n"
+                  "  6. etasje: Ledelse (Krever signert fullmakt fra Juridisk)\n"
+                  "  5. etasje: Økonomi, Controlling & Juridisk (Du er her)\n"
+                  "  4. etasje: HR og bedriftshelse\n"
+                  "  3. etasje: Datasenter\n"
+                  "  2. etasje: Kantina & Møterommene\n"
+                  "  1. etasje: IT-avdelingen" },
+                { {"messingskilt", "dør"},
+                  "Under avdelingsnavnet har noen gravert inn: 'Tid er penger, og du er allerede på overtid'." }
+            }
+        },
+
+        // ===================== TIDLIG SHOWDOWN: KVARTALSAVSLUTNINGS-SALEN =====================
+        {
+            .id = "f5_deadline_hall",
+            .name = "Kvartalsavslutnings-salen",
+            .description =
+                "Du trår inn i en stor, halvsirkelformet sal dominert av en gigantisk digital nedtellingsklokke på bakveggen "
+                "som blinker rødt: 'Q4 LEVERANSE: T-MINUS 00:00:01 – FORSINKET'. Gulvet er strødd med krøllete timelister, "
+                "tomme energidrikkbokser og knuste kaffekopper. Midt i salen ruver THE DEADLINE MONSTER over et alter av "
+                "uleste e-poster! Fra taket henger en tykk, glødende grønn fiberkabel som går rett inn i ryggen på uhyret "
+                "og forsvinner oppover mot 6. etasje. Mot VEST ligger Controlling-fløyen, mot ØST ligger Juridisk avdeling, "
+                "og mot NORD vokter en gitterport trappen opp til 6. etasje.",
+            .discoveryXP = 25,
+            .exits = {
+                { "sør",  "stairwell_f5",        "f5_main_door" },
+                { "vest", "f5_controlling_wing", "f5_controlling_door",
+                  "Glassdør merket 'CONTROLLING & BUDSJETTSTYRING'." },
+                { "øst",  "f5_legal_wing",       "f5_legal_door",
+                  "Tung mahognidør merket 'JURIDISK AVDELING & COMPLIANCE'." },
+                { "nord", "f5_exec_stairwell",   "f5_exec_stairs_door",
+                  "En forsterket sikkerhetsport merket 'ADGANG TIL 6. ETASJE (LEDELSE) – KREVER SIGNERT FULLMAKT FRA JURIDISK'." }
+            },
+            .scenery = {
+                { {"fiberkabel", "kabel", "tak", "fiber"},
+                  "Den samme tykke, grønnlige fiberkabelen du så i kjernehvelvet i U3! Den løper fra kjelleren, "
+                  "rett gjennom gulvet her, og videre opp gjennom taket mot 6. og 7. etasje. Deadlinemonsteret var bare "
+                  "et symptom – den virkelige hjernen bak kaoset sitter helt på toppen!" },
+                { {"klokke", "nedtelling", "display"},
+                  "Nedtellingsklokken har låst seg på '-00:00:01' og piper hvert sekund. Under står det med rød skrift: "
+                  "'PRODUKSJONSNØKLENE ER DEAKTIVERT AV MIMIR CORE v7.0 (7. ETASJE). MANUELL OVERSTYRING KREVES I STYREROMMET.'" },
+                { {"alter", "eposter", "timelister"},
+                  "Hauger med utskrifter merket 'HASTER!', 'ASAP!' og 'KAN VI TA EN KJAPP SYNK FØR HELGEN?'." }
+            },
+            .fixedMonsterLevel = 6,
+            .fixedMonsterName = "The Deadline Monster"
+        },
+
+        // ===================== VESTFLØYEN: CONTROLLING & EXCEL =====================
+        {
+            .id = "f5_controlling_wing",
+            .name = "Controlling & Budsjettstyring",
+            .description =
+                "Et kjølig kontorlandskap der veggene er tapetsert med lameller av utskrevne Excel-ark i skriftstørrelse 4. "
+                "Luften lukter av tørr tusj, blekk og ekstrem innstramming. Midt i rommet sitter en mumifisert controller "
+                "smeltet sammen med tre ultrabrede skjermer fulle av blinkende VLOOKUP-feil. Mot NORD leder en dør inn til "
+                "Revisjonsarkivet, mens Kvartalsavslutnings-salen ligger tilbake mot ØST.",
+            .discoveryXP = 15,
+            .exits = {
+                { "øst",  "f5_deadline_hall", "f5_controlling_door" },
+                { "nord", "f5_audit_room",    "",
+                  "En glassdør merket 'INTERNREVISJON & KOSTNADSKONTROLL'." }
+            },
+            .items = { "utbetalingsbilag" },
+            .scenery = {
+                { {"excel", "ark", "vegg", "budsjett"},
+                  "En utskrift av 'MasterBudsjett_2026_FINAL_v9_IKKE_RØR.xlsx'. I celle B42 står det: "
+                  "'Kaffebudsjett IT-avdelingen: 0,00 kr. Konsulentbudsjett Ledelsen: 14 800 000,00 kr'." },
+                { {"skjermer", "skjerm", "makro"},
+                  "Skjermene flimrer med tusenvis av sirkulære referanser. En gul lapp på skjermkanten sier: "
+                  "'Husk å lagre før du rører celle Z994 – en eneste #REF!-feil får hele arbeidsboken til å krasje!'." }
+            },
+            .fixedMonsterLevel = 6,
+            .fixedMonsterName = "The Spreadsheet Lich"
+        },
+
+        {
+            .id = "f5_audit_room",
+            .name = "Internrevisjon & Kostnadskontroll",
+            .description =
+                "Et vindusløst rom med en lang rad arkivskap i børstet stål og en kaffemaskin med myntinnkast som krever "
+                "500 kB per kopp. Bak en festning av ringpermer og grønne øyeskygger sitter en utslitt seniorcontroller "
+                "og nistirrer på en kalkulator med papirrull. Utgangen er tilbake mot SØR.",
+            .discoveryXP = 15,
+            .exits = {
+                { "sør", "f5_controlling_wing" }
+            },
+            .scenery = {
+                { {"kaffemaskin", "maskin", "myntinnkast"},
+                  "En kaffemaskin utstyrt med kortleser for båndbredde-kvote. Et skilt sier: 'Kun for ansatte med godkjent kostnadssted'." },
+                { {"ringpermer", "mur", "permer"},
+                  "Hundrevis av permer merket 'Avviste reiseregninger 2018–2026'." },
+                { {"kalkulator", "papirrull", "pult"},
+                  "En tung bordkalkulator som spytter ut metervis med strimler der alle tallene ender i rødt minus." }
+            },
+            .npcFactories = { createDesperateController },
+            .safeZone = true
+        },
+
+        // ===================== ØSTFLØYEN: JURIDISK & COMPLIANCE =====================
+        {
+            .id = "f5_legal_wing",
+            .name = "Juridisk Avdeling & Compliance",
+            .description =
+                "Et tungt, mørkt rom med bokhyller fra gulv til tak fulle av Norges Lover, EU-direktiver og støvete "
+                "taushetserklæringer. Midt på gulvet svever et nålestripet gjenferd innhyllet i kilometervis med "
+                "konsulentfakturaer. Mot NORD ligger Arkivhvelvet for signerte fullmakter, mens Kvartalsavslutnings-salen "
+                "er tilbake mot VEST.",
+            .discoveryXP = 15,
+            .exits = {
+                { "vest", "f5_deadline_hall", "f5_legal_door" },
+                { "nord", "f5_legal_vault",   "f5_vault_door",
+                  "En tung hvelvdør med kombinasjonslås merket 'SIGNERTE FULLMAKTER & STYREVEDTAK'." }
+            },
+            .scenery = {
+                { {"hyller", "bøker", "lover"},
+                  "Tusenvis av lovsamlinger. Mellom 'Lov om arbeidsmiljø' og 'GDPR for dummies' ligger det en løs side!",
+                  "løs side (iptables -j drop)" },
+                { {"hvelvdør", "lås", "kombinasjonslås"},
+                  "Døren inn til fullmaktshvelvet. Over låsen står det inngravert: 'Koden er inneværende budsjettår (4 siffer)'." }
+            },
+            .fixedMonsterLevel = 6,
+            .fixedMonsterName = "The Phantom Invoice"
+        },
+
+        {
+            .id = "f5_legal_vault",
+            .name = "Fullmaktshvelvet",
+            .description =
+                "Et kjølig, brannsikkert hvelv med en enkel mahognipult midt på gulvet. Oppå pulten ligger en "
+                "forhåndssignert 'Fullmakt til Ekstraordinær Styrebehandling', klar til å stemples. "
+                "Utgangen er tilbake mot SØR.",
+            .discoveryXP = 20,
+            .exits = {
+                { "sør", "f5_legal_wing", "f5_vault_door" }
+            },
+            .items = { "svart hull-brygg", "løs side (git revert)" },
+            .scenery = {
+                { {"pult", "fullmakt", "dokument", "stempelpute"},
+                  "Et offisielt dokument på tykt kremfarget papir: 'FULLMAKT – GIR INNEHAVEREN ADGANG TIL 6. ETASJE (LEDELSE)'. "
+                  "Nederst mangler det bare et offisielt 'GODKJENT'-stempel for å være juridisk bindende!" }
+            },
+            .interactables = {
+                {
+                    .id = "f5_sign_mandate",
+                    .nouns = { "fullmakt", "dokument", "pult", "stempelpute" },
+                    .solutions = {
+                        {
+                            .verbs = { "stemple", "godkjenn", "signere", "bruk" },
+                            .requiresItem = "gummistempel",
+                            .consumesItem = false,
+                            .successText =
+                                "KLONK! Du smeller 'GODKJENT'-stempelet midt på fullmakten! Blekket glitrer i gull.\n"
+                                "Sikkerhetsporten til trappen opp til 6. etasje i Kvartalsavslutnings-salen låser seg opp!"
+                        },
+                        {
+                            .verbs = { "forfalsk", "skriv", "signere", "hack" },
+                            .stat = "int",
+                            .dc = 15,
+                            .startText = "Du finner en fyllepenn og prøver å etterligne styrelederens signatur med juridisk presisjon (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Signaturen ser så overbevisende ut at selv en revisor ville godkjent den! Sikkerhetsporten til 6. etasje låser seg opp.",
+                            .failText = "Pennestrøket sklir ut i en blekkflekk. Kanskje et ekte gummistempel hadde gjort susen?"
+                        }
+                    },
+                    .noSolutionText = "Fullmakten mangler godkjenningsstempel. Prøv å STEMPLE eller SIGNERE den.",
+                    .alreadySolvedText = "Den ferdigstemplede fullmakten ligger på pulten. Veien til 6. etasje er åpen.",
+                    .solvedText = "[ADGANG INNVILGET] Porten mot 6. etasje i Kvartalsavslutnings-salen står nå åpen!",
+                    .rewardXp = 40,
+                    .setsFlags = { "f5_mandate_signed", "unlock_door:f5_exec_stairs_door" }
+                }
+            },
+            .safeZone = true
+        },
+
+        // ===================== TRAPP VIDERE TIL 6. ETASJE =====================
+        {
+            .id = "f5_exec_stairwell",
+            .name = "Direktørtrappen - 5. etasje",
+            .description =
+                "En bred, teppebelagt vindeltrapp med rekkverk i messing og malerier av tidligere styreledere på veggene. "
+                "Her oppe er det helt stille – ingen viftesus, ingen tastaturklikking, bare en lav, elektronisk "
+                "puls fra den tykke fiberkabelen som løper langs taklisten oppover. Du kan gå OPP til 6. etasje "
+                "(Ledelse) eller tilbake mot SØR.",
+            .discoveryXP = 15,
+            .exits = {
+                { "sør", "f5_deadline_hall", "f5_exec_stairs_door" }
+                // { "opp", "stairwell_f6", "", "Trappen fører videre opp til 6. etasje (Ledelse)." }
+            },
+            .scenery = {
+                { {"malerier", "portretter", "vegg"},
+                  "Oljemalerier av menn i dress med identiske, tomme smil. Under det nyeste portrettet står det: "
+                  "'2024–?: Automatisert av Mimir Core'." }
+            }
+        }
+    };
+    return rooms;
+}

@@ -422,11 +422,12 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                     .requiresFlag = "sindre_hired",
                     .lockedText = "SAP-terminalen viser: 'INGEN AKTIVE ANSATTSAKER I KØ.' (Du må løse Sindres ansettelsessak i U2/HR først).",
                     .solutions = {
-                        // VALG 1A: Godkjenn med gummistempel
+                                                // VALG 1A: Godkjenn med gummistempel
                         {
                             .verbs = { "godkjenn", "stemple", "utbetal", "ja" },
                             .requiresItem = "gummistempel",
                             .consumesItem = false,
+                            .costKB = -4850, // <-- Gir +4 850 kB automatisk!
                             .successText =
                                 "KLONK! Du smeller 'GODKJENT'-stempelet hardt mot skjermen og trykker Enter!\n"
                                 "SAP-systemet godtar den byråkratiske autoriteten umiddelbart. 17 års overtid overføres til Sindre, "
@@ -438,6 +439,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                             .verbs = { "godkjenn", "utbetal", "ja" },
                             .stat = "int",
                             .dc = 14,
+                            .costKB = -4850, // <-- Gir +4 850 kB automatisk!
                             .startText = "Du navigerer deg gjennom 19 kryptiske SAP-transaksjonskoder for å tvinge gjennom utbetalingen (INT-sjekk: {roll} vs {dc})...",
                             .successText =
                                 "Transaction PA30: OK! Utbetalingen til Ansatt #4092 går gjennom!\n"
