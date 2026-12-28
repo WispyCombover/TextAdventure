@@ -20,7 +20,10 @@ const std::vector<DoorBlueprint>& getFloor4Doors() {
         { .id = "hr_meeting_rooms_wing_door" },
         { .id = "hr_secret_wing_door",        .locked = true, .keyName = "kun-passordterminal" },
         { .id = "hr_appraisal_door" },
+        { .id = "hr_meeting_402_door" },
+        { .id = "hr_meeting_403_door" },
         { .id = "hr_conflict_door" },
+        { .id = "hr_talent_door" },
         { .id = "hr_office_door" },
         { .id = "hr_executive_gate",          .locked = true, .keyName = "kun-hr-godkjent" }
     };
@@ -146,7 +149,9 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "På innsiden av døren henger en krøllete jukselapp for 4. etasje:\n"
                   "'1. Hvis HMS-galningen tar deg: si \"jeg har hev-senk-pult\".\n"
                   " 2. Hvis trivselsundersøkelsen angriper: kryss av 5 og si \"alt er bra, ingen kommentarer\".\n"
-                  " 3. Trenger du å endre stats/skills? Ta medarbeidersamtalen i møteromsfløyen mot vest!'" }
+                  " 3. Trenger du å endre stats/skills? Ta medarbeidersamtalen på møterom 401 i vest!'" },
+                { {"notat", "profil", "hr-sjef"},
+                  "Et lite klistremerke på skjermkanten: 'ADVARSEL: HR-direktøren er knall RØD på fargetesten. Unngå øyekontakt. Praktikantene er så kuet at de alle har blitt GRØNNE.'" }
             },
             .npcFactories = { createShadowItAdmin },
             .safeZone = true
@@ -172,7 +177,9 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "Et hvitt metallskap merket 'HMS-DISPENSASJONER & NØDRASJONER'. Døren står på gløtt.",
                   "ritalin-resept" },
                 { {"knepute", "utstyr", "matte"},
-                  "En ergonomisk ståmatte i minneskum. Den føles farlig behagelig å stå på." }
+                  "En ergonomisk ståmatte i minneskum. Den føles farlig behagelig å stå på." },
+                { {"journal", "mappe", "statistikk"},
+                  "En oppslått rapport på pulten: 'Utbrenthetsstatistikk Q3: Mellomledere scorer konsekvent 100 % GUL (Yellow) på personlighetstesten – ekstremt snakkesalige, null gjennomføringsevne.'" }
             },
             .fixedMonsterLevel = 5,
             .fixedMonsterName = "The Ergonomic Inquisitor"
@@ -194,13 +201,13 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 { "nord", "hr_open_office",        "hr_office_door",
                   "Dobbel glassdør med folierte ord i kursiv: 'Vi spiller hverandre gode'." },
                 { "vest", "hr_meeting_rooms_wing", "hr_meeting_rooms_wing_door",
-                  "Glassdør merket 'MØTEROMSFLØYEN: 1-TIL-1, TAKHØYDE & KONFLIKTHÅNDTERING'." },
+                  "Glassdør merket 'MØTEROMSFLØYEN: MØTEROM 401–404'." },
                 { "øst",  "hr_secret_wing",        "hr_secret_wing_door",
                   "En diskré, lydisolert dør merket 'KULTURUTVIKLING & INTERNE PROSESSER'. Til høyre for døren henger en liten passordterminal." }
             },
             .scenery = {
                 { {"skilt", "veiviser", "dør"},
-                  "Skiltet mot vest peker inn mot samtalerommene (401 og 402). Skiltet mot øst har en post-it-lapp: "
+                  "Skiltet mot vest peker inn mot møteromsfløyen (rom 401–404). Skiltet mot øst har en post-it-lapp: "
                   "'Husk pusteteknikk før du går inn i kulturfløyen'." },
                 { {"terminal", "passordterminal", "skjerm", "tastatur"},
                   "En liten berøringsterminal montert på veggen til høyre for den østlige døren. På skjermen står det: "
@@ -231,28 +238,55 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             }
         },
 
-        // ===================== MØTEROMSFLØYEN (VEST-FLØY HUB) =====================
+        // ===================== MØTEROMSFLØYEN - SEKSJON 1 (ØST) =====================
         {
             .id = "hr_meeting_rooms_wing",
-            .name = "Møteromsfløyen - Dialogsonen",
+            .name = "Møteromsfløyen - Dialogsonen (Øst)",
             .description =
                 "En rolig sidegang med dempet belysning, lyddempende spilevegger og en ubetjent kaffestasjon med koffeinfri "
-                "urte-espresso. Mot NORD ligger møterommet '1-TIL-1 & TAKHØYDE', og mot SØR ligger "
-                "'KONFLIKTHÅNDTERING & SYKEFRAVÆR'. Hovedkorridoren ligger tilbake mot ØST.",
+                "urte-espresso. Mot NORD ligger 'MØTEROM 401: 1-TIL-1 & TAKHØYDE', og mot SØR ligger "
+                "'MØTEROM 402: EXIT-INTERVJU & OFFBOARDING'. Videre mot VEST fortsetter fløyen inn mot en indre seksjon "
+                "med flere møterom. Hovedkorridoren ligger tilbake mot ØST.",
             .discoveryXP = 10,
             .exits = {
-                { "øst",  "hr_corridor",       "hr_meeting_rooms_wing_door" },
-                { "nord", "hr_appraisal_room", "hr_appraisal_door",
+                { "øst",  "hr_corridor",               "hr_meeting_rooms_wing_door" },
+                { "vest", "hr_meeting_rooms_wing_west", "",
+                  "Korridoren fortsetter videre vestover forbi flere lydisolerte samtalerom." },
+                { "nord", "hr_appraisal_room",         "hr_appraisal_door",
                   "Lydisolert dør merket 'MØTEROM 401: 1-TIL-1 & TAKHØYDE'. Lampen over døren lyser grønt." },
-                { "sør",  "hr_conflict_room",  "hr_conflict_door",
-                  "Lydisolert dør merket 'MØTEROM 402: KONFLIKTHÅNDTERING & SYKEFRAVÆR'." }
+                { "sør",  "hr_meeting_room_402",       "hr_meeting_402_door",
+                  "Lydisolert dør merket 'MØTEROM 402: EXIT-INTERVJU & OFFBOARDING'." }
             },
             .scenery = {
                 { {"lampe", "opptatt", "skilt"},
                   "Over møterom 401 henger et messingskilt: 'Medarbeidersamtaler & Kompetanse-rekalibrering. Alt som sies her, logges i personalmappen din.' "
-                  "Over møterom 402 henger en gul lapp: 'Midlertidig stengt pga. dårlig stemning'." },
+                  "Over møterom 402 henger en gul lapp: 'Ledig – ta med egen pappeske'." },
                 { {"kaffestasjon", "kaffe", "maskin"},
                   "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'." }
+            }
+        },
+
+        // ===================== MØTEROMSFLØYEN - SEKSJON 2 (VEST) =====================
+        {
+            .id = "hr_meeting_rooms_wing_west",
+            .name = "Møteromsfløyen - Prosessonen (Vest)",
+            .description =
+                "Den indre delen av møteromsfløyen, der teppet er enda tykkere og støydempingen nesten total. "
+                "Mot NORD ligger 'MØTEROM 403: VERDIWORKSHOP & SYNERGI', og mot SØR ligger "
+                "'MØTEROM 404: KONFLIKTHÅNDTERING & SYKEFRAVÆR'. Utgangen tilbake mot den østre delen av fløyen er mot ØST.",
+            .discoveryXP = 10,
+            .exits = {
+                { "øst",  "hr_meeting_rooms_wing" },
+                { "nord", "hr_meeting_room_403", "hr_meeting_403_door",
+                  "Lydisolert dør merket 'MØTEROM 403: VERDIWORKSHOP & SYNERGI'." },
+                { "sør",  "hr_conflict_room",    "hr_conflict_door",
+                  "Lydisolert dør merket 'MØTEROM 404: KONFLIKTHÅNDTERING & SYKEFRAVÆR'." }
+            },
+            .scenery = {
+                { {"tavle", "bookingskjerm", "skjerm"},
+                  "En liten digital møteromsoversikt på veggen: '403: Opptatt (Evig idémyldring) // 404: Midlertidig stengt pga. dårlig stemning'." },
+                { {"stol", "sittegruppe", "sofa"},
+                  "En ukomfortabel designbenk uten ryggstøtte, plassert her for å 'fremme korte og effektive pauser'." }
             }
         },
 
@@ -282,18 +316,61 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .safeZone = true
         },
 
-        // ===================== MØTEROM 402: KONFLIKTHÅNDTERING =====================
+        // ===================== MØTEROM 402: EXIT-INTERVJU & OFFBOARDING =====================
+        {
+            .id = "hr_meeting_room_402",
+            .name = "Møterom 402: Exit-intervju & Offboarding",
+            .description =
+                "Et nakent, kjølig rom med kun ett stålgrått bord og to plaststoler. På bordet ligger en pappeske "
+                "for personlige eiendeler, en saks for å klippe adgangskort og en makuleringsmaskin som durer "
+                "forventningsfullt i hjørnet. Utgangen tilbake til møteromsfløyen er mot NORD.",
+            .discoveryXP = 15,
+            .exits = {
+                { "nord", "hr_meeting_rooms_wing", "hr_meeting_402_door" }
+            },
+            .scenery = {
+                { {"makuleringsmaskin", "makulator", "hjørne"},
+                  "En industrimakulator merket 'TILBAKEMELDINGER FRA SLUTTSAMTALER'." },
+                { {"pappeske", "eske", "bord", "saks"},
+                  "På pappesken står det trykt: 'Takk for innsatsen! Husk å levere tilbake kaffekoppen før du går'." }
+            }
+            // TODO: Legg til NPC, gåte eller side-quest-elementer her
+        },
+
+        // ===================== MØTEROM 403: VERDIWORKSHOP (NORD I SEKSJON 2) =====================
+        {
+            .id = "hr_meeting_room_403",
+            .name = "Møterom 403: Verdiworkshop & Synergi",
+            .description =
+                "Veggene i dette møterommet er fullstendig dekket av flipover-ark, fargerike tusjer og post-it-lapper "
+                "med ord som 'DISRUPTION', 'EMPOWERMENT' og 'LAVTHENGENDE FRUKT'. Midt på bordet står en bolle med "
+                "inntørkede twist-biter og et timeglass som har rent ut for lenge siden. Utgangen tilbake til "
+                "møteromsfløyen er mot SØR.",
+            .discoveryXP = 15,
+            .exits = {
+                { "sør", "hr_meeting_rooms_wing_west", "hr_meeting_403_door" }
+            },
+            .scenery = {
+                { {"flipover", "ark", "vegg", "lapper"},
+                  "En tegning av et isfjell der toppen er merket 'Lønn' og bunnen er merket 'Emosjonelt eierskap til kjerneleveransen'." },
+                { {"tusjer", "bord", "twist"},
+                  "En samling whiteboard-tusjer uten kork. Alle er uttørket unntatt en knallrosa." }
+            }
+            // TODO: Legg til NPC, gåte eller side-quest-elementer her
+        },
+
+        // ===================== MØTEROM 404: KONFLIKTHÅNDTERING (SØR I SEKSJON 2) =====================
         {
             .id = "hr_conflict_room",
-            .name = "Møterom 402: Konflikthåndtering & Sykefravær",
+            .name = "Møterom 404: Konflikthåndtering & Sykefravær",
             .description =
                 "Et klaustrofobisk møterom der persiennene er trukket helt ned. På bordet ligger to uåpnede pakker med "
                 "«Dialogduk-kort», et krøllete utkast til en sluttavtale og en halvfull eske med nikotintyggis. "
-                "I hjørnet står et låst arkivskap merket 'SENSITIVE PERSONALSAGER – 5. & 6. ETASJE'. "
-                "Utgangen tilbake til møteromsfløyen er mot NORD.",
+                "På veggen blinker en dedikert SAP-LØNNSTERMINAL illevarslende rødt, og i hjørnet står et låst arkivskap "
+                "merket 'SENSITIVE PERSONALSAGER – 5. & 6. ETASJE'. Utgangen tilbake til møteromsfløyen er mot NORD.",
             .discoveryXP = 15,
             .exits = {
-                { "nord", "hr_meeting_rooms_wing", "hr_conflict_door" }
+                { "nord", "hr_meeting_rooms_wing_west", "hr_conflict_door" }
             },
             .items = { "utbetalingsbilag" },
             .scenery = {
@@ -302,9 +379,14 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "'Status: Deadlinemonsteret nekter å ta ut ferie. Styret i 7. etasje svarer ikke på Teams. "
                   "Lås arkivet med koden fra årets sykefraværsprosent (0402) inntil videre.'" },
                 { {"skap", "arkivskap", "lås"},
-                  "Et grått arkivskap med en 4-sifret kodelås. På toppen ligger det en bunke manualer." }
+                  "Et grått arkivskap med en 4-sifret kodelås. På toppen ligger det en bunke manualer." },
+                { {"sap", "lønnsterminal", "terminal", "skjerm"},
+                  "En terminal koblet rett til økonomisystemet i 5. etasje. Skjermen blinker rødt:\n"
+                  "'KRITISK AVVIK: Ansatt #4092 (Sindre) har 17 års uutbetalt overtid og feriepenger i kø (48 500 kB).\n"
+                  " STATUS: VENTER PÅ HR-BEHANDLING. Skriv GODKJENN eller AVVIS.'" }
             },
             .interactables = {
+                // Arkivskap
                 {
                     .id = "hr_conflict_cabinet",
                     .nouns = { "skap", "arkivskap", "lås", "kode" },
@@ -332,6 +414,58 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                         { {"skap", "arkivskap"},
                           "Arkivskapet står ulåst med døren på gløtt." }
                     }
+                },
+                // SAP-LØNNSTERMINALEN (Sindre-saken)
+                {
+                    .id = "sap_payroll_terminal",
+                    .nouns = { "sap", "lønnsterminal", "terminal", "skjerm", "sindre" },
+                    .requiresFlag = "sindre_hired",
+                    .lockedText = "SAP-terminalen viser: 'INGEN AKTIVE ANSATTSAKER I KØ.' (Du må løse Sindres ansettelsessak i U2/HR først).",
+                    .solutions = {
+                        // VALG 1A: Godkjenn med gummistempel
+                        {
+                            .verbs = { "godkjenn", "stemple", "utbetal", "ja" },
+                            .requiresItem = "gummistempel",
+                            .consumesItem = false,
+                            .successText =
+                                "KLONK! Du smeller 'GODKJENT'-stempelet hardt mot skjermen og trykker Enter!\n"
+                                "SAP-systemet godtar den byråkratiske autoriteten umiddelbart. 17 års overtid overføres til Sindre, "
+                                "og systemet overfører automatisk 10 % finnerlønn til din interne konto!\n"
+                                "[MOTTATT] +4 850 kB i båndbredde-honorar!"
+                            // Merk: Hvis InteractSolution støtter .rewardKB eller flagg, kan du bruke .setsFlags = { "sindre_paid", "give_kb:4850" }
+                        },
+                        // VALG 1B: Godkjenn med INT-sjekk
+                        {
+                            .verbs = { "godkjenn", "utbetal", "ja" },
+                            .stat = "int",
+                            .dc = 14,
+                            .startText = "Du navigerer deg gjennom 19 kryptiske SAP-transaksjonskoder for å tvinge gjennom utbetalingen (INT-sjekk: {roll} vs {dc})...",
+                            .successText =
+                                "Transaction PA30: OK! Utbetalingen til Ansatt #4092 går gjennom!\n"
+                                "Du hører et svakt, kvalt skrik fra Bente ute i landskapet idet budsjettvarselet går av.\n"
+                                "[MOTTATT] +4 850 kB i båndbredde-honorar!",
+                            .failText = "SAP svarer med 'ERR: MGL_KOSTNADSSTED_77B'. Kanskje et fysisk gummistempel hadde gitt mer autoritet?"
+                        },
+                        // VALG 2: Avvis / Makuler for å skåne budsjettet
+                        {
+                            .verbs = { "avvis", "makuler", "slett", "nei" },
+                            .successText =
+                                "Du krysser kaldblodig av for 'AVVIST – FORELDET KRAV' og sletter 17 års overtid med ett tastetrykk.\n"
+                                "Terminalen skriver ut et offisielt utbetalingsbilag for 'Innspart personalkostnad', og på skjermen dukker det opp "
+                                "en takkemelding fra Økonomiavdelingen i 5. etasje:\n"
+                                "'Takk for lojaliteten. Husk: Revisorene i 5. etasje avskyr manglende PO-nummer og sirkulære Excel-feil (#REF!).'",
+                            .giveItem = "utbetalingsbilag"
+                        }
+                    },
+                    .noSolutionText = "Skjermen blinker: 'VENTER PÅ SAKSBEHANDLING. Skriv GODKJENN eller AVVIS.'",
+                    .alreadySolvedText = "Saken for Ansatt #4092 (Sindre) er ferdig behandlet og arkivert.",
+                    .solvedText = "[SAKSBEHANDLING FULLFØRT] SAP-terminalen logger ut.",
+                    .rewardXp = 35,
+                    .setsFlags = { "sindre_case_closed" },
+                    .sceneryAfter = {
+                        { {"sap", "lønnsterminal", "terminal", "skjerm"},
+                          "SAP-skjermen er mørk og viser bare: '0 ventende avvik i kø.'" }
+                    }
                 }
             }
         },
@@ -343,10 +477,13 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .description =
                 "En overraskende stor fløy opplyst av levende lys og saltlamper. Langs veggene henger innrammede "
                 "sertifikater i 'Agile Mindfulness' og 'Kreativ Nedbemanning'. Midt i rommet står en sirkel av "
-                "yogasmatter rundt et alter av post-it-lapper. Utgangen tilbake til hovedkorridoren er mot VEST.",
+                "yogasmatter rundt et alter av post-it-lapper. Mot SØR fører en glassdør inn til Rekruttering & "
+                "Talent-optimalisering. Utgangen tilbake til hovedkorridoren er mot VEST.",
             .discoveryXP = 20,
             .exits = {
-                { "vest", "hr_corridor", "hr_secret_wing_door" }
+                { "vest", "hr_corridor",   "hr_secret_wing_door" },
+                { "sør",  "hr_talent_lab", "hr_talent_door",
+                  "En frostet glassdør merket 'REKRUTTERING & TALENT-OPTIMALISERING'." }
             },
             .scenery = {
                 { {"post-it", "lapper", "alter"},
@@ -355,6 +492,66 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "Et diplom signert av HR-direktøren: 'Sertifisert Verdibærer – Nivå 3'." }
             }
             // TODO: Legg til NPCer, flere rom eller side-quest (f.eks. HR-parallell til Synergi-kulten) her!
+        },
+
+        // ===================== REKRUTTERING & TALENT-LAB =====================
+        {
+            .id = "hr_talent_lab",
+            .name = "Rekruttering & Talent-optimalisering",
+            .description =
+                "Et sterilt testrom med enveisspeil på den ene veggen og fire ergonomiske stoler i primærfargene "
+                "rød, gul, grønn og blå. Midt på gulvet står en blankpolert 'Team-Dynamikk Kalibrator' med fire "
+                "fargede knapper og et lite display som lyser: 'OPPGI OPTIMAL PROFIL-REKKEFØLGE (4 BOKSTAVER: R/G/B/Y)'. "
+                "Utgangen er tilbake mot NORD.",
+            .discoveryXP = 15,
+            .exits = {
+                { "nord", "hr_secret_wing", "hr_talent_door" }
+            },
+            .scenery = {
+                { {"terminal", "kalibrator", "display", "knapper"},
+                  "En HR-terminal for personlighetstesting. På skjermen står det:\n"
+                  "'Kalibrer drømmeteamet ved å taste inn fargekoden (f.eks. RGBY) i rekkefølgen:\n"
+                  " 1. Systemutvikler (IT)\n"
+                  " 2. Mellomleder\n"
+                  " 3. HR-direktør\n"
+                  " 4. Utslitt praktikant (Rest-kategori)'\n"
+                  "Hint til fargene ligger spredt rundt i 4. etasje." },
+                { {"speil", "enveisspeil"},
+                  "Du speiler deg i det mørke glasset. Bak deg sitter ingen, men et rødt opptakslys blinker i hjørnet." }
+            },
+            .interactables = {
+                {
+                    .id = "hr_personality_calibrator",
+                    .nouns = { "terminal", "kalibrator", "display", "knapper", "kode" },
+                    .solutions = {
+                        {
+                            // B (Blå = IT), Y (Gul = Mellomleder), R (Rød = HR-sjef), G (Grønn = Resten)
+                            .verbs = { "byrg", "bgrg" }, // Godtar både engelsk Y (Yellow) og norsk G (Gul)
+                            .successText =
+                                "*PLIIING!* Skjermen lyser opp i harmonisk pastell: 'TEAM-DYNAMIKK: 100 % OPTIMALISERT!'\n"
+                                "En luke under terminalen spretter opp og skyver ut et beslaglagt ark fra IT-avdelingen!"
+                        },
+                        {
+                            .verbs = { "hack", "omgå", "overstyr" },
+                            .stat = "int",
+                            .dc = 15,
+                            .startText = "Du ignorerer pseudovitenskapen og prøver å kortslutte personlighetstesten manuelt (INT-sjekk: {roll} vs {dc})...",
+                            .successText = "Du tvinger gjennom `return true;` i test-skriptet! Luken spretter opp.",
+                            .failText = "Skjermen blinker rødt: 'DU ER EN TYPISK VANSKELIG BLÅ PERSONLIGHET. AVVIST.'"
+                        }
+                    },
+                    .noSolutionText = "Tast inn den 4-bokstavs fargekoden (f.eks. 'byrg') basert på profilene til IT, Mellomleder, HR-sjef og Praktikant.",
+                    .alreadySolvedText = "Kalibratoren viser 'TEAM-DYNAMIKK: OPTIMALISERT'. Luken under er tom.",
+                    .solvedText = "[PUSLESPILL LØST] Du tok med deg 'løs side (chmod 777)'!",
+                    .rewardItems = { "løs side (chmod 777)" },
+                    .rewardXp = 30,
+                    .setsFlags = { "solved_personality_test" },
+                    .sceneryAfter = {
+                        { {"terminal", "kalibrator", "display"},
+                          "Kalibratoren står i hvilemodus med teksten: 'Alle er unike (men helst på samme måte)'." }
+                    }
+                }
+            }
         },
 
         // ===================== ÅPENT HR-LANDSKAP & BOSS =====================
