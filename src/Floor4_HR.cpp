@@ -570,8 +570,8 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .discoveryXP = 15,
             .exits = {
                 { "sør",  "hr_corridor",     "hr_office_door" },
-                //{ "nord", "stairwell_f5",    "hr_executive_gate",
-                //  "En forsterket sikkerhetsport mot trappegangen til 5. etasje. Krever godkjent HR-klarering." }
+                { "nord", "stairwell_f5",    "hr_executive_gate",
+                  "En forsterket sikkerhetsport mot trappegangen til 5. etasje. Krever godkjent HR-klarering." }
             },
             .scenery = {
                 { {"terminal", "monolitt", "undersøkelse", "pulsundersøkelse", "skjerm"},

@@ -71,6 +71,10 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     appendAll(allDoors, getFloor4Doors());
     appendAll(allBlueprints, getFloor4Rooms());
 
+    //Etasje 5 - Økonomi, Controlling & Juridisk
+    appendAll(allDoors, getFloor5Doors());
+    appendAll(allBlueprints, getFloor5Rooms());
+
     //Dører
     for (const auto& db : allDoors) {
         auto door = std::make_shared<Room::Door>();
@@ -161,21 +165,81 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
         }
     }
 
-    //Gir en prosentvis sjanse for at et skrivebord har en gjenglemt kaffekopp
-    for (auto& room: allRooms) {
-        if (room->id == "spawn" || room->id == "corridor_east") {
-            continue;   //Disse får allerde en kopp
-        }
+        // Hjelpefunksjon for å avgjøre hvilken etasje et rom tilhører
+    auto getFloorKey = [](const std::string& id) -> std::string {
+        if (id.rfind("u3_", 0) == 0 || id == "stairwell_u3") return "U3";
+        if (id.rfind("archive_", 0) == 0 || id == "stairwell_u2") return "U2";
+        if (id.rfind("u1_", 0) == 0 || id == "stairwell_u1" || id == "mailroom_hub" ||
+            id == "parcel_shelves" || id == "locked_cage" || id == "loading_bay") return "U1";
+        if (id.rfind("dc_", 0) == 0 || id == "stairwell_f3" || id == "elevator_f3" ||
+            id == "crac_corridor" || id == "cooling_plant" || id == "server_graveyard" ||
+            id == "ups_corridor" || id == "generator_room" || id == "noc" ||
+            id == "db_hall" || id == "mainframe_hall" || id == "root_vault") return "F3";
+        if (id.rfind("hr_", 0) == 0 || id == "stairwell_f4" || id == "shadow_it_closet" ||
+            id == "hms_clinic") return "F4";
+        if (id.rfind("f5_", 0) == 0 || id == "stairwell_f5") return "F5";
+        if (id.find("_f2") != std::string::npos || id == "canteen_main" || id == "canteen_kitchen" ||
+            id == "scope_creep_lounge" || id == "endless_standup" || id == "meeting_corridor_west" ||
+            id == "works_on_my_machine" || id == "nda_bunker" || id == "reply_all" ||
+            id == "synergy_sanctum" || id == "room_404") return "F2";
+        return "F1";
+    };
 
-        //Se etter skrivebord eller pulter
-        bool hasDesk = (room->scenery.count("skrivebord") > 0 ||
-                         room->scenery.count("pult") > 0 ||
-                         room->scenery.count("puter") > 0 ||
-                         toLowerNorwegian(room->description).find("pult") != std::string::npos ||
-                         toLowerNorwegian(room->description).find("skrivebord") != std::string::npos);
-        if (hasDesk && rollRange(1, 100) <= 40) {   //40% sjanse for gjenlgemt kaffekopp
-            room->items.push_back(getItem("kaffekopp"));
+    auto roomHasCoffeeCup = [](const Room& r) -> bool {
+        for (const auto& it : r.items) {
+            if (toLowerNorwegian(it.name) == "kaffekopp") return true;
+        }
+        for (const auto& [alias, hidden] : r.hiddenItems) {
+            if (toLowerNorwegian(hidden) == "kaffekopp") return true;
+        }
+        return false;
+    };
+
+    static const std::vector<std::string> surfaceKeywords = {
+        "skrivebord", "pult", "pulter", "bord", "skranke",
+        "vaktbord", "kortbord", "arbeidsbenk", "disk"
+    };
+
+    auto isSuitableForCup = [&](const Room& r) -> bool {
+        if (r.id.find("stairwell") != std::string::npos || r.id.find("elevator") != std::string::npos) {
+            return false;
+        }
+        std::string descLower = toLowerNorwegian(r.description);
+        for (const auto& kw : surfaceKeywords) {
+            if (r.scenery.count(kw) > 0 || descLower.find(kw) != std::string::npos) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    std::unordered_map<std::string, bool> floorHasCup;
+    std::unordered_map<std::string, std::vector<Room*>> floorCandidates;
+
+    // 1. Registrer faste kopper og rull 40 % sjanse på egnede rom
+    for (auto& room : allRooms) {
+        std::string floor = getFloorKey(room->id);
+        if (roomHasCoffeeCup(*room)) {
+            floorHasCup[floor] = true;
+            continue;
+        }
+        if (isSuitableForCup(*room)) {
+            floorCandidates[floor].push_back(room.get());
+            if (rollRange(1, 100) <= 40) {
+                room->items.push_back(getItem("kaffekopp"));
+                floorHasCup[floor] = true;
+            }
         }
     }
+
+    // 2. Garanter minst én kaffekopp per etasje hvis ingen traff på 40 %-rullet
+    for (auto& [floor, candidates] : floorCandidates) {
+        if (!floorHasCup[floor] && !candidates.empty()) {
+            Room* chosen = candidates[rollIndex(candidates.size())];
+            chosen->items.push_back(getItem("kaffekopp"));
+            floorHasCup[floor] = true;
+        }
+    }
+
     return roomLookup.at("spawn");
 }

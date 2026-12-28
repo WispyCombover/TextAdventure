@@ -2,16 +2,19 @@
 #include "NPC.h"
 #include <memory>
 
-// Femte etasje - WIP, men nå med mer kjøtt på beina
+// Femte etasje - Utvidet med mellomrom, random encounters og side-quest
 
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor5Doors() {
     static const std::vector<DoorBlueprint> doors = {
         { .id = "f5_main_door" },
+        { .id = "f5_accounting_door" },
         { .id = "f5_controlling_door" },
+        { .id = "f5_expense_door" },
+        { .id = "f5_contract_door" },
         { .id = "f5_legal_door" },
-        { .id = "f5_vault_door",       .locked = true, .keyName = "2026" },
-        { .id = "f5_exec_stairs_door", .locked = true, .keyName = "kun-signert-fullmakt" },
+        { .id = "f5_vault_door",         .locked = true, .keyName = "2026" },
+        { .id = "f5_exec_stairs_door",   .locked = true, .keyName = "kun-signert-fullmakt" },
         { .id = "f5_deadline_hall_door" }
     };
     return doors;
@@ -112,17 +115,17 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 "som blinker rødt: 'Q4 LEVERANSE: T-MINUS 00:00:01 – FORSINKET'. Gulvet er strødd med krøllete timelister, "
                 "tomme energidrikkbokser og knuste kaffekopper. Midt i salen ruver THE DEADLINE MONSTER over et alter av "
                 "uleste e-poster! Fra taket henger en tykk, glødende grønn fiberkabel som går rett inn i ryggen på uhyret "
-                "og forsvinner oppover mot 6. etasje. Mot VEST ligger Controlling-fløyen, mot ØST ligger Juridisk avdeling, "
-                "og mot NORD vokter en gitterport trappen opp til 6. etasje.",
+                "og forsvinner oppover mot 6. etasje. Mot VEST ligger Regnskapslandskapet og Controlling-fløyen, "
+                "mot ØST ligger Kontraktsgalleriet og Juridisk avdeling, og mot NORD vokter en gitterport trappen opp til 6. etasje.",
             .discoveryXP = 25,
             .exits = {
-                { "sør",  "f5_antechamber",      "f5_deadline_hall_door",
+                { "sør",  "f5_antechamber",        "f5_deadline_hall_door",
                   "Tilbake til foajeen. Døren føles plutselig veldig tynn." },
-                { "vest", "f5_controlling_wing", "f5_controlling_door",
-                  "Glassdør merket 'CONTROLLING & BUDSJETTSTYRING'." },
-                { "øst",  "f5_legal_wing",       "f5_legal_door",
-                  "Tung mahognidør merket 'JURIDISK AVDELING & COMPLIANCE'." },
-                { "nord", "f5_exec_stairwell",   "f5_exec_stairs_door",
+                { "vest", "f5_accounting_bullpen", "f5_accounting_door",
+                  "Glassdør merket 'REGNSKAP, BILAG & CONTROLLING'." },
+                { "øst",  "f5_contract_corridor",  "f5_contract_door",
+                  "Tung mahognidør merket 'KONTRAKTSGALLERIET & JURIDISK AVDELING'." },
+                { "nord", "f5_exec_stairwell",     "f5_exec_stairs_door",
                   "En forsterket sikkerhetsport merket 'ADGANG TIL 6. ETASJE (LEDELSE) – KREVER SIGNERT FULLMAKT FRA JURIDISK'." }
             },
             .scenery = {
@@ -143,7 +146,88 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .fixedMonsterName = "The Deadline Monster"
         },
 
-        // ===================== VESTFLØYEN: CONTROLLING & EXCEL =====================
+        // ===================== MELLOMROM VEST: REGNSKAPSLANDSKAPET (RANDOM ENCOUNTERS) =====================
+        {
+            .id = "f5_accounting_bullpen",
+            .name = "Regnskapslandskapet - Bilagsbunkeren",
+            .description =
+                "Et endeløst rutenett av grå kontoravlukker fylt til randen med gulnede bilag, knitrende matriseprintere "
+                "og krøllete avstemmingslister. Lysrørene i taket flimrer i takt med tallknuser-serverne, og det lukter "
+                "svidd toner og kald filterkaffe. Mot VEST leder en glassdør videre inn til selve Controlling-avdelingen, "
+                "mot SØR står en dør merket 'REISEREGNING & REPRESENTASJON', og Kvartalsavslutnings-salen ligger mot ØST.",
+            .discoveryXP = 15,
+            .exits = {
+                { "øst",  "f5_deadline_hall",    "f5_accounting_door" },
+                { "vest", "f5_controlling_wing", "f5_controlling_door",
+                  "Dobbel glassdør merket 'CONTROLLING & BUDSJETTSTYRING – ADGANG KUN MED GODKJENT KOSTNADSSTED'." },
+                { "sør",  "f5_expense_lounge",   "f5_expense_door",
+                  "Halvåpen dør merket 'REISEREGNING, DIETT & REPRESENTASJON'." }
+            },
+            .items = { "halvspist energibar" },
+            .scenery = {
+                { {"printer", "matriseprinter", "utskrift"},
+                  "En gammel matriseskriver som spytter ut endeløse remser med teksten: 'AVVIK I DEBET/KREDIT: 0,01 KR – AVBRYT ALT ARBEID'." },
+                { {"avlukke", "pult", "kvittering"},
+                  "På en av pultene ligger en krøllete lapp: 'Sjefen har barrikadert seg bak Excel-skjermene i vest. "
+                  "Han er helt besatt av celle Z994 – én eneste #REF!-feil og hele korthuset raser sammen.'" }
+            },
+            .monsterChancePercent = 65,
+            .monsterPool = {
+                {5, "The Memory Leak Hydra"},
+                {5, "The Infinite Loop Swarm"},
+                {6, "The Zero-Day Exploit"},
+                {6, "The Compliance Auditor"}
+            }
+        },
+
+        // ===================== SIDE-ROM VEST: REISEREGNING & REPRESENTASJON =====================
+        {
+            .id = "f5_expense_lounge",
+            .name = "Reiseregning & Representasjons-salongen",
+            .description =
+                "Et merkelig luksuriøst bakrom gjemt bak regnskapsavlukkene. Langs veggen står esker med uåpnede "
+                "taxfree-varer merket 'KUNDEMØTE (INTERNT)', en ødelagt kvitteringsskanner og en bunke gullkantede "
+                "firmakort som er klippet i to. Utgangen er tilbake mot NORD.",
+            .discoveryXP = 15,
+            .exits = {
+                { "nord", "f5_accounting_bullpen", "f5_expense_door" }
+            },
+            .items = { "dobbel espresso", "gaffateip" },
+            .scenery = {
+                { {"skanner", "kvitteringsskanner", "maskin"},
+                  "En kvitteringsskanner med rød feilmelding: 'PAPIRSTOPP: Taxfree-kvittering fra Gardermoen kl. 04:15 godtas ikke som faglitteratur'." },
+                { {"esker", "taxfree", "flasker"},
+                  "Tomme gaveesker og uåpnede poser med overpriset flyplass-sjokolade merket 'Strategisk relasjonsbygging'." },
+                { {"safe", "skrin", "kasse"},
+                  "Et lite metallskrin merket 'NØDKASSE FOR REPRESENTASJON'. Lokket sitter fast i gammel kaffe." }
+            },
+            .interactables = {
+                {
+                    .id = "f5_expense_petty_cash",
+                    .nouns = { "safe", "skrin", "kasse", "lokk" },
+                    .solutions = {
+                        {
+                            .verbs = { "bryt", "åpne", "tving", "dirk", "slå" },
+                            .stat = "str",
+                            .dc = 13,
+                            .startText = "Du bender løs det sammenklistrede lokket på nødkassen (STR-sjekk: {roll} vs {dc})...",
+                            .successText = "KLIKK! Lokket spretter opp! Inni ligger et ubenyttet utbetalingsbilag og en boks overklokket energidrikk.",
+                            .failText = "Lokket sitter bom fast i størknet konjakk og kaffe. Prøv igjen med litt mer kraft!"
+                        }
+                    },
+                    .alreadySolvedText = "Nødkassen står åpen og tom.",
+                    .solvedText = "[NØDKASSE ÅPNET] Du fant et utbetalingsbilag og en overklokket Monster-brygg!",
+                    .rewardItems = { "utbetalingsbilag", "overklokket monster-brygg" },
+                    .rewardXp = 20,
+                    .sceneryAfter = {
+                        { {"safe", "skrin", "kasse"},
+                          "Et tomt metallskrin med kaffeflekker inni." }
+                    }
+                }
+            }
+        },
+
+        // ===================== VESTFLØYEN: CONTROLLING & EXCEL (BOSS) =====================
         {
             .id = "f5_controlling_wing",
             .name = "Controlling & Budsjettstyring",
@@ -151,14 +235,13 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 "Et kjølig kontorlandskap der veggene er tapetsert med lameller av utskrevne Excel-ark i skriftstørrelse 4. "
                 "Luften lukter av tørr tusj, blekk og ekstrem innstramming. Midt i rommet sitter en mumifisert controller "
                 "smeltet sammen med tre ultrabrede skjermer fulle av blinkende VLOOKUP-feil. Mot NORD leder en dør inn til "
-                "Revisjonsarkivet, mens Kvartalsavslutnings-salen ligger tilbake mot ØST.",
+                "Revisjonsarkivet, mens Regnskapslandskapet ligger tilbake mot ØST.",
             .discoveryXP = 15,
             .exits = {
-                { "øst",  "f5_deadline_hall", "f5_controlling_door" },
-                { "nord", "f5_audit_room",    "",
+                { "øst",  "f5_accounting_bullpen", "f5_controlling_door" },
+                { "nord", "f5_audit_room",         "",
                   "En glassdør merket 'INTERNREVISJON & KOSTNADSKONTROLL'." }
             },
-            .items = { "utbetalingsbilag" },
             .scenery = {
                 { {"excel", "ark", "vegg", "budsjett"},
                   "En utskrift av 'MasterBudsjett_2026_FINAL_v9_IKKE_RØR.xlsx'. I celle B42 står det: "
@@ -191,6 +274,7 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             }
         },
 
+        // ===================== INTERNREVISJON & KOSTNADSKONTROLL (SAFE ZONE + KAFFEMASKIN) =====================
         {
             .id = "f5_audit_room",
             .name = "Internrevisjon & Kostnadskontroll",
@@ -203,8 +287,9 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 { "sør", "f5_controlling_wing" }
             },
             .scenery = {
-                { {"kaffemaskin", "maskin", "myntinnkast"},
-                  "En kaffemaskin utstyrt med kortleser for båndbredde-kvote. Et skilt sier: 'Kun for ansatte med godkjent kostnadssted'." },
+                { {"kaffemaskin", "maskin", "myntinnkast", "kortleser"},
+                  "En kaffemaskin utstyrt med kortleser for båndbredde-kvote. Et skilt sier: "
+                  "'Kun for ansatte med godkjent kostnadssted – 500 kB per kopp. Skriv KJØP KAFFE eller BRUK MASKIN.'" },
                 { {"ringpermer", "mur", "permer"},
                   "Hundrevis av permer merket 'Avviste reiseregninger 2018–2026'. Noen av permene er så tunge at de har bøyd hyllene." },
                 { {"kalkulator", "papirrull", "pult"},
@@ -213,30 +298,82 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                   "Et par grønne regnskapsfører-øyenskygger ligger på pulten. De er fortsatt varme." }
             },
             .npcFactories = { createDesperateController },
+            .interactables = {
+                {
+                    .id = "f5_audit_coffee_machine",
+                    .nouns = { "kaffemaskin", "maskin", "kaffe", "myntinnkast", "kortleser" },
+                    .solutions = {
+                        {
+                            .verbs = { "kjøp", "bruk", "brygg", "betal", "tap", "trykk" },
+                            .successText =
+                                "*BIIIP!* Kortleseren godkjenner båndbredde-overføringen på 500 kB.\n"
+                                "Maskinen kvitterer med et trøtt sukk og brygger en rykende varm dobbel espresso!",
+                            .costKB = 500,
+                            .giveItem = "dobbel espresso"
+                        }
+                    },
+                    .noSolutionText = "Kaffemaskinen krever 500 kB i båndbredde. Prøv å KJØPE eller BRUKE kaffemaskinen.",
+                    .rewardXp = 5,
+                    .repeatable = true
+                }
+            },
             .safeZone = true
         },
 
-        // ===================== ØSTFLØYEN: JURIDISK & COMPLIANCE =====================
+        // ===================== MELLOMROM ØST: KONTRAKTSGALLERIET (RANDOM ENCOUNTERS) =====================
+        {
+            .id = "f5_contract_corridor",
+            .name = "Kontraktsgalleriet & Fine-Print-gangen",
+            .description =
+                "En lang, dyster korridor med mørke trepaneler og glassmontre fylt med gulnede rammeavtaler, "
+                "ansvarsfraskrivelser og uendelige vedlegg i 3-punkts skrift. Skyggene mellom søylene beveger seg "
+                "med lyden av raslende papir. Mot ØST leder en tung dør inn til Juridisk Avdeling, mens "
+                "Kvartalsavslutnings-salen ligger tilbake mot VEST.",
+            .discoveryXP = 15,
+            .exits = {
+                { "vest", "f5_deadline_hall", "f5_contract_door" },
+                { "øst",  "f5_legal_wing",    "f5_legal_door",
+                  "Dobbel mahognidør merket 'JURIDISK AVDELING & COMPLIANCE – KUN ETTER AVTALE'." }
+            },
+            .items = { "hvitbok fra eu" },
+            .scenery = {
+                { {"montre", "rammeavtaler", "kontrakter"},
+                  "En innrammet konsulentavtale der § 14.3 sier: 'Leverandøren fakturerer også for tiden det tar å lese denne setningen'." },
+                { {"lapp", "oppslagstavle", "tavle"},
+                  "En gul lapp på oppslagstavlen: 'PÅMINNELSE FRA ØKONOMI: Samtlige fakturaer hos Juridisk mangler PO-nummer. "
+                  "Si \"mangler po-nummer\" høyt hvis fakturaspøkelset prøver å kreve inn penger!'" }
+            },
+            .monsterChancePercent = 65,
+            .monsterPool = {
+                {5, "Token Ring Ghost"},
+                {5, "The Y2K Bug"},
+                {6, "The Zero-Day Exploit"},
+                {6, "The Compliance Auditor"}
+            }
+        },
+
+        // ===================== ØSTFLØYEN: JURIDISK & COMPLIANCE (BOSS + HVELVDØR) =====================
         {
             .id = "f5_legal_wing",
             .name = "Juridisk Avdeling & Compliance",
             .description =
                 "Et tungt, mørkt rom med bokhyller fra gulv til tak fulle av Norges Lover, EU-direktiver og støvete "
                 "taushetserklæringer. Midt på gulvet svever et nålestripet gjenferd innhyllet i kilometervis med "
-                "konsulentfakturaer. Mot NORD ligger Arkivhvelvet for signerte fullmakter, mens Kvartalsavslutnings-salen "
-                "er tilbake mot VEST.",
+                "konsulentfakturaer. Mot NORD ligger Arkivhvelvet for signerte fullmakter bak en tung hvelvdør med "
+                "kombinasjonslås, mens Kontraktsgalleriet er tilbake mot VEST.",
             .discoveryXP = 15,
             .exits = {
-                { "vest", "f5_deadline_hall", "f5_legal_door" },
-                { "nord", "f5_legal_vault",   "f5_vault_door",
+                { "vest", "f5_contract_corridor", "f5_legal_door" },
+                { "nord", "f5_legal_vault",       "f5_vault_door",
                   "En tung hvelvdør med kombinasjonslås merket 'SIGNERTE FULLMAKTER & STYREVEDTAK'." }
             },
             .scenery = {
                 { {"hyller", "bøker", "lover"},
                   "Tusenvis av lovsamlinger. Mellom 'Lov om arbeidsmiljø' og 'GDPR for dummies' ligger det en løs side!",
                   "løs side (iptables -j drop)" },
-                { {"hvelvdør", "lås", "kombinasjonslås"},
-                  "Døren inn til fullmaktshvelvet. Over låsen står det inngravert: 'Koden er inneværende budsjettår (4 siffer)'." },
+                { {"hvelvdør", "lås", "kombinasjonslås", "hvelv"},
+                  "Døren inn til fullmaktshvelvet. Over den 4-sifrede kombinasjonslåsen står det inngravert: "
+                  "'Koden er inneværende budsjettår (4 siffer)'." },
                 { {"fakturaer", "papir", "gulv"},
                   "Kilometervis med spesifiserte konsulentfakturaer for 'Strategisk Forankring', 'Pre-Workshop' og 'Synergikartlegging'. "
                   "De fleste mangler PO-nummer." },
@@ -246,6 +383,27 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .fixedMonsterLevel = 6,
             .fixedMonsterName = "The Phantom Invoice",
             .interactables = {
+                {
+                    .id = "f5_vault_door_lock",
+                    .nouns = { "hvelvdør", "hvelv", "lås", "kombinasjonslås", "kode", "dør" },
+                    .solutions = {
+                        {
+                            .verbs = { "2026" },
+                            .successText =
+                                "Du vrir kombinasjonshjulet til 2-0-2-6. Et tungt, mekanisk *KLUNK!* runger gjennom rommet "
+                                "idet boltene i hvelvdøren trekker seg tilbake!"
+                        }
+                    },
+                    .noSolutionText = "Hvelvdøren er låst med en 4-sifret kode. Inskripsjonen sier: 'Inneværende budsjettår (4 siffer)'.",
+                    .alreadySolvedText = "Kombinasjonslåsen er allerede åpnet, og hvelvdøren mot NORD står ulåst.",
+                    .solvedText = "[HVELV LÅST OPP] Du kan nå gå mot NORD inn i Fullmaktshvelvet!",
+                    .rewardXp = 20,
+                    .setsFlags = { "f5_vault_unlocked", "unlock_door:f5_vault_door" },
+                    .sceneryAfter = {
+                        { {"hvelvdør", "lås", "kombinasjonslås", "hvelv"},
+                          "Den massive hvelvdøren mot NORD står ulåst på gløtt." }
+                    }
+                },
                 {
                     .id = "f5_invoice_pile",
                     .nouns = { "fakturaer", "papir", "bunke", "faktura" },
