@@ -165,9 +165,10 @@ int gameMain(int argc, char** argv) {
         bool appActive = true;
 
     while (appActive) {
-        // HOVEDMENY / SPLASH-SCREEN
+                // HOVEDMENY / SPLASH-SCREEN
         term::setFullscreenMode(true);
         term::clear();
+        term::setSplashMusic(true);
 
         bool inMainMenu = true;
         while (inMainMenu) {
@@ -175,6 +176,7 @@ int gameMain(int argc, char** argv) {
 
             switch (choice) {
                 case MenuChoice::NewGame:
+                    term::setSplashMusic(false);
                     term::setFullscreenMode(false);
                     if (!startNewSession(p, allRooms, inventory, currentRoom)) {
                         return 0;
@@ -188,6 +190,7 @@ int gameMain(int argc, char** argv) {
                     inventory.clear();
                     currentRoom = buildWorld(allRooms);
                     if (loadGame(p, currentRoom, allRooms, inventory)) {
+                        term::setSplashMusic(false);
                         printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, " + p.name + ".");
                         syncHud(p, currentRoom, inventory);
                         inMainMenu = false;
@@ -195,6 +198,7 @@ int gameMain(int argc, char** argv) {
                         std::cout << ui::RED << "\n[MIMIR]: 'Fant ingen gyldig lagringsfil.' " << ui::RESET << "Trykk ENTER for å gå tilbake...";
                         std::string dummy;
                         if (!term::readLine(dummy)) {
+                            term::setSplashMusic(false);
                             return 0;
                         }
                         term::setFullscreenMode(true);
@@ -208,6 +212,7 @@ int gameMain(int argc, char** argv) {
                     break;
 
                 case MenuChoice::Quit:
+                    term::setSplashMusic(false);
                     std::cout << "Takk for spillet!\n";
                     term::triggerPowerOff(0.45f);
                     std::this_thread::sleep_for(std::chrono::milliseconds(480));

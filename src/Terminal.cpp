@@ -1,7 +1,3 @@
-#include "Terminal.h"
-#include "SteamIntegration.h"
-#include "GameSettings.h"
-#include "Localization.h"
 #include <iostream>
 #include <mutex>
 #include <condition_variable>
@@ -12,6 +8,14 @@
 #include <streambuf>
 #include <cmath>
 #include <cstring>
+
+#include "Terminal.h"
+#include "SteamIntegration.h"
+#include "GameSettings.h"
+#include "Localization.h"
+
+
+
 
 #ifdef USE_RAYLIB_GUI
 #include "raylib.h"
@@ -81,6 +85,11 @@ Sound createPowTone(float durationSec, float volume) {
     return snd;
 }
 
+#define TSF_IMPLEMENTATION
+#include "tsf.h"
+#define TML_IMPLEMENTATION
+#include "tml.h"
+
 #endif
 
 namespace {
@@ -124,6 +133,8 @@ std::atomic<int> g_pendingFlashColor{0};
 std::atomic<float> g_pendingFlashDuration{0.0f};
 
 std::atomic<float> g_powerOffDuration{0.0f};
+
+std::atomic<bool> g_splashMusicPlaying{false};
 
 term::Color g_currentColor = term::Color::Default;
 bool g_currentBold = false;
@@ -710,6 +721,10 @@ void drawStatusAndInventoryPanel(
 
 namespace term {
 
+    void setSplashMusic(bool playing) {
+    g_splashMusicPlaying.store(playing);
+    }
+
     void triggerGlitch(float intensity, float durationSec) {
     #ifdef USE_RAYLIB_GUI
         g_glitchIntensity.store(intensity);
@@ -911,6 +926,56 @@ namespace term {
         SetTargetFPS(60);
 
         InitAudioDevice();
+
+        // --- MIDI & SOUNDFONT SETUP (after InitAudioDevice()) ---
+        const int midiSampleRate = 44100;
+        const int midiBufferSize = 4096;
+        SetAudioStreamBufferSizeDefault(midiBufferSize);
+        AudioStream midiStream = LoadAudioStream(midiSampleRate, 16, 2); // Stereo (2 channels)
+        SetAudioStreamVolume(midiStream, 0.35f);
+        PlayAudioStream(midiStream);
+
+        tsf* g_tsf = nullptr;
+        tml_message* g_midiHead = nullptr;
+        tml_message* g_midiCurrent = nullptr;
+        double g_midiTimeMs = 0.0;
+
+        const char* sfCandidates[]  = {
+            "assets/GeneralUser-GS.sf2",
+            "../assets/GeneralUser-GS.sf2",
+            "../../assets/GeneralUser-GS.sf2"
+        };
+        const char* midCandidates[] = {
+            "assets/music/Emergency_Recovery_Protocol.mid",
+            "../assets/music/Emergency_Recovery_Protocol.mid",
+            "../../assets/music/Emergency_Recovery_Protocol.mid",
+            "assets/Emergency_Recovery_Protocol.mid",
+            "../assets/Emergency_Recovery_Protocol.mid",
+            "../../assets/Emergency_Recovery_Protocol.mid"
+        };
+
+        for (const char* path : sfCandidates) {
+            if (FileExists(path)) {
+                g_tsf = tsf_load_filename(path);
+                break;
+            }
+        }
+        for (const char* path : midCandidates) {
+            if (FileExists(path)) {
+                g_midiHead = tml_load_filename(path);
+                g_midiCurrent = g_midiHead;
+                break;
+            }
+        }
+
+        if (g_tsf) {
+            tsf_channel_set_bank_preset(g_tsf, 9, 128, 0); // Channel 10 (index 9) = standard GM percussion
+            tsf_set_output(g_tsf, TSF_STEREO_INTERLEAVED, midiSampleRate, -6.0f);
+        }
+
+        std::vector<short> midiAudioBuf(midiBufferSize * 2, 0); // * 2 for stereo
+
+
         Sound sfxTick   = createRetroTone(950.0f, 650.0f, 0.025f, 0.12f, true);  // Crisp mechanical click
         //Sound sfxCrit = createPowTone(0.32f, 0.32f); // Punchy retro POW! impact
         Sound sfxCrit = createPowTone(0.32f, 0.32f); // Punchy retro POW! impact
@@ -1250,6 +1315,58 @@ namespace term {
                 PlaySound(sfxTypeBlip);
             }
 
+            // --- UPDATE MIDI STREAM ---
+            if (g_tsf && g_midiHead && IsAudioStreamProcessed(midiStream)) {
+                if (g_splashMusicPlaying.load() && gSettings.soundEffects) {
+                    int sampleBlock = 64;
+                    for (int offset = 0; offset < midiBufferSize; offset += sampleBlock) {
+                        int count = std::min(sampleBlock, midiBufferSize - offset);
+                        g_midiTimeMs += (count * 1000.0) / midiSampleRate;
+
+                        // Loop track seamlessly when it reaches the end
+                        if (!g_midiCurrent) {
+                            g_midiCurrent = g_midiHead;
+                            g_midiTimeMs = 0.0;
+                            tsf_note_off_all(g_tsf);
+                        }
+
+                        while (g_midiCurrent && g_midiCurrent->time <= g_midiTimeMs) {
+                            switch (g_midiCurrent->type) {
+                                case TML_PROGRAM_CHANGE:
+                                    tsf_channel_set_program(g_tsf, g_midiCurrent->channel, g_midiCurrent->program);
+                                    break;
+                                case TML_NOTE_ON:
+                                    tsf_channel_note_on(g_tsf, g_midiCurrent->channel, g_midiCurrent->key, g_midiCurrent->velocity / 127.0f);
+                                    break;
+                                case TML_NOTE_OFF:
+                                    tsf_channel_note_off(g_tsf, g_midiCurrent->channel, g_midiCurrent->key);
+                                    break;
+                                case TML_PITCH_BEND:
+                                    tsf_channel_set_pitchwheel(g_tsf, g_midiCurrent->channel, g_midiCurrent->pitch_bend);
+                                    break;
+                                case TML_CONTROL_CHANGE:
+                                    tsf_channel_midi_control(g_tsf, g_midiCurrent->channel, g_midiCurrent->control, g_midiCurrent->control_value);
+                                    break;
+                            }
+                            g_midiCurrent = g_midiCurrent->next;
+                        }
+
+                        tsf_render_short(g_tsf, midiAudioBuf.data() + (offset * 2), count, 0);
+                    }
+                } else {
+                    // Silence & reset to beginning when leaving the splash screen
+                    if (g_midiCurrent != g_midiHead) {
+                        tsf_note_off_all(g_tsf);
+                        g_midiCurrent = g_midiHead;
+                        g_midiTimeMs = 0.0;
+                    }
+                    std::fill(midiAudioBuf.begin(), midiAudioBuf.end(), 0);
+                }
+
+                UpdateAudioStream(midiStream, midiAudioBuf.data(), midiBufferSize);
+}
+
+
             // Update CRT screen shake offset
             static float activeShakeTimer = 0.0f;
             static float activeShakeMag = 0.0f;
@@ -1408,6 +1525,11 @@ namespace term {
         UnloadSound(sfxPowerOn);
         UnloadSound(sfxPowerOff);
         UnloadSound(sfxTypeBlip);
+
+        UnloadAudioStream(midiStream);
+        if (g_midiHead) tml_free(g_midiHead);
+        if (g_tsf) tsf_close(g_tsf);
+
         CloseAudioDevice();
         
         CloseWindow();

@@ -27,6 +27,8 @@ namespace term {
     void triggerShake(float intensity = 8.0f, float durationSec = 0.25f);
     void triggerPowerOff(float durationSec = 0.45f);
 
+    void setSplashMusic(bool playing);
+
     struct MouseEvent {
         float x = -1.0f;
         float y = -1.0f;
