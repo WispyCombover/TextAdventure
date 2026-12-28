@@ -218,7 +218,10 @@ namespace {
             }
         }
 
-
+        for (const auto& f : sol->setsFlags) {
+            p.setFlag(f);
+        }
+        applyDoorUnlocks(room, sol->setsFlags);
 
         markSolved(p, room, it, inventory);
     }
