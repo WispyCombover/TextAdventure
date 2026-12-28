@@ -946,13 +946,11 @@ namespace term {
             "../assets/GeneralUser-GS.sf2",
             "../../assets/GeneralUser-GS.sf2"
         };
+
         const char* midCandidates[] = {
-            "assets/music/Emergency_Recovery_Protocol.mid",
-            "../assets/music/Emergency_Recovery_Protocol.mid",
-            "../../assets/music/Emergency_Recovery_Protocol.mid",
-            "assets/Emergency_Recovery_Protocol.mid",
-            "../assets/Emergency_Recovery_Protocol.mid",
-            "../../assets/Emergency_Recovery_Protocol.mid"
+            "music/Emergency_Recovery_Protocol.mid",
+            "../music/Emergency_Recovery_Protocol.mid",
+            "../../music/Emergency_Recovery_Protocol.mid"
         };
 
         for (const char* path : sfCandidates) {

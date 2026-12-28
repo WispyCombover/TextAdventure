@@ -40,10 +40,11 @@ else()
     target_include_directories(${PROJECT_NAME} PRIVATE include)
 endif()
 
-# Copy assets and lang next to the compiled executable (works for Debug/Release on Windows and Linux/macOS)
+# Copy assets, lang, and music next to the compiled executable
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/assets"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/lang" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/lang"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/lang"   "$<TARGET_FILE_DIR:${PROJECT_NAME}>/lang"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/music"  "$<TARGET_FILE_DIR:${PROJECT_NAME}>/music"
 )
 
 option(USE_STEAMWORKS "Link Steamworks SDK for Steam Achievements & Cloud" OFF)
