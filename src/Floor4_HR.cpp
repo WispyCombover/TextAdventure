@@ -415,7 +415,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                           "Arkivskapet står ulåst med døren på gløtt." }
                     }
                 },
-                // SAP-LØNNSTERMINALEN (Sindre-saken)
+                                // SAP-LØNNSTERMINALEN (Sindre-saken)
                 {
                     .id = "sap_payroll_terminal",
                     .nouns = { "sap", "lønnsterminal", "terminal", "skjerm", "sindre" },
@@ -430,9 +430,8 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                             .successText =
                                 "KLONK! Du smeller 'GODKJENT'-stempelet hardt mot skjermen og trykker Enter!\n"
                                 "SAP-systemet godtar den byråkratiske autoriteten umiddelbart. 17 års overtid overføres til Sindre, "
-                                "og systemet overfører automatisk 10 % finnerlønn til din interne konto!\n"
-                                "[MOTTATT] +4 850 kB i båndbredde-honorar!"
-                            // Merk: Hvis InteractSolution støtter .rewardKB eller flagg, kan du bruke .setsFlags = { "sindre_paid", "give_kb:4850" }
+                                "og systemet overfører automatisk 10 % finnerlønn til din interne konto!",
+                            .setsFlags = { "sindre_paid" }
                         },
                         // VALG 1B: Godkjenn med INT-sjekk
                         {
@@ -442,9 +441,9 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                             .startText = "Du navigerer deg gjennom 19 kryptiske SAP-transaksjonskoder for å tvinge gjennom utbetalingen (INT-sjekk: {roll} vs {dc})...",
                             .successText =
                                 "Transaction PA30: OK! Utbetalingen til Ansatt #4092 går gjennom!\n"
-                                "Du hører et svakt, kvalt skrik fra Bente ute i landskapet idet budsjettvarselet går av.\n"
-                                "[MOTTATT] +4 850 kB i båndbredde-honorar!",
-                            .failText = "SAP svarer med 'ERR: MGL_KOSTNADSSTED_77B'. Kanskje et fysisk gummistempel hadde gitt mer autoritet?"
+                                "Du hører et svakt, kvalt skrik fra Bente ute i landskapet idet budsjettvarselet går av.",
+                            .failText = "SAP svarer med 'ERR: MGL_KOSTNADSSTED_77B'. Kanskje et fysisk gummistempel hadde gitt mer autoritet?",
+                            .setsFlags = { "sindre_paid" }
                         },
                         // VALG 2: Avvis / Makuler for å skåne budsjettet
                         {
@@ -454,7 +453,8 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                                 "Terminalen skriver ut et offisielt utbetalingsbilag for 'Innspart personalkostnad', og på skjermen dukker det opp "
                                 "en takkemelding fra Økonomiavdelingen i 5. etasje:\n"
                                 "'Takk for lojaliteten. Husk: Revisorene i 5. etasje avskyr manglende PO-nummer og sirkulære Excel-feil (#REF!).'",
-                            .giveItem = "utbetalingsbilag"
+                            .giveItem = "utbetalingsbilag",
+                            .setsFlags = { "sindre_rejected" }
                         }
                     },
                     .noSolutionText = "Skjermen blinker: 'VENTER PÅ SAKSBEHANDLING. Skriv GODKJENN eller AVVIS.'",

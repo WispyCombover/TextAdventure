@@ -265,7 +265,20 @@ std::unique_ptr<NPC> createHrRep() {
               .nextNodeIndex = 1 },
             { .playerText = "Forresten – en praktikant ved navn Sindre i arkivet fikk nylig fast stilling fra 2009...",
               .nextNodeIndex = 2,
-              .requiresFlag = "sindre_hired" }, // Sett dette flagget i Sindres dialog hvis ønskelig, eller fjern kravet
+              .requiresFlag = "sindre_hired",
+              .forbidsFlag = "sindre_case_closed" },
+            { .playerText = "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
+              .nextNodeIndex = 6,
+              .requiresFlag = "sindre_paid",
+              .forbidsFlag = "bente_sindre_resolved",
+              .setsFlags = { "bente_sindre_resolved" },
+              .xpReward = 25 },
+            { .playerText = "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
+              .nextNodeIndex = 7,
+              .requiresFlag = "sindre_rejected",
+              .forbidsFlag = "bente_sindre_resolved",
+              .setsFlags = { "bente_sindre_resolved" },
+              .xpReward = 25 },
             { .playerText = "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)",
               .nextNodeIndex = -1 }
         }
@@ -282,11 +295,11 @@ std::unique_ptr<NPC> createHrRep() {
         }
     });
 
-    // Node 2: Sindre-reaksjon
+    // Node 2: Sindre-reaksjon (før saken er behandlet på SAP-terminalen)
     hr->dialogueTree.push_back({
         "Bentes smil fryser i tre sekunder mens øyet hennes rykker til.\n"
         "«Sindre? Han som stod som 'Under behandling' siden 2009? Vet du hvor mye etterbetalt feriepenger og lønnsansiennitet "
-        "det utløste i SAP?! Økonomiavdelingen i 5. etasje kommer til å flå meg levende!»",
+        "det utløste i SAP?! Den ligger til godkjenning inne på terminalen i møterom 404 akkurat nå – økonomisjefen kommer til å flå meg levende!»",
         {
             { .playerText = "Det er viktig med god takhøyde for gamle søknader. (Tilbake)", .nextNodeIndex = 0 }
         }
@@ -320,7 +333,52 @@ std::unique_ptr<NPC> createHrRep() {
     hr->dialogueTree.push_back({
         "«Porten mot trappegangen til 5. etasje står åpen, {name}! Husk å ta vare på den gode energien!»",
         {
+            { .playerText = "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
+              .nextNodeIndex = 6,
+              .requiresFlag = "sindre_paid",
+              .forbidsFlag = "bente_sindre_resolved",
+              .setsFlags = { "bente_sindre_resolved" },
+              .xpReward = 25 },
+            { .playerText = "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
+              .nextNodeIndex = 7,
+              .requiresFlag = "sindre_rejected",
+              .forbidsFlag = "bente_sindre_resolved",
+              .setsFlags = { "bente_sindre_resolved" },
+              .xpReward = 25 },
             { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 6: Sindre fikk pengene (Bente får sammenbrudd, spilleren får finnerlønn / utbetalingsbilag)
+    hr->dialogueTree.push_back({
+        "Bente mister kaffekoppen rett i det lavendelgrå teppet. Det pastellblå smilet hennes kollapser fullstendig, og hun begynner "
+        "å hyperventilere ned i en bunke med verdimanualer.\n"
+        "«DU UTBETALTE DET?! 17 ÅRS OVERTID OG FERIEPENGER?! Hele trivselsbudsjettet for 2026 er borte! SAP sendte automatisk "
+        "en varsel-e-post med rød utropstegn til økonomidirektøren i 5. etasje – og systemet har allerede ført opp 10 % finnerlønn "
+        "på ditt ansattnummer! Ta bilaget og kom deg ut av syne før jeg trenger en 1-til-1 med meg selv!»",
+        {
+            { .playerText = "Jeg bare følger prosessen, Bente. (Motta bilag og gå tilbake)",
+              .nextNodeIndex = 0,
+              .giveItemName = "utbetalingsbilag" },
+            { .playerText = "Jeg skal la deg puste litt. (Motta bilag og avslutt)",
+              .nextNodeIndex = -1,
+              .giveItemName = "utbetalingsbilag" }
+        }
+    });
+
+    // Node 7: Kravet ble avvist / makulert (Bente er overlykkelig og deler hemmelig ressurs)
+    hr->dialogueTree.push_back({
+        "Bente tar seg til brystet og puster ut med et salig, nesten rørt smil. Øynene hennes glinser av byråkratisk takknemlighet.\n"
+        "«Du... du avviste et 17 år gammelt krav som 'foreldet avvik'? Det er den mest proaktive kostnadsbesparelsen jeg har sett "
+        "siden vi byttet ut fredagsvaflene med 'kudos-kort'! Her – ta denne nødrasjonen fra trivselskomiteens eget skap. "
+        "Du har virkelig vist at du er en lagspiller, {name}!»",
+        {
+            { .playerText = "Alt for bunnlinjen, Bente. (Motta svart hull-brygg og gå tilbake)",
+              .nextNodeIndex = 0,
+              .giveItemName = "svart hull-brygg" },
+            { .playerText = "Takk for brygget! (Motta svart hull-brygg og avslutt)",
+              .nextNodeIndex = -1,
+              .giveItemName = "svart hull-brygg" }
         }
     });
 
