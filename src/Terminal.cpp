@@ -923,6 +923,13 @@ namespace term {
         SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
         steam::init();
         InitWindow(static_cast<int>(kVirtualW), static_cast<int>(kVirtualH), "MIMIR OS // Text Adventure");
+
+        if (FileExists("assets/MimirIcon.png")) {
+            Image icon = LoadImage("assets/MimirIcon.png");
+            SetWindowIcon(icon);
+            UnloadImage(icon);
+        }
+
         SetTargetFPS(60);
 
         InitAudioDevice();
