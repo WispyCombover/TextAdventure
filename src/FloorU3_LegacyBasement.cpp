@@ -294,7 +294,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 { {"nødstopp", "knapp"}, "En stor, gul nødstopp-knapp. Armen passerer den hvert 11. sekund. Hvis du kan time det, kan du trykke den akkurat idet armen er på vei mot hyllen." },
                 { {"skjerm"}, "'JOBB 1987-03: PLUKK BÅND 4411... FEIL: BÅND IKKE FUNNET... PRØVER IGJEN.' Bånd 4411 har vært i kassa på høyre side av hyllen siden 1991. Roboten vet det ikke." },
                 { {"hyller", "bånd", "magnetbånd"}, "Tusenvis av bånd merket med datoer og navn: 'Lønn 1987', 'Lønn 1988', 'Hva var dette 1991', 'IKKE SLETT'. Alle er slettet siden en backup i 1998." },
-                { {"loggbok", "utskrift", "bånd 4411", "En gulnet linjeskriver-utskrift tapet fast på båndroboten: 'DRIFTSMELDING FRA EDB-SJEFEN (02.04.1987): Bånd 4411 inneholder kildekoden til lønnssystemet i COBOL og er låst inn i brannsafen etter at en konsulent prøvde å konvertere det til Lotus 1-2-3. Ikke la båndroboten kjøre uten tilsyn i helgen – den gir seg aldri.'"}}
+                { {"loggbok", "utskrift", "bånd 4411"}, "En gulnet linjeskriver-utskrift tapet fast på båndroboten: 'DRIFTSMELDING FRA EDB-SJEFEN (02.04.1987): Bånd 4411 inneholder kildekoden til lønnssystemet i COBOL og er låst inn i brannsafen etter at en konsulent prøvde å konvertere det til Lotus 1-2-3. Ikke la båndroboten kjøre uten tilsyn i helgen – den gir seg aldri.'"}
             },
             .monsterChancePercent = 55,
             .monsterPool = { {5, "The Y2K Bug"}, {5, "Token Ring Ghost"} },

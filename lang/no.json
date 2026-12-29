@@ -8599,10 +8599,9 @@
           "aliases": [
             "loggbok",
             "utskrift",
-            "bånd 4411",
-            "En gulnet linjeskriver-utskrift tapet fast på båndroboten: 'DRIFTSMELDING FRA EDB-SJEFEN (02.04.1987): Bånd 4411 inneholder kildekoden til lønnssystemet i COBOL og er låst inn i brannsafen etter at en konsulent prøvde å konvertere det til Lotus 1-2-3. Ikke la båndroboten kjøre uten tilsyn i helgen – den gir seg aldri.'"
+            "bånd 4411"
           ],
-          "description": ""
+          "description": "En gulnet linjeskriver-utskrift tapet fast på båndroboten: 'DRIFTSMELDING FRA EDB-SJEFEN (02.04.1987): Bånd 4411 inneholder kildekoden til lønnssystemet i COBOL og er låst inn i brannsafen etter at en konsulent prøvde å konvertere det til Lotus 1-2-3. Ikke la båndroboten kjøre uten tilsyn i helgen – den gir seg aldri.'"
         }
       ],
       "exits": [
