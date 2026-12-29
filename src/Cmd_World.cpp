@@ -7,6 +7,7 @@
 #include "RoomBlueprint.h"
 #include "Utils.h"
 #include "Terminal.h"
+#include "Localization.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -32,25 +33,28 @@ std::optional<MatchTarget> resolveExamineOrLookTarget(
     std::vector<MatchTarget> matches;
     std::vector<std::string> seenInv;
 
+    const std::string inInvSuffix  = Loc::str("ui.world.in_inventory_suffix", " (i sekken)");
+    const std::string inRoomSuffix = Loc::str("ui.world.in_room_suffix", " (i rommet)");
+
     for (size_t i = 0; i < inventory.size(); ++i) {
         std::string lower = toLowerNorwegian(inventory[i]->name);
-        if (lower == cleanTarget) {
+        if (lower == cleanTarget || getItemId(*inventory[i]) == cleanTarget) {
             return MatchTarget{ MatchTarget::Kind::Inventory, inventory[i]->name, i, "" };
         }
         if (lower.find(cleanTarget) != std::string::npos &&
             std::find(seenInv.begin(), seenInv.end(), lower) == seenInv.end()) {
             seenInv.push_back(lower);
-            matches.push_back({ MatchTarget::Kind::Inventory, inventory[i]->name + " (i sekken)", i, "" });
+            matches.push_back({ MatchTarget::Kind::Inventory, inventory[i]->name + inInvSuffix, i, "" });
         }
     }
 
     for (size_t i = 0; i < currentRoom->items.size(); ++i) {
         std::string lower = toLowerNorwegian(currentRoom->items[i].name);
-        if (lower == cleanTarget) {
+        if (lower == cleanTarget || getItemId(currentRoom->items[i]) == cleanTarget) {
             return MatchTarget{ MatchTarget::Kind::RoomItem, currentRoom->items[i].name, i, "" };
         }
         if (lower.find(cleanTarget) != std::string::npos) {
-            matches.push_back({ MatchTarget::Kind::RoomItem, currentRoom->items[i].name + " (i rommet)", i, "" });
+            matches.push_back({ MatchTarget::Kind::RoomItem, currentRoom->items[i].name + inRoomSuffix, i, "" });
         }
     }
 
@@ -67,11 +71,13 @@ std::optional<MatchTarget> resolveExamineOrLookTarget(
     if (matches.empty()) return std::nullopt;
     if (matches.size() == 1) return matches[0];
 
-    std::cout << "Flere ting matcher '" << cleanTarget << "'. " << promptContext << "\n";
+    std::cout << Loc::fmt("ui.world.multiple_matches",
+        "Flere ting matcher '{query}'. {context}",
+        { {"query", cleanTarget}, {"context", promptContext} }) << "\n";
     for (size_t i = 0; i < matches.size(); ++i) {
         std::cout << "  [" << (i + 1) << "] " << matches[i].label << "\n";
     }
-    std::cout << "  [0] Avbryt\n> ";
+    std::cout << "  [0] " << Loc::str("ui.commands.cancel", "Avbryt") << "\n> ";
 
     std::string choice;
     term::readLine(choice);
@@ -85,47 +91,66 @@ std::optional<MatchTarget> resolveExamineOrLookTarget(
         }
     } catch (...) {}
 
-    std::cout << "Ugyldig valg.\n";
+    std::cout << Loc::str("ui.commands.invalid_choice", "Ugyldig valg.") << "\n";
     return MatchTarget{ MatchTarget::Kind::Scenery, "__CANCELLED__", 0, "" };
 }
 
-static bool isNumericCode(const std::string& s) {
+bool isNumericCode(const std::string& s) {
     return !s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isdigit(c); });
 }
 
-static void printPlayerDeskDescription(const player& p) {
-    std::string desc = "Din egen arbeidsstasjon. Den bærer tydelig preg av lange dager og altfor mange hastesaker.\n\n";
+bool isDeskTarget(const std::string& cleanTarget) {
+    return cleanTarget == "skrivebord" ||
+           cleanTarget == "pult" ||
+           cleanTarget == "arbeidsstasjon" ||
+           cleanTarget == "desk" ||
+           cleanTarget == "workstation";
+}
+
+void printPlayerDeskDescription(const player& p) {
+    std::string desc = Loc::str("ui.desk.intro",
+        "Din egen arbeidsstasjon. Den bærer tydelig preg av lange dager og altfor mange hastesaker.") + "\n\n";
 
     switch (p.background) {
         case Background::SelfTaught:
-            desc += "På pulten ligger en hjemmelaget ... ett eller annet ... drevet av en Raspberry Pi og en skog av kabler og blinkende lysdioder, et mekanisk tastatur uten bokstaver på tastene, og en kaffekopp dekket av klistremerker fra obskure Linux-distroer.";
+            desc += Loc::str("ui.desk.bg_selftaught",
+                "På pulten ligger en hjemmelaget ... ett eller annet ... drevet av en Raspberry Pi og en skog av kabler og blinkende lysdioder, et mekanisk tastatur uten bokstaver på tastene, og en kaffekopp dekket av klistremerker fra obskure Linux-distroer.");
             break;
         case Background::Support:
-            desc += "Arbeidsstasjonen din er utstyrt med en Dymo label-maker, buntbånd i tre størrelser, et krus med teksten 'Har du prøvd å skru den av og på?' og en pent stablet haug med patchekabler.";
+            desc += Loc::str("ui.desk.bg_support",
+                "Arbeidsstasjonen din er utstyrt med en Dymo label-maker, buntbånd i tre størrelser, et krus med teksten 'Har du prøvd å skru den av og på?' og en pent stablet haug med patchekabler.");
             break;
         case Background::Student:
-            desc += "Halve pulten er dekket av tunge pensumbøker i algoritmer og datastrukturer, en kopp med hurtignudler og en utskrift av en øving med rød tusj i margen.";
+            desc += Loc::str("ui.desk.bg_student",
+                "Halve pulten er dekket av tunge pensumbøker i algoritmer og datastrukturer, en kopp med hurtignudler og en utskrift av en øving med rød tusj i margen.");
             break;
         case Background::NepotismHire:
-            desc += "Pulten er mistenkelig strøken. Tastaturet ser ut til å være helt ubrukt, ved siden av ligger et innrammet bilde av styrelederen på golftur, og en gullforgylt kaffekopp med teksten 'Verdens beste nevø' står midt på skriveunderlaget.";
+            desc += Loc::str("ui.desk.bg_nepotism",
+                "Pulten er mistenkelig strøken. Tastaturet ser ut til å være helt ubrukt, ved siden av ligger et innrammet bilde av styrelederen på golftur, og en gullforgylt kaffekopp med teksten 'Verdens beste nevø' står midt på skriveunderlaget.");
             break;
         case Background::VibeCoder:
-            desc += "På skrivebordet ligger tre ark med utskrevne prompt-maler, på tastaturet er Ctrl-, C- og V-tastene slitt helt ned til plastikken, og ved siden av ligger en notatblokk der det bare står 'Be KI-en fikse det' med store bokstaver.";
+            desc += Loc::str("ui.desk.bg_vibecoder",
+                "På skrivebordet ligger tre ark med utskrevne prompt-maler, på tastaturet er Ctrl-, C- og V-tastene slitt helt ned til plastikken, og ved siden av ligger en notatblokk der det bare står 'Be KI-en fikse det' med store bokstaver.");
             break;
         default:
-            desc += "Pulten er dekket av kabler, halvtomme kaffekopper og uåpnede Jira-tickets.";
+            desc += Loc::str("ui.desk.bg_default",
+                "Pulten er dekket av kabler, halvtomme kaffekopper og uåpnede Jira-tickets.");
             break;
     }
 
     if (p.pcFriedTicks > 0) {
-        desc += " Skjermen til PC-en din er kullsvart, og det stiger en tynn stripe grå røyk opp fra USB-porten.";
+        desc += " " + Loc::str("ui.desk.pc_fried",
+            "Skjermen til PC-en din er kullsvart, og det stiger en tynn stripe grå røyk opp fra USB-porten.");
     } else if (p.hasFlag("pc_unlocked")) {
-        desc += " PC-en din står fremdeles vidåpen og ulåst med skrivebordet fremme – stikk i strid med samtlige instrukser fra SecOps.";
+        desc += " " + Loc::str("ui.desk.pc_unlocked",
+            "PC-en din står fremdeles vidåpen og ulåst med skrivebordet fremme – stikk i strid med samtlige instrukser fra SecOps.");
     } else {
-        desc += " Skjermen til PC-en din viser 'LOGG INN'.";
+        desc += " " + Loc::str("ui.desk.pc_locked",
+            "Skjermen til PC-en din viser 'LOGG INN'.");
     }
 
-    desc += "\n\nUnder skjermen henger en gul post-it-lapp, og en skuff under bordplaten er låst med en RFID-leser.";
+    desc += "\n\n" + Loc::str("ui.desk.outro",
+        "Under skjermen henger en gul post-it-lapp, og en skuff under bordplaten er låst med en RFID-leser.");
     printWrapped(desc);
 }
 
@@ -135,44 +160,46 @@ void handleRoomRespawns(Room* room, const std::vector<std::shared_ptr<item>>& in
     }
 
     bool cupInRoom = std::any_of(room->items.begin(), room->items.end(), [](const item& it) {
-        return toLowerNorwegian(it.name) == "kaffekopp";
+        return getItemId(it) == "item_coffee_mug";
     });
 
-    bool cupInInventory = std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& it) {
-        return toLowerNorwegian(it->name) == "kaffekopp";
-    });
+    bool cupInInventory = hasItemWithId(inventory, "item_coffee_mug");
 
     if (!cupInRoom && !cupInInventory) {
-        room->items.push_back(getItem("kaffekopp"));
+        room->items.push_back(getItem("item_coffee_mug"));
     }
 }
 
 } // namespace
 
-void handleExamine(const std::string &targetName, Room *currentRoom, std::vector<std::shared_ptr<item>> &inventory, const player& p)
+void handleExamine(const std::string& targetName, Room* currentRoom, std::vector<std::shared_ptr<item>>& inventory, const player& p)
 {
     if (targetName.empty()) {
-        std::cout << "Hva vil du undersøke nærmere?\n";
+        std::cout << Loc::str("ui.world.examine_what", "Hva vil du undersøke nærmere?") << "\n";
         return;
     }
 
     std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
     stripPrefix(cleanTarget, "på");
+    stripPrefix(cleanTarget, "at");
+    stripPrefix(cleanTarget, "on");
     if (cleanTarget.empty()) {
-        std::cout << "Hva vil du undersøke nærmere?\n";
+        std::cout << Loc::str("ui.world.examine_what", "Hva vil du undersøke nærmere?") << "\n";
         return;
     }
 
-    if (currentRoom->id == "open_office_four" &&
-        (cleanTarget == "skrivebord" || cleanTarget == "pult" || cleanTarget == "arbeidsstasjon"))
+    if (currentRoom->id == "open_office_four" && isDeskTarget(cleanTarget))
     {
         printPlayerDeskDescription(p);
         return;
     }
 
-    auto match = resolveExamineOrLookTarget(cleanTarget, currentRoom, inventory, "Hva vil du undersøke?");
+    auto match = resolveExamineOrLookTarget(
+        cleanTarget, currentRoom, inventory,
+        Loc::str("ui.world.examine_prompt", "Hva vil du undersøke?"));
     if (!match) {
-        std::cout << "Du finner ingenting uvanlig ved '" << targetName << "'.\n";
+        std::cout << Loc::fmt("ui.world.examine_nothing",
+            "Du finner ingenting uvanlig ved '{target}'.", { {"target", targetName} }) << "\n";
         return;
     }
     if (match->label == "__CANCELLED__") return;
@@ -190,30 +217,36 @@ void handleExamine(const std::string &targetName, Room *currentRoom, std::vector
         auto hiddenIt = currentRoom->hiddenItems.find(key);
         if (hiddenIt != currentRoom->hiddenItems.end()) {
             item foundItem = getItem(hiddenIt->second);
-            std::cout << "Du roter litt rundt og finner: [" << foundItem.name << "]! (Lagt til i sekken)\n";
+            std::cout << Loc::fmt("ui.world.found_hidden_item",
+                "Du roter litt rundt og finner: [{item}]! (Lagt til i sekken)",
+                { {"item", foundItem.name} }) << "\n";
             inventory.push_back(std::make_shared<item>(foundItem));
 
-            const std::string foundName = hiddenIt->second;
-            std::erase_if(currentRoom->hiddenItems, [&foundName](const auto& entry) { return entry.second == foundName; });
+            const std::string foundKey = hiddenIt->second;
+            std::erase_if(currentRoom->hiddenItems, [&foundKey](const auto& entry) {
+                return entry.second == foundKey;
+            });
         }
     }
 }
 
-void handleCode(const std::string &codeInput, Room *currentRoom)
+void handleCode(const std::string& codeInput, Room* currentRoom)
 {
-    if (currentRoom->scenery.find("kodepanel") == currentRoom->scenery.end())
+    bool hasKeypad = (currentRoom->scenery.find("kodepanel") != currentRoom->scenery.end() ||
+                      currentRoom->scenery.find("keypad") != currentRoom->scenery.end());
+    if (!hasKeypad)
     {
-        std::cout << "Det er ikke noe kodepanel her.\n";
+        std::cout << Loc::str("ui.world.no_keypad", "Det er ikke noe kodepanel her.") << "\n";
         return;
     }
 
     if (codeInput.empty())
     {
-        std::cout << "Hvilken kode vil du taste inn? (F.eks. '1234')\n";
+        std::cout << Loc::str("ui.world.enter_code_prompt", "Hvilken kode vil du taste inn? (F.eks. '1234')") << "\n";
         return;
     }
 
-    Room::Exit *matchingExit = nullptr;
+    Room::Exit* matchingExit = nullptr;
     bool hasAnyKeypadDoor = false;
 
     for (auto& [dir, exit] : currentRoom->exits)
@@ -231,7 +264,8 @@ void handleCode(const std::string &codeInput, Room *currentRoom)
 
     if (!hasAnyKeypadDoor)
     {
-        std::cout << "Kodepanelet ser ikke ut til å være koblet til noen låst dør her.\n";
+        std::cout << Loc::str("ui.world.keypad_unconnected",
+            "Kodepanelet ser ikke ut til å være koblet til noen låst dør her.") << "\n";
         return;
     }
 
@@ -239,22 +273,25 @@ void handleCode(const std::string &codeInput, Room *currentRoom)
     {
         if (!matchingExit->door->isLocked)
         {
-            std::cout << "Panelet lyser allerede grønt. Døren er ulåst!\n";
+            std::cout << Loc::str("ui.world.keypad_already_unlocked",
+                "Panelet lyser allerede grønt. Døren er ulåst!") << "\n";
         }
         else
         {
             matchingExit->door->isLocked = false;
             matchingExit->door->isOpen = true;
-            std::cout << "*BIIIP!* Kodepanelet blinker grønt, og låsen inn til " << matchingExit->destination->name << " klikker opp!\n";
+            std::cout << Loc::fmt("ui.world.keypad_success",
+                "*BIIIP!* Kodepanelet blinker grønt, og låsen inn til {room} klikker opp!",
+                { {"room", matchingExit->destination->name} }) << "\n";
         }
     }
     else
     {
-        std::cout << "*BRRRZT!* Rødt lys. Feil kode.\n";
+        std::cout << Loc::str("ui.world.keypad_fail", "*BRRRZT!* Rødt lys. Feil kode.") << "\n";
     }
 }
 
-void printRoomDescription(const Room *room, const std::string& bannerMsg)
+void printRoomDescription(const Room* room, const std::string& bannerMsg)
 {
     ui::clearScreen();
     ui::printSectionHeader(room->name);
@@ -267,17 +304,18 @@ void printRoomDescription(const Room *room, const std::string& bannerMsg)
 
     if (!room->items.empty())
     {
-        std::cout << "\nDu ser følgende gjenstander her:\n";
-        for (const auto &item : room->items)
+        std::cout << "\n" << Loc::str("ui.world.items_here", "Du ser følgende gjenstander her:") << "\n";
+        for (const auto& it : room->items)
         {
-            std::cout << ui::YELLOW << "- " << item.name << ui::RESET << "\n";
+            std::cout << ui::YELLOW << "- " << it.name << ui::RESET << "\n";
         }
     }
 
     if (!room->hazards.empty()) {
-        std::cout << "På gulvet ligger det strødd: ";
+        std::cout << Loc::str("ui.world.hazards_here", "På gulvet ligger det strødd: ");
         for (size_t i = 0; i < room->hazards.size(); ++i) {
-            std::cout << ui::YELLOW << room->hazards[i].name << ui::RESET << (i + 1 < room->hazards.size() ? ", " : ".\n");
+            std::cout << ui::YELLOW << room->hazards[i].name << ui::RESET
+                      << (i + 1 < room->hazards.size() ? ", " : ".\n");
         }
     }
 
@@ -285,20 +323,20 @@ void printRoomDescription(const Room *room, const std::string& bannerMsg)
     {
         std::vector<const NPC*> visibleNpcs;
         std::vector<const NPC*> audibleNpcs;
-        for (const auto &npc : room->npcs) {
+        for (const auto& npc : room->npcs) {
             if (npc->isVoiceOnly) audibleNpcs.push_back(npc.get());
             else                  visibleNpcs.push_back(npc.get());
         }
 
         if (!visibleNpcs.empty()) {
-            std::cout << "\nDu ser følgende skikkelser her:\n";
-            for (const auto *npc : visibleNpcs) {
+            std::cout << "\n" << Loc::str("ui.world.npcs_here", "Du ser følgende skikkelser her:") << "\n";
+            for (const auto* npc : visibleNpcs) {
                 std::cout << ui::GREEN << "- " << npc->name << ui::RESET << "\n";
             }
         }
         if (!audibleNpcs.empty()) {
-            std::cout << "\nDu hører:\n";
-            for (const auto *npc : audibleNpcs) {
+            std::cout << "\n" << Loc::str("ui.world.voices_here", "Du hører:") << "\n";
+            for (const auto* npc : audibleNpcs) {
                 std::cout << ui::GREEN << "- " << npc->name << ui::RESET << "\n";
             }
         }
@@ -319,30 +357,33 @@ void arriveInRoom(player& p, Room*& currentRoom, Room* destination, const ItemLi
         currentRoom->visited = true;
         if (currentRoom->discoveryXP > 0)
         {
-            std::cout << "\n[UTFORSKET] Du oppdaget " << currentRoom->name << "! (+" << currentRoom->discoveryXP << " XP)\n";
+            std::cout << "\n" << Loc::fmt("ui.world.discovered_room",
+                "[UTFORSKET] Du oppdaget {room}! (+{xp} XP)",
+                { {"room", currentRoom->name}, {"xp", std::to_string(currentRoom->discoveryXP)} }) << "\n";
             p.gainXp(currentRoom->discoveryXP);
         }
         mimir::react(mimir::Event::FirstVisit, p, currentRoom);
     }
 }
 
-void handleMove(const std::string &direction, player &p, Room *&currentRoom, const std::vector<std::shared_ptr<item>>& inventory)
+void handleMove(const std::string& direction, player& p, Room*& currentRoom, const std::vector<std::shared_ptr<item>>& inventory)
 {
-    std::string cleanDir = toLowerNorwegian(direction);
+    std::string cleanDir = toLowerNorwegian(trimCopy(direction));
 
     if (currentRoom->exits.count(cleanDir))
     {
-        Room::Exit &exit = currentRoom->exits[cleanDir];
+        Room::Exit& exit = currentRoom->exits[cleanDir];
         if (exit.hidden)
         {
-            std::cout << "Du kan ikke gå den veien.\n";
+            std::cout << Loc::str("ui.world.cannot_go", "Du kan ikke gå den veien.") << "\n";
             return;
         }
         if (exit.door)
         {
             if (exit.door->id == "lift")
             {
-                std::cout << "Heisdørene står bom fast, og det henger en lapp på dem: 'UTE AV DRIFT – Går i uendelig løkke mellom 2. og 3. etasje (JIRA-404).'\n";
+                std::cout << Loc::str("ui.world.lift_broken",
+                    "Heisdørene står bom fast, og det henger en lapp på dem: 'UTE AV DRIFT – Går i uendelig løkke mellom 2. og 3. etasje (JIRA-404).'") << "\n";
                 return;
             }
             if (exit.door->isLocked && p.hasFlag("unlock_door:" + exit.door->id)) {
@@ -350,12 +391,12 @@ void handleMove(const std::string &direction, player &p, Room *&currentRoom, con
             }
             if (exit.door->isLocked)
             {
-                std::cout << "Døren er låst.\n";
+                std::cout << Loc::str("ui.world.door_locked", "Døren er låst.") << "\n";
                 return;
             }
             if (!exit.door->isOpen)
             {
-                std::cout << "Døren er lukket. Du må åpne den først.\n";
+                std::cout << Loc::str("ui.world.door_closed", "Døren er lukket. Du må åpne den først.") << "\n";
                 return;
             }
         }
@@ -364,16 +405,16 @@ void handleMove(const std::string &direction, player &p, Room *&currentRoom, con
     }
     else
     {
-        std::cout << "Du kan ikke gå den veien.\n";
+        std::cout << Loc::str("ui.world.cannot_go", "Du kan ikke gå den veien.") << "\n";
     }
 }
 
 bool handleStairwell(
-    player &p,
-    Room *&currentRoom,
-    const std::vector<std::unique_ptr<Room>> &allRooms,
-    const std::vector<std::shared_ptr<item>> &inventory,
-    const std::string &lowerInput)
+    player& p,
+    Room*& currentRoom,
+    const std::vector<std::unique_ptr<Room>>& allRooms,
+    const std::vector<std::shared_ptr<item>>& inventory,
+    const std::string& lowerInput)
 {
     bool isStairRoom = (currentRoom->id == "stairwell_f1" ||
                         currentRoom->id == "stairwell_f2" ||
@@ -389,10 +430,11 @@ bool handleStairwell(
         return false;
     }
 
-    bool wantsStairs = (lowerInput == "trapp" || lowerInput == "trappen" ||
-                        lowerInput == "etasje" || lowerInput == "etasjer" ||
-                        lowerInput == "gå opp" || lowerInput == "gå ned" ||
-                        lowerInput == "opp" || lowerInput == "ned");
+    bool wantsStairs = Loc::matchesVerbGroup(lowerInput, "stairs") ||
+                       lowerInput == "gå opp" || lowerInput == "gå ned" ||
+                       lowerInput == "opp" || lowerInput == "ned" ||
+                       lowerInput == "go up" || lowerInput == "go down" ||
+                       lowerInput == "up" || lowerInput == "down";
 
     if (!wantsStairs)
     {
@@ -400,57 +442,51 @@ bool handleStairwell(
     }
 
     struct FloorOption {
-        std::string label;
+        std::string labelKey;
+        std::string fallbackLabel;
         std::string targetRoomId;
-        std::string requiredItem;
-        std::string lockReason;
+        std::string requiredItemId;
+        std::string lockReasonKey;
+        std::string fallbackLockReason;
     };
 
     const std::vector<FloorOption> floors = {
-        { "5. etasje - Ledelse",             "stairwell_f5", "root-adgangskort",   "LÅST: Krever Root-adgangskort" },
-        { "4. etasje - HR og bedriftshelse", "stairwell_f4", "",                   "" },
-        { "3. etasje - Datasenter",          "stairwell_f3", "Adgangskort nivå 5", "LÅST: Krever Adgangskort nivå 5" },
-        { "2. etasje - Kantina & Møterom",   "stairwell_f2", "",                   "" },
-        { "1. etasje - IT-avdelingen",       "stairwell_f1", "",                   "" },
-        { "U1 - Postmottaket",               "stairwell_u1", "",                   "" },
-        { "U2 - Papirarkivet",               "stairwell_u2", "",                   "" },
-        { "U3 - The Legacy Basement",        "stairwell_u3", "ståldørnøkkel",      "LÅST: Krever Ståldørnøkkel" }
+        { "ui.floors.f5", "5. etasje - Ledelse",             "stairwell_f5", "item_root_keycard",    "ui.floors.lock_f5", "LÅST: Krever Root-adgangskort" },
+        { "ui.floors.f4", "4. etasje - HR og bedriftshelse", "stairwell_f4", "",                     "",                  "" },
+        { "ui.floors.f3", "3. etasje - Datasenter",          "stairwell_f3", "item_keycard_level_5", "ui.floors.lock_f3", "LÅST: Krever Adgangskort nivå 5" },
+        { "ui.floors.f2", "2. etasje - Kantina & Møterom",   "stairwell_f2", "",                     "",                  "" },
+        { "ui.floors.f1", "1. etasje - IT-avdelingen",       "stairwell_f1", "",                     "",                  "" },
+        { "ui.floors.u1", "U1 - Postmottaket",               "stairwell_u1", "",                     "",                  "" },
+        { "ui.floors.u2", "U2 - Papirarkivet",               "stairwell_u2", "",                     "",                  "" },
+        { "ui.floors.u3", "U3 - The Legacy Basement",        "stairwell_u3", "item_steel_door_key",  "ui.floors.lock_u3", "LÅST: Krever Ståldørnøkkel" }
     };
 
-    auto findRoomById = [&allRooms](const std::string &id) -> Room* {
-        for (const auto &r : allRooms) {
+    auto findRoomById = [&allRooms](const std::string& id) -> Room* {
+        for (const auto& r : allRooms) {
             if (r->id == id) return r.get();
         }
         return nullptr;
     };
 
-    auto hasItem = [&inventory](const std::string &wanted) -> bool {
-        if (wanted.empty()) return true;
-        std::string w = toLowerNorwegian(wanted);
-        for (const auto &it : inventory) {
-            if (toLowerNorwegian(it->name).find(w) != std::string::npos) return true;
-        }
-        return false;
-    };
-
-    std::cout << "\n=== HOVEDTRAPPEN ===\n";
-    std::cout << "Hvilken etasje vil du gå til?\n";
+    std::cout << "\n=== " << Loc::str("ui.floors.header", "HOVEDTRAPPEN") << " ===\n";
+    std::cout << Loc::str("ui.floors.prompt", "Hvilken etasje vil du gå til?") << "\n";
 
     for (size_t i = 0; i < floors.size(); ++i)
     {
-        Room *dest = findRoomById(floors[i].targetRoomId);
-        std::cout << "  " << (i + 1) << ". " << floors[i].label;
+        Room* dest = findRoomById(floors[i].targetRoomId);
+        std::string label = Loc::str(floors[i].labelKey, floors[i].fallbackLabel);
+        std::cout << "  " << (i + 1) << ". " << label;
 
         if (dest == currentRoom) {
-            std::cout << " [Du er her]";
+            std::cout << " " << Loc::str("ui.floors.here", "[Du er her]");
         } else if (!dest) {
-            std::cout << " [Under ombygging]";
-        } else if (!hasItem(floors[i].requiredItem)) {
-            std::cout << " [" << floors[i].lockReason << "]";
+            std::cout << " " << Loc::str("ui.floors.wip", "[Under ombygging]");
+        } else if (!floors[i].requiredItemId.empty() && !hasItemWithId(inventory, floors[i].requiredItemId)) {
+            std::cout << " [" << Loc::str(floors[i].lockReasonKey, floors[i].fallbackLockReason) << "]";
         }
         std::cout << "\n";
     }
-    std::cout << "  0. Avbryt\n";
+    std::cout << "  0. " << Loc::str("ui.commands.cancel", "Avbryt") << "\n";
 
     const auto prevActions = term::getQuickActions();
     std::vector<std::string> nums;
@@ -460,7 +496,7 @@ bool handleStairwell(
     term::setQuickActions(nums);
 
     int choice = 0;
-    bool ok = promptInt("Velg etasje (tall): > ", choice);
+    bool ok = promptInt(Loc::str("ui.floors.select_prompt", "Velg etasje (tall): > "), choice);
     term::setQuickActions(prevActions);
 
     if (!ok) {
@@ -469,32 +505,37 @@ bool handleStairwell(
 
     if (choice == 0)
     {
-        std::cout << "Du blir stående i trappegangen.\n";
+        std::cout << Loc::str("ui.floors.stay", "Du blir stående i trappegangen.") << "\n";
         return true;
     }
 
     if (choice < 1 || static_cast<size_t>(choice) > floors.size())
     {
-        std::cout << "Ugyldig etasjevalg.\n";
+        std::cout << Loc::str("ui.floors.invalid", "Ugyldig etasjevalg.") << "\n";
         return true;
     }
 
-    const auto &selected = floors[choice - 1];
-    Room *destRoom = findRoomById(selected.targetRoomId);
+    const auto& selected = floors[choice - 1];
+    Room* destRoom = findRoomById(selected.targetRoomId);
 
     if (!destRoom)
     {
-        std::cout << "Etasjen er stengt av med sperrebånd ('Under utvikling').\n";
+        std::cout << Loc::str("ui.floors.closed_wip",
+            "Etasjen er stengt av med sperrebånd ('Under utvikling').") << "\n";
         return true;
     }
     if (destRoom == currentRoom)
     {
-        std::cout << "Du er allerede i denne etasjen!\n";
+        std::cout << Loc::str("ui.floors.already_here", "Du er allerede i denne etasjen!") << "\n";
         return true;
     }
-    if (!hasItem(selected.requiredItem))
+    if (!selected.requiredItemId.empty() && !hasItemWithId(inventory, selected.requiredItemId))
     {
-        std::cout << "Døren inn til " << selected.label << " er låst (" << selected.lockReason << ").\n";
+        std::string label = Loc::str(selected.labelKey, selected.fallbackLabel);
+        std::string reason = Loc::str(selected.lockReasonKey, selected.fallbackLockReason);
+        std::cout << Loc::fmt("ui.floors.locked_msg",
+            "Døren inn til {floor} er låst ({reason}).",
+            { {"floor", label}, {"reason", reason} }) << "\n";
         return true;
     }
 
@@ -502,18 +543,20 @@ bool handleStairwell(
     return true;
 }
 
-static void printItemDetails(const item &it)
+static void printItemDetails(const item& it)
 {
     std::cout << it.name << ": " << it.description;
     if (auto valKB = convertToKB(it.value, it.currency)) {
-        std::cout << " (Estimert verdi: " << formatDataCurrency(*valKB) << ")";
+        std::cout << " " << Loc::fmt("ui.world.estimated_value",
+            "(Estimert verdi: {value})", { {"value", formatDataCurrency(*valKB)} });
     } else {
-        std::cout << " (Ukjent valutaenhet: '" << it.currency << "')";
+        std::cout << " " << Loc::fmt("ui.world.unknown_currency",
+            "(Ukjent valutaenhet: '{currency}')", { {"currency", it.currency} });
     }
     std::cout << "\n";
 }
 
-void handleLook(const std::string &targetName, Room *currentRoom, const std::vector<std::shared_ptr<item>> & inventory, const player& p)
+void handleLook(const std::string& targetName, Room* currentRoom, const std::vector<std::shared_ptr<item>>& inventory, const player& p)
 {
     if (targetName.empty()) {
         printRoomDescription(currentRoom);
@@ -522,47 +565,60 @@ void handleLook(const std::string &targetName, Room *currentRoom, const std::vec
 
     std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
     stripPrefix(cleanTarget, "på");
+    stripPrefix(cleanTarget, "at");
+    stripPrefix(cleanTarget, "on");
     if (cleanTarget.empty()) {
         printRoomDescription(currentRoom);
         return;
     }
 
-    for (const auto &npc : currentRoom->npcs) {
+    for (const auto& npc : currentRoom->npcs) {
         if (toLowerNorwegian(npc->name).find(cleanTarget) != std::string::npos) {
             if (!npc->description.empty()) {
                 printWrapped(npc->description);
             } else if (npc->isVoiceOnly) {
-                std::cout << "Du lytter nærmere mot " << npc->name << ".\n";
+                std::cout << Loc::fmt("ui.world.listen_closer",
+                    "Du lytter nærmere mot {name}.", { {"name", npc->name} }) << "\n";
             } else {
-                std::cout << "Du ser nærmere på " << npc->name << ". Hen ser opptatt ut.\n";
+                std::cout << Loc::fmt("ui.world.look_at_npc",
+                    "Du ser nærmere på {name}. Hen ser opptatt ut.", { {"name", npc->name} }) << "\n";
             }
             return;
         }
     }
 
     if (currentRoom->exits.count(cleanTarget) && !currentRoom->exits[cleanTarget].hidden) {
-        const Room::Exit &exit = currentRoom->exits[cleanTarget];
+        const Room::Exit& exit = currentRoom->exits[cleanTarget];
         if (!exit.description.empty()) {
             printWrapped(exit.description);
         }
         if (exit.door) {
-            std::cout << "Døren er " << (exit.door->isLocked ? "låst." : (exit.door->isOpen ? "åpen." : "lukket.")) << "\n";
+            if (exit.door->isLocked) {
+                std::cout << Loc::str("ui.world.door_is_locked", "Døren er låst.") << "\n";
+            } else if (exit.door->isOpen) {
+                std::cout << Loc::str("ui.world.door_is_open", "Døren er åpen.") << "\n";
+            } else {
+                std::cout << Loc::str("ui.world.door_is_closed", "Døren er lukket.") << "\n";
+            }
         } else {
-            std::cout << "Veien ligger åpen mot " << exit.destination->name << ".\n";
+            std::cout << Loc::fmt("ui.world.path_open_to",
+                "Veien ligger åpen mot {room}.", { {"room", exit.destination->name} }) << "\n";
         }
         return;
     }
 
-    if (currentRoom->id == "open_office_four" &&
-        (cleanTarget == "skrivebord" || cleanTarget == "pult" || cleanTarget == "arbeidsstasjon"))
+    if (currentRoom->id == "open_office_four" && isDeskTarget(cleanTarget))
     {
         printPlayerDeskDescription(p);
         return;
     }
 
-    auto match = resolveExamineOrLookTarget(cleanTarget, currentRoom, inventory, "Hva vil du se på?");
+    auto match = resolveExamineOrLookTarget(
+        cleanTarget, currentRoom, inventory,
+        Loc::str("ui.world.look_prompt", "Hva vil du se på?"));
     if (!match) {
-        std::cout << "Du ser ingenting spesielt ved '" << targetName << "'.\n";
+        std::cout << Loc::fmt("ui.world.look_nothing_special",
+            "Du ser ingenting spesielt ved '{target}'.", { {"target", targetName} }) << "\n";
         return;
     }
     if (match->label == "__CANCELLED__") return;
@@ -577,25 +633,28 @@ void handleLook(const std::string &targetName, Room *currentRoom, const std::vec
 
         if (currentRoom->hiddenItems.find(key) != currentRoom->hiddenItems.end()) {
             std::cout << ui::YELLOW
-                      << "(Det ser ut til å ligge noe her som krever at du 'undersøker' nærmere...)"
+                      << Loc::str("ui.world.hidden_item_hint",
+                          "(Det ser ut til å ligge noe her som krever at du 'undersøker' nærmere...)")
                       << ui::RESET << "\n";
         }
     }
 }
 
-void handleOpen(const std::string &targetName, Room *currentRoom, const player& p)
+void handleOpen(const std::string& targetName, Room* currentRoom, const player& p)
 {
-    std::string cleanTarget = toLowerNorwegian(targetName);
+    std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
     if (!currentRoom->exits.count(cleanTarget))
     {
-        std::cout << "Det er ingen '" << targetName << "' å åpne her.\n";
+        std::cout << Loc::fmt("ui.world.nothing_to_open",
+            "Det er ingen '{target}' å åpne her.", { {"target", targetName} }) << "\n";
         return;
     }
 
-    Room::Exit &exit = currentRoom->exits[cleanTarget];
+    Room::Exit& exit = currentRoom->exits[cleanTarget];
     if (!exit.door)
     {
-        std::cout << "Det er ingen dør der, veien er allerede åpen.\n";
+        std::cout << Loc::str("ui.world.no_door_already_open",
+            "Det er ingen dør der, veien er allerede åpen.") << "\n";
         return;
     }
     if (exit.door->isLocked && p.hasFlag("unlock_door:" + exit.door->id)) {
@@ -603,53 +662,61 @@ void handleOpen(const std::string &targetName, Room *currentRoom, const player& 
     }
     if (exit.door->isLocked)
     {
-        std::cout << "Døren er låst. Du må låse den opp først.\n";
+        std::cout << Loc::str("ui.world.door_locked_unlock_first",
+            "Døren er låst. Du må låse den opp først.") << "\n";
     }
     else if (exit.door->isOpen)
     {
-        std::cout << "Døren er allerede åpen.\n";
+        std::cout << Loc::str("ui.world.door_already_open", "Døren er allerede åpen.") << "\n";
     }
     else
     {
         exit.door->isOpen = true;
-        std::cout << "Du åpner døren mot " << exit.destination->name << ".\n";
+        std::cout << Loc::fmt("ui.world.door_opened",
+            "Du åpner døren mot {room}.", { {"room", exit.destination->name} }) << "\n";
     }
 }
 
-void handleUnlock(const std::string &targetName, Room *currentRoom, const std::vector<std::shared_ptr<item>> &inventory)
+void handleUnlock(const std::string& targetName, Room* currentRoom, const std::vector<std::shared_ptr<item>>& inventory)
 {
-    std::string cleanTarget = toLowerNorwegian(targetName);
+    std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
     if (!currentRoom->exits.count(cleanTarget))
     {
-        std::cout << "Det er ingen '" << targetName << "' å låse opp her.\n";
+        std::cout << Loc::fmt("ui.world.nothing_to_unlock",
+            "Det er ingen '{target}' å låse opp her.", { {"target", targetName} }) << "\n";
         return;
     }
 
-    Room::Exit &exit = currentRoom->exits[cleanTarget];
+    Room::Exit& exit = currentRoom->exits[cleanTarget];
     if (!exit.door || !exit.door->isLocked)
     {
-        std::cout << "Den er ikke låst.\n";
+        std::cout << Loc::str("ui.world.not_locked", "Den er ikke låst.") << "\n";
         return;
     }
 
-    auto keyIt = std::find_if(inventory.begin(), inventory.end(), [&exit](const std::shared_ptr<item> &i) {
-        return toLowerNorwegian(i->name).find(exit.door->keyName) != std::string::npos;
+    std::string keyReq = toLowerNorwegian(trimCopy(exit.door->keyName));
+    auto keyIt = std::find_if(inventory.begin(), inventory.end(), [&keyReq](const std::shared_ptr<item>& i) {
+        if (!i || keyReq.empty()) return false;
+        return getItemId(*i) == keyReq || toLowerNorwegian(i->name).find(keyReq) != std::string::npos;
     });
+
     if (keyIt != inventory.end())
     {
         exit.door->isLocked = false;
-        std::cout << "Du bruker " << (*keyIt)->name << " og låser opp døren!\n";
+        std::cout << Loc::fmt("ui.doors.unlocked_with",
+            "Du bruker {item} og låser opp døren!", { {"item", (*keyIt)->name} }) << "\n";
 
         auto& npcs = currentRoom->npcs;
         npcs.erase(
             std::remove_if(npcs.begin(), npcs.end(), [](const std::unique_ptr<NPC>& npc) {
-                return npc->name == "Stemme fra kopirommet";
+                return npc && npc->isVoiceOnly;
             }),
             npcs.end()
         );
     }
     else
     {
-        std::cout << "Du mangler riktig nøkkel eller adgangskort for å låse opp denne.\n";
+        std::cout << Loc::str("ui.world.missing_key",
+            "Du mangler riktig nøkkel eller adgangskort for å låse opp denne.") << "\n";
     }
 }

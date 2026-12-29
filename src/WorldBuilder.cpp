@@ -204,18 +204,21 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
 
     auto roomHasCoffeeCup = [](const Room& r) -> bool {
         for (const auto& it : r.items) {
-            if (toLowerNorwegian(it.name) == "kaffekopp") return true;
+            if (getItemId(it) == "item_coffee_mug") return true;
         }
         for (const auto& [alias, hidden] : r.hiddenItems) {
-            if (toLowerNorwegian(hidden) == "kaffekopp") return true;
+            if (toLowerNorwegian(hidden) == "kaffekopp" || hidden == "item_coffee_mug") return true;
         }
         return false;
     };
 
+
     static const std::vector<std::string> surfaceKeywords = {
         "skrivebord", "pult", "pulter", "bord", "skranke",
-        "vaktbord", "kortbord", "arbeidsbenk", "disk"
+        "vaktbord", "kortbord", "arbeidsbenk", "disk",
+        "desk", "desks", "table", "counter", "workbench"
     };
+
 
     auto isSuitableForCup = [&](const Room& r) -> bool {
         if (r.id.find("stairwell") != std::string::npos || r.id.find("elevator") != std::string::npos) {

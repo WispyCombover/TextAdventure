@@ -18,32 +18,6 @@ namespace {
 Language g_currentLang = Language::Norwegian;
 json g_root = json::object();
 
-std::string makeSlug(const std::string& text) {
-    std::string lower = toLowerNorwegian(trimCopy(text));
-    std::string out;
-    bool lastUnderscore = false;
-
-    for (size_t i = 0; i < lower.size(); ++i) {
-        unsigned char c = static_cast<unsigned char>(lower[i]);
-        // UTF-8 æ (C3 A6), ø (C3 B8), å (C3 A5)
-        if (c == 0xC3 && i + 1 < lower.size()) {
-            unsigned char next = static_cast<unsigned char>(lower[i + 1]);
-            if (next == 0xA6) { out += "ae"; lastUnderscore = false; ++i; continue; }
-            if (next == 0xB8) { out += "oe"; lastUnderscore = false; ++i; continue; }
-            if (next == 0xA5) { out += "aa"; lastUnderscore = false; ++i; continue; }
-        }
-        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
-            out += static_cast<char>(c);
-            lastUnderscore = false;
-        } else if (!lastUnderscore && !out.empty()) {
-            out += '_';
-            lastUnderscore = true;
-        }
-    }
-    while (!out.empty() && out.back() == '_') out.pop_back();
-    return out.empty() ? "unnamed" : out;
-}
-
 const json* resolvePath(const std::string& dotPath) {
     const json* cur = &g_root;
     size_t start = 0;
@@ -198,6 +172,7 @@ void Loc::applyToRecipe(Recipe& rec) {
     copyIfString(obj, "craftText", rec.craftText);
     copyIfString(obj, "category", rec.category);
     copyIfString(obj, "stationName", rec.stationName);
+    copyIfString(obj, "requiredScenery", rec.requiredScenery); // <-- NY!
     copyIfString(obj, "hint", rec.hint);
 }
 

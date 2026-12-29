@@ -49,7 +49,7 @@ int player::getTotalAC() const {
 bool player::wearsPatagoniaVest() const {
     auto it = equippedArmour.find(SlotBody);
     if (it != equippedArmour.end() && it->second != nullptr) {
-        return toLowerNorwegian(it->second->name) == "gullkantet firma-amex og patagonia-vest";
+        return getItemId(*it->second) == "item_gold_amex_patagonia_vest";
     }
     return false;
 }

@@ -4,6 +4,7 @@
 #include "GameSettings.h"
 #include "Terminal.h"
 #include "Localization.h"
+#include "Item.h"
 #include <random>
 #include <iomanip>
 #include <sstream>
@@ -19,7 +20,42 @@
 #include <conio.h>
 #endif
 
+std::string makeSlug(const std::string& text) {
+    std::string lower = toLowerNorwegian(trimCopy(text));
+    std::string out;
+    bool lastUnderscore = false;
 
+    for (size_t i = 0; i < lower.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(lower[i]);
+        // UTF-8 æ (C3 A6), ø (C3 B8), å (C3 A5)
+        if (c == 0xC3 && i + 1 < lower.size()) {
+            unsigned char next = static_cast<unsigned char>(lower[i + 1]);
+            if (next == 0xA6) { out += "ae"; lastUnderscore = false; ++i; continue; }
+            if (next == 0xB8) { out += "oe"; lastUnderscore = false; ++i; continue; }
+            if (next == 0xA5) { out += "aa"; lastUnderscore = false; ++i; continue; }
+        }
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+            out += static_cast<char>(c);
+            lastUnderscore = false;
+        } else if (!lastUnderscore && !out.empty()) {
+            out += '_';
+            lastUnderscore = true;
+        }
+    }
+    while (!out.empty() && out.back() == '_') out.pop_back();
+    return out.empty() ? "unnamed" : out;
+}
+
+std::string getItemId(const item& it) {
+    return !it.id.empty() ? toLowerNorwegian(it.id) : makeSlug(it.name);
+}
+
+bool hasItemWithId(const std::vector<std::shared_ptr<item>>& inv, const std::string& targetId) {
+    const std::string clean = toLowerNorwegian(targetId);
+    return std::any_of(inv.begin(), inv.end(), [&clean](const auto& it) {
+        return it && getItemId(*it) == clean;
+    });
+}
 
 namespace {
     bool userPressedSkip() {
@@ -138,10 +174,12 @@ namespace {
             }
             if (targetDC > 0) {
                 bool success = (total >= targetDC);
-                oss << " mot DC " << targetDC << " -> "
-                    << (success ? (ui::GREEN + "TREFF / BESTÅTT") : (ui::RED + "BOM / FEILET"))
+                oss << " " << Loc::str("ui.dice.vs_dc", "mot DC") << " " << targetDC << " -> "
+                    << (success ? (ui::GREEN + Loc::str("ui.dice.hit", "TREFF / BESTÅTT"))
+                                : (ui::RED + Loc::str("ui.dice.miss", "BOM / FEILET")))
                     << ui::RESET;
             }
+
         }
 
         oss << "\n";
@@ -462,7 +500,7 @@ namespace ui {
                   << GREEN << "HP: " << p.playerHP << "/" << p.playerMaxHP << GRAY << " | "
                   << MAGENTA << "MP: " << p.playerMana << "/" << p.playerMaxMana << GRAY << " | "
                   << YELLOW << "BW: " << formatDataCurrency(p.dataBalanceKB) << RESET << "\n";
-        std::cout << BOLD << "\nHva vil du gjøre? > " << RESET;
+        std::cout << BOLD << "\n" << Loc::str("ui.prompt.action", "Hva vil du gjøre? > ") << RESET;
     }
 
     void clearScreen() {
@@ -488,12 +526,12 @@ namespace ui {
         std::cout << "\n";
         printDivider('-');
 
-        std::cout << "  " << YELLOW << "1." << RESET << " Last inn lagret sesjon\n";
-        std::cout << "  " << YELLOW << "2." << RESET << " Start ny arbeidsdag (fra begynnelsen)\n";
-        std::cout << "  " << YELLOW << "3." << RESET << " Avslutt spillet\n\n";
+        std::cout << "  " << YELLOW << "1." << RESET << " " << Loc::str("ui.gameover.load", "Last inn lagret sesjon") << "\n";
+        std::cout << "  " << YELLOW << "2." << RESET << " " << Loc::str("ui.gameover.restart", "Start ny arbeidsdag (fra begynnelsen)") << "\n";
+        std::cout << "  " << YELLOW << "3." << RESET << " " << Loc::str("ui.gameover.quit", "Avslutt spillet") << "\n\n";
 
         while (true) {
-            std::cout << BOLD << "Ditt valg (1-3): > " << RESET;
+            std::cout << BOLD << Loc::str("ui.gameover.prompt", "Ditt valg (1-3): > ") << RESET;
             std::string input;
             if (!term::readLine(input)) {
                 restoreActions();
