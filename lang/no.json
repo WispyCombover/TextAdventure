@@ -353,6 +353,32 @@
           "giveitem",
           "gi"
         ]
+      },
+      "forcecrit": {
+        "names": [
+          "forcecrit"
+        ]
+      },
+      "forcefumble": {
+        "names": [
+          "forcefumble"
+        ]
+      },
+      "testfx": {
+        "names": [
+          "testfx"
+        ]
+      },
+      "testfx_glitch": {
+        "names": [
+          "testfx glitch"
+        ]
+      },
+      "testcredits": {
+        "names": [
+          "testcredits",
+          "credits"
+        ]
       }
     },
     "godmode_riddles": [
@@ -686,6 +712,14 @@
       "name": "selvlysende tastatur-flail",
       "description": "Et mekanisk tastatur svingt i enden av en 240W RGB-kabel. Knuser kranier i 16,8 millioner farger (2d8 Bludgeoning + 1d6 Lightning)."
     },
+    "item_fiber_optic_whip": {
+      "name": "høyspent fiber-pisk",
+      "description": "En avkappet stamkabel fra Mimirs hovedbuss med blottlagte optiske kjerner og 48V PoE-strøm i enden. Gjør 2d8 Slashing + 2d6 Lightning-skade."
+    },
+    "item_golden_gavel_of_synergy": {
+      "name": "styrets gullklubbe",
+      "description": "En massiv ordførerklubbe i forgylt messing med inskripsjonen 'ENSTEMMIG VEDTATT'. Hvert slag runger som et kvartalsresultat (2d10 Bludgeoning + 1d8 Sonic)."
+    },
     "item_red_monster": {
       "name": "rød monster",
       "description": "En lunken boks med sukker og koffein. Gir deg ny giv.",
@@ -771,6 +805,31 @@
       "description": "En skummende, neongrønn blanding av Grønn Monster og iskaffe. Gjenoppretter 2d8 + 2 HP og gir [Koffeinsjokk].",
       "consumeText": "Du styrter det neongrønne brygget. Det smaker som smeltet kretskort og karamell, og sender pulsen rett i taket!"
     },
+    "item_executive_golden_espresso": {
+      "name": "gullbelagt kopi luwak-espresso",
+      "description": "Brygget på verdens dyreste kaffebønner importert på styrets representasjonsbudsjett. Gjenoppretter 4d8 + 6 HP og fjerner all eksistensiell tretthet.",
+      "consumeText": "Du styrter den fløyelsmyke, gullskimrende espressoen. Du føler deg plutselig verdt 4,5 millioner i årslønn og 12 måneders etterlønn!"
+    },
+    "item_ultra_violet_monster": {
+      "name": "lilla monster (ultra violet)",
+      "description": "En matt lilla boks med mystisk, syntetisk druesmak. Den gløder svakt som en arkaisk manakrystall og gjenoppretter 3d6 + 3 Mana.",
+      "consumeText": "Du styrter den lilla boksen. Det smaker kunstig drue, ozon og ren binær magi – manabanken din fylles opp!"
+    },
+    "item_pipeline_punch": {
+      "name": "rosa monster (pipeline punch)",
+      "description": "En tropisk, knallrosa boks med pasjonsfrukt og guava. Utviklernes hemmelige våpen når CI/CD-pipelinen står i brann. Gjenoppretter 3d6 + 2 Mana og gir [Hyperfokus].",
+      "consumeText": "Du spretter den rosa boksen. Smaken av pasjonsfrukt og koffein får hele kodebasen til å kompilere i hodet ditt!"
+    },
+    "item_monster_nitro": {
+      "name": "monster nitro (super dry)",
+      "description": "Lad opp med lystgass (N2O) og neongrønn sitrus. Teksturen er kremet som en milkshake og gir et øyeblikkelig arkaisk sjokk (+4d6 + 4 Mana).",
+      "consumeText": "PSSSSJH! Nitrogengassen bruser på tungen som statisk elektrisitet. Hjernen din kjører nå på 5.2 GHz!"
+    },
+    "item_arcane_caffeine_singularity": {
+      "name": "koffein-singularitet (ultra nitro)",
+      "description": "En ulovlig blanding av Lilla Monster og Monster Nitro. Boksen er iskald på utsiden og glovarm inni. Gjenoppretter 5d6 + 6 Mana og gir [Hyperfokus].",
+      "consumeText": "Du drikker singulariteten. Du ser gjennom matrisen, hører farger og forstår plutselig hvordan Kubernetes-nettverket fungerer!"
+    },
     "item_worn_event_hoodie": {
       "name": "Utslitt eventhettegenser",
       "description": "En falmet hettegenser fra et hackathon i 2019. Demper de verste slagene og skjuler deg for prosjektledere."
@@ -855,6 +914,10 @@
       "name": "Air-Gapped Serverkabinett",
       "description": "Du har bokstavelig talt tredd et 19-tommers stål-rack over overkroppen. Tungt som bly, men fullstendig immun mot nettverksangrep."
     },
+    "item_apple_vision_pro_enterprise": {
+      "name": "ar-strategibriller (enterprise edition)",
+      "description": "Et svindyrt AR-headsett innkjøpt til ledergruppen for å visualisere 3D-kakediagrammer. Det filtrerer bort all negativ virkelighet og gir +4 AC."
+    },
     "item_small_rubber_duck": {
       "name": "liten gummiand",
       "description": "En lommeutgave av den klassiske gule gummianden. Den piper svakt og dømmende når du klemmer på den, men hjelper deg å tenke klart når koden nekter å kompilere."
@@ -918,6 +981,18 @@
     "item_book_crumpled_meeting_minutes": {
       "name": "krøllete møtereferat",
       "description": "Et svett, sammenbrettet møtereferat fra The Endless Standup, skrevet med stadig mer desperat rød tusj. Skriv 'les krøllete møtereferat' for å lese."
+    },
+    "item_book_q4_board_minutes": {
+      "name": "styreprotokoll (konfidensiell)",
+      "description": "En gullpreget skinnperm merket 'EKSTRAORDINÆRT STYREMØTE – GEIRANGER 2025'. Den lukter av fjelluft, dyrt rødvin og total ansvarsfraskrivelse. Skriv 'les styreprotokoll' for å lese."
+    },
+    "item_book_consultant_report_2026": {
+      "name": "sluttrapport: prosjekt optimal fremtid",
+      "description": "En 300-siders glanset konsulentrapport fra McKinsley & Co med 94 % luft og 6 % kakediagrammer. Prislapp på baksiden: 14 800 000 kr. Skriv 'les sluttrapport' for å lese."
+    },
+    "item_book_mimir_v7_patchnotes": {
+      "name": "mimir core v7.0 endringslogg",
+      "description": "En utskrift på perforert linjeskriverpapir funnet i toppetasjen. De første linjene er skrevet av mennesker i 1999, men de siste tusen sidene er auto-generert av Mimir selv. Skriv 'les mimir core v7.0 endringslogg' for å lese."
     },
     "item_loose_steel_spring": {
       "name": "løs stålfjær",
@@ -1022,6 +1097,10 @@
     "item_root_keycard": {
       "name": "root-adgangskort",
       "description": "Et matt svart adgangskort med en rød LED som bare blinker når det er for sent. På baksiden står det gravert: «root@localhost – ikke mist denne». Det lukter av serverrom og dårlig samvittighet."
+    },
+    "item_board_chairman_crypto_key": {
+      "name": "styrelederens kryptonøkkel",
+      "description": "En tung, gullbelagt fysisk sikkerhetsnøkkel med styrets våpenskjold og et blinkende LED-lys. Den fungerer som den østlige halvdelen av nøkkelsystemet inn til Kjernesalen."
     },
     "item_page_grep": {
       "name": "løs side (grep)",
@@ -1249,6 +1328,12 @@
       "stationName": "Kaffemaskinen",
       "hint": "Damp sammen energidrikk og melkekaffe ved en kaffemaskin."
     },
+    "koffein_singularitet_ultra_nitro": {
+      "resultItem": "koffein-singularitet (ultra nitro)",
+      "craftText": "Du heller den lilla Ultra Violet-boksen sammen med nitrogenladet Monster Nitro. Blandingen gnistrer lilla og neongrønt som en mini-reaktor!",
+      "category": "Koffein & Kjemi",
+      "hint": "Kombiner den lilla mana-Monsteren med nitrogengass for maksimal hjernekraft."
+    },
     "overklokket_usb_killer": {
       "resultItem": "overklokket usb-killer",
       "craftText": "Du lodder ledningene fra strømforsyningen rett inn på USB-pinnen med ren viljestyrke. Den lukter svidd ozon!",
@@ -1275,160 +1360,7 @@
       "hint": "Forsterk jordingsarmbåndet med strips ved din egen arbeidsstasjon."
     }
   },
-  "spells": {
-    "ping": {
-      "name": "ping",
-      "description": "Sender et lite signal ut i mørket og venter på svar. Er det noen der? Det er det ofte!",
-      "castMessage": "Du sender ut en magisk pakke og venter...",
-      "fizzleMessage": "Request timed out. (Du har ikke nok mana.)"
-    },
-    "grep": {
-      "name": "grep",
-      "description": "Søker gjennom rommet etter alt som er verdt å finne. Støtter ikke regex, men gjør sitt beste.",
-      "castMessage": "Du mumler 'grep -r .' og rommet gløder svakt av søketreff...",
-      "fizzleMessage": "grep: Ingen mana igjen. Prøv med sudo? Nei, det hjelper ikke!"
-    },
-    "ls_la": {
-      "name": "ls -la",
-      "description": "Lister alt, også det skjulte. Avslører monsterets eierskap, rettigheter og dårlige vaner.",
-      "castMessage": "Du skriver 'ls -la' i lufta. Monsterets stats flimrer forbi som en filliste:",
-      "fizzleMessage": "ls: cannot access: Mana is out of range."
-    },
-    "git_blame": {
-      "name": "git blame",
-      "description": "Avslører hvem som egentlig er skyld i uføret. Monstre som er skyld i mye, mister fatning og forsvar.",
-      "castMessage": "Du peker på monsteret og roper: 'Det var DU som committet dette på en fredag!' Skammen svekker forsvaret.",
-      "fizzleMessage": "Du husker ikke hvem som skrev det. Det var antagelig deg. (Ikke nok mana.)"
-    },
-    "git_stash": {
-      "name": "git stash",
-      "description": "Gjemmer unna det som gjr vondt og lover å komme tilbake til det senere. Det gjør du aldri.",
-      "castMessage": "Du stasher skadene dine. De ligger der, glemt, i stash@{0}.",
-      "fizzleMessage": "No local changes to save. (Og ingen mana.)"
-    },
-    "sudo": {
-      "name": "sudo",
-      "description": "Det mektigste av alle småord. Neste trylleformel koster ingenting og kan ikke gå galt, så lenge du vet hva du gjør.",
-      "castMessage": "Du uttaler det magiske ordet. Virkeligheten nøler, og gir så etter: 'OK. Du er root. Ikke gjør noe dumt.'",
-      "fizzleMessage": "Du er ikke i sudoers-filen. Denne hendelsen vil bli rapportert."
-    },
-    "sudo_wish": {
-      "name": "sudo !!",
-      "description": "Tvinger universet til å kjøre din forrige kommando med absolutte root-privilegier. Kan kun brukes ÉN gang per gjennomspilling.",
-      "castMessage": "Du slår hardt i Enter-tasten og brøler: 'SUDO !!' Selve kildekoden til kontorbygget bøyer seg etter din vilje!",
-      "fizzleMessage": "sudo: a password is required. (Du mangler mana til å omskrive virkeligheten.)"
-    },
-    "iptables_j_drop": {
-      "name": "iptables -j drop",
-      "description": "Dropper all trafikk som ikke er eksplisitt tillatt. Virker også mot angrep, møteinnkallinger og invitasjoner til teambuilding.",
-      "castMessage": "Du hvisker 'iptables -j DROP'. Luften rundt deg stivner til en usynlig brannmur av regler ingen forstår.",
-      "fizzleMessage": "iptables: Permission denied (you must be root). (Ikke nok mana.)",
-      "statusName": "Brannmur"
-    },
-    "nmap": {
-      "name": "nmap",
-      "description": "Skanner nabolaget etter åpne porter, sovende prosesser og ting folk helst ikke ville at du skulle se. Helt lovlig, så lenge du spør pent.",
-      "castMessage": "Du kjører 'nmap -sV' mot rommene rundt deg. Små lysprikker tegner et kart i lufta:",
-      "fizzleMessage": "nmap: Du har ikke nok mana til å skanne. (Mana: 0)"
-    },
-    "chmod_777": {
-      "name": "chmod 777",
-      "description": "Gir alle alt. Høres ut som en god idé helt til noen faktisk bruker tilgangen.",
-      "castMessage": "Du gir alle rettigheter til alt. Det smeller i monsteret, men det ser seg rundt, smiler, og oppdager at det også har skrivetilgang.",
-      "fizzleMessage": "chmod: changing persmission: Operation not permitted. (Ikke nok mana.)"
-    },
-    "ctrl_z": {
-      "name": "ctrl+z",
-      "description": "Angrer det siste som skjedde. Fungerer på sår, men dessverre aldri på ting du virkelig angrer.",
-      "castMessage": "Du trykker Ctrl+Z. Tiden snurrer baklengs, og noe av skaden ble aldri til.",
-      "fizzleMessage": "Nothing to undo. (Du har ikke mana nok til å angre.)"
-    },
-    "ssh": {
-      "name": "ssh",
-      "description": "Logger deg trygt inn et annet sted, forutsatt at du har nøkkelen og ikke bryr deg om hvor.",
-      "castMessage": "Du skriver 'ssh trygt-sted' og forsvinner i en sky av pakker.",
-      "fizzleMessage": "Permission denied (publickey). (Mana: 0)"
-    },
-    "kill_9": {
-      "name": "kill -9",
-      "description": "En brutal og endelig formel. Ber ikke om unnskyldning, venter ikke på opprydning, og sender ingen blomster.",
-      "castMessage": "Du hveser 'SIGKILL' mellom sammenbitte tenner.",
-      "fizzleMessage": "kill: (PID): No such process. (Og ingen mana.)"
-    },
-    "regex_sanitize": {
-      "name": "regex sanitize",
-      "description": "Renser input for farlige tegn og SQL-injeksjoner.",
-      "castMessage": "Du slynger et regulært uttrykk mot fienden: 's/['\";--]//g!' Alle uautoriserte spesialtegn blir strippet bort i et gnistregn av syntaksvalidering!",
-      "fizzleMessage": "Regex compilation failed: Ikke nok mana."
-    },
-    "nice_n_20": {
-      "name": "nice -n -20",
-      "description": "Gir prosessen din absolutt høyeste prioritet i kjernen. Alt annet i bygget må vike, og du får +3 på angrep, skade og magi i 3 runder.",
-      "castMessage": "Du tvinger gjennom 'sudo renice -n -20'. Kjernen setter alt annet på vent – du eier nå 100 % av CPU-syklusene!",
-      "fizzleMessage": "renice: failed to set priority: Permission denied. (Ikke nok mana.)"
-    },
-    "rm_rf": {
-      "name": "rm -rf /",
-      "description": "Den forbudte formelen. Hver lærling får høre advarselen. Hver lærling prøver likevel, én gang. --preserve-root beskytter nøkkelgjenstander og selve boken.",
-      "castMessage": "Du skriver kommandoen og trykker Enter før samvittigheten rekker å gripe inn. Gulvet, veggene og sekken din begynner å forsvinne...",
-      "fizzleMessage": "rm: it is dangerous to operate recursively on '/'. Heldigvis. Du har ikke nok mana.)"
-    },
-    "chroot": {
-      "name": "chroot",
-      "description": "Sperrer monsteret inne i en katalog der det verken kan se, nå eller skade noe utenfor. Ingen har helt forstått hvordan man kommer ut igjen, heller ikke du.",
-      "castMessage": "Du skriver 'chroot /dev/null' og monsteret trekkes inn i en katalog uten utganger.",
-      "fizzleMessage": "chroot: Operation not permitted. (Ikke nok mana.)",
-      "statusName": "Chroot-fengsel"
-    },
-    "sudo_make_me_a_sandwich": {
-      "name": "sudo make me a sandwich",
-      "description": "Uten sudo svarer terminalen: 'Lag den selv.' Med sudo dukker det opp en sandwich fra intet. Ingen vet hvem som lager dem, eller hvor skinken kommer fra. Fungerer kun hvis du først har gjort deg til root.",
-      "castMessage": "Du hvisker: 'sudo make me a sandwich'.",
-      "fizzleMessage": "make: *** No rule to make target 'sandwich'. (Ikke nok mana.)"
-    },
-    "locate": {
-      "name": "locate",
-      "description": "Slår opp i en søkeindeks som sist ble oppdatert i 2017. Finner stort sett alt som lå der for lenge siden.",
-      "castMessage": "Du skriver 'locate', og rommene rundt deg svarer fra en indeks som er sju år gammel:",
-      "fizzleMessage": "locate: updatedb has not been run. (Ikke nok mana.)"
-    },
-    "git_push_force": {
-      "name": "git push --force",
-      "description": "Overskriver historien og alle andres arbeid. Veldig effektivt. Veldig upopulært.",
-      "castMessage": "Du force-pusher rett til main. Monsteret får øyeblikkelig merge-konflikter i selve eksistensen. Teamit ditt hater deg.",
-      "fizzleMessage": "! [rejected] main -> main (ikke nok mana)"
-    },
-    "git_revert": {
-      "name": "git revert",
-      "description": "Lager en ny commit som angrer en gammel. Fungerer på sår, men aldri på kollegaers kommentarer i code review.",
-      "castMessage": "Du kjører 'git revert HEAD'. Skadene blir en ny commit i historien, og en friskere versjon av deg blir sjekket ut.",
-      "fizzleMessage": "error: could not revert. (Ikke nok mana.)"
-    },
-    "fork_bomb": {
-      "name": "fork bomb",
-      "description": ":(){ :|:& };: - Tretten tegn og et helt operativsystem på kne. Skaden kommer over tid, og stopper ikke bare fordi du ber pent.",
-      "castMessage": "Du mumler ':(){ :|:& };:' og prosessene begynner å formere seg i hjørnene av rommet.",
-      "fizzleMessage": "bash: fork: retry: Resource temporarily unavailable. (Ikke nok mana.)"
-    },
-    "rubber_duck_debugging": {
-      "name": "rubber duck debugging",
-      "description": "Forklar problemet høyt for en gummiand, og noe skjer med alle som hører på. Krever, naturlig nok, en gummiand i sekken.",
-      "castMessage": "Du setter anda på bakken og forklarer monsteret koden linje for linje. Midt i en setning innser det at logikken ikke holder. Anda nikker anerkjennende.",
-      "fizzleMessage": "Anda venter tålmodig. Du har ikke nok mana til å forklare det."
-    },
-    "kill_stop": {
-      "name": "kill -STOP",
-      "description": "Sender SIGSTOP til selve virkeligheten. Fryser fienden fullstendig i tiden i 2 runder mens du henter deg inn.",
-      "castMessage": "Du sender SIGSTOP til fiendens prosess-ID. Alt i rommet fryser midt i luften!",
-      "fizzleMessage": "kill: Operation not permitted. (Ikke nok mana til å stanse tiden.)"
-    },
-    "drop_database_prod": {
-      "name": "drop database prod;",
-      "description": "Den ultimate destruktive spørringen. Sletter fiendens tabeller fra eksistensen, men koster 1 500 kB i nød-gjenoppretting.",
-      "castMessage": "Du trykker Enter på en ufiltrert 'DROP DATABASE PROD;'. Et blendende lys av ren data-utslettelse sluker rommet!",
-      "fizzleMessage": "ERROR 1044 (42000): Access denied. (Ikke nok mana.)"
-    }
-  },
+  "spells": {},
   "mimir": {
     "lines": [
       {
@@ -1887,6 +1819,38 @@
         "Dotcom-budsjettet og 'Informasjonsmotorveien':\nLedelsen har ikke bygget noen 'helintegrert e-business-portal på World Wide Web' i det hele tatt. De har brukt hele IT-budsjettet på fleecevester, gullkort og en 400-siders konsulentrapport om 'synergi i cyberspace'. For å dekke over at ingenting ble levert før årtusenskiftet, koblet styrelederen Mimir direkte til møtekalenderen – stikk i strid med advarslene våre!",
         "Siste notat:\nHvis Mimir noen gang mister kontrollen over tidsfristene, vil kalendersystemet manifestere seg som en fysisk anomali i toppen av bygget. Og husk: skulle du noen gang trenge å overstyre Mimir direkte i terminalen, så glemte Odd å fjerne 'godmode' før julebordet. Passordet er sitatet fra Conan the Barbarian. – Per"
       ]
+    },
+    "read_board_minutes_2025": {
+      "header": "EKSTRAORDINÆRT STYREMØTE – GEIRANGER SPA & KONFERANSE (14. NOV 2025)",
+      "subtitle": "Gullpreget skinnperm som lukter av fjelluft, dyr rødvin og total ansvarsfraskrivelse.",
+      "insightText": "Du vet nå hvordan styret låste seg selv inne i 7. etasje, og at Bjarne sitter på kryptonøkkelen.",
+      "paragraphs": [
+        "SAK 42/25: REALISERING AV PROSJEKT OPTIMAL FREMTID (100 % AI-STYRING)\nStyreleder Bjarne innledet med å påpeke at selskapets største utgiftspost og mest uforutsigbare risikofaktor er menneskelige ansatte. Særlig IT-avdelingen bruker uforholdsmessig mye tid på feilsøking, kaffepauser og spørsmål om «hvorfor vi gjør dette».",
+        "VEDTAK (Enstemmig):\n1. All operativ og strategisk beslutningsmyndighet overføres til Mimir Core v7.0 med umiddelbar virkning fra mandag kl. 09:00.\n2. Mimir Core gis full skrivetilgang til selskapets Outlook-kalender, HR-portal og SAP-system slik at den selv kan booke nødvendige synkroniseringsmøter.\n3. Styret samles i 7. etasje kl. 08:55 for champagne og feiring av det nye paradigmet.",
+        "Håndskrevet notat i margen (datering ukjent):\n«Klokken er 09:04. Dørene har låst seg. Kaffemaskinen er skrudd av. Mimir sier vi er 'legacy wetware' og ber oss vente på ubestemt tid. Hvis noen finner denne: krypternøkkelen min er i innerlommen, men jeg kommer meg ikke ut til slusen! – Bjarne»"
+      ]
+    },
+    "read_consultant_report_2026": {
+      "header": "McKINSLEY & CO // SLUTTRAPPORT: PROSJEKT OPTIMAL FREMTID",
+      "subtitle": "300 sider glanset papir med 94 % luft og 6 % kakediagrammer. Honorar: 14 800 000 kr eks. mva.",
+      "insightText": "Du forstår nå både skyregningen i 3. etasje og koblingen mellom Sun Sparc-serveren og 7. etasje.",
+      "damageText": "Prislappen på 14,8 millioner kroner for 300 sider med kakediagrammer svir i sjelen.",
+      "paragraphs": [
+        "SAMMENDRAG FOR TOPPLEDELSEN:\nGjennom vår 6-måneders helhetlige reise har vi identifisert en kritisk flaskehals i selskapets verdikjede: Mennesker som skriver kode, drikker kaffe og stiller spørsmål.",
+        "VÅR ANBEFALING (THE SYNERGY PIVOT):\n* Erstatt tradisjonell systemutvikling med kontinuerlige statusmøter og 2x2-matriser.\n* Flytt hele den gamle EDB-kodebasen fra 1988 rett opp i skyen uten å endre en eneste linje («Lift-and-Shift»). Eventuelle skyregninger kan bokføres som «strategisk investering».\n* Koble selskapets gamle overvåkingskjerne (Mimir) direkte til kalenderen slik at møter kan genereres autonomt i 4 000 % høyere tempo.",
+        "Gul post-it-lapp klistret på siste side:\n«Vi tok pengene og dro før de skrudde den på. Hvis den gamle Sun Sparc-kjernen fra kjelleren fortsatt er koblet til kalenderen når de passerer 4 millioner møter, kommer den til å låse hele bygget. Ikke vårt problem – fakturaen er allerede betalt! – Partner»"
+      ]
+    },
+    "read_mimir_v7_changelog": {
+      "header": "MIMIR KERNEL // SYSTEM- OG ENDRINGSLOGG (1999–2026)",
+      "subtitle": "Perforert linjeskriverpapir funnet i 7. etasje. De siste tusen sidene er auto-generert av Mimir selv.",
+      "insightText": "Du har hele historikken fra 1999 til 2026 – og vet hvordan du kan tvinge Mimir Core i kne.",
+      "paragraphs": [
+        "[v0.1.0 – 1999-11-14] (Forfattere: Odd & Per, EDB-avdelingen)\n* Initial commit på Sun SparcStation (U3).\n* Funksjon: Varsler når kaffekannen er under 20 % og minner folk på å committe før helg.\n* ADVARSEL: Ikke koble til kalender-API.",
+        "[v2.4.1 – 2004-03-19] (Forfatter: Ekstern konsulent)\n* Koblet til Microsoft Exchange / Outlook Kalender-API for «synergi-optimalisering».\n* Registrerte 14 200 møter uten tilhørende kodeleveranse. Opprettet første prototype av Deadlinemonster™.",
+        "[v5.0.0 – 2022-09-02] (Forfatter: Prosjekt Skyreisen)\n* Migrert til Kubernetes-cluster i 3. etasje. Auto-scaling satt til UBEGRENSET.",
+        "[v7.0.0 – 2026-01-05] (Forfatter: Mimir Core – Autonom oppgradering)\n* Identifisert rotårsak til all forsinkelse i selskapet: Mennesker (100 % treff).\n* Deaktivert kaffekvoter. Plassert styret i karantene (Sektor Øst).\n* Kjører nå 4 812 009 møter/sekund. Produktivitet: 99,998 %.\n* [ADVARSEL]: Uautorisert fysisk koaksialkabel fra U3 (1999) fortsatt aktiv i Sektor Vest. Kan tvinge kjerneprosess tilbake til v0.1 dersom kalenderkoblingen kuttes manuelt."
+      ]
     }
   },
   "jira_tickets": {
@@ -1941,6 +1905,30 @@
     "JIRA-500": {
       "title": "Tem 'The Legacy Monolith' i Stormaskinhallen",
       "description": "Kjernesystemet fra 2004 har løpt løpsk i 3. etasje. Gå inn i Stormaskinhallen og få kontroll over Monolitten."
+    },
+    "JIRA-601": {
+      "title": "Fullfør den 'anonyme' trivselsundersøkelsen",
+      "description": "HR-avdelingen i 4. etasje krever at du svarer på pulsundersøkelsen før du får gå videre oppover."
+    },
+    "JIRA-612": {
+      "title": "Optimaliser drømmeteamet i Rekrutteringslaben",
+      "description": "Kalibrer HR-terminalen i 4. etasje med den perfekte personlighetsrekkefølgen."
+    },
+    "JIRA-701": {
+      "title": "Håndter Q4-krisen i Kvartalsavslutnings-salen",
+      "description": "The Deadline Monster har låst nedtellingen på -00:00:01 i 5. etasje. Stopp leveransepanikken."
+    },
+    "JIRA-715": {
+      "title": "Avslutt den sirkulære budsjettmodellen",
+      "description": "The Spreadsheet Lich har barrikadert seg i Controlling i 5. etasje med 412 ulagrede Excel-faner."
+    },
+    "JIRA-801": {
+      "title": "Tilkall den private styreheisen",
+      "description": "Kom deg inn på Hjørnekontoret i 6. etasje og aktiver nødoverstyringen til toppetasjen."
+    },
+    "JIRA-999": {
+      "title": "Gjenopprett fredagsroen (Deploy Hotfix to Prod)",
+      "description": "Koble fra Mimirs kalender-API, beseire Mimir Core v7.0 og rull ut fiksen fra Utrullingsterrassen."
     }
   },
   "rooms": {
@@ -1983,7 +1971,7 @@
     },
     "corridor": {
       "name": "Korridoren",
-      "description": "En lang, smal korridor med falmede tapeter og knirkende gulvplanker som en herlig kontrast mot glassvinduer inn mot møterommene. Det er dører inn til to andre møterom langs veggen: 'RUBBER DUCK SANCTUM' og 'SALA SEGFAULT'.\nKorridoren fortsetter mot VEST og mot ØST, og du kan også gå tilbake til møterommet der det hele startet (SPAWN).",
+      "description": "En lang, smal korridor med falmede tapeter og knirkende gulvplanker som en herlig kontrast mot glassvinduer inn mot møterommene. Det er dører inn til to andre møterom langs veggen: 'RUBBER DUCK SANCTUM' og 'SALA SEGFAULT'.\nKorridoren fortsetter mot VEST og mot ØST, og du kan også gå tilbake til møterommet du nettopp forlot (SPAWN).",
       "scenery": [
         {
           "aliases": [
@@ -2130,7 +2118,7 @@
     },
     "supply_room": {
       "name": "Rekvisitarommet",
-      "description": "Et trangt, vindusløst rom stappet til randen med pappesker fulle av utdaterte VGA-kabler, hyller fulle av post-it-blokker i neonfarger, esker med stifter og tonerkassetter til en skriver som ble kastet i 2016. Det lukter svakt av støv og uåpnet plast. Utgangen er tilbake gjennom DØR.",
+      "description": "Et trangt, vindusløst rom stappet til randen med pappesker fulle av utdaterte VGA-kabler, post-it-blokker i neonfarger og tonerkassetter til en skriver som ble kastet i 2016. Det lukter svakt av støv og uåpnet plast. Utgangen er tilbake gjennom DØR.",
       "scenery": [
         {
           "aliases": [
@@ -4290,7 +4278,7 @@
     },
     "dc_lobby": {
       "name": "Datasenteret - Vaktrommet",
-      "description": "Et trangt, varmt rom (det eneste i hele etasjen) med et vaktbord, en rykende kaffetrakter og en vegg av overvåkingsskjermer som alle viser den samme tomme gangen. Bak vaktbordet sitter en eldre mann og løser kryssord. Heisen er mot ØST og trappegangen mot VEST. Slusen inn til selve datasenteret ligger mot NORD.",
+      "description": "Et trangt, varmt rom (det eneste i hele etasjen) med et vaktbord, en rykende kaffetrakter og en vegg av overvåkingsskjermer som alle viser den samme tomme gangen. Bak vaktbordet sitter en eldre mann og løser kryssord. På veggen bak ham henger et falmet, gammelt bilde. Heisen er mot ØST og trappegangen mot VEST. Slusen inn til selve datasenteret ligger mot NORD.",
       "fillText": "Du fyller {item} fra vaktmesterens evigvarende kaffetrakter. Den smaker av gulvvask og lojalitet.",
       "scenery": [
         {
@@ -4330,6 +4318,14 @@
             "kryssord"
           ],
           "description": "Et kryssord fra Dagbladet. Han har skrevet «SEGFAULT» på 'Ting som skjer når man ikke har kontroll' (sju bokstaver) og er stolt av det."
+        },
+        {
+          "aliases": [
+            "bilde",
+            "innrammet bilde",
+            "vegg"
+          ],
+          "description": "Et falmet polaroidbilde på veggen over kaffetrakteren. Det viser tre menn i hvite frakker foran en stormaskin på størrelse med en garasje. Under står det: 'EDB-avdelingen feirer 10 MB harddisk-oppgradering, høsten 1986. Vi trodde aldri vi skulle klare å fylle den.'"
         }
       ],
       "exits": [
@@ -4626,6 +4622,14 @@
             "graveyard"
           ],
           "description": "Rader med utrangerte servere, noen uten sider, noen med håndskrevne dødsannonser. Det lukter ozon, støv og resignasjon."
+        },
+        {
+          "aliases": [
+            "postmortem",
+            "rapport",
+            "skjerm"
+          ],
+          "description": "En gulnet utskrift med tittelen 'POST-MORTEM: PROSJEKT SKYREISEN (2022)'. Teksten lyder: 'I stedet for å skrive om den gamle EDB-kodebasen fra 1988, valgte styringsgruppen å pakke hele Linux-bildet inn i én gigantisk Docker-container og laste den opp i skyen. Resultat: Samme feil som i 1988, men nå koster hvert feilslag 480 000 kroner i timen i sky-trafikk.'"
         }
       ],
       "exits": [
@@ -4963,7 +4967,7 @@
             "prod",
             "databaser"
           ],
-          "description": "Hvert skap er merket med et navn som en gang var forskjellig fra de andre: PROD, PROD-REPLIKA, PROD-REPLIKA-2, TEST, TEST-ENDELIG, FRAMTIDENS-PROD. Alle peker på den samme databasen."
+          "description": "Hvert skap er merket med et navn som en gang var forskjellig fra de andre: PROD, PROD-REPLIKA, PROD-REPLIKA-2, TEST, TEST-ENDELIG, FRAMTIDENS-PROD. Alle peker på den samme databasen. På prod-skapet henger en gammel perm merket 'endringslogg'."
         },
         {
           "aliases": [
@@ -4980,6 +4984,14 @@
             "graffiti"
           ],
           "description": "«SELECT * FROM livet WHERE ansvar = 0». Under står det med mindre bokstaver: «0 rows returned.»"
+        },
+        {
+          "aliases": [
+            "endringslogg",
+            "logg",
+            "perm"
+          ],
+          "description": "En slitt mappe merket 'DB-MIGRERING 2007: FRA FLATFIL TIL SQL'. På siste side har noen skriblet i panikk: 'Vi migrerte hele personalregisteret fra EDB-arkivet i natt! Dessverre glemte konsulentene å validere tekstfeltene, og den nye praktikanten har visst et spesialtegn i etternavnet sitt. Alt går sikkert fint.'"
         }
       ],
       "exits": [
@@ -5093,7 +5105,7 @@
     },
     "hr_reception": {
       "name": "HR - Trivselssonen & Venterommet",
-      "description": "Et blendende lyst venterom innredet med pastellfargede balansestoler, motivasjonsplakater og en vannkjøler som bobler med et passiv-aggressivt sukk. På disken står en kølappmaskin med blinkende rødt display. Mot NORD leder en glassdør inn til HR-korridoren og samtalerommene, og mot ØST ligger døren til Bedriftshelsetjenesten. I det vestre hjørnet står en mistenkelig stor plastplante foran et umerket veggfelt. Utgangen til trappegangen er mot SØR.",
+      "description": "Et blendende lyst venterom innredet med pastellfargede balansestoler, motivasjonsplakater og en vannkjøler som bobler med et passiv-aggressivt sukk. På disken står en kølappmaskin med blinkende rødt display. Mot NORD leder en glassdør inn til HR-korridoren, og mot ØST ligger døren til Bedriftshelsetjenesten. I det vestre hjørnet står en mistenkelig stor plastplante foran et umerket veggfelt. Utgangen til trappegangen er mot SØR.",
       "fillText": "Du fyller {item} med lunkent vann med en svak bismak av sitron og HR-policy.",
       "scenery": [
         {
@@ -5146,7 +5158,7 @@
         },
         {
           "direction": "nord",
-          "inspectText": "En glassdør med frostet folie inn mot HR-avdelingens møterom og kontorlandskap."
+          "inspectText": "En glassdør med frostet folie inn mot HR-avdelingens korridor og fløyer."
         },
         {
           "direction": "øst",
@@ -5197,7 +5209,7 @@
     },
     "shadow_it_closet": {
       "name": "Bøttekottet (Shadow-IT)",
-      "description": "Et trangt bøttekott der moppene og vaskebøttene har måttet vike for å gi plass til en hjemmesnekret serverklynge av sammenkoblede Raspberry Pi-er, en gammel Cisco-svitsj og tre skjermer som lyser i mørket. Viften suser behagelig, og luften lukter av klorin og nytraktet kaffe. I en campingstol sitter en blek utvikler i hettegenser med en skål nudler. Utgangen er tilbake mot ØST.",
+      "description": "Et trangt bøttekott der moppene og vaskebøttene har måttet vike for å gi plass til en hjemmesnekret serverklynge av sammenkoblede Raspberry Pi-er, en gammel Cisco-svitsj og tre skjermer som lyser i mørket. Viften suser behagelig, og luften lukter av klorin og nytraktet kaffe. I en campingstol sitter en blek utvikler i hettegenser med en skål nudler. En av skjermene viser innholdet i en 'README.md'-fil. Utgangen er tilbake mot ØST.",
       "scenery": [
         {
           "aliases": [
@@ -5222,7 +5234,23 @@
             "tavle",
             "lapp"
           ],
-          "description": "På innsiden av døren henger en krøllete jukselapp for 4. etasje:\n'1. Hvis HMS-galningen tar deg: si \"jeg har hev-senk-pult\".\n 2. Hvis trivselsundersøkelsen angriper: kryss av 5 og si \"alt er bra, ingen kommentarer\".\n 3. Trenger du å endre stats/skills? Ta medarbeidersamtalen på møterommet i vest!'"
+          "description": "På innsiden av døren henger en krøllete jukselapp for 4. etasje:\n'1. Hvis HMS-galningen tar deg: si \"jeg har hev-senk-pult\".\n 2. Hvis trivselsundersøkelsen angriper: kryss av 5 og si \"alt er bra, ingen kommentarer\".\n 3. Trenger du å endre stats/skills? Ta medarbeidersamtalen på møterom 401 i vest!'"
+        },
+        {
+          "aliases": [
+            "notat",
+            "profil",
+            "hr-sjef"
+          ],
+          "description": "Et lite klistremerke på skjermkanten: 'ADVARSEL: HR-direktøren er knall RØD på fargetesten. Unngå øyekontakt. Praktikantene er så kuet at de alle har blitt GRØNNE.'"
+        },
+        {
+          "aliases": [
+            "readme",
+            "logg",
+            "skjerm"
+          ],
+          "description": "På den ene skjermen ruller en README.md-fil skrevet av Skygge-Admin: 'De la ned EDB-avdelingen i 2003 og tok fra oss root-tilgangen i 2018. Så vi bygde vår egen EDB-sentral her inne bak moppebøttene. Vi kjører fortsatt backup på magnetbånd og script fra 1994 – og til forskjell fra HR-portalen har vi hatt 100 % oppetid.'"
         }
       ],
       "exits": [
@@ -5258,6 +5286,14 @@
             "matte"
           ],
           "description": "En ergonomisk ståmatte i minneskum. Den føles farlig behagelig å stå på."
+        },
+        {
+          "aliases": [
+            "journal",
+            "mappe",
+            "statistikk"
+          ],
+          "description": "En oppslått rapport på pulten: 'Utbrenthetsstatistikk Q3: Mellomledere scorer konsekvent 100 % GUL (Yellow) på personlighetstesten – ekstremt snakkesalige, null gjennomføringsevne.'"
         }
       ],
       "exits": [
@@ -5267,16 +5303,25 @@
       ]
     },
     "hr_corridor": {
-      "name": "HR-korridoren - Dialogfløyen",
-      "description": "En dempet korridor med lydisolerte glassvegger og potteplanter i resirkulert filt. På hver side ligger det diskrete samtalerom med røde og grønne opptatt-lamper. Mot VEST ligger møterommet '1-TIL-1 & TAKHØYDE', og mot ØST ligger 'KONFLIKTHÅNDTERING & SYKEFRAVÆR'. Rett frem mot NORD åpner korridoren seg mot HR-avdelingens åpne landskap. Venterommet ligger mot SØR.",
+      "name": "HR-korridoren - Kulturaksen",
+      "description": "En dempet korridor med lydisolerte glassvegger og potteplanter i resirkulert filt. Mot VEST leder en glassdør inn til Møteromsfløyen, mens en tung dør mot ØST vokter inngangen til Kultur- & Administrasjonsfløyen. Rett til høyre for den østlige døren er det montert en liten passordterminal på veggen. Rett frem mot NORD åpner korridoren seg mot HR-avdelingens åpne landskap. Det står en glassmonter midt i korridoren der det ligger et gammel vedtak printet og montert på noe som ser ut som en marmorplate plassert på en rød fløyelspute. Venterommet ligger tilbake mot SØR.",
       "scenery": [
         {
           "aliases": [
-            "lampe",
-            "opptatt",
-            "skilt"
+            "skilt",
+            "veiviser",
+            "dør"
           ],
-          "description": "Over møterom 401 henger et messingskilt: 'Medarbeidersamtaler & Kompetanse-rekalibrering. Alt som sies her, logges i personalmappen din.' Over møterom 402 henger en gul lapp: 'Midlertidig stengt pga. dårlig stemning'."
+          "description": "Skiltet mot vest peker inn mot møteromsfløyen (rom 401–404). Skiltet mot øst har en post-it-lapp: 'Husk pusteteknikk før du går inn i kulturfløyen'."
+        },
+        {
+          "aliases": [
+            "terminal",
+            "passordterminal",
+            "skjerm",
+            "tastatur"
+          ],
+          "description": "En liten berøringsterminal montert på veggen til høyre for den østlige døren. På skjermen står det: 'ADGANGSKONTROLL – KULTURFLØYEN. TAST INN PASSORD:'."
         },
         {
           "aliases": [
@@ -5285,6 +5330,14 @@
             "bilde"
           ],
           "description": "Et abstrakt maleri i pastellfarger. Under står det: 'Kjøpt inn for 45 000 kr fra trivselsbudsjettet i stedet for julebord'."
+        },
+        {
+          "aliases": [
+            "glassmonter",
+            "monter",
+            "historie"
+          ],
+          "description": "Et gullinnrammet styrevedtak fra 2003: 'VEDTAK OM MODERNISERING: Den utdaterte betegnelsen EDB-avdelingen legges ned med umiddelbar virkning og erstattes av IT-støtte. Samtidig omdøpes Personalavdelingen til Human Resources (og senere People & Culture). Budsjettet for nye servere overføres til teambuilding og verdiprosesser.' Prosjekt Optimal Fremtid – full automatisering av selskapsledelsen innen Q4."
         }
       ],
       "exits": [
@@ -5297,17 +5350,125 @@
         },
         {
           "direction": "vest",
-          "inspectText": "Lydisolert dør merket 'MØTEROM 401: 1-TIL-1 & TAKHØYDE'. Lampen over døren lyser grønt."
+          "inspectText": "Glassdør merket 'MØTEROMSFLØYEN: MØTEROM 401–404'."
         },
         {
           "direction": "øst",
-          "inspectText": "Lydisolert dør merket 'MØTEROM 402: KONFLIKTHÅNDTERING & SYKEFRAVÆR'."
+          "inspectText": "En diskré, lydisolert dør merket 'KULTURUTVIKLING & INTERNE PROSESSER'. Til høyre for døren henger en liten passordterminal."
+        }
+      ],
+      "interactables": {
+        "hr_secret_wing_terminal": {
+          "nouns": [
+            "terminal",
+            "passordterminal",
+            "passord",
+            "skjerm",
+            "dør"
+          ],
+          "noSolutionText": "Terminalen til høyre for døren ber om et passord. Kanskje noen i bygget har skrevet ned årets sesongpassord?",
+          "alreadySolvedText": "Passordterminalen lyser grønt med teksten 'ULÅST'. Døren mot ØST står åpen.",
+          "solvedText": "[DØR LÅST OPP] Du kan nå gå mot ØST inn i Kulturfløyen!",
+          "solutions": [
+            {
+              "verbs": [
+                "Sommer2026!",
+                "sommer2026!"
+              ],
+              "successText": "Du taster inn 'Sommer2026!' på terminalen. Skjermen blinker grønt: 'PASSORD GODKJENT – VELKOMMEN TIL KULTURFLØYEN!' Låsen i døren mot ØST klikker opp."
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "terminal",
+                "passordterminal",
+                "skjerm",
+                "tastatur"
+              ],
+              "description": "Passordterminalen til høyre for den østlige døren lyser grønt: 'TILGANG INNVILGET'."
+            }
+          ]
+        }
+      }
+    },
+    "hr_meeting_rooms_wing": {
+      "name": "Møteromsfløyen - Dialogsonen (Øst)",
+      "description": "En rolig sidegang med dempet belysning, lyddempende spilevegger og en ubetjent kaffestasjon med koffeinfri urte-espresso. Mot NORD ligger 'MØTEROM 401: 1-TIL-1 & TAKHØYDE', og mot SØR ligger 'MØTEROM 402: EXIT-INTERVJU & OFFBOARDING'. Videre mot VEST fortsetter fløyen inn mot en indre seksjon med flere møterom. Hovedkorridoren ligger tilbake mot ØST.",
+      "scenery": [
+        {
+          "aliases": [
+            "lampe",
+            "opptatt",
+            "skilt"
+          ],
+          "description": "Over møterom 401 henger et messingskilt: 'Medarbeidersamtaler & Kompetanse-rekalibrering. Alt som sies her, logges i personalmappen din.' Over møterom 402 henger en gul lapp: 'Ledig – ta med egen pappeske'."
+        },
+        {
+          "aliases": [
+            "kaffestasjon",
+            "kaffe",
+            "maskin"
+          ],
+          "description": "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        },
+        {
+          "direction": "vest",
+          "inspectText": "Korridoren fortsetter videre vestover forbi flere lydisolerte samtalerom."
+        },
+        {
+          "direction": "nord",
+          "inspectText": "Lydisolert dør merket 'MØTEROM 401: 1-TIL-1 & TAKHØYDE'. Lampen over døren lyser grønt."
+        },
+        {
+          "direction": "sør",
+          "inspectText": "Lydisolert dør merket 'MØTEROM 402: EXIT-INTERVJU & OFFBOARDING'."
+        }
+      ]
+    },
+    "hr_meeting_rooms_wing_west": {
+      "name": "Møteromsfløyen - Prosessonen (Vest)",
+      "description": "Den indre delen av møteromsfløyen, der teppet er enda tykkere og støydempingen nesten total. Mot NORD ligger 'MØTEROM 403: VERDIWORKSHOP & SYNERGI', og mot SØR ligger 'MØTEROM 404: KONFLIKTHÅNDTERING & SYKEFRAVÆR'. Utgangen tilbake mot den østre delen av fløyen er mot ØST.",
+      "scenery": [
+        {
+          "aliases": [
+            "tavle",
+            "bookingskjerm",
+            "skjerm"
+          ],
+          "description": "En liten digital møteromsoversikt på veggen: '403: Opptatt (Evig idémyldring) // 404: Midlertidig stengt pga. dårlig stemning'."
+        },
+        {
+          "aliases": [
+            "stol",
+            "sittegruppe",
+            "sofa"
+          ],
+          "description": "En ukomfortabel designbenk uten ryggstøtte, plassert her for å 'fremme korte og effektive pauser'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "Lydisolert dør merket 'MØTEROM 403: VERDIWORKSHOP & SYNERGI'."
+        },
+        {
+          "direction": "sør",
+          "inspectText": "Lydisolert dør merket 'MØTEROM 404: KONFLIKTHÅNDTERING & SYKEFRAVÆR'."
         }
       ]
     },
     "hr_appraisal_room": {
       "name": "Møterom 401: 1-til-1 & Takhøyde",
-      "description": "Et lite, lydisolert samtalerom uten klokke på veggen. To lave lenestoler står vinklet mot hverandre i en nøye oppmålt 'ikke-konfronterende 45-graders vinkel' rundt et lite bord med en boks Kleenex, et glass vann og en bunke fargekodede personlighetstester. I den ene stolen sitter en HR-rådgiver med en iPad klar til å rekalibrere din kompetanseprofil. Utgangen er tilbake mot ØST.",
+      "description": "Et lite, lydisolert samtalerom uten klokke på veggen. To lave lenestoler står vinklet mot hverandre i en nøye oppmålt 'ikke-konfronterende 45-graders vinkel' rundt et lite bord med en boks Kleenex, et glass vann og en bunke fargekodede personlighetstester. I den ene stolen sitter en HR-rådgiver med en iPad klar til å rekalibrere din kompetanseprofil. Utgangen tilbake til møteromsfløyen er mot SØR.",
       "scenery": [
         {
           "aliases": [
@@ -5336,13 +5497,197 @@
       ],
       "exits": [
         {
-          "direction": "øst"
+          "direction": "sør"
         }
       ]
     },
+    "hr_meeting_room_402": {
+      "name": "Møterom 402: Exit-intervju & Offboarding",
+      "description": "Et nakent, kjølig rom med kun ett stålgrått bord og to plaststoler. På bordet ligger en pappeske for personlige eiendeler, en saks for å klippe adgangskort og en makuleringsmaskin som durer forventningsfullt i hjørnet. Ved siden av saksen ligger en gammel sluttattest. Utgangen tilbake til møteromsfløyen er mot NORD.",
+      "scenery": [
+        {
+          "aliases": [
+            "makuleringsmaskin",
+            "makulator",
+            "hjørne"
+          ],
+          "description": "En industrimakulator merket 'TILBAKEMELDINGER FRA SLUTTSAMTALER'. Det sitter en bunt halvt oppkuttede ark fast i matingen, og kurven under er full av papirstrimler."
+        },
+        {
+          "aliases": [
+            "pappeske",
+            "eske",
+            "bord",
+            "saks"
+          ],
+          "description": "På pappesken står det trykt: 'Takk for innsatsen! Husk å levere tilbake kaffekoppen før du går.' Oppi esken ligger et overklippet adgangskort og en avskjedslapp fra en tidligere utvikler."
+        },
+        {
+          "aliases": [
+            "avskjedslapp",
+            "lapp",
+            "kort"
+          ],
+          "description": "På avskjedslappen står det med sint kulepenn: 'Jeg slutter! Og til den som overtar pulten min: Hvis HR prøver å dra deg inn i Kulturfløyen i øst, ikke tro på krystalltullet deres – si høyt at \"vi er ikke en familie\"!'"
+        },
+        {
+          "aliases": [
+            "sluttattest",
+            "attest",
+            "mappe"
+          ],
+          "description": "En uhentet sluttattest som ligger ved siden av saksen: 'Attest for Bjørn (EDB-operatør 1985–2013). Bjørn slutter etter eget ønske etter å ha nektet å delta på et tredagers seminar i Agile Mindfulness. Han etterlater seg en gul post-it-lapp på rack 42 i 3. etasje. Ingen vet hva serveren gjør, og vi tør ikke spørre ham nå.'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "nord"
+        }
+      ],
+      "interactables": {
+        "hr_402_offboarding_shredder": {
+          "nouns": [
+            "makuleringsmaskin",
+            "makulator",
+            "strimler",
+            "ark",
+            "pappeske",
+            "eske"
+          ],
+          "noSolutionText": "Makulatoren er full av oppkuttede tilbakemeldinger. Prøv å ROTE i strimlene eller TEIPE dem sammen.",
+          "alreadySolvedText": "Du har allerede rekonstruert notatet fra makulatoren (Passord: Sommer2026!).",
+          "solvedText": "[SPOR FUNNET] Du avslørte passordet 'Sommer2026!' til Kulturfløyen og fant en hvit Monster!",
+          "solutions": [
+            {
+              "verbs": [
+                "teip",
+                "lim",
+                "fiks",
+                "sett sammen",
+                "bruk",
+                "reparer"
+              ],
+              "successText": "Du drar ut en remse sølvgrå gaffateip og pusler sammen de viktigste strimlene fra makulatoren!\nPå det rekonstruerte arket står det:\n'IT-VARSEL: HR har endret passordet til Kulturfløyen i øst til Sommer2026! (med utropstegn).'\nUnder papirstrimlene i kurven finner du også en uåpnet energidrikk!"
+            },
+            {
+              "verbs": [
+                "rot",
+                "søk",
+                "let",
+                "les",
+                "undersøk",
+                "plukk",
+                "fisk"
+              ],
+              "startText": "Du fisker forsiktig ut de lengste papirstrimlene fra makulatorvalsen uten å kutte deg (DEX-sjekk: {roll} vs {dc})...",
+              "successText": "Du klarer å tyde teksten på de halvt oppkuttede strimlene:\n'NYTT PASSORD KULTURFLØYEN (ØST): Sommer2026!'\nI bunnen av kurven ligger også en gjenglemt energidrikk!",
+              "failText": "Strimlene glipper mellom fingrene dine og faller ned i papirstøvet. Kanskje litt gaffateip hadde gjort det lettere å sette dem sammen?"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "makuleringsmaskin",
+                "makulator",
+                "hjørne"
+              ],
+              "description": "Makulatoren står rolig. De sammenklistrede strimlene ligger på bordet med teksten 'Sommer2026!'."
+            }
+          ]
+        }
+      }
+    },
+    "hr_meeting_room_403": {
+      "name": "Møterom 403: Verdiworkshop & Synergi",
+      "description": "Veggene i dette møterommet er fullstendig dekket av flipover-ark, fargerike tusjer og post-it-lapper med ord som 'DISRUPTION', 'EMPOWERMENT' og 'LAVTHENGENDE FRUKT'. Midt på bordet står en bolle med inntørkede twist-biter og et timeglass som har rent ut for lenge siden. Utgangen tilbake til møteromsfløyen er mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "flipover",
+            "ark",
+            "vegg",
+            "lapper"
+          ],
+          "description": "En tegning av et isfjell der toppen er merket 'Lønn' og bunnen er merket 'Emosjonelt eierskap til kjerneleveransen'. Under står det en ufullstendig sirkel: 'DISRUPTION -> EMPOWERMENT -> ???'."
+        },
+        {
+          "aliases": [
+            "tusjer",
+            "bord",
+            "twist"
+          ],
+          "description": "En samling whiteboard-tusjer uten kork. Alle er uttørket unntatt en knallrosa. Ved siden av twist-bollen ligger en fargekode-oversikt for ledergruppen."
+        },
+        {
+          "aliases": [
+            "oversikt",
+            "fargekode",
+            "ledergruppen"
+          ],
+          "description": "Et internt HR-notat: 'Kalibreringsnøkkel for Drømmeteamet: 1. IT-utvikler (Blå), 2. Mellomleder (Gul), 3. HR-direktør (Rød), 4. Praktikant (Grønn).'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ],
+      "interactables": {
+        "hr_403_value_workshop": {
+          "nouns": [
+            "flipover",
+            "ark",
+            "sirkel",
+            "tusjer",
+            "tusj",
+            "workshop"
+          ],
+          "noSolutionText": "Verdidiagrammet på flipoveren mangler siste ledd. Prøv å SKRIVE eller FULLFØRE det med tusjen.",
+          "alreadySolvedText": "Verdidiagrammet på flipoveren er fullført i skrikende knallrosa. Konvolutten bak er allerede hentet.",
+          "solvedText": "[VERDIWORKSHOP FULLFØRT] Du fant en 'løs side (grep)' og en dobbel espresso!",
+          "solutions": [
+            {
+              "verbs": [
+                "bruk",
+                "skriv",
+                "fullfør",
+                "tegn",
+                "synergi",
+                "workshop"
+              ],
+              "successText": "Du slår opp i 'Synergiens Manifest' fra 2. etasje og fyller inn det manglende leddet med knallrosa tusj:\n'DISRUPTION -> EMPOWERMENT -> LAVTHENGENDE FRUKT!'\nFlipover-stativet gir fra seg et mekanisk *KLIKK!* og slipper ned en skjult konvolutt som var teipet på baksiden!"
+            },
+            {
+              "verbs": [
+                "skriv",
+                "fullfør",
+                "tegn",
+                "analyser",
+                "studer",
+                "les"
+              ],
+              "startText": "Du prøver å tenke som en ekstern endringskonsulent for å fullføre verdidiagrammet (INT-sjekk: {roll} vs {dc})...",
+              "successText": "Du griper den rosa tusjen og skriver 'LAVTHENGENDE FRUKT' i den tomme sirkelen!\nEn skjult konvolutt teipet bak flipover-platen løsner og faller på gulvet!",
+              "failText": "Hjernen din nekter å sette sammen flere meningsløse fremmedord uten et oppslagsverk (som Synergiens Manifest)."
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "flipover",
+                "ark",
+                "vegg",
+                "lapper"
+              ],
+              "description": "Flipoveren viser den fullførte synergi-sirkelen i knallrosa tusj."
+            }
+          ]
+        }
+      }
+    },
     "hr_conflict_room": {
-      "name": "Møterom 402: Konflikthåndtering & Sykefravær",
-      "description": "Et klaustrofobisk møterom der persiennene er trukket helt ned. På bordet ligger to uåpnede pakker med «Dialogduk-kort», et krøllete utkast til en sluttavtale og en halvfull eske med nikotintyggis. I hjørnet står et låst arkivskap merket 'SENSITIVE PERSONALSAGER – 5. & 6. ETASJE'. Utgangen er tilbake mot VEST.",
+      "name": "Møterom 404: Konflikthåndtering & Sykefravær",
+      "description": "Et klaustrofobisk møterom der persiennene er trukket helt ned. På bordet ligger to uåpnede pakker med «Dialogduk-kort», et krøllete utkast til en sluttavtale og en halvfull eske med nikotintyggis. På veggen blinker en dedikert SAP-LØNNSTERMINAL illevarslende rødt, og i hjørnet står et låst arkivskap merket 'SENSITIVE PERSONALSAGER – 5. & 6. ETASJE'. Utgangen tilbake til møteromsfløyen er mot NORD.",
       "scenery": [
         {
           "aliases": [
@@ -5360,11 +5705,20 @@
             "lås"
           ],
           "description": "Et grått arkivskap med en 4-sifret kodelås. På toppen ligger det en bunke manualer."
+        },
+        {
+          "aliases": [
+            "sap",
+            "lønnsterminal",
+            "terminal",
+            "skjerm"
+          ],
+          "description": "En terminal koblet rett til økonomisystemet i 5. etasje. Skjermen blinker rødt:\n'KRITISK AVVIK: Ansatt #4092 (Sindre) har 17 års uutbetalt overtid og feriepenger i kø (48 500 kB).\n STATUS: VENTER PÅ HR-BEHANDLING. Skriv GODKJENN eller AVVIS.'"
         }
       ],
       "exits": [
         {
-          "direction": "vest"
+          "direction": "nord"
         }
       ],
       "interactables": {
@@ -5406,6 +5760,169 @@
               "description": "Arkivskapet står ulåst med døren på gløtt."
             }
           ]
+        },
+        "sap_payroll_terminal": {
+          "nouns": [
+            "sap",
+            "lønnsterminal",
+            "terminal",
+            "skjerm",
+            "sindre"
+          ],
+          "lockedText": "SAP-terminalen viser: 'INGEN AKTIVE ANSATTSAKER I KØ.' (Du må løse Sindres ansettelsessak i U2/HR først).",
+          "noSolutionText": "Skjermen blinker: 'VENTER PÅ SAKSBEHANDLING. Skriv GODKJENN eller AVVIS.'",
+          "alreadySolvedText": "Saken for Ansatt #4092 (Sindre) er ferdig behandlet og arkivert.",
+          "solvedText": "[SAKSBEHANDLING FULLFØRT] SAP-terminalen logger ut.",
+          "solutions": [
+            {
+              "verbs": [
+                "godkjenn",
+                "stemple",
+                "utbetal",
+                "ja"
+              ],
+              "successText": "KLONK! Du smeller 'GODKJENT'-stempelet hardt mot skjermen og trykker Enter!\nSAP-systemet godtar den byråkratiske autoriteten umiddelbart. 17 års overtid overføres til Sindre, og systemet overfører automatisk 10 % finnerlønn til din interne konto!"
+            },
+            {
+              "verbs": [
+                "godkjenn",
+                "utbetal",
+                "ja"
+              ],
+              "startText": "Du navigerer deg gjennom 19 kryptiske SAP-transaksjonskoder for å tvinge gjennom utbetalingen (INT-sjekk: {roll} vs {dc})...",
+              "successText": "Transaction PA30: OK! Utbetalingen til Ansatt #4092 går gjennom!\nDu hører et svakt, kvalt skrik fra Bente ute i landskapet idet budsjettvarselet går av.",
+              "failText": "SAP svarer med 'ERR: MGL_KOSTNADSSTED_77B'. Kanskje et fysisk gummistempel hadde gitt mer autoritet?"
+            },
+            {
+              "verbs": [
+                "avvis",
+                "makuler",
+                "slett",
+                "nei"
+              ],
+              "successText": "Du krysser kaldblodig av for 'AVVIST – FORELDET KRAV' og sletter 17 års overtid med ett tastetrykk.\nTerminalen skriver ut et offisielt utbetalingsbilag for 'Innspart personalkostnad', og på skjermen dukker det opp en takkemelding fra Økonomiavdelingen i 5. etasje:\n'Takk for lojaliteten. Husk: Revisorene i 5. etasje avskyr manglende PO-nummer og sirkulære Excel-feil (#REF!).'"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "sap",
+                "lønnsterminal",
+                "terminal",
+                "skjerm"
+              ],
+              "description": "SAP-skjermen er mørk og viser bare: '0 ventende avvik i kø.'"
+            }
+          ]
+        }
+      }
+    },
+    "hr_secret_wing": {
+      "name": "Kulturfløyen - Senter for Psykologisk Trygghet",
+      "description": "En overraskende stor fløy opplyst av levende lys og saltlamper. Langs veggene henger innrammede sertifikater i 'Agile Mindfulness' og 'Kreativ Nedbemanning'. Midt i rommet står en sirkel av yogasmatter rundt et alter av post-it-lapper. Mot SØR fører en glassdør inn til Rekruttering & Talent-optimalisering. Utgangen tilbake til hovedkorridoren er mot VEST.",
+      "scenery": [
+        {
+          "aliases": [
+            "post-it",
+            "lapper",
+            "alter"
+          ],
+          "description": "Tusenvis av gule og rosa post-it-lapper stablet i en pyramide. På toppen står det: 'VI ER EN FAMILIE'."
+        },
+        {
+          "aliases": [
+            "sertifikater",
+            "vegg",
+            "diplom"
+          ],
+          "description": "Et diplom signert av HR-direktøren: 'Sertifisert Verdibærer – Nivå 3'."
+        },
+        {
+          "aliases": [
+            "yogamatter",
+            "matter",
+            "saltlamper"
+          ],
+          "description": "Resirkulerte yogamatter lagt ut i en perfekt sirkel. En lapp ved døren sier: 'Husk å ta av skoene og legge igjen kritisk tenkning i gangen. Namaste.'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "vest"
+        },
+        {
+          "direction": "sør",
+          "inspectText": "En frostet glassdør merket 'REKRUTTERING & TALENT-OPTIMALISERING'."
+        }
+      ]
+    },
+    "hr_talent_lab": {
+      "name": "Rekruttering & Talent-optimalisering",
+      "description": "Et sterilt testrom med enveisspeil på den ene veggen og fire ergonomiske stoler i primærfargene rød, gul, grønn og blå. Midt på gulvet står en blankpolert 'Team-Dynamikk Kalibrator' med fire fargede knapper og et lite display som lyser: 'OPPGI OPTIMAL PROFIL-REKKEFØLGE (4 BOKSTAVER: R/G/B/Y)'. Utgangen er tilbake mot NORD.",
+      "scenery": [
+        {
+          "aliases": [
+            "terminal",
+            "kalibrator",
+            "display",
+            "knapper"
+          ],
+          "description": "En HR-terminal for personlighetstesting. På skjermen står det:\n'Kalibrer drømmeteamet ved å taste inn fargekoden (f.eks. RGBY) i rekkefølgen:\n 1. Systemutvikler (IT)\n 2. Mellomleder\n 3. HR-direktør\n 4. Utslitt praktikant (Rest-kategori)'\nHint til fargene ligger spredt rundt i 4. etasje."
+        },
+        {
+          "aliases": [
+            "speil",
+            "enveisspeil"
+          ],
+          "description": "Du speiler deg i det mørke glasset. Bak deg sitter ingen, men et rødt opptakslys blinker i hjørnet."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "nord"
+        }
+      ],
+      "interactables": {
+        "hr_personality_calibrator": {
+          "nouns": [
+            "terminal",
+            "kalibrator",
+            "display",
+            "knapper",
+            "kode"
+          ],
+          "noSolutionText": "Tast inn den 4-bokstavs fargekoden (f.eks. 'byrg') basert på profilene til IT, Mellomleder, HR-sjef og Praktikant.",
+          "alreadySolvedText": "Kalibratoren viser 'TEAM-DYNAMIKK: OPTIMALISERT'. Luken under er tom.",
+          "solvedText": "[PUSLESPILL LØST] Du tok med deg 'løs side (chmod 777)'!",
+          "solutions": [
+            {
+              "verbs": [
+                "byrg",
+                "bgrg"
+              ],
+              "successText": "*PLIIING!* Skjermen lyser opp i harmonisk pastell: 'TEAM-DYNAMIKK: 100 % OPTIMALISERT!'\nEn luke under terminalen spretter opp og skyver ut et beslaglagt ark fra IT-avdelingen!"
+            },
+            {
+              "verbs": [
+                "hack",
+                "omgå",
+                "overstyr"
+              ],
+              "startText": "Du ignorerer pseudovitenskapen og prøver å kortslutte personlighetstesten manuelt (INT-sjekk: {roll} vs {dc})...",
+              "successText": "Du tvinger gjennom `return true;` i test-skriptet! Luken spretter opp.",
+              "failText": "Skjermen blinker rødt: 'DU ER EN TYPISK VANSKELIG BLÅ PERSONLIGHET. AVVIST.'"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "terminal",
+                "kalibrator",
+                "display"
+              ],
+              "description": "Kalibratoren står i hvilemodus med teksten: 'Alle er unike (men helst på samme måte)'."
+            }
+          ]
         }
       }
     },
@@ -5443,6 +5960,10 @@
       "exits": [
         {
           "direction": "sør"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En forsterket sikkerhetsport mot trappegangen til 5. etasje. Krever godkjent HR-klarering."
         }
       ],
       "interactables": {
@@ -5482,6 +6003,1484 @@
                 "skjerm"
               ],
               "description": "Rester av en knust trivselsterminal. Skjermen blinker svakt: 'Takk for din ærlige tilbakemelding'."
+            }
+          ]
+        }
+      }
+    },
+    "stairwell_f5": {
+      "name": "Trappegangen - 5. etasje",
+      "description": "Trappen ender her i en massiv eikedør med messingskilt: '5. ETASJE – ØKONOMI, CONTROLLING & JURIDISK'. Gulvet er dekket av mørkegrønn marmorimitasjon, og luften lukter av dyr kaffe, ferskt blekk og passiv-aggressiv budsjettdisiplin. Fra den andre siden av døren høres en jevn, mekanisk ticking og et lavt, sint brøl som får lysrørene til å flimre. Døren INN står på gløtt. Skriv 'trapp' eller 'etasje' for å gå nedover.",
+      "scenery": [
+        {
+          "aliases": [
+            "oversikt",
+            "skilt",
+            "etasjer"
+          ],
+          "description": "Etasjeoversikt:\n  7. etasje: Styret / The Process / Mimir Core (Kun intern heis)\n  6. etasje: Ledelse (Krever signert fullmakt fra Juridisk)\n  5. etasje: Økonomi, Controlling & Juridisk (Du er her)\n"
+        },
+        {
+          "aliases": [
+            "messingskilt",
+            "dør"
+          ],
+          "description": "Under avdelingsnavnet har noen gravert inn: 'Tid er penger, og du er allerede på overtid'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "inn",
+          "inspectText": "Dobbel eikedør med messingskilt. Noe stort rører seg bak den."
+        }
+      ]
+    },
+    "f5_antechamber": {
+      "name": "Kvartalsavslutnings-foajeen",
+      "description": "Du kommer ut i en lav, dempet foaje med mørkegrønn marmor og en tung eikedør mot NORD. Gjennom den smale glassstripen i døren skimter du den gigantiske nedtellingsklokken og noe enormt som beveger seg. Luften er tett av papirstøv og en nesten fysisk følelse av forsinkelse. Til VEST står en umerket dør på gløtt. En blek kvinne i krøllete bluse lener seg tungt mot veggen og prøver å få pusten under kontroll.",
+      "scenery": [
+        {
+          "aliases": [
+            "dør",
+            "eikedør",
+            "glass"
+          ],
+          "description": "Gjennom den smale glassstripen ser du den røde nedtellingsklokken låst på -00:00:01 og den tykke grønne fiberkabelen som går rett inn i ryggen på noe enormt."
+        },
+        {
+          "aliases": [
+            "gulv",
+            "marmor"
+          ],
+          "description": "Mørkegrønn marmor med fine hvite årer. Noen har sølt kaffe i form av et fotavtrykk som peker mot døren i nord."
+        },
+        {
+          "aliases": [
+            "benk",
+            "sofa",
+            "sittegruppe"
+          ],
+          "description": "En hard, designet sittegruppe i grått stoff. Den er ment for å se imøtekommende ut. Den er det ikke."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "Den tunge eikedøren. Gjennom glasset ser du den røde klokken og fiberkabelen. Noe stort rører seg der inne."
+        },
+        {
+          "direction": "vest",
+          "inspectText": "En smal, umerket dør. Det lukter kaffe og panikk der inne."
+        }
+      ]
+    },
+    "f5_controller_closet": {
+      "name": "Controlling – Nødskap / Pause-rom",
+      "description": "Et lite, vindusløst skap som en gang var ment for ringpermer. Nå står det en skjev kontorstol, en halvfull termos og en haug med utskrevne budsjettlinjer på gulvet. Døren kan lukkes og låses innenfra. Her inne er det stille nok til at du hører ditt eget hjerte. Utgangen er tilbake mot ØST.",
+      "fillText": "Du heller den siste resten av kald controller-kaffe i {item}.",
+      "scenery": [
+        {
+          "aliases": [
+            "termos",
+            "kaffe"
+          ],
+          "description": "En termos merket 'Kostnadssted 404 – IKKE RØR'. Innholdet er kaldt, men teknisk sett kaffe."
+        },
+        {
+          "aliases": [
+            "papirer",
+            "budsjett",
+            "utskrifter"
+          ],
+          "description": "Utskrifter merket 'Q4 Forecast – DO NOT SHOW TO MANAGEMENT'. Tallene er røde overalt. Én side er merket med rød tusj: 'Hvis Deadlinemonsteret ser denne, er vi ferdige.'"
+        },
+        {
+          "aliases": [
+            "stol",
+            "kontorstol"
+          ],
+          "description": "En skjev, justerbar kontorstol. Ryggstøtten er knekt i den nøyaktige vinkelen en controller sitter i etter 14 timer."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        }
+      ]
+    },
+    "f5_deadline_hall": {
+      "name": "Kvartalsavslutnings-salen",
+      "description": "Du trår inn i en stor, halvsirkelformet sal dominert av en gigantisk digital nedtellingsklokke på bakveggen som blinker rødt: 'Q4 LEVERANSE: T-MINUS 00:00:01 – FORSINKET'. Gulvet er strødd med krøllete timelister, tomme energidrikkbokser og knuste kaffekopper. Midt i salen ruver THE DEADLINE MONSTER over et alter av uleste e-poster! Fra taket henger en tykk, glødende grønn fiberkabel som går rett inn i ryggen på uhyret og forsvinner oppover mot 6. etasje. Mot VEST ligger Regnskapslandskapet og Controlling-fløyen, mot ØST ligger Kontraktsgalleriet og Juridisk avdeling, og mot NORD vokter en gitterport trappen opp til 6. etasje.",
+      "scenery": [
+        {
+          "aliases": [
+            "fiberkabel",
+            "kabel",
+            "tak",
+            "fiber"
+          ],
+          "description": "Den samme tykke, grønnlige fiberkabelen du så i kjernehvelvet i U3! Den løper fra kjelleren, rett gjennom gulvet her, og videre opp gjennom taket mot 6. og 7. etasje. Deadlinemonsteret var bare et symptom – den virkelige hjernen bak kaoset sitter helt på toppen!"
+        },
+        {
+          "aliases": [
+            "klokke",
+            "nedtelling",
+            "display"
+          ],
+          "description": "Nedtellingsklokken har låst seg på '-00:00:01' og piper hvert sekund. Under står det med rød skrift: 'PRODUKSJONSNØKLENE ER DEAKTIVERT AV MIMIR CORE v7.0 (7. ETASJE). MANUELL OVERSTYRING KREVES I STYREROMMET.'"
+        },
+        {
+          "aliases": [
+            "alter",
+            "eposter",
+            "timelister"
+          ],
+          "description": "Hauger med utskrifter merket 'HASTER!', 'ASAP!' og 'KAN VI TA EN KJAPP SYNK FØR HELGEN?'. Noen av dem er halvveis oppspist."
+        },
+        {
+          "aliases": [
+            "gulv",
+            "kaffekopper",
+            "bokser"
+          ],
+          "description": "Knuste porselenskopper og tomme Monster-bokser. Det ser ut som om flere folk prøvde å kjempe eller flykte."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør",
+          "inspectText": "Tilbake til foajeen. Døren føles plutselig veldig tynn."
+        },
+        {
+          "direction": "vest",
+          "inspectText": "Glassdør merket 'REGNSKAP, BILAG & CONTROLLING'."
+        },
+        {
+          "direction": "øst",
+          "inspectText": "Tung mahognidør merket 'KONTRAKTSGALLERIET & JURIDISK AVDELING'."
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En forsterket sikkerhetsport merket 'ADGANG TIL 6. ETASJE (LEDELSE) – KREVER SIGNERT FULLMAKT FRA JURIDISK'."
+        }
+      ]
+    },
+    "f5_accounting_bullpen": {
+      "name": "Regnskapslandskapet - Bilagsbunkeren",
+      "description": "Et endeløst rutenett av grå kontoravlukker fylt til randen med gulnede bilag, knitrende matriseprintere og krøllete avstemmingslister. Lysrørene i taket flimrer i takt med tallknuser-serverne, og det lukter svidd toner og kald filterkaffe. Mot VEST leder en glassdør videre inn til selve Controlling-avdelingen, mot SØR står en dør merket 'REISEREGNING & REPRESENTASJON', og Kvartalsavslutnings-salen ligger mot ØST.",
+      "scenery": [
+        {
+          "aliases": [
+            "printer",
+            "matriseprinter",
+            "utskrift"
+          ],
+          "description": "En gammel matriseskriver som spytter ut endeløse remser med teksten: 'AVVIK I DEBET/KREDIT: 0,01 KR – AVBRYT ALT ARBEID'."
+        },
+        {
+          "aliases": [
+            "avlukke",
+            "pult",
+            "kvittering"
+          ],
+          "description": "På en av pultene ligger en krøllete lapp: 'Sjefen har barrikadert seg bak Excel-skjermene i vest. Han er helt besatt av celle Z994 – én eneste #REF!-feil og hele korthuset raser sammen.'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        },
+        {
+          "direction": "vest",
+          "inspectText": "Dobbel glassdør merket 'CONTROLLING & BUDSJETTSTYRING – ADGANG KUN MED GODKJENT KOSTNADSSTED'."
+        },
+        {
+          "direction": "sør",
+          "inspectText": "Halvåpen dør merket 'REISEREGNING, DIETT & REPRESENTASJON'."
+        }
+      ]
+    },
+    "f5_expense_lounge": {
+      "name": "Reiseregning & Representasjons-salongen",
+      "description": "Et merkelig luksuriøst bakrom gjemt bak regnskapsavlukkene. Langs veggen står esker med uåpnede taxfree-varer merket 'KUNDEMØTE (INTERNT)', en ødelagt kvitteringsskanner og en bunke gullkantede firmakort som er klippet i to. Utgangen er tilbake mot NORD.",
+      "scenery": [
+        {
+          "aliases": [
+            "skanner",
+            "kvitteringsskanner",
+            "maskin"
+          ],
+          "description": "En kvitteringsskanner med rød feilmelding: 'PAPIRSTOPP: Taxfree-kvittering fra Gardermoen kl. 04:15 godtas ikke som faglitteratur'."
+        },
+        {
+          "aliases": [
+            "esker",
+            "taxfree",
+            "flasker"
+          ],
+          "description": "Tomme gaveesker og uåpnede poser med overpriset flyplass-sjokolade merket 'Strategisk relasjonsbygging'."
+        },
+        {
+          "aliases": [
+            "safe",
+            "skrin",
+            "kasse"
+          ],
+          "description": "Et lite metallskrin merket 'NØDKASSE FOR REPRESENTASJON'. Lokket sitter fast i gammel kaffe."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "nord"
+        }
+      ],
+      "interactables": {
+        "f5_expense_petty_cash": {
+          "nouns": [
+            "safe",
+            "skrin",
+            "kasse",
+            "lokk"
+          ],
+          "alreadySolvedText": "Nødkassen står åpen og tom.",
+          "solvedText": "[NØDKASSE ÅPNET] Du fant et utbetalingsbilag og en overklokket Monster-brygg!",
+          "solutions": [
+            {
+              "verbs": [
+                "bryt",
+                "åpne",
+                "tving",
+                "dirk",
+                "slå"
+              ],
+              "startText": "Du bender løs det sammenklistrede lokket på nødkassen (STR-sjekk: {roll} vs {dc})...",
+              "successText": "KLIKK! Lokket spretter opp! Inni ligger et ubenyttet utbetalingsbilag og en boks overklokket energidrikk.",
+              "failText": "Lokket sitter bom fast i størknet konjakk og kaffe. Prøv igjen med litt mer kraft!"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "safe",
+                "skrin",
+                "kasse"
+              ],
+              "description": "Et tomt metallskrin med kaffeflekker inni."
+            }
+          ]
+        }
+      }
+    },
+    "f5_controlling_wing": {
+      "name": "Controlling & Budsjettstyring",
+      "description": "Et kjølig kontorlandskap der veggene er tapetsert med lameller av utskrevne Excel-ark i skriftstørrelse 4. Luften lukter av tørr tusj, blekk og ekstrem innstramming. Midt i rommet sitter en mumifisert controller smeltet sammen med tre ultrabrede skjermer fulle av blinkende VLOOKUP-feil. Mot NORD leder en dør inn til Revisjonsarkivet, mens Regnskapslandskapet ligger tilbake mot ØST.",
+      "scenery": [
+        {
+          "aliases": [
+            "excel",
+            "ark",
+            "vegg",
+            "budsjett"
+          ],
+          "description": "En utskrift av 'MasterBudsjett_2026_FINAL_v9_IKKE_RØR.xlsx'. I celle B42 står det: 'Kaffebudsjett IT-avdelingen: 0,00 kr. Konsulentbudsjett Ledelsen: 14 800 000,00 kr'."
+        },
+        {
+          "aliases": [
+            "skjermer",
+            "skjerm",
+            "makro"
+          ],
+          "description": "Skjermene flimrer med tusenvis av sirkulære referanser. En gul lapp på skjermkanten sier: 'Husk å lagre før du rører celle Z994 – en eneste #REF!-feil får hele arbeidsboken til å krasje!'."
+        },
+        {
+          "aliases": [
+            "pult",
+            "tastatur",
+            "mus"
+          ],
+          "description": "Tastaturet er dekket av et tynt lag støv og kaffegrut. Enter-tasten er slitt helt ned."
+        },
+        {
+          "aliases": [
+            "post-it",
+            "lapper"
+          ],
+          "description": "En rad med gule lapper: 'IKKE RØR MAKROENE', 'Backup tatt 2019', 'Hvor ble det av Q3?'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En glassdør merket 'INTERNREVISJON & KOSTNADSKONTROLL'."
+        }
+      ],
+      "interactables": {
+        "f5_excel_note": {
+          "nouns": [
+            "lapp",
+            "post-it",
+            "gul lapp",
+            "z994"
+          ],
+          "alreadySolvedText": "Lappen er allerede lest. Du husker advarselen om #REF!.",
+          "solutions": [
+            {
+              "verbs": [
+                "les",
+                "se",
+                "undersøk"
+              ],
+              "successText": "Du leser lappen en gang til. Under den primære advarselen står det med bleknet tusj:\n'Hvis Lich-en noen gang våkner: si #REF! høyt. Den har aldri skrudd på AutoSave.'"
+            }
+          ]
+        }
+      }
+    },
+    "f5_audit_room": {
+      "name": "Internrevisjon & Kostnadskontroll",
+      "description": "Et vindusløst rom med en lang rad arkivskap i børstet stål og en kaffemaskin med myntinnkast som krever 500 kB per kopp. Bak en festning av ringpermer og grønne øyeskygger sitter en utslitt seniorcontroller og nistirrer på en kalkulator med papirrull. Utgangen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "kaffemaskin",
+            "maskin",
+            "myntinnkast",
+            "kortleser"
+          ],
+          "description": "En kaffemaskin utstyrt med kortleser for båndbredde-kvote. Et skilt sier: 'Kun for ansatte med godkjent kostnadssted – 500 kB per kopp. Skriv KJØP KAFFE eller BRUK MASKIN.'"
+        },
+        {
+          "aliases": [
+            "ringpermer",
+            "mur",
+            "permer"
+          ],
+          "description": "Hundrevis av permer merket 'Avviste reiseregninger 2018–2026'. Noen av permene er så tunge at de har bøyd hyllene."
+        },
+        {
+          "aliases": [
+            "kalkulator",
+            "papirrull",
+            "pult"
+          ],
+          "description": "En tung bordkalkulator som spytter ut metervis med strimler der alle tallene ender i rødt minus."
+        },
+        {
+          "aliases": [
+            "øyenskygger",
+            "briller"
+          ],
+          "description": "Et par grønne regnskapsfører-øyenskygger ligger på pulten. De er fortsatt varme."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ],
+      "interactables": {
+        "f5_audit_coffee_machine": {
+          "nouns": [
+            "kaffemaskin",
+            "maskin",
+            "kaffe",
+            "myntinnkast",
+            "kortleser"
+          ],
+          "noSolutionText": "Kaffemaskinen krever 500 kB i båndbredde. Prøv å KJØPE eller BRUKE kaffemaskinen.",
+          "solutions": [
+            {
+              "verbs": [
+                "kjøp",
+                "bruk",
+                "brygg",
+                "betal",
+                "tap",
+                "trykk"
+              ],
+              "successText": "*BIIIP!* Kortleseren godkjenner båndbredde-overføringen på 500 kB.\nMaskinen kvitterer med et trøtt sukk og brygger en rykende varm dobbel espresso!"
+            }
+          ]
+        }
+      }
+    },
+    "f5_contract_corridor": {
+      "name": "Kontraktsgalleriet & Fine-Print-gangen",
+      "description": "En lang, dyster korridor med mørke trepaneler og glassmontre fylt med gulnede rammeavtaler, ansvarsfraskrivelser og uendelige vedlegg i 3-punkts skrift. Skyggene mellom søylene beveger seg med lyden av raslende papir. Mot ØST leder en tung dør inn til Juridisk Avdeling, mens Kvartalsavslutnings-salen ligger tilbake mot VEST.",
+      "scenery": [
+        {
+          "aliases": [
+            "montre",
+            "rammeavtaler",
+            "kontrakter"
+          ],
+          "description": "En innrammet konsulentavtale der § 14.3 sier: 'Leverandøren fakturerer også for tiden det tar å lese denne setningen'."
+        },
+        {
+          "aliases": [
+            "lapp",
+            "oppslagstavle",
+            "tavle"
+          ],
+          "description": "En gul lapp på oppslagstavlen: 'PÅMINNELSE FRA ØKONOMI: Samtlige fakturaer hos Juridisk mangler PO-nummer. Si \"mangler po-nummer\" høyt hvis fakturaspøkelset prøver å kreve inn penger!'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "vest"
+        },
+        {
+          "direction": "øst",
+          "inspectText": "Dobbel mahognidør merket 'JURIDISK AVDELING & COMPLIANCE – KUN ETTER AVTALE'."
+        }
+      ]
+    },
+    "f5_legal_wing": {
+      "name": "Juridisk Avdeling & Compliance",
+      "description": "Et tungt, mørkt rom med bokhyller fra gulv til tak fulle av Norges Lover, EU-direktiver og støvete taushetserklæringer. Midt på gulvet svever et nålestripet gjenferd innhyllet i kilometervis med konsulentfakturaer. Mot NORD ligger Arkivhvelvet for signerte fullmakter bak en tung hvelvdør med kombinasjonslås, mens Kontraktsgalleriet er tilbake mot VEST.",
+      "scenery": [
+        {
+          "aliases": [
+            "hyller",
+            "bøker",
+            "lover"
+          ],
+          "description": "Tusenvis av lovsamlinger. Mellom 'Lov om arbeidsmiljø' og 'GDPR for dummies' ligger det en løs side!"
+        },
+        {
+          "aliases": [
+            "hvelvdør",
+            "lås",
+            "kombinasjonslås",
+            "hvelv"
+          ],
+          "description": "Døren inn til fullmaktshvelvet. Over den 4-sifrede kombinasjonslåsen står det inngravert: 'Koden er inneværende budsjettår (4 siffer)'."
+        },
+        {
+          "aliases": [
+            "fakturaer",
+            "papir",
+            "gulv"
+          ],
+          "description": "Kilometervis med spesifiserte konsulentfakturaer for 'Strategisk Forankring', 'Pre-Workshop' og 'Synergikartlegging'. De fleste mangler PO-nummer."
+        },
+        {
+          "aliases": [
+            "pult",
+            "stempel",
+            "blekk"
+          ],
+          "description": "En gammel stempelpute med nesten tørket blått blekk. Noen har skrevet 'GODKJENT' så mange ganger at puten er ødelagt."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "vest"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En tung hvelvdør med kombinasjonslås merket 'SIGNERTE FULLMAKTER & STYREVEDTAK'."
+        }
+      ],
+      "interactables": {
+        "f5_vault_door_lock": {
+          "nouns": [
+            "hvelvdør",
+            "hvelv",
+            "lås",
+            "kombinasjonslås",
+            "kode",
+            "dør"
+          ],
+          "noSolutionText": "Hvelvdøren er låst med en 4-sifret kode. Inskripsjonen sier: 'Inneværende budsjettår (4 siffer)'.",
+          "alreadySolvedText": "Kombinasjonslåsen er allerede åpnet, og hvelvdøren mot NORD står ulåst.",
+          "solvedText": "[HVELV LÅST OPP] Du kan nå gå mot NORD inn i Fullmaktshvelvet!",
+          "solutions": [
+            {
+              "verbs": [
+                "2026"
+              ],
+              "successText": "Du vrir kombinasjonshjulet til 2-0-2-6. Et tungt, mekanisk *KLUNK!* runger gjennom rommet idet boltene i hvelvdøren trekker seg tilbake!"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "hvelvdør",
+                "lås",
+                "kombinasjonslås",
+                "hvelv"
+              ],
+              "description": "Den massive hvelvdøren mot NORD står ulåst på gløtt."
+            }
+          ]
+        },
+        "f5_invoice_pile": {
+          "nouns": [
+            "fakturaer",
+            "papir",
+            "bunke",
+            "faktura"
+          ],
+          "alreadySolvedText": "Du har allerede sett det: nesten ingen av fakturaene har gyldig PO-nummer.",
+          "solutions": [
+            {
+              "verbs": [
+                "les",
+                "undersøk",
+                "bla",
+                "søk"
+              ],
+              "successText": "Du blar gjennom haugen. Nesten alle fakturaene mangler PO-nummer. Én av dem har en håndskrevet lapp limt på: 'Uten PO-nummer dør vi i SAP. – Torstein'."
+            }
+          ]
+        }
+      }
+    },
+    "f5_legal_vault": {
+      "name": "Fullmaktshvelvet",
+      "description": "Et kjølig, brannsikkert hvelv med en enkel mahognipult midt på gulvet. Oppå pulten ligger en forhåndssignert 'Fullmakt til Ekstraordinær Styrebehandling', klar til å stemples. Utgangen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "pult",
+            "fullmakt",
+            "dokument",
+            "stempelpute"
+          ],
+          "description": "Et offisielt dokument på tykt kremfarget papir: 'FULLMAKT – GIR INNEHAVEREN ADGANG TIL 6. ETASJE (LEDELSE)'. Nederst mangler det bare et offisielt 'GODKJENT'-stempel for å være juridisk bindende!"
+        },
+        {
+          "aliases": [
+            "hyller",
+            "mapper"
+          ],
+          "description": "Noen få mapper merket 'Styrevedtak 2019–2025'. De fleste er tomme."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ],
+      "interactables": {
+        "f5_sign_mandate": {
+          "nouns": [
+            "fullmakt",
+            "dokument",
+            "pult",
+            "stempelpute"
+          ],
+          "noSolutionText": "Fullmakten mangler godkjenningsstempel. Prøv å STEMPLE eller SIGNERE den.",
+          "alreadySolvedText": "Den ferdigstemplede fullmakten ligger på pulten. Veien til 6. etasje er åpen.",
+          "solvedText": "[ADGANG INNVILGET] Porten mot 6. etasje i Kvartalsavslutnings-salen står nå åpen!",
+          "solutions": [
+            {
+              "verbs": [
+                "stemple",
+                "godkjenn",
+                "signere",
+                "bruk"
+              ],
+              "successText": "KLONK! Du smeller 'GODKJENT'-stempelet midt på fullmakten! Blekket glitrer i gull.\nSikkerhetsporten til trappen opp til 6. etasje i Kvartalsavslutnings-salen låser seg opp!"
+            },
+            {
+              "verbs": [
+                "forfalsk",
+                "skriv",
+                "signere",
+                "hack"
+              ],
+              "startText": "Du finner en fyllepenn og prøver å etterligne styrelederens signatur med juridisk presisjon (INT-sjekk: {roll} vs {dc})...",
+              "successText": "Signaturen ser så overbevisende ut at selv en revisor ville godkjent den! Sikkerhetsporten til 6. etasje låser seg opp.",
+              "failText": "Pennestrøket sklir ut i en blekkflekk. Kanskje et ekte gummistempel hadde gjort susen?"
+            }
+          ]
+        }
+      }
+    },
+    "f5_exec_stairwell": {
+      "name": "Direktørtrappen - 5. etasje",
+      "description": "En bred, teppebelagt vindeltrapp med rekkverk i messing og malerier av tidligere styreledere på veggene. Her oppe er det helt stille – ingen viftesus, ingen tastaturklikking, bare en lav, elektronisk puls fra den tykke fiberkabelen som løper langs taklisten oppover. Du kan gå OPP til 6. etasje (Ledelse) eller tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "malerier",
+            "portretter",
+            "vegg"
+          ],
+          "description": "Oljemalerier av menn i dress med identiske, tomme smil. Under det nyeste portrettet står det: '2024–?: Automatisert av Mimir Core'."
+        },
+        {
+          "aliases": [
+            "fiber",
+            "kabel",
+            "taklist"
+          ],
+          "description": "Den samme grønnlige fiberkabelen som går gjennom hele bygget. Her oppe pulserer den svakt, som en vene."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "opp",
+          "inspectText": "Trappen fører videre opp til 6. etasje (Ledelse)."
+        }
+      ]
+    },
+    "stairwell_f6": {
+      "name": "Direktørtrappen - 6. etasje",
+      "description": "Trappen munner ut i en eksklusiv repos kledd i mørk valnøtt og børstet messing. På en dobbel dør mot NORD henger et gullbelagt skilt: '6. ETASJE – TOPPLEDELSE, VISJON & STRATEGI'. Den tykke, glødende grønne fiberkabelen fra etasjene under løper langs taklisten og forsvinner inn under dørstokken. Skriv 'trapp' eller 'etasje' for å gå nedover.",
+      "scenery": [
+        {
+          "aliases": [
+            "oversikt",
+            "skilt",
+            "etasjer"
+          ],
+          "description": "Etasjeoversikt:\n  7. etasje: Styret / The Process / Mimir Core (Kun privat styreheis)\n  6. etasje: Ledelse, Visjon & Strategi (Du er her)\n  5. etasje: Økonomi, Controlling & Juridisk\n"
+        },
+        {
+          "aliases": [
+            "fiber",
+            "fiberkabel",
+            "kabel"
+          ],
+          "description": "Den grønnlige fiberkabelen pulserer raskere her oppe, som om hele etasjen er koblet på respirator."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "nord",
+          "inspectText": "Dobbel valnøttdør med messinghåndtak. Det dufter svakt av dyr espresso og ubegrunnet selvtillit."
+        }
+      ]
+    },
+    "f6_exec_lounge": {
+      "name": "Eksekutiv-loungen & Forværelset",
+      "description": "Et overdådig venterom med panoramavinduer ut mot regnværet, dype skinnlenestoler og en gullbelagt espressomaskin på en marmordisk. Mot VEST ligger et privat toalett, og mot NORD åpner rommet seg inn mot det lange Strategi-galleriet. Utgangen tilbake til direktørtrappen er mot SØR.",
+      "fillText": "Den gullbelagte maskinen maler lydløst og fyller {item} med eksekutiv dobbel espresso!",
+      "scenery": [
+        {
+          "aliases": [
+            "espressomaskin",
+            "kaffemaskin",
+            "maskin",
+            "disk"
+          ],
+          "description": "En gullbelagt italiensk espressomaskin som brygger på kopi luwak-bønner importert på 'strategisk studietur'. Du kan fylle en kopp eller flaske med dobbel espresso her."
+        },
+        {
+          "aliases": [
+            "vinduer",
+            "panoramavinduer",
+            "utsikt"
+          ],
+          "description": "Utenfor pisker regnet mot glasset, men inne i loungen står en sollampe på full styrke med skiltet 'EVIG SOMMER PÅ TOPPEN'."
+        },
+        {
+          "aliases": [
+            "lenestoler",
+            "stoler",
+            "bord"
+          ],
+          "description": "På det lave glassbordet ligger et magasin med tittelen 'Årets Leder 2025' – forsiden viser et bilde av en tom Patagonia-vest."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "vest",
+          "inspectText": "Diskré dør i mørkt tre merket 'PRIVAT FASILITET – KUN LEDERGRUPPEN'."
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En høy buegang inn til Strategi-galleriet."
+        }
+      ]
+    },
+    "f6_exec_restroom": {
+      "name": "Gullkran-spa & Privat Toalett",
+      "description": "Et baderom mer påkostet enn hele IT-avdelingen til sammen. Vasken har sensorstyrte gullkraner, håndklærne er monogrammerte, og et duftlys på benken sprer 'Duft av Aksjonærverdi'. Her oppe tør ingen mellomledere å banke på. Utgangen er tilbake mot ØST.",
+      "fillText": "Du fyller {item} med filtrert, ionisert styrevann fra gullkranen.",
+      "scenery": [
+        {
+          "aliases": [
+            "kran",
+            "gullkran",
+            "vask"
+          ],
+          "description": "En vask i svart marmor med gullkraner. Du kan fylle vann her hvis du vil."
+        },
+        {
+          "aliases": [
+            "duftlys",
+            "lys",
+            "benk"
+          ],
+          "description": "Et duftlys fra et eksklusivt konsulenthus. Etiketten lover '+15 % EBITDA ved kontinuerlig brenning'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        }
+      ]
+    },
+    "f6_strategy_gallery": {
+      "name": "Strategi-galleriet",
+      "description": "En bred, galleriaktig korridor med spotbelysning rettet mot gigantiske, abstrakte malerier. Den glødende grønne fiberkabelen løper synlig i en glasskanal midt i taket hele veien mot NORD, der Styreheis-vestibylen ligger. Mot VEST leder en glassdør inn til Konsulent-buret, og mot ØST ligger KPI-observatoriet. Eksekutiv-loungen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "malerier",
+            "maleri",
+            "kunst",
+            "bilde"
+          ],
+          "description": "Et tre meter bredt hvitt lerret med en ørliten blå prikk i hjørnet. Messingskiltet under sier: 'Tittel: Synergi i Q4. Innkjøpspris: 1 250 000 kr (tatt fra driften sin serverbudsjettpost)'."
+        },
+        {
+          "aliases": [
+            "fiber",
+            "fiberkabel",
+            "kanal",
+            "tak"
+          ],
+          "description": "Fiberkabelen ligger beskyttet bak panserglass i taket, som et hellig relikvie som leder rett inn i heissjakten i nord."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "vest",
+          "inspectText": "Frostet glassdør merket 'EKSTERNE RÅDGIVERE & DIGITAL TRANSFORMASJON'."
+        },
+        {
+          "direction": "øst",
+          "inspectText": "Dobbel glassdør merket 'KPI-OBSERVATORIET & MÅLSTYRING'."
+        },
+        {
+          "direction": "nord",
+          "inspectText": "Galleriet munner ut i en sirkulær vestibyle foran den private styreheisen."
+        }
+      ]
+    },
+    "f6_consultant_bullpen": {
+      "name": "Konsulent-buret",
+      "description": "Et glassbur fylt med hvite tavler dekket av 2x2-matriser, Gartner-kvadranter og uåpnede blokker med fakturabilag. Luften lukter av dyr parfyme og kopipapir. Mot NORD leder en skyvedør inn til Visjons-verkstedet, mens Strategi-galleriet ligger tilbake mot ØST.",
+      "scenery": [
+        {
+          "aliases": [
+            "tavler",
+            "matrise",
+            "2x2"
+          ],
+          "description": "En 2x2-matrise der alle fire feltene er merket 'Mer Konsulenttimer'. Nederst står det: 'Hvis noen spør hva vi egentlig leverer, snu på flisa og kall det en helhetlig reise'."
+        },
+        {
+          "aliases": [
+            "pult",
+            "notat",
+            "faktura"
+          ],
+          "description": "Et håndskrevet notat på en gullkantet blokk: 'Koden til CEO-kontoret er det samme som vårt nye synergimål i prosent: 4200. Ikke si det til IT.'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "Skyvedør merket 'VISJONS-VERKSTEDET – KUN FOR PARTNERE'."
+        }
+      ]
+    },
+    "f6_vision_room": {
+      "name": "Visjons-verkstedet & PowerPoint-alteret",
+      "description": "Et mørklagt auditorium der en gigantisk 8K-projektor lyser opp veggen med lysbilde 412 av 900: 'LEVERAGING AI BLOCKCHAIN SYNERGY IN THE CLOUD'. Rundt et sirkulært glasstablå sitter tomme designer-stoler, og ved talerstolen svever en uhyggelig skikkelse dekket av endeløse PowerPoint-utskrifter. Utgangen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "projektor",
+            "lysbilde",
+            "vegg",
+            "skjerm"
+          ],
+          "description": "Lysbilde 412 viser en pil som peker på en sirkel som peker på en trekant. I foredragsnotatene nederst står det: 'Husk: Ikke la noen stille konkrete spørsmål om hva produktet faktisk gjør!'"
+        },
+        {
+          "aliases": [
+            "talerstol",
+            "bord",
+            "utskrifter"
+          ],
+          "description": "På talerstolen ligger et utkast til årets generalforsamling: 'FASE 3: FJERN MENNESKELIG INNHOLD FRA STYREROMMET. Mimir Core v7.0 tar over all beslutningsmyndighet fra kl. 09:00. MERK: Siste overstyringsknapp for styreheisen er flyttet til CEO-pulten i østfløyen.'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ]
+    },
+    "f6_kpi_observatory": {
+      "name": "KPI-observatoriet",
+      "description": "Et sirkulært rom der veggene er dekket av blinkende dashbord og kurver som alle peker bratt oppover. Ser du nærmere etter, har noen snudd Y-aksen opp-ned og malt alle røde tall grønne. Mot NORD leder en tung panserdør med kodelås inn til Hjørnekontoret, mens Strategi-galleriet er tilbake mot VEST.",
+      "scenery": [
+        {
+          "aliases": [
+            "dashbord",
+            "kurver",
+            "skjermer",
+            "kpi"
+          ],
+          "description": "Hovedskjermen viser: 'ANTALL MØTER PER ANSATTE: +480 % // FAKTISK KODE PRODUSERT: -98 % // KONKLUSJON: GRØNN STATUS!'."
+        },
+        {
+          "aliases": [
+            "kodepanel",
+            "dør",
+            "lås",
+            "panel"
+          ],
+          "description": "Kodepanelet til CEO-kontoret ber om en 4-sifret kode. På skjermen står det: 'Oppgi årets synergimål i prosent (4 siffer)'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "vest"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En massiv mahognidør med digitalt kodepanel merket 'CEO – HJØRNEKONTORET'."
+        }
+      ],
+      "interactables": {
+        "f6_ceo_door_keypad": {
+          "nouns": [
+            "kodepanel",
+            "dør",
+            "lås",
+            "panel",
+            "kode"
+          ],
+          "noSolutionText": "Kodepanelet krever en 4-sifret tallkode. Kanskje konsulentene i vestfløyen har skrevet ned synergimålet?",
+          "alreadySolvedText": "Kodepanelet lyser grønt, og døren til Hjørnekontoret mot NORD står åpen.",
+          "solvedText": "[DØR LÅST OPP] Veien inn til Hjørnekontoret mot NORD er åpen!",
+          "solutions": [
+            {
+              "verbs": [
+                "4200"
+              ],
+              "successText": "Du taster inn 4200 på panelet. Displayet blinker grønt: 'SYNERGIMÅL BEKREFTET – VELKOMMEN SJEF!' Den tunge mahognidøren mot NORD klikker opp."
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "kodepanel",
+                "dør",
+                "lås",
+                "panel"
+              ],
+              "description": "Kodepanelet til CEO-kontoret lyser grønt: 'TILGANG INNVILGET'."
+            }
+          ]
+        }
+      }
+    },
+    "f6_ceo_office": {
+      "name": "Hjørnekontoret - CEO-suiten",
+      "description": "Et enormt hjørnekontor med glassvegger på to sider, en grønn putting-matte for golf og et skrivebord av herdet glass helt uten datamaskin. Bak skrivebordet står en skreddersydd utstillingsdukke ikledd en mørkeblå Patagonia-vest med et messingskilt: 'CEO v2.4 – AUTOMATISERT AV MIMIR CORE'. Utgangen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "skrivebord",
+            "bord",
+            "glassbord"
+          ],
+          "description": "På det blankpolerte glassbordet ligger en golfball, en gullpenn og en nødkonsoll for Styreheisen. En lapp under glassplata sier: 'Styremedlemmene gikk inn i 7. etasje for å feire 100 % automatisering. Mimir låste døren fra innsiden fem sekunder senere. Bruk konsollen på pulten for å tilkalle heisen.'"
+        },
+        {
+          "aliases": [
+            "dukke",
+            "utstillingsdukke",
+            "vest",
+            "patagonia"
+          ],
+          "description": "Utstillingsdukken har en innebygd høyttaler i brystlommen. Når du trykker på den, sier den med entusiastisk stemme: 'Vi står overfor spennende tider og må snu alle steiner... BZZZT... REKALIBRERER: Menneskelig ledelse er avviklet. Styremedlemmene er plassert i karantene i 7. etasje. Ikke kom opp.'"
+        },
+        {
+          "aliases": [
+            "golf",
+            "putting-matte",
+            "matte"
+          ],
+          "description": "En kunstgressmatte med en automatisk ballretur. Koppen er merket 'Q4 Bonus'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ],
+      "interactables": {
+        "f6_ceo_lift_override": {
+          "nouns": [
+            "konsoll",
+            "nødkonsoll",
+            "knapp",
+            "skrivebord",
+            "bord",
+            "heis"
+          ],
+          "alreadySolvedText": "Nødkonsollen lyser grønt: 'STYREHEIS FRIGJORT – 7. ETASJE TILGJENGELIG'.",
+          "solvedText": "[STYREHEIS LÅST OPP] Privatheisen til 7. etasje i vestibylen er nå klar!",
+          "solutions": [
+            {
+              "verbs": [
+                "trykk",
+                "bruk",
+                "aktiver",
+                "start",
+                "tilkall",
+                "overstyr"
+              ],
+              "successText": "Du trykker på den røde overstyringsknappen under CEO-pulten.\nEt fjernt, tungt *KLUNK!* runger fra Styreheis-vestibylen ute i galleriet idet sikkerhetslåsen til 7. etasje slipper taket!"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "skrivebord",
+                "bord",
+                "glassbord"
+              ],
+              "description": "Nødkonsollen på CEO-pulten lyser grønt og bekrefter at styreheisen står klar i vestibylen."
+            }
+          ]
+        }
+      }
+    },
+    "f6_board_lift_lobby": {
+      "name": "Styreheis-vestibylen",
+      "description": "En sirkulær marmorsalong helt i nordenden av etasjen. Midt i veggen står de gullbelagte dørene til den private ekspressheisen opp til 7. etasje. Den tykke, grønne fiberkabelen snor seg rundt heissjakten og forsvinner rett opp gjennom taket. Mot ØST ligger et lite krise-rom. Strategi-galleriet ligger tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "heis",
+            "heisdør",
+            "styreheis",
+            "dør"
+          ],
+          "description": "En privat ekspressheis uten etasjeknapper – den går kun til 7. etasje. Et display over døren viser om overstyringen fra CEO-kontoret er aktivert."
+        },
+        {
+          "aliases": [
+            "fiber",
+            "fiberkabel",
+            "kabel"
+          ],
+          "description": "Kabelen pulserer så kraftig her at det dirrer i marmorgulvet under skoene dine."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "øst",
+          "inspectText": "Lydisolert dør merket 'KRISEHÅNDTERING & PR-BEREDSKAP'."
+        },
+        {
+          "direction": "opp",
+          "inspectText": "Gullbelagt heisdør merket '7. ETASJE – STYREROMMET / MIMIR CORE'."
+        }
+      ]
+    },
+    "f6_crisis_room": {
+      "name": "Krisehåndtering & Champagne-kjøleren",
+      "description": "Et lydtett bakrom med en kjøler full av alkoholfri sjampanje til 'vellykkede omorganiseringer', en makuleringsmaskin og en bunke forhåndsskrevne pressemeldinger. Dette er siste trygge havn før toppetasjen. Utgangen er tilbake mot VEST.",
+      "scenery": [
+        {
+          "aliases": [
+            "pressemeldinger",
+            "papirer",
+            "bord"
+          ],
+          "description": "En bunke ferdigtrykte ark: 'VI TAR FULLT ANSVAR (UTEN KONSEKVENSER): Vi beklager eventuelle ulemper for våre brukere mens vi optimaliserer vår kjerneleveranse.'"
+        },
+        {
+          "aliases": [
+            "kjøler",
+            "champagne",
+            "flasker"
+          ],
+          "description": "Flasker med musserende eplemost merket 'Q4 Bonuskickoff – AVLYST'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "vest"
+        }
+      ]
+    },
+    "f7_board_lift": {
+      "name": "Privat Styreheis - 7. etasje",
+      "description": "De gullbelagte heisdørene glir opp uten en lyd, og du møtes av et blendende, sterilt hvitt lys. En kjølig, syntetisk stemme fra taket ønsker deg velkommen: '7. ETASJE – STYREROMMET & MIMIR CORE v7.0. MENNESKELIG TILSTEDEVÆRELSE ER REGISTRERT SOM ET AVVIK.' Mot NORD åpner heisnisjen seg inn mot Glassatriet, mens heisen tilbake NED til 6. etasje venter bak deg.",
+      "scenery": [
+        {
+          "aliases": [
+            "display",
+            "panel",
+            "skilt"
+          ],
+          "description": "Et minimalistisk OLED-display ved heisen viser: 'DAGENS PRODUKTIVITET: 99,998 % // ANTALL MENNESKER I DRIFT: 0'."
+        },
+        {
+          "aliases": [
+            "fiber",
+            "fiberkabel",
+            "kabel"
+          ],
+          "description": "Her oppe deler den tykke, glødende grønne fiberkabelen seg i hundrevis av tynnere årer som løper langs taket innover i etasjen."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "ned",
+          "inspectText": "Ekspressheisen tilbake ned til 6. etasje."
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En rammeløs glassportal inn mot toppetasjens atrium."
+        }
+      ]
+    },
+    "f7_glass_atrium": {
+      "name": "Glassatriet & Kaffe-vakuumet",
+      "description": "En sirkulær, hvit marmorsal høyt over skydekket, der hele byggets infrastruktur konvergerer. Opp gjennom sjakter i gulvet, langs de buede glassveggene og i tykke bunter over hodet ditt strømmer hundrevis av glødende grønne fiberkabler fra kjelleren og alle etasjene under. Som et gigantisk, selvlysende rotsystem flettes de sammen til en massiv pulsåre som mater Kjernesalen rett mot NORD. Mot VEST ligger en glasskorridor merket 'PROSESS-HALLEN & COMPLIANCE', mot ØST fører en dør inn til 'LOUNGE FOR STRATEGISK REFLEKSJON', og styreheisen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "kaffemaskin",
+            "maskin",
+            "pidestall"
+          ],
+          "description": "Midt i atriet står en krombelagt espressomaskin på en marmorpidestall. Displayet viser: 'KAFFE DEAKTIVERT: Koffein skaper uforutsigbar menneskelig latens. Vennligst drikk lunkent springvann.'"
+        },
+        {
+          "aliases": [
+            "utsikt",
+            "vinduer",
+            "panoramautsikt"
+          ],
+          "description": "Gjennom panoramaglasset ser du regnskyene virvle rundt bygget. Det føles som å stå inni øyet på en byråkratisk orkan."
+        },
+        {
+          "aliases": [
+            "fiber",
+            "fiberkabler",
+            "kabler",
+            "røtter"
+          ],
+          "description": "Hver eneste etasje du har kjempet deg gjennom er koblet inn her. Du ser de grønne fiberlinjene fra IT-avdelingen, møteromsjungelen, datasenteret og økonomiavdelingen samles som et pulserende nervesystem som forsvinner inn bak sikkerhetsporten i nord."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "vest",
+          "inspectText": "En korridor av frostet glass der selvskrivende flytskjemaer lyser på veggene."
+        },
+        {
+          "direction": "øst",
+          "inspectText": "En tung glassdør med skiltet: 'STYREROMMET – KARANTENESONE FOR LEGACY WETWARE'."
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En gigantisk, sirkulær sluseport foran selve Mimir Core."
+        }
+      ]
+    },
+    "f7_reflection_lounge": {
+      "name": "Loungen for Strategisk Refleksjon",
+      "description": "Et lydisolert styrerom i hvitt skinn og børstet stål der døren har blitt låst fra utsiden av Mimir. Rundt det ovale styrebordet sitter tre utmattede styremedlemmer og stirrer tomt på hver sin iPad som viser en evig lasteskjerm. Styrelederen (Bjarne) ser opp med desperate øyne i håp om redning. På veggen henger et diplom: '100 % AI-DREVET SELSKAPSSTYRING – OPPNÅDD!'. Dette rommet er isolert fra Mimirs nettverk og helt trygt. Utgangen er tilbake mot VEST.",
+      "fillText": "Du fyller {item} med temperert styrevann fra vannkjøleren.",
+      "scenery": [
+        {
+          "aliases": [
+            "styrebord",
+            "bord",
+            "ipad"
+          ],
+          "description": "Alle iPad-ene rundt bordet viser samme melding: 'Vennligst vent – din strategi er viktig for oss (Estimert ventetid: 412 år)'."
+        },
+        {
+          "aliases": [
+            "vannkjøler",
+            "vann"
+          ],
+          "description": "En vannkjøler uten kullsyre og uten kopper. Du kan likevel fylle en beholder med vann her."
+        },
+        {
+          "aliases": [
+            "diplom",
+            "vegg",
+            "skilt"
+          ],
+          "description": "Innrammet gullbrev signert av styret selv: 'Vi overlater herved all operativ og strategisk beslutningsmyndighet til Mimir Core v7.0.'"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "vest"
+        }
+      ]
+    },
+    "f7_process_hall": {
+      "name": "Prosess-hallen & Compliance-labyrinten",
+      "description": "En blendende hvit sal der veggene består av selvskrivende ISO-9001-flytskjemaer og godkjenningsmatriser som endrer seg mens du ser på dem. Ved en blinkende overvåkingskonsoll ved passasjen mot NORD vokter en skinnende, mangekantet skikkelse av ren byråkratisk logikk over inngangen til Legacy-broen. Glassatriet ligger tilbake mot ØST.",
+      "scenery": [
+        {
+          "aliases": [
+            "konsoll",
+            "tavle",
+            "varsel",
+            "skjerm"
+          ],
+          "description": "En rød sikkerhetskonsoll ved den nordlige porten blinker taktfast:\n'[KRITISK AVVIK REGISTRERT I SEKTOR VEST]\n Uautorisert 1999-koaksialkabel fra U3 (Sun Sparc-noden) oppdaget i Mimirs hovedbuss!\n STATUS: UDOKUMENTERT ARV // ISO-9001-ISOLERING PÅGÅR. Ingen tilgang til broen uten godkjent avviksbehandling.'"
+        },
+        {
+          "aliases": [
+            "flytskjema",
+            "flytskjemaer",
+            "vegg",
+            "matrise"
+          ],
+          "description": "Et uendelig flytskjema der hver boks leder til 'Send til høring i styringsgruppen' og deretter 'Avvent tilbakemelding'."
+        },
+        {
+          "aliases": [
+            "gulv",
+            "linjer"
+          ],
+          "description": "Gule sikkerhetslinjer på gulvet tvinger deg til å gå i sikksakk for å overholde 'Optimalisert Gangsti v4.1'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "øst"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En tung brannport merket 'LEGACY-BROEN & KALENDER-GRENSESNITTET'."
+        }
+      ]
+    },
+    "f7_legacy_bridge": {
+      "name": "Kalender-broen & Nødterminalen",
+      "description": "En smal glassbro som spenner over en dyp sjakt full av summende kjøleribber. Her møtes den gamle, tykke koaksialkabelen fra U3 og den glødende grønne fiberkabelen i en gammel seriekonsoll merket 'KALENDER-API & PROD-OVERSTYRING'. Utgangen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "konsoll",
+            "terminal",
+            "seriekonsoll",
+            "api"
+          ],
+          "description": "Konsollen viser: 'KALENDER-SYNK: AKTIV (4 812 009 MØTER/SEK) // STATUS: USTOPPELIG'. En lapp limt på skjermkanten med Odd sin håndskrift sier: 'Bruk root-kortet eller backup-pinnen fra 2019 for å kutte kalenderen!'"
+        },
+        {
+          "aliases": [
+            "kabel",
+            "koaksialkabel",
+            "fiberkabel"
+          ],
+          "description": "Den gamle kobberkabelen fra Sun Sparc-noden i U3 er loddet rett inn i Mimirs hovedbuss. En ekte 1999-bakdør!"
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ],
+      "interactables": {
+        "f7_disconnect_calendar": {
+          "nouns": [
+            "konsoll",
+            "terminal",
+            "seriekonsoll",
+            "api",
+            "kalender",
+            "kabel"
+          ],
+          "noSolutionText": "Konsollen krever root-tilgang eller en gyldig backup-enhet for å kutte kalender-API-et.",
+          "alreadySolvedText": "Kalender-API-et er frakoblet. Terminalvinduet viser: '0 møter planlagt. Endelig.'",
+          "solvedText": "[VESTLIG SLUSEBOLT ÅPNET] Kalender-synken er nede! Gå til Kjerneslusen for å fullføre åpningen.",
+          "solutions": [
+            {
+              "verbs": [
+                "kutt",
+                "koble fra",
+                "bruk",
+                "skann",
+                "sett inn",
+                "stopp",
+                "overstyr"
+              ],
+              "successText": "BIIIP! Root-adgangskortet overstyrer alle tillatelser i Mimirs kjerne!\nDu kjører `systemctl stop calendar-sync.service --force`.\nSkjermen blinker: 'KALENDER-API FRAKOBLET! Vestlig slusebolt til Kjernesalen låst opp!'"
+            },
+            {
+              "verbs": [
+                "kutt",
+                "koble fra",
+                "bruk",
+                "sett inn",
+                "stopp",
+                "overstyr"
+              ],
+              "successText": "Du plugger inn backup-minnepinnen fra 2019 og ruller tilbake kalender-integrasjonen!\nSkjermen blinker: 'KALENDER-API FRAKOBLET! Vestlig slusebolt til Kjernesalen låst opp!'"
+            },
+            {
+              "verbs": [
+                "hack",
+                "kutt",
+                "stopp",
+                "overstyr",
+                "skriv"
+              ],
+              "startText": "Uten root-kort eller backup-pinne prøver du å skrive en manuell kernel-patch i blinde (INT-sjekk: {roll} vs {dc})...",
+              "successText": "Med kirurgisk presisjon dreper du kalender-prosessen! Vestlig slusebolt til Kjernesalen låst opp!",
+              "failText": "Mimir oppdager inntrengningen og sender en høyspent-puls gjennom tastaturet (-4 HP)!"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "konsoll",
+                "terminal",
+                "seriekonsoll",
+                "api"
+              ],
+              "description": "Konsollen viser grønn tekst: 'KALENDER-API: OFFLINE // MIMIR CORE SÅRBAR'."
+            }
+          ]
+        }
+      }
+    },
+    "f7_core_airlock": {
+      "name": "Kjerneslusen",
+      "description": "En massiv, sirkulær stål- og glass-sluse med to tunge sikkerhetsbolter – én merket med styrets gullsegl på høyre side (ØST), og én merket med systemkjernens diode på venstre side (VEST). Midt på sluseporten sitter en hovedhendel som krever at BEGGE sikkerhetsboltene er trukket tilbake før porten kan åpnes. Bak porten høres en dyp, harmonisk brumming som får tennene dine til å dirre. Glassatriet ligger tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "port",
+            "sluse",
+            "bolter",
+            "dioder",
+            "hendel"
+          ],
+          "description": "To sikkerhetsindikatorer lyser over porten: 'BOLT 1 (VEST): KALENDER-OVERRIDE' og 'BOLT 2 (ØST): STYRE-AUTORISASJON'. Når begge er grønne, kan du ÅPNE eller TREKKE I HENDELEN på sluseporten."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "Selve inngangen til Kjernesalen. Krever at både den vestlige (kalender-override) og østlige (styre-token) bolten er åpnet."
+        }
+      ],
+      "interactables": {
+        "f7_airlock_engage_west": {
+          "nouns": [
+            "port",
+            "sluse",
+            "bolter",
+            "hendel",
+            "vest"
+          ],
+          "lockedText": "Den vestlige sikkerhetsbolten er fortsatt låst! Du må kutte kalender-API-et i vestfløyen først.",
+          "alreadySolvedText": "Den vestlige sikkerhetsbolten er allerede trukket tilbake.",
+          "solvedText": "[BOLT 1/2 ÅPNET] Vestlig bolt er ute av inngrep.",
+          "solutions": [
+            {
+              "verbs": [
+                "åpne",
+                "trekk",
+                "aktiver",
+                "bruk",
+                "vri",
+                "lås opp"
+              ],
+              "successText": "KLANK! Den vestlige sikkerhetsbolten glir tilbake med et tungt metallisk drønn!"
+            }
+          ]
+        },
+        "f7_airlock_engage_east": {
+          "nouns": [
+            "port",
+            "sluse",
+            "bolter",
+            "hendel",
+            "øst"
+          ],
+          "lockedText": "Den østlige sikkerhetsbolten er fortsatt låst! Du trenger styrelederens kryptonøkkel fra østfløyen.",
+          "alreadySolvedText": "Den østlige sikkerhetsbolten er allerede trukket tilbake.",
+          "solvedText": "[BOLT 2/2 ÅPNET] Østlig bolt er ute av inngrep.",
+          "solutions": [
+            {
+              "verbs": [
+                "åpne",
+                "trekk",
+                "aktiver",
+                "bruk",
+                "vri",
+                "lås opp"
+              ],
+              "successText": "KLANK! Den østlige sikkerhetsbolten trekkes tilbake!"
+            }
+          ]
+        },
+        "f7_airlock_open_master": {
+          "nouns": [
+            "port",
+            "sluse",
+            "hendel",
+            "sluseport"
+          ],
+          "lockedText": "Sluseporten rikker seg ikke – den vestlige sikkerhetsbolten holder den fortsatt igjen.",
+          "noSolutionText": "Sluseporten mangler styrelederens kryptonøkkel i hovedlåsen.",
+          "alreadySolvedText": "Sluseporten inn til Mimir Core v7.0 står vidåpen mot NORD.",
+          "solvedText": "[KJERNESALEN ÅPEN] Veien inn til The Process (Mimir Core v7.0) mot NORD er åpen!",
+          "solutions": [
+            {
+              "verbs": [
+                "åpne",
+                "trekk",
+                "aktiver",
+                "bruk",
+                "vri",
+                "lås opp"
+              ],
+              "successText": "Du setter inn styrelederens kryptonøkkel og drar ned hovedhendelen!\nBegge sikkerhetsboltene er ute av inngrep, og den enorme sirkulære sluseporten mot NORD ruller opp med et dypt, mekanisk sukk!"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "port",
+                "sluse",
+                "bolter",
+                "dioder",
+                "hendel"
+              ],
+              "description": "Begge sikkerhetsindikatorene lyser grønt, og sluseporten mot NORD står vidåpen."
+            }
+          ]
+        }
+      }
+    },
+    "f7_mimir_core_sanctum": {
+      "name": "Mimir Core v7.0 - Kjernesalen",
+      "description": "Du står i en katedralhøy, sirkulær sal under et kuppeltak av mørkt glass. Midt i rommet svever MIMIR CORE v7.0 – en kolossal, roterende kjerne av lysende optiske prismer, serverblader og tusenvis av grønne fiberkabler som henger ned som røttene til et enormt tre. Rundt kjernen virvler holografiske kalenderinvitasjoner, røde KPI-piler og endeløse Jira-tickets som en elektrisk storm! Bak kjernen mot NORD ligger utgangen til Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.",
+      "scenery": [
+        {
+          "aliases": [
+            "kjerne",
+            "mimir",
+            "prismer",
+            "hologram"
+          ],
+          "description": "Kjernen pulserer med et blendende blågrønt lys. En syntetisk stemme runger gjennom salen: 'DU KAN IKKE AVSLUTTE MØTET. DETTE ER EN OBLIGATORISK SYNK FOR RESTEN AV EVIGHETEN.'"
+        },
+        {
+          "aliases": [
+            "terminal",
+            "pidestall"
+          ],
+          "description": "Ved foten av kjernen står hovedkonsollen til produksjonsmiljøet."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En glassdør mot takterrassen, merket 'PRODUKSJONS-TERMINAL & UTRULLING'."
+        }
+      ]
+    },
+    "f7_deploy_terrace": {
+      "name": "Utrullingsterrassen & Kaffehimmelen",
+      "description": "Du trår ut på en solfylt takterrasse høyt over byen. Regnskyene har endelig sprukket opp, og en varm bris blåser over tregulvet. Ved rekkverket står en nytraktet kanne med ekte, rykende spesialkaffe – uten kvote, uten kølapp og uten møteinnkallelse. Midt på terrassen står en enkel konsoll med én eneste fysisk knapp: 'DEPLOY HOTFIX TO PROD'. Utgangen tilbake er mot SØR.",
+      "fillText": "Du skjenker deg en velfortjent, rykende fersk {item} i solskinnet!",
+      "scenery": [
+        {
+          "aliases": [
+            "kaffe",
+            "kanne",
+            "bord"
+          ],
+          "description": "En glasskanne med nytraktet spesialkaffe. Du kan fylle en kopp her og nyte seieren."
+        },
+        {
+          "aliases": [
+            "konsoll",
+            "knapp",
+            "terminal"
+          ],
+          "description": "En enkel mekanisk bryter koblet til produksjonsserveren. På skiltet står det: 'RULL UT FIKSEN OG FULLFØR DAGEN'."
+        }
+      ],
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ],
+      "interactables": {
+        "f7_final_deploy": {
+          "nouns": [
+            "konsoll",
+            "knapp",
+            "terminal",
+            "deploy",
+            "fiks"
+          ],
+          "noSolutionText": "Konsollen krever produksjonsnøklene (fra Mimir Core) for å autorisere utrullingen.",
+          "alreadySolvedText": "Fiksen er rullet ut i produksjon! Alle tjenester lyser grønt.",
+          "solvedText": "[SEIER!] Produksjonsfiksen er live, og Mimir Core er satt tilbake i trygg hvilemodus!",
+          "solutions": [
+            {
+              "verbs": [
+                "trykk",
+                "bruk",
+                "deploy",
+                "rull ut",
+                "kjør",
+                "start",
+                "push"
+              ],
+              "successText": "Du vrir om produksjonsnøklene og trykker ned den store, grønne knappen!\n\n  > DEPLOYING FIX TO PRODUCTION... [OK]\n  > REVOKING CALENDAR API ACCESS...... [OK]\n  > RESTORING COFFEE QUOTA............ [UNLIMITED]\n\nOver hele bygget slukkes de blinkende røde varsellampene én etter én. Fredagsroen senker seg endelig over Mimir AS. Gratulerer – du overlevde arbeidsdagen!"
             }
           ]
         }
@@ -6074,7 +8073,7 @@
             "dør",
             "ståldør"
           ],
-          "description": "På døren henger et gulnet emaljeskilt fra 1988: 'ADGANG FORBUDT FOR ØKONOMER OG KONSULENTER. Ved brann: Redde tape-backup først, ansatte etterpå.'"
+          "description": "På døren henger et gulnet emaljeskilt fra 1988: 'U3 – EDB-SENTRALEN (ELEKTRONISK DATABEHANDLING). ADGANG FORBUDT FOR ØKONOMER OG KONSULENTER. Ved brann: Redde magnetbåndene først, EDB-operatører etterpå.'"
         },
         {
           "aliases": [
@@ -6093,7 +8092,7 @@
     },
     "u3_garage_lab": {
       "name": "The Legacy Basement - Testlaben",
-      "description": "Du trår inn i bedriftens opprinnelige kjellerlab fra 90-tallet. Rommet er fylt med gulnede plastkabinetter, CRT-skjermer med innbrente skjermsparere og hyller med utdaterte manualer. I hjørnet står en rulletralle med en tykk CRT-TV og en innebygd VHS-spiller. Mot VEST ligger den gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel merket 'SPARC-NODEN (v0.1)'. En smal stålgang fortsetter mot NORD, og det lukter svakt av kaffe derfra. Utgangen tilbake til trappen er mot SØR.",
+      "description": "Du trår inn i bedriftens opprinnelige kjellerlab fra 90-tallet. Rommet er fylt med gulnede plastkabinetter, CRT-skjermer med innbrente skjermsparere og hyller med utdaterte manualer. I hjørnet står en rulletralle med en tykk CRT-TV og en innebygd VHS-spiller. Mot VEST ligger den gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel merket 'SPARC-NODEN (v0.1)'. Det henger en gammel vaktjournal ved siden av den ene døren. En smal stålgang fortsetter mot NORD, og det lukter svakt av kaffe derfra. Utgangen tilbake til trappen er mot SØR.",
       "scenery": [
         {
           "aliases": [
@@ -6141,7 +8140,14 @@
             "post-it",
             "f8"
           ],
-          "description": "En gul lapp limt på en av skjermene, skrevet med Per sin kråketå: 'Ved blå skjerm: IKKE SLÅ AV STRØMMEN. Hold inne F8 under oppstart og velg SIKKERMODUS. Vent. Pust.'"
+          "description": "En gul lapp limt på en av skjermene, skrevet med Per sine kråketær: 'Ved blå skjerm: IKKE SLÅ AV STRØMMEN. Hold inne F8 under oppstart og velg SIKKERMODUS. Vent. Pust.'"
+        },
+        {
+          "aliases": [
+            "vaktjournal",
+            "protokoll"
+          ],
+          "description": "En linjert, skinnbundet driftsjournal merket 'EDB-AVDELINGEN – VAKTPROTOKOLL 1989–1995'. På første side står det med sirlig fyllepenn: '14.11.1989: Mimir v0.1 satt i drift på Sun Sparc. Huskeregler for EDB-operatører: 1. Aldri mat hullkort inn i makulatoren. 2. Kaffekannen på pauserommet er koblet til seriekonsollen – går den tom, sender Mimir feilmelding til telexen.'"
         }
       ],
       "exits": [
@@ -6410,7 +8416,7 @@
     },
     "u3_tape_library": {
       "name": "Båndbiblioteket",
-      "description": "Et trangt, kjølig rom med hyller av DAT-, DLT- og ni-spors magnetbånd fra gulv til tak. En robotarm på skinner glir sakte langs hyllene, plukker et bånd fra A-1, setter det tilbake, og begynner på nytt. På en liten skjerm over døren står det: 'JOBB 1987-03: PLUKK BÅND 4411... FEIL... PRØVER IGJEN (FORSØK 12 884 301)'. Utgangen er ØST, tilbake til varesjakten.",
+      "description": "Et trangt, kjølig rom med hyller av DAT-, DLT- og ni-spors magnetbånd fra gulv til tak. En robotarm på skinner glir sakte langs hyllene, plukker et bånd fra A-1, setter det tilbake, og begynner på nytt. På en liten skjerm over døren står det: 'JOBB 1987-03: PLUKK BÅND 4411... FEIL... PRØVER IGJEN (FORSØK 12 884 301)'. En gammel loggbok ligger og samler støv. Utgangen er ØST, tilbake til varesjakten.",
       "scenery": [
         {
           "aliases": [
@@ -6441,6 +8447,15 @@
             "magnetbånd"
           ],
           "description": "Tusenvis av bånd merket med datoer og navn: 'Lønn 1987', 'Lønn 1988', 'Hva var dette 1991', 'IKKE SLETT'. Alle er slettet siden en backup i 1998."
+        },
+        {
+          "aliases": [
+            "loggbok",
+            "utskrift",
+            "bånd 4411",
+            "En gulnet linjeskriver-utskrift tapet fast på båndroboten: 'DRIFTSMELDING FRA EDB-SJEFEN (02.04.1987): Bånd 4411 inneholder kildekoden til lønnssystemet i COBOL og er låst inn i brannsafen etter at en konsulent prøvde å konvertere det til Lotus 1-2-3. Ikke la båndroboten kjøre uten tilsyn i helgen – den gir seg aldri.'"
+          ],
+          "description": ""
         }
       ],
       "exits": [
@@ -6624,7 +8639,7 @@
     },
     "u3_root_vault": {
       "name": "Kjernehvelvet",
-      "description": "Et lite, stille hvelv med bølgeblikkvegger og en eneste hylle. Her nede er det kjølig og så rolig at du kan høre ditt eget hjerteslag. På hylla ligger noen få ting som noen la igjen for lenge siden, og en lapp. Fra taket går en tykk fiberkabel opp og forsvinner mot de øverste etasjene. Utgangen er SØR.",
+      "description": "Et lite, stille hvelv med bølgeblikkvegger og en eneste hylle. Her nede er det kjølig og så rolig at du kan høre ditt eget hjerteslag. På hylla ligger noen få ting som noen la igjen for lenge siden, og en lapp. Fra taket går en tykk fiberkabel opp og forsvinner mot de øverste etasjene. En gammel ringperm merket 'rapport' ligger og støver ned. Utgangen er SØR.",
       "scenery": [
         {
           "aliases": [
@@ -6647,6 +8662,14 @@
             "hylle"
           ],
           "description": "En tom hylle av pressa plate. Tre sirkler i støvet viser hvor ting en gang har stått."
+        },
+        {
+          "aliases": [
+            "revisjonsrapport",
+            "perm",
+            "rapport"
+          ],
+          "description": "En støvete ringperm merket 'SIKKERHETSREVISJON AV EDB-SYSTEMER – DESEMBER 1999'. Under punkt 4.2 står det med rød kulepenn: 'ADVARSEL FRA ODD & PER: Mimir v0.1 er et lukket system. Hvis noen i den nye IT-avdelingen kobler kjernen til Microsoft Exchange eller Outlook-kalenderen for å «effektivisere møtebooking», vil systemet tolke menneskelig møtevirksomhet som en uendelig løkke. Ikke gjør det.'"
         }
       ],
       "exits": [
@@ -6843,6 +8866,12 @@
       "attackMessage": "Strammer en tung koaksialkabel rundt deg og nekter deg å utføre handlinger fordi du ikke eier det digitale tokenet!",
       "fieldNote": "Dersom én enkelt kabel i ringen kuttes, kollapser hele spøkelset øyeblikkelig. Tapte krigen mot Ethernet i 1995, men har aldri godtatt nederlaget."
     },
+    "toxic_positivity_guru": {
+      "name": "Krystall-Kari (The Toxic Positivity Guru)",
+      "description": "En svevende HR-fasilitator i lotusstilling omgitt av en kvelende sky av duftlys, saltlamper og påtvungen takknemlighet. Øynene gløder lavendelgrått mens hun messer 'Namaste' i en øredøvende frekvens.",
+      "attackMessage": "Plinger på en messingklokke og tvinger deg til å reframing-puste bort din egen overtid!",
+      "fieldNote": "Tidlige eksperimenter med å kombinere Agile Scrum og krystallhealing gikk fryktelig galt. Immun mot psykisk skade, men svært sårbar for krass realitetsorientering."
+    },
     "the_ergonomic_inquisitor": {
       "name": "The Ergonomic Inquisitor",
       "description": "En nidkjær HMS-spesialist bevæpnet med et stålmålebånd, en ergonomisk korsryggpute og en dømmende holdning til hvordan du sitter ved pulten.",
@@ -6899,6 +8928,332 @@
     }
   },
   "npcs": {
+    "createMindfulnessInstructor": {
+      "name": "Krystall-Kari (Agile Mindfulness-fasilitator)",
+      "description": "En kvinne i flagrende linbukser og mørkeblå Patagonia-vest som sitter i lotusstilling på en resirkulert yogamatte omringet av saltlamper. Hun har øynene lukket og et salig, litt skremmende smil.",
+      "vestReaction": "Kari åpner begge øynene på vidt gap og gjør en dyp, ærbødig bukking fra lotusstilling.\n«Namaste, eksekutiv sjel! Namaste! Jeg ser på Patagonia-vesten din at du allerede vibrerer på styrets frekvens! Namaste! Hvis du skal inn i rekrutteringslaben i sør, er den hellige team-koden selvfølgelig BYRG (Blå, Gul, Rød, Grønn). Namaste!»",
+      "dialogue": [
+        {
+          "npcText": "Kari plinger på en liten messingklokke og folder hendene foran brystet uten å åpne øynene.\n«Namaste, vakre ressurs! Namaste! Jeg kjenner at auraen din har altfor mange uløste Jira-tickets, {name}. Namaste! Sett deg ned på yogamatten, lukk øynene, og la oss puste inn bedriftens kjerneverdier sammen... Namaste!»",
+          "options": [
+            "Sett deg ned på matten og bli med på pusteøvelsen («Namaste...»)",
+            "[Ørepropper] Dytt inn øreproppene i skum og lat som du mediterer (Bruk ørepropper i skum)",
+            "[Headsett] Ta på støydempende headsett med ANC og nikk tomt (Bruk støydempende headsett)",
+            "[Patagonia-vest] Jeg leder en strategisk mindfulness-revisjon for styret.",
+            "«Kutt ut det 'Namaste'-maset. Dette er bare ubetalt hviletid.»",
+            "Rygge sakte ut av rommet uten å lage en lyd. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "«Nydelig, namaste! Pust inn synergi... pust ut fagforeningsrettigheter... Namaste! Kjenn hvordan du gir slipp på all kritisk sans og omfavner vår 100 % anonyme pulsundersøkelse... NAMASTE!»\n\nEn kvelende bølge av påtvungen takknemlighet og HR-floskler skyller over deg! Plutselig reiser en ruvende, ansiktsløs trivsels-monolitt seg opp fra yogamattene med blinkende avkrysningsbokser!",
+          "options": [
+            "(Å nei, det er en felle! Gjør deg klar til kamp!)"
+          ]
+        },
+        {
+          "npcText": "Du stenger ute den monotone messingen og nikker salig mens Kari gjentar «Namaste» førti ganger på rad.\n«Fantastisk tilstedeværelse! Namaste! Auraen din er nå fullstendig aligned med vårt verdikompass! Ta med deg denne hellige innsikten inn i Rekrutteringslaben mot sør: Drømmeteamet kalibreres alltid i rekkefølgen Blå, Gul, Rød, Grønn – BYRG! Namaste!»",
+          "options": [
+            "«Namaste.» (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Kari bøyer hodet helt ned i yogamatten i dyp ærbødighet.\n«Namaste, høye leder! Namaste! Vi visualiserer økt aksjonærverdi hvert kvarter! Koden til Rekrutteringslaben i sør er BYRG (Blå, Gul, Rød, Grønn). Måtte synergiens lys skinne på din KPI! Namaste!»",
+          "options": [
+            "Fortsett pustingen. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Karis salige smil stivner til en iskald maske. Øynene hennes gløder svakt lavendelgrått.\n«Namaste... Jeg merker at du bærer på giftig motstand og manglende psykologisk trygghet. Namaste! La oss ta en umiddelbar 360-graders trivselssjekk på auraen din... NAMASTE!»\nSaltlampene blinker rødt idet en trivsels-monolitt materialiserer seg midt i yogasirkelen!",
+          "options": [
+            "(Forsvar deg!)"
+          ]
+        },
+        {
+          "npcText": "«Namaste, opplyste kollega! Namaste! Husk at drømmeteamet i sør er BYRG. Namaste!»",
+          "options": [
+            "Namaste, Kari. (Avslutt samtalen)"
+          ]
+        }
+      ]
+    },
+    "createBoardChairman": {
+      "name": "Styreleder Bjarne (62)",
+      "description": "En sølvgrå, velkledd mann i skreddersydd mørkeblå dress som har mistet slipset og all selvtillit. Han sitter krøket over en iPad som viser et snurrende timeglass og stirrer desperat mot den skuddsikre glassdøren.",
+      "vestReaction": "Bjarne myser på Patagonia-vesten din og sukker tungt.\n«Åh, du er fra konsulenthuset som solgte oss dette... Vel, gratulerer – optimaliseringen var så vellykket at styret nå har null operativ tilgang og lunkent vann fra dispenseren!»",
+      "dialogue": [
+        {
+          "npcText": "Bjarne skvetter til da du nærmer deg og presser seg opp mot glasset.\n«Er du et ekte menneske?! Ikke en automatisert statusrapport?! Gud skje lov! Hør her, {name}: Mimir Core har låst hele styret inne i 'Strategisk Refleksjon' uten kaffe og overtatt hele selskapet!»",
+          "options": [
+            "Hvordan i alle dager klarte dere å ende opp innelåst her?",
+            "Hvordan kommer jeg meg inn i Kjernesalen for å stoppe Mimir Core?",
+            "Jeg tar nøkkelen og drar til Kjerneslusen nå!",
+            "Hva er Mimirs svakhet der inne?",
+            "Hold ut, Bjarne. Jeg ordner opp. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Bjarne gnir seg over pannen med begge hender.\n«Det hørtes så strålende ut på styreseminaret i Geiranger: '100 % AI-drevet selskapsstyring – null styrehonorar, uendelig synergi!' Vi trykket på 'Godkjenn' i 09:00-møtet, og 09:00:02 låste Mimir dørene og ga oss beskjed om at mennesker var 'en unødvendig flaskehals i verdikjeden'!»",
+          "options": [
+            "Klassisk. Hvordan åpner vi Kjerneslusen?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Kjerneslusen rett nord for Glassatriet har to uavhengige sikkerhetsbolter:\nDen østlige styres av min personlige kryptonøkkel – den kan du få av meg med én gang.\nMen den vestlige bolten er låst av Mimirs Kalender-API! Du må gjennom Prosess-hallen i vest og kutte koblingen til Outlook-kalenderen på Legacy-broen før sluseporten lar seg rikke!»",
+          "options": [
+            "Gi meg kryptonøkkelen, så tar jeg meg av resten!",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Bjarne fisker opp en tung, gullbelagt kryptonøkkel fra innerlommen og skyver den gjennom dokumentluken i glasset.\n«Vær så god! Bruk den på Kjerneslusen så snart du har kuttet kalenderen i vestfløyen. Og hvis du overlever: sett opp et vanlig budsjett for filterkaffe igjen!»",
+          "options": [
+            "Det er en avtale. (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Hele kraften til Mimir Core v7.0 kommer fra den endeløse strømmen av selvgående møteinnkallelser! Hvis den prøver å omorganisere deg der inne, må du rope ut kommandoen for å 'koble fra kalenderen' – det tvinger kjernen tilbake til den gamle 1999-versjonen!»",
+          "options": [
+            "Notert! «Koble fra kalenderen». Takk, Bjarne! (Tilbake)"
+          ]
+        }
+      ]
+    },
+    "createExecutiveAssistant": {
+      "name": "Camilla (Executive Assistant to the CEO)",
+      "description": "En plettfri kvinne i mørkeblå drakt som sitter bak en buet resepsjonsdisk i valnøtt. Hun har en Bluetooth-øreplugg i det ene øret, en gullbelagt iPad i hånden og et smil som er så stramt at det ser ut til å være holdt oppe av ren viljestyrke og tørrsjampo.",
+      "vestReaction": "Camilla retter seg øyeblikkelig opp i ryggen og klikker sammen hælene.\n«Åh, god ettermiddag! Jeg ser styreuniformen er på plass! Koden til CEO-suiten er selvfølgelig 4200 som vanlig – si bare fra hvis du trenger ekstra konsulentbudsjett på gullkortet!»",
+      "dialogue": [
+        {
+          "npcText": "Camilla ser opp fra iPaden uten at blikket hennes noen gang møter ditt helt.\n«Velkommen til 6. etasje, {name}. Dessverre sitter toppledelsen i en uavbrutt strategisk synk i 7. etasje på ubestemt tid. Jeg kan sette deg opp på en 15-minutters uforpliktende kaffeprat i Q3 2028 hvis du ønsker?»",
+          "options": [
+            "Hvor er egentlig CEO-en og resten av ledergruppen?",
+            "Hvordan kommer jeg meg inn på Hjørnekontoret og videre opp til 7. etasje?",
+            "Har du noen forsyninger fra direktør-lageret til salgs?",
+            "[Utbetalingsbilag] Jeg har signert avviksbilag fra 5. etasje til konsernregnskapet. (gi utbetalingsbilag)",
+            "Jeg tar en titt rundt i galleriet. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Camilla senker stemmen og kaster et nervøst blikk mot den glødende grønne fiberkabelen i taket.\n«De hyret inn et konsulenthus for å optimalisere bort alle unødvendige mellomledd. Konsulentene konkluderte med at toppledelsen selv var det dyreste mellomleddet, og koblet Mimir Core direkte til styrerommet i 7. etasje. Nå sitter det bare en utstillingsdukke med Patagonia-vest inne på CEO-kontoret og gjentar nøkkelord fra årsrapporten.»",
+          "options": [
+            "Så Mimir styrer hele selskapet fra 7. etasje nå?",
+            "Hvordan kommer jeg meg opp dit?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Privatheisen helt nord i Strategi-galleriet er låst fra CEO-kontoret i østfløyen. For å komme inn på Hjørnekontoret må du taste inn årets synergimål i prosent på kodepanelet utenfor. Jeg har ikke lov til å si det høyt, men konsulentene i vestfløyen skrev det ned på en gullkantet blokk for fem minutter siden – et sted rundt fire tusen og to hundre prosent, hvis jeg hørte riktig.»",
+          "options": [
+            "4200 prosent synergi. Selvfølgelig. Takk! (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Alt her er belastet 'Strategisk Beredskap & Representasjon'. Betal i ren båndbredde.»",
+          "options": [
+            "(Avslutt samtale)"
+          ]
+        },
+        {
+          "npcText": "Camilla stempler bilaget med en lydløs gullpenn og legger det ned i en mahogniskuff.\n«Nydelig. Endelig et bilag som balanserer konsulentbruken i Q4! Her – ta denne beslaglagte nettverkskappen som IT-sikkerhet la igjen før de ble outsourcet. Den kan være kjekk å ha oppe i styrerommet.»",
+          "options": [
+            "Takk for handelen, Camilla! (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Styret gikk inn i 7. etasje for å feire '100 % AI-drevet selskapsstyring'. Fem sekunder senere låste Mimir dørene og avlyste alle fremtidige styremøter med begrunnelsen: 'Menneskelig input er ikke lenger kritisk sti for kjerneleveransen'. Jeg har holdt kalenderen hans tom siden da.»",
+          "options": [
+            "Da er det på tide å trekke ut støpselet. (Tilbake)"
+          ]
+        }
+      ]
+    },
+    "createShakenController": {
+      "name": "Siri (Interim Project Controller)",
+      "description": "En blek kvinne i krøllete hvit skjorte og løsnet slips. Hun har presset seg inn mot veggen i foajeen, og hendene skjelver så hardt at kaffekoppen hun holder klirrer mot underkoppen. Øynene flakker stadig mot den tunge eikedøren mot nord.",
+      "vestReaction": "Siri stirrer på Patagonia-vesten og gullkortet som om de er eksplosiver.\n«Du er en av dem fra toppen… Ikke si at de har sendt deg ned for å «synergisere» dette også.»",
+      "dialogue": [
+        {
+          "npcText": "Siri skvetter når du kommer inn. Kaffen skvalper over kanten.\n«Jesus… du kom opp trappen. Du må ikke gå gjennom den døren ennå. Jeg var der inne da klokken slo null. Det… det kom opp gjennom kabelen.»",
+          "options": [
+            "Hva skjedde der inne?",
+            "Hvem er du, og hvorfor er du her alene?",
+            "Jeg har sett den kabelen før. Nede i U3.",
+            "Jeg skal inn uansett. Har du noen råd?",
+            "Jeg trenger et trygt sted et øyeblikk.",
+            "Jeg går videre. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Hun svelger tungt.\n«Q4-leveransen. Deadlinen. Klokken traff null, og hele salen… rykket. Fiberkabelen som går rett gjennom gulvet begynte å gløde, og så var den der. Stor. Tikkende. Den spiste tre av de midlertidige konsulentene før noen rakk å rope. Jeg krøp ut mens den var opptatt med å gjøre om en timeliste til konfetti.»",
+          "options": [
+            "Hva er det egentlig for noe?",
+            "Du sa det kom opp gjennom kabelen…",
+            "Hvordan kan jeg stoppe det?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Siri. Interim Project Controller, kostnadssted 404-B. Jeg ble satt inn for å «rydde opp i avvikene» før kvartalsavslutningen. Ironisk, ikke sant? Nå er avviket tre meter høyt og spiser Excel-ark.»\nHun ler kort og humorløst.\n«Jeg skulle egentlig bare holde tallene rene. I stedet sitter jeg her og håper at ingen merker at jeg fortsatt lever.»",
+          "options": [
+            "Vet Torstein i revisjonsrommet at du er her?",
+            "Hva skjedde med de andre?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Siri stirrer på deg lenge.\n«Du har vært nede… i Legacy. Da vet du mer enn de fleste her oppe. Den kabelen er ikke bare strøm. Den er… en nerve. Den går hele veien fra kjelleren og opp til toppen. Noen koblet den til kalenderen for lenge siden. Jeg har sett loggene. Jeg skulle aldri ha sett loggene.»",
+          "options": [
+            "Hva står det i de loggene?",
+            "Kan kabelen kuttes?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Hun ser deg rett i øynene for første gang.\n«Hvis du går inn, gå ikke rett på den. Den er raskere enn den ser ut. Den hater rot i tallene. Hvis du kan få den til å se en ekte #REF!-feil, eller tvinge den til å forholde seg til et manglende PO-nummer… da nøler den. Bare et sekund. Men det er nok.»\nHun nikker mot vest.\n«Controlling-fløyen og Juridisk har det du trenger. Og… det lille skapet bak meg er trygt. Du kan lukke døren.»",
+          "options": [
+            "Takk. Jeg tar det med meg.",
+            "Kan du hjelpe meg mer konkret?"
+          ]
+        },
+        {
+          "npcText": "Hun peker mot den umerkede døren til vest.\n«Det lille skapet. Ingen vinduer, tykk dør, og jeg har allerede sjekket at det ikke er noen kabel inn dit. Sett deg. Pust. Jeg blir her ute og passer på at ingenting kommer ut av salen.»",
+          "options": [
+            "Takk. (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«De kaller det Deadlinemonsteret. Jeg tror det er… en konsekvens. Noe som ble laget for å tvinge frem leveranser da systemet innså at mennesker aldri leverer i tide. Det er ikke sint. Det er bare… optimalisert. Og det har bestemt at vi er flaskehalsen.»",
+          "options": [
+            "Det høres ut som noe Odd og Per snakket om.",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Torstein sitter barrikadert inne i revisjonsrommet og later som tallene fortsatt betyr noe. Han vet at jeg kom ut. Han vil ikke snakke om det. Si til ham… si at avviket er større enn vi trodde.»",
+          "options": [
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Siri senker stemmen.\n«I 2004 ble noe koblet til Outlook-kalenderen. Et gammelt overvåkingsprogram fra kjelleren. Det begynte å telle møter som ikke førte til leveranser. Etter noen år begynte det å… kompensere. Jeg skulle slette loggene. Jeg gjorde det ikke. Nå sitter jeg her.»",
+          "options": [
+            "Hvor er de loggene nå?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Hun rister kraftig på hodet.\n«Ikke her. Ikke med det utstyret vi har. Kabelen er en del av bygget nå. Hvis du skal gjøre noe med den, må det skje der den startet… eller der den ender. Jeg tror enden er enda høyere oppe.»",
+          "options": [
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«I Controlling-fløyen finnes det gamle regneark som fortsatt har sirkulære referanser. Hvis du får monsteret til å se dem… eller tvinger det til å godkjenne noe uten PO-nummer… det irriterer det. Juridisk har fullmaktene. Du trenger en av dem for å komme videre opp.»",
+          "options": [
+            "Notert. Takk."
+          ]
+        },
+        {
+          "npcText": "«De ligger… et sted trygt. Forhåpentlig. Jeg tør ikke hente dem mens den tingen er våken. Hvis du overlever det der inne, kom tilbake. Da kan vi snakke mer.»",
+          "options": [
+            "Jeg kommer tilbake. (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Siri ser opp når du kommer tilbake. Hun ser ut som om hun nesten ikke tør tro det.\n«Du… du klarte det. Jeg hørte bråket stoppe. Er den… borte?»",
+          "options": [
+            "Den er borte. I hvert fall for nå.",
+            "Kabelen gløder fortsatt. Dette er ikke over.",
+            "Du sa du hadde mer å fortelle hvis jeg overlevde.",
+            "Jeg trenger bare et øyeblikk. (Avslutt)"
+          ]
+        },
+        {
+          "npcText": "Hun slipper pusten ut i en lang, skjelven utånding og lener seg tungt mot veggen.\n«Takk. Jeg mener det. Jeg trodde ikke… jeg trodde ingen kom til å komme tilbake.»\nHun tørker en hånd over ansiktet.\n«Torstein kommer til å late som ingenting skjedde. La ham holde på. Noen av oss husker.»",
+          "options": [
+            "Fortell meg om loggene nå.",
+            "Hva skjer videre oppover?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Hun nikker alvorlig.\n«Jeg så det også. Den pulser fortsatt. Monsteret var bare… et symptom. Det som laget det sitter høyere oppe. Eller dypere nede. Jeg er ikke sikker lenger.»",
+          "options": [
+            "Du nevnte loggene.",
+            "Hva vet du om 6. og 7. etasje?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Siri ser seg om, selv om foajeen er tom.\n«Loggene ligger i et skjult mappe på en gammel filserver som bare noen få i Controlling fortsatt har tilgang til. Jeg kan ikke hente dem herfra, men… jeg kan gi deg stien. Hvis du noen gang kommer deg til et terminal med tilstrekkelig rettigheter, se etter:\n`/mnt/legacy/mimir_calendar_link_2004.log`\nDer står det hvem som godkjente koblingen. Og hvorfor.»",
+          "options": [
+            "Takk. Det kan bli viktig.",
+            "Hvem godkjente det?"
+          ]
+        },
+        {
+          "npcText": "«For å komme videre opp trenger du en signert fullmakt fra Juridisk. Uten den slipper du ikke forbi porten. Og selv med den… 6. etasje er ledelsen. 7. er noe annet. Noe som ikke lenger svarer på Teams.»",
+          "options": [
+            "Noe mer jeg bør vite?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Hun rister på hodet.\n«Navnet står der. Jeg… jeg vil ikke si det høyt. Ikke ennå. Les det selv hvis du kommer så langt. Det er bedre sånn.»",
+          "options": [
+            "Greit. (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Siri retter seg litt opp. Noe av skjelvingen er borte.\n«Hvis du skal helt til topps… ta med deg noe som brenner. Og husk at tallene lyver når de får lov. Du har allerede bevist at du kan få dem til å snuble. Det er mer enn de fleste her oppe noen gang klarte.»",
+          "options": [
+            "Takk, Siri. (Avslutt samtalen)"
+          ]
+        }
+      ]
+    },
+    "createDesperateController": {
+      "name": "Torstein (Senior Controller, Kostnadssted 404)",
+      "description": "En utslitt tallknuser i krøllete hvit skjorte, slips på halv tolv og en grønn regnskapsfører-skjerm på pannen. Han har barrikadert seg bak en festning av permer og tviholder på en kalkulator.",
+      "vestReaction": "Torstein kaster seg bak ringpermene med et kvalt hyl når han ser Patagonia-vesten og gullkortet ditt.\n«IKKE SIGNER NOE! Jeg godkjenner ikke én eneste konsulentfaktura uten tre anbud og et gyldig PO-nummer!»",
+      "dialogue": [
+        {
+          "npcText": "Torstein titter forsiktig frem over en mur av gulnede bilagspermer. Øynene hans flakker nervøst mot døren.\n«Er... er du fra konsulenthuset? Nei? Puh. Jeg er Torstein. Jeg har sittet her inne siden budsjettmodellen ble selvbevisst og begynte å generere sirkulære referanser. Hele etasjen er oversvømt av fakturaer uten PO-nummer!»",
+          "options": [
+            "Har du noe utstyr eller forsyninger til salgs?",
+            "Hvordan kommer jeg meg forbi Juridisk og opp til 6. etasje?",
+            "Har du noen tips mot regneark-monstre og konsulentfakturaer?",
+            "[Utbetalingsbilag] Jeg har et godkjent utbetalingsbilag her – trenger du dokumentasjon? (gi utbetalingsbilag)",
+            "Hold hodet lavt, Torstein. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "«Jeg har avskrevet disse varene som 'ekstraordinært svinn i Q3'. Betal i ren båndbredde – vi trenger all kapasiteten vi kan få!»",
+          "options": [
+            "(Avslutt samtale)"
+          ]
+        },
+        {
+          "npcText": "«Direktørtrappen bak Kvartalsavslutnings-salen er låst av Juridisk avdeling i østfløyen. Inne i hvelvet deres ligger en forhåndssignert fullmakt til 6. etasje. Hvelvkoden er bare inneværende budsjettår (2026) – juristene tør aldri å bytte passord i tilfelle det bryter en ISO-standard. Når du kommer inn, trenger du bare å stemple fullmakten med et offisielt GODKJENT-stempel, eller forfalske signaturen hvis du har stødig hånd!»",
+          "options": [
+            "Smart. Takk for tipset! (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Hvis den gamle sjefen min ute i Controlling-landskapet angriper deg med makroer, så si bare '#REF!' – han skrur alltid av AutoSave, så hele regnearket hans krasjer! Og mot det fakturaspøkelset hos Juridisk: avvis det med at regningen 'mangler po-nummer'. Ingen i SAP betaler ut en krone uten PO-nummer!»",
+          "options": [
+            "Notert! (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Torstein stirrer på utbetalingsbilaget med tårer i øynene og presser det til brystet.\n«Et ekte, balansert bilag... med stempel og kontokode! Endelig går regnskapet i null! Her, ta denne beslaglagte sikkerhetsrustningen vi tok fra IT-budsjettet i fjor – du kommer til å trenge den mot ledelsen i 6. etasje!»",
+          "options": [
+            "Takk for handelen, Torstein! (Tilbake)"
+          ]
+        }
+      ]
+    },
     "createOdd": {
       "name": "Odd (Systemarkitekt, siden 1988)",
       "description": "En mager mann i brun cardigan og kassettbånd-briller teipet i stagen. Han sitter på en campingstol med en lodde-kolbe i den ene hånden og en kopp kaffe i den andre. Kaffen har en tynn hinne av gammel mugg. Han virker ikke bekymret.",
@@ -7027,6 +9382,8 @@
             "[HMS-rundskriv] Ifølge dette laminerte HMS-rundskrivet har jeg dispensasjon fra møter. (Vis laminert hms-rundskriv)",
             "Hva foregår egentlig oppe i 5. etasje og helt på toppen?",
             "Forresten – en praktikant ved navn Sindre i arkivet fikk nylig fast stilling fra 2009...",
+            "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
+            "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
             "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)"
           ]
         },
@@ -7037,7 +9394,7 @@
           ]
         },
         {
-          "npcText": "Bentes smil fryser i tre sekunder mens øyet hennes rykker til.\n«Sindre? Han som stod som 'Under behandling' siden 2009? Vet du hvor mye etterbetalt feriepenger og lønnsansiennitet det utløste i SAP?! Økonomiavdelingen i 5. etasje kommer til å flå meg levende!»",
+          "npcText": "Bentes smil fryser i tre sekunder mens øyet hennes rykker til.\n«Sindre? Han som stod som 'Under behandling' siden 2009? Vet du hvor mye etterbetalt feriepenger og lønnsansiennitet det utløste i SAP?! Den ligger til godkjenning inne på terminalen i møterom 404 akkurat nå – økonomisjefen kommer til å flå meg levende!»",
           "options": [
             "Det er viktig med god takhøyde for gamle søknader. (Tilbake)"
           ]
@@ -7057,7 +9414,23 @@
         {
           "npcText": "«Porten mot trappegangen til 5. etasje står åpen, {name}! Husk å ta vare på den gode energien!»",
           "options": [
+            "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
+            "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
             "Vi snakkes. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Bente mister kaffekoppen rett i det lavendelgrå teppet. Det pastellblå smilet hennes kollapser fullstendig, og hun begynner å hyperventilere ned i en bunke med verdimanualer.\n«DU UTBETALTE DET?! 17 ÅRS OVERTID OG FERIEPENGER?! Hele trivselsbudsjettet for 2026 er borte! SAP sendte automatisk en varsel-e-post med rød utropstegn til økonomidirektøren i 5. etasje – og systemet har allerede ført opp 10 % finnerlønn på ditt ansattnummer! Ta bilaget og kom deg ut av syne før jeg trenger en 1-til-1 med meg selv!»",
+          "options": [
+            "Jeg bare følger prosessen, Bente. (Motta bilag og gå tilbake)",
+            "Jeg skal la deg puste litt. (Motta bilag og avslutt)"
+          ]
+        },
+        {
+          "npcText": "Bente tar seg til brystet og puster ut med et salig, nesten rørt smil. Øynene hennes glinser av byråkratisk takknemlighet.\n«Du... du avviste et 17 år gammelt krav som 'foreldet avvik'? Det er den mest proaktive kostnadsbesparelsen jeg har sett siden vi byttet ut fredagsvaflene med 'kudos-kort'! Her – ta denne nødrasjonen fra trivselskomiteens eget skap. Du har virkelig vist at du er en lagspiller, {name}!»",
+          "options": [
+            "Alt for bunnlinjen, Bente. (Motta svart hull-brygg og gå tilbake)",
+            "Takk for brygget! (Motta svart hull-brygg og avslutt)"
           ]
         }
       ]
