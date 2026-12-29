@@ -1,6 +1,7 @@
 #include "Credits.h"
 #include "Terminal.h"
 #include "Utils.h"
+#include "Localization.h"
 #include <iostream>
 #include <vector>
 #include <string>
@@ -80,9 +81,13 @@ void renderChaseScene(int frame, int width) {
     std::string statusLabel;
     std::string sceneColor = ui::YELLOW;
 
+     bool en = (Loc::currentLanguage() == Language::English);
+
     switch (sceneIndex) {
         case 0: // Merge Conflict Wizard jager spilleren ->
-            statusLabel = "<<<<<<< HEAD (MERGE-KONFLIKT I PROD!)";
+            statusLabel = en
+                ? "<<<<<<< HEAD (MERGE CONFLICT IN PROD!)"
+                : "<<<<<<< HEAD (MERGE-KONFLIKT I PROD!)";
             sceneColor = ui::YELLOW;
             chaserSprite = {
                 "  /^\\  ",
@@ -111,8 +116,10 @@ void renderChaseScene(int frame, int width) {
             };
             break;
 
-        case 2: // Phishing Mimic (pizzaboks) jager spilleren ->
-            statusLabel = "[GRATIS PIZZA I KANTINA! (KLIKK HER)]";
+       case 2: // Phishing Mimic (pizzaboks) jager spilleren ->
+            statusLabel = en
+                ? "[FREE PIZZA IN THE CANTEEN! (CLICK HERE)]"
+                : "[GRATIS PIZZA I KANTINA! (KLIKK HER)]";
             sceneColor = ui::MAGENTA;
             chaserSprite = {
                 " ._____. ",
@@ -126,8 +133,10 @@ void renderChaseScene(int frame, int width) {
             };
             break;
 
-        case 3: // <- The Deadline Monster jager spilleren!
-            statusLabel = "[T-MINUS 00:01 - ER VI LIVE SNART?!]";
+       case 3: // <- The Deadline Monster jager spilleren!
+            statusLabel = en
+                ? "[T-MINUS 00:01 - ARE WE LIVE YET?!]"
+                : "[T-MINUS 00:01 - ER VI LIVE SNART?!]";
             sceneColor = ui::RED;
             chaserSprite = {
                 " \\ | / ",
@@ -172,7 +181,42 @@ void playEndCredits(const player& p) {
     const int viewportHeight = 14;
     const int framesPerLine = 10;
 
-    std::vector<std::string> credits = {
+    bool en = (Loc::currentLanguage() == Language::English);
+
+        std::vector<std::string> credits = en ? std::vector<std::string>{
+            "", "", "",
+            "==========================================",
+            "THE OFFICE // MIMIR OS v0.9-alpha",
+            "==========================================",
+            "",
+            "YOU SURVIVED THE WORKDAY!",
+            "",
+            "--- DESIGN, CODE & WORLD BUILDING ---",
+            "Yann Maximillian Brachel",
+            "",
+            "--- SPECIAL THANKS TO ---",
+            "Every developer who ever lost a semicolon",
+            "Per from Ops (still on vacation)",
+            "Odd in the Y2K bunker",
+            "The rubber duck on line 42",
+            "",
+            "--- HUGE THANKS TO THE PLAYTESTERS ---",
+            "--- WHO WERE WILLING TO TEST ---",
+            "--- A TEXT ADVENTURE IN 2026 ---",
+            "",
+            "--- NO ANIMALS WERE HARMED ---",
+            "(Though 4,812,009 meetings were canceled",
+            "and one coffee machine went into shock)",
+            "",
+            "--- YOUR FINAL STATS ---",
+            "Employee: " + p.name,
+            "Role: " + p.getSpecializationName() + " (Lvl " + std::to_string(p.playerLvl) + ")",
+            "Remaining HP: " + std::to_string(p.playerHP) + "/" + std::to_string(p.playerMaxHP),
+            "", "",
+            "Thanks for playing!",
+            "",
+            "*** HAVE A GREAT WEEKEND ***"
+        } : std::vector<std::string>{
         "",
         "",
         "",
@@ -237,7 +281,7 @@ void playEndCredits(const player& p) {
             std::string color = ui::RESET;
             if (text.find("---") != std::string::npos || text.find("===") != std::string::npos) {
                 color = ui::YELLOW;
-            } else if (text.find("OVERLEVDE") != std::string::npos || text.find("GOD HELG") != std::string::npos) {
+            } else if (text.find("OVERLEVDE") != std::string::npos || text.find("SURVIVED") != std::string::npos || text.find("GOD HELG") != std::string::npos || text.find("WEEKEND") != std::string::npos) {
                 color = ui::GREEN;
             }
 
@@ -248,8 +292,10 @@ void playEndCredits(const player& p) {
 
         renderChaseScene(frame, BOX_WIDTH);
 
-        std::cout << "\n" << margin << ui::GRAY << padCenter("(Trykk ENTER eller ESC for å hoppe over)", BOX_WIDTH + 2) << ui::RESET << "\n";
-        std::cout.flush();
+        std::string skipHint = en
+            ? "(Press ENTER or ESC to skip)"
+            : "(Trykk ENTER eller ESC for å hoppe over)";
+        std::cout << "\n" << margin << ui::GRAY << padCenter(skipHint, BOX_WIDTH) << ui::RESET << "\n";
 
         int key = static_cast<unsigned char>(term::pollKey());
         if (key == '\r' || key == '\n' || key == 27) {

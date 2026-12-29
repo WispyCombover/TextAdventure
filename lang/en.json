@@ -1360,7 +1360,154 @@
       "hint": "Forsterk jordingsarmbåndet med strips ved din egen arbeidsstasjon."
     }
   },
-  "spells": {},
+  "spells": {
+    "ping": {
+      "name": "ping",
+      "description": "Sender et lite signal ut i mørket og venter på svar. Er det noen der? Det er det ofte!",
+      "castMessage": "Du sender ut en magisk pakke og venter...",
+      "fizzleMessage": "Request timed out. (Du har ikke nok mana.)"
+    },
+    "grep": {
+      "name": "grep",
+      "description": "Søker gjennom rommet etter alt som er verdt å finne. Støtter ikke regex, men gjør sitt beste.",
+      "castMessage": "Du mumler 'grep -r .' og rommet gløder svakt av søketreff...",
+      "fizzleMessage": "grep: Ingen mana igjen. Prøv med sudo? Nei, det hjelper ikke!"
+    },
+    "ls_la": {
+      "name": "ls -la",
+      "description": "Lister alt, også det skjulte. Avslører monsterets eierskap, rettigheter og dårlige vaner.",
+      "castMessage": "Du skriver 'ls -la' i lufta. Monsterets stats flimrer forbi som en filliste:",
+      "fizzleMessage": "ls: cannot access: Mana is out of range."
+    },
+    "git_blame": {
+      "name": "git blame",
+      "description": "Avslører hvem som egentlig er skyld i uføret. Monstre som er skyld i mye, mister fatning og forsvar.",
+      "castMessage": "Du peker på monsteret og roper: 'Det var DU som committet dette på en fredag!' Skammen svekker forsvaret.",
+      "fizzleMessage": "Du husker ikke hvem som skrev det. Det var antagelig deg. (Ikke nok mana.)"
+    },
+    "git_stash": {
+      "name": "git stash",
+      "description": "Gjemmer unna det som gjør vondt og lover å komme tilbake til det senere. Det gjør du aldri.",
+      "castMessage": "Du stasher skadene dine. De ligger der, glemt, i stash@{0}.",
+      "fizzleMessage": "No local changes to save. (Og ingen mana.)"
+    },
+    "sudo": {
+      "name": "sudo !!",
+      "description": "Tvinger universet til å kjøre din forrige kommando med absolutte root-privilegier. Kan kun brukes ÉN gang per gjennomspilling.",
+      "castMessage": "Du slår hardt i Enter-tasten og brøler: 'SUDO !!' Selve kildekoden til kontorbygget bøyer seg etter din vilje!",
+      "fizzleMessage": "sudo: a password is required. (Du mangler mana til å omskrive virkeligheten.)"
+    },
+    "iptables_j_drop": {
+      "name": "iptables -j drop",
+      "description": "Dropper all trafikk som ikke er eksplisitt tillatt. Virker også mot angrep, møteinnkallinger og invitasjoner til teambuilding.",
+      "castMessage": "Du hvisker 'iptables -j DROP'. Luften rundt deg stivner til en usynlig brannmur av regler ingen forstår.",
+      "fizzleMessage": "iptables: Permission denied (you must be root). (Ikke nok mana.)",
+      "statusName": "Brannmur"
+    },
+    "nmap": {
+      "name": "nmap",
+      "description": "Skanner nabolaget etter åpne porter, sovende prosesser og ting folk helst ikke ville at du skulle se. Helt lovlig, så lenge du spør pent.",
+      "castMessage": "Du kjører 'nmap -sV' mot rommene rundt deg. Små lysprikker tegner et kart i lufta:",
+      "fizzleMessage": "nmap: Du har ikke nok mana til å skanne. (Mana: 0)"
+    },
+    "chmod_777": {
+      "name": "chmod 777",
+      "description": "Gir alle alt. Høres ut som en god idé helt til noen faktisk bruker tilgangen.",
+      "castMessage": "Du gir alle rettigheter til alt. Det smeller i monsteret, men det ser seg rundt, smiler, og oppdager at det også har skrivetilgang.",
+      "fizzleMessage": "chmod: changing permission: Operation not permitted. (Ikke nok mana.)"
+    },
+    "ctrl_z": {
+      "name": "ctrl+z",
+      "description": "Angrer det siste som skjedde. Fungerer på sår, men dessverre aldri på ting du virkelig angrer.",
+      "castMessage": "Du trykker Ctrl+Z. Tiden snurrer baklengs, og noe av skaden ble aldri til.",
+      "fizzleMessage": "Nothing to undo. (Du har ikke mana nok til å angre.)"
+    },
+    "ssh": {
+      "name": "ssh",
+      "description": "Logger deg trygt inn et annet sted, forutsatt at du har nøkkelen og ikke bryr deg om hvor.",
+      "castMessage": "Du skriver 'ssh trygt-sted' og forsvinner i en sky av pakker.",
+      "fizzleMessage": "Permission denied (publickey). (Mana: 0)"
+    },
+    "kill_9": {
+      "name": "kill -9",
+      "description": "En brutal og endelig formel. Ber ikke om unnskyldning, venter ikke på opprydning, og sender ingen blomster.",
+      "castMessage": "Du hveser 'SIGKILL' mellom sammenbitte tenner.",
+      "fizzleMessage": "kill: (PID): No such process. (Og ingen mana.)"
+    },
+    "regex_sanitize": {
+      "name": "regex sanitize",
+      "description": "Renser input for farlige tegn og SQL-injeksjoner.",
+      "castMessage": "Du slynger et regulært uttrykk mot fienden: 's/['\";--]//g!' Alle uautoriserte spesialtegn blir strippet bort i et gnistregn av syntaksvalidering!",
+      "fizzleMessage": "Regex compilation failed: Ikke nok mana."
+    },
+    "nice_n_20": {
+      "name": "nice -n -20",
+      "description": "Gir prosessen din absolutt høyeste prioritet i kjernen. Alt annet i bygget må vike, og du får +3 på angrep, skade og magi i 3 runder.",
+      "castMessage": "Du tvinger gjennom 'sudo renice -n -20'. Kjernen setter alt annet på vent – du eier nå 100 % av CPU-syklusene!",
+      "fizzleMessage": "renice: failed to set priority: Permission denied. (Ikke nok mana.)"
+    },
+    "rm_rf": {
+      "name": "rm -rf /",
+      "description": "Den forbudte formelen. Hver lærling får høre advarselen. Hver lærling prøver likevel, én gang. --preserve-root beskytter nøkkelgjenstander og selve boken.",
+      "castMessage": "Du skriver kommandoen og trykker Enter før samvittigheten rekker å gripe inn. Gulvet, veggene og sekken din begynner å forsvinne...",
+      "fizzleMessage": "rm: it is dangerous to operate recursively on '/'. (Heldigvis. Du har ikke nok mana.)"
+    },
+    "chroot": {
+      "name": "chroot",
+      "description": "Sperrer monsteret inne i en katalog der det verken kan se, nå eller skade noe utenfor. Ingen har helt forstått hvordan man kommer ut igjen, heller ikke du.",
+      "castMessage": "Du skriver 'chroot /dev/null' og monsteret trekkes inn i en katalog uten utganger.",
+      "fizzleMessage": "chroot: Operation not permitted. (Ikke nok mana.)",
+      "statusName": "Chroot-fengsel"
+    },
+    "sudo_make_me_a_sandwich": {
+      "name": "sudo make me a sandwich",
+      "description": "Uten sudo svarer terminalen: 'Lag den selv.' Med sudo dukker det opp en sandwich fra intet. Ingen vet hvem som lager dem, eller hvor skinken kommer fra. Fungerer kun hvis du først har gjort deg til root.",
+      "castMessage": "Du hvisker: 'sudo make me a sandwich'.",
+      "fizzleMessage": "make: *** No rule to make target 'sandwich'. (Ikke nok mana.)"
+    },
+    "locate": {
+      "name": "locate",
+      "description": "Slår opp i en søkeindeks som sist ble oppdatert i 2017. Finner stort sett alt som lå der for lenge siden.",
+      "castMessage": "Du skriver 'locate', og rommene rundt deg svarer fra en indeks som er sju år gammel:",
+      "fizzleMessage": "locate: updatedb has not been run. (Ikke nok mana.)"
+    },
+    "git_push_force": {
+      "name": "git push --force",
+      "description": "Overskriver historien og alle andres arbeid. Veldig effektivt. Veldig upopulært.",
+      "castMessage": "Du force-pusher rett til main. Monsteret får øyeblikkelig merge-konflikter i selve eksistensen. Teamet ditt hater deg.",
+      "fizzleMessage": "! [rejected] main -> main (ikke nok mana)"
+    },
+    "git_revert": {
+      "name": "git revert",
+      "description": "Lager en ny commit som angrer en gammel. Fungerer på sår, men aldri på kollegaers kommentarer i code review.",
+      "castMessage": "Du kjører 'git revert HEAD'. Skadene blir en ny commit i historien, og en friskere versjon av deg blir sjekket ut.",
+      "fizzleMessage": "error: could not revert. (Ikke nok mana.)"
+    },
+    "fork_bomb": {
+      "name": "fork bomb",
+      "description": ":(){ :|:& };: - Tretten tegn og et helt operativsystem på kne. Skaden kommer over tid, og stopper ikke bare fordi du ber pent.",
+      "castMessage": "Du mumler ':(){ :|:& };:' og prosessene begynner å formere seg i hjørnene av rommet.",
+      "fizzleMessage": "bash: fork: retry: Resource temporarily unavailable. (Ikke nok mana.)"
+    },
+    "rubber_duck_debugging": {
+      "name": "rubber duck debugging",
+      "description": "Forklar problemet høyt for en gummiand, og noe skjer med alle som hører på. Krever, naturlig nok, en gummiand i sekken.",
+      "castMessage": "Du setter anda på bakken og forklarer monsteret koden linje for linje. Midt i en setning innser det at logikken ikke holder. Anda nikker anerkjennende.",
+      "fizzleMessage": "Anda venter tålmodig. Du har ikke nok mana til å forklare det."
+    },
+    "kill_stop": {
+      "name": "kill -STOP",
+      "description": "Sender SIGSTOP til selve virkeligheten. Fryser fienden fullstendig i tiden i 2 runder mens du henter deg inn.",
+      "castMessage": "Du sender SIGSTOP til fiendens prosess-ID. Alt i rommet fryser midt i luften!",
+      "fizzleMessage": "kill: Operation not permitted. (Ikke nok mana til å stanse tiden.)"
+    },
+    "drop_database_prod": {
+      "name": "drop database prod;",
+      "description": "Den ultimate destruktive spørringen. Sletter fiendens tabeller fra eksistensen, men koster 1 500 kB i nød-gjenoppretting.",
+      "castMessage": "Du trykker Enter på en ufiltrert 'DROP DATABASE PROD;'. Et blendende lys av ren data-utslettelse sluker rommet!",
+      "fizzleMessage": "ERROR 1044 (42000): Access denied. (Ikke nok mana.)"
+    }
+  },
   "mimir": {
     "lines": [
       {

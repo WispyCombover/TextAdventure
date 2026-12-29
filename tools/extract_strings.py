@@ -295,7 +295,7 @@ def extract_spells(spells_cpp: Path) -> dict:
     code = strip_comments(spells_cpp.read_text(encoding="utf-8"))
     spells_out = {}
 
-    for raw in extract_vector_structs(code, r"spellDatabase\s*=\s*\{"):
+    for raw in extract_vector_structs(code, r"baseSpellDatabase\s*=\s*\{"):
         name = raw.get("name")
         if not isinstance(name, str) or not name:
             continue
