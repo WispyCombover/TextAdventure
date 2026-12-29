@@ -1,6 +1,7 @@
 #include "Consumables.h"
 #include "Utils.h"
 #include "CommandHandlers.h"
+#include "Localization.h"
 #include <algorithm>
 #include <iostream>
 
@@ -70,46 +71,61 @@ void useConsumable(player& p, const item& it) {
 }
 
 bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const std::string& itemName) {
-    std::string wanted = itemName.empty() ? "kaffekopp" : itemName;
+    std::string wanted = trimCopy(itemName).empty() ? "item_coffee_mug" : itemName;
 
-    auto idxOpt = resolveInventoryItem(wanted, inventory, "Hvilken vil du drikke?");
+    auto idxOpt = resolveInventoryItem(wanted, inventory,
+        Loc::str("ui.consumables.drink_prompt", "Hvilken vil du drikke?"));
     if (!idxOpt) {
         return false;
     }
 
     auto it = inventory.begin() + *idxOpt;
     std::shared_ptr<item> selected = *it;
+    std::string itemType = toLowerNorwegian(selected->type);
 
-    if (selected->type == "consumable") {
+    if (itemType == "consumable" || itemType == "potion") {
         useConsumable(p, *selected);
         inventory.erase(it);
         return true;
     }
 
-        if (toLowerNorwegian(selected->name) == "kaffekopp") {
+    if (getItemId(*selected) == "item_coffee_mug") {
         if (!selected->isFilled) {
-            std::cout << "Koppen er dessverre tom. Du må finne en kaffemaskin for å fylle den.\n";
+            std::cout << Loc::str("ui.consumables.cup_empty",
+                "Koppen er dessverre tom. Du må finne en kaffemaskin for å fylle den.") << "\n";
             return false;
         }
 
-        // Spesialhåndtering hvis koppen er fylt med dobbel espresso!
-        if (selected->contents == "dobbel espresso") {
+        std::string contentsLower = toLowerNorwegian(trimCopy(selected->contents));
+        if (contentsLower == "dobbel espresso" || contentsLower == "double espresso") {
             emptyContainer(*selected);
 
             if (selected->isExplosiveCup) {
                 int recoilDmg = rollDice(6);
-                p.playerHP = std::max(1, p.playerHP - recoilDmg); // Overlever på 1 HP så man ikke dør av en slurk
+                p.playerHP = std::max(1, p.playerHP - recoilDmg);
                 p.playerMana = p.playerMaxMana;
-                p.addEffect(StatusType::caffeineRush, "OVERKLOKKET PULS", 4, 4);
-                p.addEffect(StatusType::focused, "GUDDOMMELIG FOKUS", 4, 4);
+                p.addEffect(StatusType::caffeineRush,
+                    Loc::str("ui.status.overclocked_pulse", "OVERKLOKKET PULS"), 4, 4);
+                p.addEffect(StatusType::focused,
+                    Loc::str("ui.status.godlike_focus", "GUDDOMMELIG FOKUS"), 4, 4);
 
-                std::cout << "DU DRIKKER DET?! Trykkbeholderen slipper ut et øredøvende *PSSSSHT!* rett ned i halsen din!\n";
-                std::cout << "Hjertet ditt slår i 300 BPM! Du tar " << recoilDmg << " skade av rent sjokk (HP: " << p.playerHP << "/" << p.playerMaxHP << "), men får FULL MANA og +4 på både angrep, skade og magi i 4 runder!\n";
+                std::cout << Loc::str("ui.consumables.explosive_espresso_1",
+                    "DU DRIKKER DET?! Trykkbeholderen slipper ut et øredøvende *PSSSSHT!* rett ned i halsen din!") << "\n";
+                std::cout << Loc::fmt("ui.consumables.explosive_espresso_2",
+                    "Hjertet ditt slår i 300 BPM! Du tar {dmg} skade av rent sjokk (HP: {hp}/{maxHp}), men får FULL MANA og +4 på både angrep, skade og magi i 4 runder!",
+                    {
+                        {"dmg", std::to_string(recoilDmg)},
+                        {"hp", std::to_string(p.playerHP)},
+                        {"maxHp", std::to_string(p.playerMaxHP)}
+                    }) << "\n";
             } else {
                 int healAmount = 6 + selected->bonusHeal;
                 p.playerHP = std::min(p.playerMaxHP, p.playerHP + healAmount);
-                p.addEffect(StatusType::caffeineRush, "Koffeinsjokk", 3, 2);
-                std::cout << "Du styrter den doble espressoen fra koppen! (+" << healAmount << " HP og [Koffeinsjokk] i 3 runder)\n";
+                p.addEffect(StatusType::caffeineRush,
+                    Loc::str("ui.status.caffeine_rush", "Koffeinsjokk"), 3, 2);
+                std::cout << Loc::fmt("ui.consumables.double_espresso",
+                    "Du styrter den doble espressoen fra koppen! (+{heal} HP og [Koffeinsjokk] i 3 runder)",
+                    {{"heal", std::to_string(healAmount)}}) << "\n";
             }
             return true;
         }
@@ -126,17 +142,26 @@ bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const s
         }
 
         emptyContainer(*selected);
-        std::cout << "Du tar en slurk rykende varm kaffe. Du får tilbake " << healAmount << " HP! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")\n";
+        std::cout << Loc::fmt("ui.consumables.coffee_sip",
+            "Du tar en slurk rykende varm kaffe. Du får tilbake {heal} HP! (HP: {hp}/{maxHp})",
+            {
+                {"heal", std::to_string(healAmount)},
+                {"hp", std::to_string(p.playerHP)},
+                {"maxHp", std::to_string(p.playerMaxHP)}
+            }) << "\n";
 
         if (manaGain > 0) {
             p.playerMana = std::min(p.playerMaxMana, p.playerMana + manaGain);
-            std::cout << "Koffeinet setter fart på spørringene dine (+" << manaGain << " Mana)!\n";
+            std::cout << Loc::fmt("ui.consumables.coffee_mana",
+                "Koffeinet setter fart på spørringene dine (+{mana} Mana)!",
+                {{"mana", std::to_string(manaGain)}}) << "\n";
         }
         return true;
     }
 
-
-    std::cout << "Du ikan ikke drikke " << selected->name << ".\n";
+    std::cout << Loc::fmt("ui.consumables.cannot_drink",
+        "Du kan ikke drikke {item}.", {{"item", selected->name}}) << "\n";
     return false;
 }
+
 

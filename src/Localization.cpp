@@ -201,7 +201,7 @@ void Loc::applyToLoreBook(const std::string& flagName,
                           std::string& damageText) {
     if (g_currentLang == Language::Norwegian) return;
 
-    const std::string base = "lorebooks." + flagName;
+    const std::string base = "lore_books." + flagName;
     const json* node = resolvePath(base);
     if (!node || !node->is_object()) return;
 
