@@ -3,6 +3,7 @@
 #include <sstream>
 #include <iomanip>
 #include <cstdint>
+#include <nlohmann/json.hpp>
 #include "WorldBuilder.h"
 #include "RoomBlueprint.h"
 #include "Item.h"
@@ -13,7 +14,6 @@
 #include "Utils.h"
 #include "Localization.h"
 
-
 static std::string getMemoryAddress(const Room* roomPtr) {
     std::ostringstream oss;
     uintptr_t addr = reinterpret_cast<uintptr_t>(roomPtr);
@@ -22,9 +22,11 @@ static std::string getMemoryAddress(const Room* roomPtr) {
 }
 
 static std::string injectAddress(std::string text, const Room* targetRoom) {
-    size_t pos = text.find("{ADDR}");
-    if (pos != std::string::npos) {
-        text.replace(pos, 6, getMemoryAddress(targetRoom));
+    const std::string addrStr = getMemoryAddress(targetRoom);
+    size_t pos = 0;
+    while ((pos = text.find("{ADDR}", pos)) != std::string::npos) {
+        text.replace(pos, 6, addrStr);
+        pos += addrStr.size();
     }
     return text;
 }
@@ -39,51 +41,38 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     std::unordered_map<std::string, std::shared_ptr<Room::Door>> doorLookup;
     monsterManual manual;
 
-    //Samler alle dører og rom fra alle etasjer
     std::vector<DoorBlueprint> allDoors;
     std::vector<RoomBlueprint> allBlueprints;
 
-    //Etasje U3 - The Legacy Basement
     appendAll(allDoors, getFloorU3Doors());
     appendAll(allBlueprints, getFloorU3Rooms());
 
-    //Etaseje U2 - papirarkivet
-    //appendAll(allDoors, getFloorU2Doors());
     appendAll(allBlueprints, getFloorU2Rooms());
 
-    //Etasje U1 - Postmottaket
     appendAll(allDoors, getFloorU1Doors());
     appendAll(allBlueprints, getFloorU1Rooms());
 
-    //Etasje 1 - IT
     appendAll(allDoors, getFloor1Doors());
     appendAll(allBlueprints, getFloor1Rooms());
 
-    //Etasje 2 - Kantine og møteromjungel
     appendAll(allDoors, getFloor2Doors());
     appendAll(allBlueprints, getFloor2Rooms());
 
-    //Etasje 3 - Datasenter
     appendAll(allDoors, getFloor3Doors());
     appendAll(allBlueprints, getFloor3Rooms());
 
-    //Etasje 4 - HR og bedriftshelse
     appendAll(allDoors, getFloor4Doors());
     appendAll(allBlueprints, getFloor4Rooms());
 
-    //Etasje 5 - Økonomi, Controlling & Juridisk
     appendAll(allDoors, getFloor5Doors());
     appendAll(allBlueprints, getFloor5Rooms());
 
-    //Etasje 6 - Ledelse
     appendAll(allDoors, getFloor6Doors());
     appendAll(allBlueprints, getFloor6Rooms());
 
-    //Etasje 7 - Mimir Core
     appendAll(allDoors, getFloor7Doors());
     appendAll(allBlueprints, getFloor7Rooms());
 
-    //Dører
     for (const auto& db : allDoors) {
         auto door = std::make_shared<Room::Door>();
         door->id = db.id;
@@ -92,7 +81,6 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
         doorLookup[db.id] = door;
     }
 
-    //Bygger alle rom og legger inn innhold
     for (const auto& bp : allBlueprints) {
         auto room = std::make_unique<Room>(bp.name, bp.description);
         room->discoveryXP = bp.discoveryXP;
@@ -109,9 +97,10 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
 
         for (const auto& sc : bp.scenery) {
             for (const auto& alias : sc.aliases) {
-                room->scenery[alias] = sc.description;
+                std::string key = toLowerNorwegian(alias);
+                room->scenery[key] = sc.description;
                 if (!sc.hiddenItem.empty()) {
-                    room->hiddenItems[alias] = sc.hiddenItem;
+                    room->hiddenItems[key] = sc.hiddenItem;
                 }
             }
         }
@@ -139,26 +128,48 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
         allRooms.push_back(std::move(room));
     }
 
-    // Kobler rommene sammen, oversetter romtekster og injiserer minneadresser
     for (const auto& bp : allBlueprints) {
         Room* current = roomLookup.at(bp.id);
 
-        // 1. Koble sammen alle utganger først
         for (const auto& ex : bp.exits) {
             Room* dest = roomLookup.at(ex.targetRoomId);
             std::shared_ptr<Room::Door> door = ex.doorId.empty() ? nullptr : doorLookup.at(ex.doorId);
             current->exits[ex.direction] = { dest, door, ex.inspectText, ex.hidden };
         }
 
-        // 2. Oversett romnavn, beskrivelse, scenery, interactables og exits
         Loc::applyToRoom(*current);
 
-        // 3. Injiser minneadresser ({ADDR}) i oversatte scenery- og exit-tekster
-        for (const auto& sc : bp.scenery) {
+        // Synkroniser hiddenItems og {ADDR} på oversatte scenery-aliaser via indeks
+        const auto* jsonScenery = Loc::raw("rooms." + bp.id + ".scenery");
+        for (size_t idx = 0; idx < bp.scenery.size(); ++idx) {
+            const auto& sc = bp.scenery[idx];
+
+            std::vector<std::string> allAliases;
+            for (const auto& alias : sc.aliases) {
+                allAliases.push_back(toLowerNorwegian(alias));
+            }
+            if (jsonScenery && jsonScenery->is_array() && idx < jsonScenery->size()) {
+                const auto& jSc = (*jsonScenery)[idx];
+                if (jSc.is_object() && jSc.contains("aliases") && jSc["aliases"].is_array()) {
+                    for (const auto& jAlias : jSc["aliases"]) {
+                        if (jAlias.is_string()) {
+                            allAliases.push_back(toLowerNorwegian(jAlias.get<std::string>()));
+                        }
+                    }
+                }
+            }
+
+            if (!sc.hiddenItem.empty()) {
+                for (const auto& key : allAliases) {
+                    if (current->scenery.count(key) > 0) {
+                        current->hiddenItems[key] = sc.hiddenItem;
+                    }
+                }
+            }
+
             if (!sc.addressTargetId.empty()) {
                 Room* addrRoom = roomLookup.at(sc.addressTargetId);
-                for (const auto& alias : sc.aliases) {
-                    std::string key = toLowerNorwegian(alias);
+                for (const auto& key : allAliases) {
                     auto it = current->scenery.find(key);
                     if (it != current->scenery.end()) {
                         it->second = injectAddress(it->second, addrRoom);
@@ -169,7 +180,6 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
 
         for (const auto& ex : bp.exits) {
             Room* dest = roomLookup.at(ex.targetRoomId);
-            // Finn utgangen igjen (kan ha fått oversatt retning i Loc::applyToRoom)
             for (auto& [dir, roomEx] : current->exits) {
                 if (roomEx.destination == dest) {
                     if (roomEx.description.find("{ADDR}") != std::string::npos) {
@@ -182,7 +192,6 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
         }
     }
 
-        // Hjelpefunksjon for å avgjøre hvilken etasje et rom tilhører
     auto getFloorKey = [](const std::string& id) -> std::string {
         if (id.rfind("u3_", 0) == 0 || id == "stairwell_u3") return "U3";
         if (id.rfind("archive_", 0) == 0 || id == "stairwell_u2") return "U2";
@@ -207,18 +216,18 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
             if (getItemId(it) == "item_coffee_mug") return true;
         }
         for (const auto& [alias, hidden] : r.hiddenItems) {
-            if (toLowerNorwegian(hidden) == "kaffekopp" || hidden == "item_coffee_mug") return true;
+            if (toLowerNorwegian(hidden) == "kaffekopp" || toLowerNorwegian(hidden) == "item_coffee_mug") {
+                return true;
+            }
         }
         return false;
     };
 
-
     static const std::vector<std::string> surfaceKeywords = {
         "skrivebord", "pult", "pulter", "bord", "skranke",
         "vaktbord", "kortbord", "arbeidsbenk", "disk",
-        "desk", "desks", "table", "counter", "workbench"
+        "desk", "desks", "table", "tables", "counter", "workbench"
     };
-
 
     auto isSuitableForCup = [&](const Room& r) -> bool {
         if (r.id.find("stairwell") != std::string::npos || r.id.find("elevator") != std::string::npos) {
@@ -236,7 +245,6 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     std::unordered_map<std::string, bool> floorHasCup;
     std::unordered_map<std::string, std::vector<Room*>> floorCandidates;
 
-    // 1. Registrer faste kopper og rull 40 % sjanse på egnede rom
     for (auto& room : allRooms) {
         std::string floor = getFloorKey(room->id);
         if (roomHasCoffeeCup(*room)) {
@@ -246,17 +254,16 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
         if (isSuitableForCup(*room)) {
             floorCandidates[floor].push_back(room.get());
             if (rollRange(1, 100) <= 40) {
-                room->items.push_back(getItem("kaffekopp"));
+                room->items.push_back(getItem("item_coffee_mug"));
                 floorHasCup[floor] = true;
             }
         }
     }
 
-    // 2. Garanter minst én kaffekopp per etasje hvis ingen traff på 40 %-rullet
     for (auto& [floor, candidates] : floorCandidates) {
         if (!floorHasCup[floor] && !candidates.empty()) {
             Room* chosen = candidates[rollIndex(candidates.size())];
-            chosen->items.push_back(getItem("kaffekopp"));
+            chosen->items.push_back(getItem("item_coffee_mug"));
             floorHasCup[floor] = true;
         }
     }

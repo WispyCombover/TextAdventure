@@ -12,6 +12,7 @@
 #include "HudSync.h"
 #include <iostream>
 #include <algorithm>
+#include <cctype>
 
 #include "CommandHandler.h"
 
@@ -35,81 +36,122 @@ struct CombatQuickbarGuard {
     }
 };
 
+std::string monsterKey(const monster& m) {
+    return makeSlug(m.name);
+}
+
+bool hasMonsterEntry(const std::set<std::string>& set, const monster& m) {
+    return set.count(m.name) > 0 || set.count(monsterKey(m)) > 0;
+}
+
+void recordMonsterEntry(std::set<std::string>& set, const monster& m) {
+    set.insert(m.name);
+    set.insert(monsterKey(m));
+}
+
+bool matchesCmd(const std::string& input, std::initializer_list<const char*> cmds) {
+    for (const char* cmd : cmds) {
+        if (input == cmd) return true;
+    }
+    return false;
+}
+
+bool startsWithCmd(const std::string& input, std::initializer_list<const char*> prefixes, std::string& outArg) {
+    for (const char* prefix : prefixes) {
+        std::string p(prefix);
+        if (input == p) {
+            outArg.clear();
+            return true;
+        }
+        if (input.size() > p.size() && input.compare(0, p.size(), p) == 0 && input[p.size()] == ' ') {
+            outArg = trimCopy(input.substr(p.size() + 1));
+            return true;
+        }
+    }
+    return false;
+}
+
+bool isDoubleEspresso(const std::string& contents) {
+    std::string c = toLowerNorwegian(trimCopy(contents));
+    return c == "dobbel espresso" || c == "double espresso";
+}
+
 } // namespace
 
 void updateRoomAfterBossDefeat(Room* room) {
     if (!room) return;
 
     if (room->id == "sala_segfault") {
-        room->description =
+        room->description = Loc::str("rooms.sala_segfault.description_defeated",
             "Møterommet ser ut til å ha krasjet midt i en kvartalspresentasjon. Stoler ligger veltet, "
             "dokumenter flyr rundt som konfetti, og prosjektoren på veggen viser en blendende blåskjerm. "
-            "Midt i rommet er det nå bare en svidd flekk der den løse pekeren kortsluttet. Utgangen er tilbake gjennom DØR.";
+            "Midt i rommet er det nå bare en svidd flekk der den løse pekeren kortsluttet. Utgangen er tilbake gjennom DØR.");
     }
     else if (room->id == "f5_deadline_hall") {
-        room->description =
+        room->description = Loc::str("rooms.f5_deadline_hall.description_defeated",
             "Du står i den store, halvsirkelformede salen under den gigantiske nedtellingsklokken som fortsatt blinker "
             "'Q4 LEVERANSE: T-MINUS 00:00:01'. Midt i salen ligger restene av The Deadline Monster spredt rundt alteret "
             "av uleste e-poster, mens den tykke, glødende grønne fiberkabelen fortsetter oppover gjennom taket mot 6. etasje. "
-            "Mot VEST ligger Regnskapslandskapet, mot ØST ligger Kontraktsgalleriet, og mot NORD vokter porten trappen til 6. etasje.";
+            "Mot VEST ligger Regnskapslandskapet, mot ØST ligger Kontraktsgalleriet, og mot NORD vokter porten trappen til 6. etasje.");
     }
     else if (room->id == "f5_controlling_wing") {
-        room->description =
+        room->description = Loc::str("rooms.f5_controlling_wing.description_defeated",
             "Et kjølig kontorlandskap der veggene er tapetsert med lameller av utskrevne Excel-ark i skriftstørrelse 4. "
             "De tre ultrabrede skjermene midt i rommet viser nå bare en frossen 'Microsoft Excel svarer ikke'-dialog etter "
-            "at regneark-lichen krasjet. Mot NORD leder en dør inn til Revisjonsarkivet, mens Regnskapslandskapet ligger mot ØST.";
+            "at regneark-lichen krasjet. Mot NORD leder en dør inn til Revisjonsarkivet, mens Regnskapslandskapet ligger mot ØST.");
     }
     else if (room->id == "f5_legal_wing") {
-        room->description =
+        room->description = Loc::str("rooms.f5_legal_wing.description_defeated",
             "Et tungt, mørkt rom med bokhyller fra gulv til tak fulle av Norges Lover og EU-direktiver. Gulvet er strødd "
             "med strimlede konsulentfakturaer uten PO-nummer etter oppgjøret med fakturaspøkelset. Mot NORD ligger Arkivhvelvet "
-            "bak en tung hvelvdør, mens Kontraktsgalleriet er tilbake mot VEST.";
+            "bak en tung hvelvdør, mens Kontraktsgalleriet er tilbake mot VEST.");
     }
     else if (room->id == "f6_vision_room") {
-        room->description =
+        room->description = Loc::str("rooms.f6_vision_room.description_defeated",
             "Et mørklagt auditorium der en gigantisk 8K-projektor lyser opp veggen med lysbilde 412 av 900. "
             "Rundt talerstolen ligger hundrevis av krøllete PowerPoint-lysbilder strødd utover gulvet etter at revisoren "
-            "forsvant i en sky av manglende dokumentasjon. Utgangen er tilbake mot SØR.";
+            "forsvant i en sky av manglende dokumentasjon. Utgangen er tilbake mot SØR.");
     }
     else if (room->id == "f7_process_hall") {
-        room->description =
+        room->description = Loc::str("rooms.f7_process_hall.description_defeated",
             "En blendende hvit sal der de selvskrivende ISO-9001-flytskjemaene på veggene har frosset i en uendelig feilmelding. "
             "Passasjen forbi den blinkende overvåkingskonsollen mot NORD står nå åpen inn mot Legacy-broen. "
-            "Glassatriet ligger tilbake mot ØST.";
+            "Glassatriet ligger tilbake mot ØST.");
     }
     else if (room->id == "f7_mimir_core_sanctum") {
-        room->description =
+        room->description = Loc::str("rooms.f7_mimir_core_sanctum.description_defeated",
             "Du står i den katedralhøye kjernesalen under kuppeltaket av mørkt glass. Midt i rommet roterer MIMIR CORE v7.0 "
             "nå rolig og lavmælt i sikker hvilemodus, mens tusenvis av holografiske møteinnkallelser har sluknet. "
-            "Bak kjernen mot NORD står døren åpen ut mot Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.";
+            "Bak kjernen mot NORD står døren åpen ut mot Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.");
         room->safeZone = true;
     }
 }
 
 static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
-    if(m->isUniqueBoss) {
-        steam::unlockAchievement("boss_" + toLowerNorwegian(m->name));
+    if (m->isUniqueBoss) {
+        steam::unlockAchievement("boss_" + monsterKey(*m));
     }
     p.gainXp(m->xpReward);
 
-    // Oppdater rombeskrivelsen dersom bossen var en fast del av rommet
     updateRoomAfterBossDefeat(currentRoom);
 
-    //MONEY MONEY MONEY (kB)
     if (m->maxDataReward > 0) {
         long long droppedKB = rollRange(m->minDataReward, m->maxDataReward);
 
         if (droppedKB > 0) {
             p.dataBalanceKB += droppedKB;
-            std::cout << "[LOOT] Du høstet " << formatDataCurrency(droppedKB) << " fra restene av " << m->name << "!\n";
+            std::cout << Loc::fmt("ui.combat.loot_data",
+                "[LOOT] Du høstet {amount} fra restene av {monster}!",
+                { {"amount", formatDataCurrency(droppedKB)}, {"monster", m->name} }) << "\n";
         }
     }
 
-    //ITEM DROPS
     for (const auto& entry : m->lootTable) {
         if (rollDice(100) <= entry.dropChancePercent) {
             currentRoom->items.push_back(entry.dropItem);
-            std::cout << "[LOOT] " << m->name << " mistet: " << entry.dropItem.name << "!\n";
+            std::cout << Loc::fmt("ui.combat.loot_item",
+                "[LOOT] {monster} mistet: {item}!",
+                { {"monster", m->name}, {"item", entry.dropItem.name} }) << "\n";
         }
     }
 
@@ -122,8 +164,10 @@ static void applyItemDot(std::vector<DotEffect>& targetDots, const item& weapon,
     for (auto& d : targetDots) {
         if (d.name == weapon.dotName) {
             d.turnsRemaining = std::max(d.turnsRemaining, weapon.dotTurns);
-            std::cout << ui::YELLOW << "[DoT] " << targetName << " er fortsatt [" << weapon.dotName
-                      << "] (" << d.turnsRemaining << " runder)!\n" << ui::RESET;
+            std::cout << ui::YELLOW << Loc::fmt("ui.combat.dot_refreshed",
+                "[DoT] {target} er fortsatt [{dot}] ({turns} runder)!",
+                { {"target", targetName}, {"dot", weapon.dotName}, {"turns", std::to_string(d.turnsRemaining)} })
+                << "\n" << ui::RESET;
             return;
         }
     }
@@ -135,27 +179,31 @@ static void applyItemDot(std::vector<DotEffect>& targetDots, const item& weapon,
         weapon.dotDiceSides,
         weapon.dotDamageType
     });
-    std::cout << ui::YELLOW << "[DoT] " << targetName << " er nå [" << weapon.dotName
-              << "] (" << weapon.dotDiceCount << "d" << weapon.dotDiceSides << " "
-              << weapon.dotDamageType << " i " << weapon.dotTurns << " runder)!\n" << ui::RESET;
+    std::cout << ui::YELLOW << Loc::fmt("ui.combat.dot_applied",
+        "[DoT] {target} er nå [{dot}] ({count}d{sides} {type} i {turns} runder)!",
+        {
+            {"target", targetName},
+            {"dot", weapon.dotName},
+            {"count", std::to_string(weapon.dotDiceCount)},
+            {"sides", std::to_string(weapon.dotDiceSides)},
+            {"type", weapon.dotDamageType},
+            {"turns", std::to_string(weapon.dotTurns)}
+        }) << "\n" << ui::RESET;
 }
 
-
-//Har spilleren noen consumables?
 static bool hasDrinkable(const std::vector<std::shared_ptr<item>>& inventory) {
     return std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
-        return i->type == "consumable" || (i->name == "kaffekopp" && i->isFilled);
+        if (!i) return false;
+        std::string t = toLowerNorwegian(i->type);
+        return t == "consumable" || t == "potion" || (getItemId(*i) == "item_coffee_mug" && i->isFilled);
     });
 }
 
-// Har spilleren et våpen som kan lades + ammunisjon i sekken?
 static bool canReload(const std::vector<std::shared_ptr<item>>& inventory) {
     bool hasReloadableWeapon = std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
-        return i->maxAmmo > 0 && i->ammo < i->maxAmmo;
+        return i && i->maxAmmo > 0 && i->ammo < i->maxAmmo;
     });
-    bool hasAmmoBox = std::any_of(inventory.begin(), inventory.end(), [](const std::shared_ptr<item>& i) {
-        return toLowerNorwegian(i->name) == "eske med stifter";
-    });
+    bool hasAmmoBox = hasItemWithId(inventory, "item_box_of_staples");
     return hasReloadableWeapon && hasAmmoBox;
 }
 
@@ -169,21 +217,22 @@ static void printTacticalSummary(
 ) {
     std::vector<std::string> notes;
 
-    // 1. Vurder monsterets tilstand (Bloodied / Kritisk)
     if (m.hp > 0) {
         if (m.hp <= m.maxHp / 4) {
-            notes.push_back(m.name + " er kritisk skadet");
+            notes.push_back(Loc::fmt("ui.combat.tactical.monster_critical",
+                "{monster} er kritisk skadet", { {"monster", m.name} }));
         } else if (m.hp <= m.maxHp / 2) {
-            notes.push_back(m.name + " er blodig (<50% HP)");
+            notes.push_back(Loc::fmt("ui.combat.tactical.monster_bloodied",
+                "{monster} er blodig (<50% HP)", { {"monster", m.name} }));
         }
     }
 
-    // 2. Vurder spillerens helsetilstand
     if (p.playerHP <= p.playerMaxHP / 4) {
-        notes.push_back("du er kritisk skadet (" + std::to_string(p.playerHP) + "/" + std::to_string(p.playerMaxHP) + " HP)");
+        notes.push_back(Loc::fmt("ui.combat.tactical.player_critical",
+            "du er kritisk skadet ({hp}/{max} HP)",
+            { {"hp", std::to_string(p.playerHP)}, {"max", std::to_string(p.playerMaxHP)} }));
     }
 
-    // 3. Sjekk om spilleren eller monsteret har overtaket (buffs/debuffs)
     bool playerHasAdvantage = !monsterDots.empty()
                            || monsterDazzledTurns > 0
                            || monsterDemoralizedTurns > 0
@@ -195,39 +244,38 @@ static void printTacticalSummary(
                             || !p.activeDots.empty();
 
     if (playerHasAdvantage && !playerDisadvantaged) {
-        notes.push_back("du har overtaket");
+        notes.push_back(Loc::str("ui.combat.tactical.advantage", "du har overtaket"));
     } else if (playerDisadvantaged && !playerHasAdvantage) {
-        notes.push_back("du er på defensiven");
+        notes.push_back(Loc::str("ui.combat.tactical.disadvantage", "du er på defensiven"));
     }
 
-    // 4. Sjekk feller på gulvet (hazards)
     if (!room.hazards.empty()) {
-        notes.push_back("gulvet er farlig (" + room.hazards.front().name + ")");
+        notes.push_back(Loc::fmt("ui.combat.tactical.hazard",
+            "gulvet er farlig ({hazard})", { {"hazard", room.hazards.front().name} }));
     }
 
-    // 5. Sjekk om monsterets spesialangrep er klart neste runde
     if (m.specialMove.has_value() && m.specialMove->currentCooldown <= 0) {
-        notes.push_back(m.name + " lader opp et spesialangrep!");
+        notes.push_back(Loc::fmt("ui.combat.tactical.charging",
+            "{monster} lader opp et spesialangrep!", { {"monster", m.name} }));
     }
 
-    // 6. Bestiarium-data (hvis monsteret er beseiret/analysert fra før)
-    if (p.defeatedMonsters.count(m.name) && !m.weaknesses.empty()) {
-        std::string weakStr = "svakheter: ";
+    if (hasMonsterEntry(p.defeatedMonsters, m) && !m.weaknesses.empty()) {
+        std::string weakList;
         for (size_t i = 0; i < m.weaknesses.size(); ++i) {
-            weakStr += m.weaknesses[i];
-            if (i + 1 < m.weaknesses.size()) weakStr += ", ";
+            weakList += m.weaknesses[i];
+            if (i + 1 < m.weaknesses.size()) weakList += ", ";
         }
-        notes.push_back(weakStr);
+        notes.push_back(Loc::fmt("ui.combat.tactical.weaknesses",
+            "svakheter: {list}", { {"list", weakList} }));
     }
 
-    // 7. Oppdaget trigger-frase (kun hvis ikke allerede utløst i denne kampen)
-    if (p.discoveredTriggers.count(m.name) && m.phraseTrigger.has_value() && !m.phraseTrigger->triggered) {
-        notes.push_back("trigger: \"" + m.phraseTrigger->phrase + "\"");
+    if (hasMonsterEntry(p.discoveredTriggers, m) && m.phraseTrigger.has_value() && !m.phraseTrigger->triggered) {
+        notes.push_back(Loc::fmt("ui.combat.tactical.trigger",
+            "trigger: \"{phrase}\"", { {"phrase", m.phraseTrigger->phrase} }));
     }
 
-    // Skriv ut oppsummeringen hvis det er noe relevant å melde
     if (!notes.empty()) {
-        std::cout << ui::CYAN << "[TAKTISK OVERSIKT]: " << ui::RESET;
+        std::cout << ui::CYAN << Loc::str("ui.combat.tactical.header", "[TAKTISK OVERSIKT]: ") << ui::RESET;
         for (size_t i = 0; i < notes.size(); ++i) {
             std::string entry = notes[i];
             if (i == 0 && !entry.empty()) {
@@ -241,17 +289,20 @@ static void printTacticalSummary(
 bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
     syncHud(p, currentRoom, inventory);
     CombatQuickbarGuard quickbarGuard;
-    p.clearFlag("combat_timestop_1"); p.clearFlag("combat_timestop_2");
+    p.clearFlag("combat_timestop_1");
+    p.clearFlag("combat_timestop_2");
     monster* m = currentRoom->occupant.get();
-    if (!m) return true; //Ingen monstre her, spillet fortsetter
+    if (!m) return true;
 
-    std::cout << "\n!!! SKREKK OG GRU !!!\n";
-    std::cout << "Du møter på en " <<m->name <<"!\n";
-    std::cout << m->description <<" (HP: " << m->hp << "/" << m->maxHp << ")\n";
+    std::cout << "\n" << Loc::str("ui.combat.encounter_banner", "!!! SKREKK OG GRU !!!") << "\n";
+    std::cout << Loc::fmt("ui.combat.encounter_intro",
+        "Du møter på en {monster}!", { {"monster", m->name} }) << "\n";
+    std::cout << m->description << " (HP: " << m->hp << "/" << m->maxHp << ")\n";
     std::cout << "---------------------------------------\n";
-    p.seenMonsters.insert(m->name);
-    if (p.defeatedMonsters.count(m->name) && !m->fieldNote.empty()) {
-        std::cout << ui::MAGENTA << "[FELTNOTAT]: " << ui::RESET << m->fieldNote << "\n";
+    recordMonsterEntry(p.seenMonsters, *m);
+    if (hasMonsterEntry(p.defeatedMonsters, *m) && !m->fieldNote.empty()) {
+        std::cout << ui::MAGENTA << Loc::str("ui.combat.field_note_prefix", "[FELTNOTAT]: ")
+                  << ui::RESET << m->fieldNote << "\n";
     }
 
     std::vector<DotEffect> monsterDots;
@@ -259,7 +310,6 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     int monsterDazzledTurns = 0;
     int monsterDemoralizedTurns = 0;
     const int baseMonsterAttackDamage = m->attackDamage;
-
 
     while (m->hp > 0 && p.playerHP > 0) {
         bool monsterStunnedThisTurn = false;
@@ -272,32 +322,56 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             monsterStunnedThisTurn = true;
         }
 
-        std::string prompt = "\nHva gjør du? [angrip / flykt / kast <gjenstand> ";
-        if (hasDrinkable(inventory)) prompt += " / drikk <gjenstand>";
-        if (canReload(inventory)) prompt += " / lad";
-        if (hasSpellbook(inventory)) prompt += " / cast <formel> / bok";
+        std::string prompt = "\n" + Loc::str("ui.combat.prompt_base",
+            "Hva gjør du? [angrip / flykt / kast <gjenstand>");
+        if (hasDrinkable(inventory)) prompt += Loc::str("ui.combat.prompt_drink", " / drikk <gjenstand>");
+        if (canReload(inventory))    prompt += Loc::str("ui.combat.prompt_reload", " / lad");
+        if (hasSpellbook(inventory)) prompt += Loc::str("ui.combat.prompt_magic", " / cast <formel> / bok");
         prompt += "]\n> ";
         std::cout << prompt;
 
         std::string combatInput;
-        //std::getline(std::cin, combatInput);
-        term::readLine(combatInput);
-        combatInput = toLowerNorwegian(combatInput);
+        if (!term::readLine(combatInput)) {
+            return false;
+        }
+        combatInput = toLowerNorwegian(trimCopy(combatInput));
+
+        if (matchesCmd(combatInput, { "avslutt", "quit" })) {
+            return false;
+        }
+
+        if (matchesCmd(combatInput, { "sekk", "inventar", "inv", "inventory", "i" })) {
+            if (inventory.empty()) {
+                std::cout << Loc::str("ui.combat.inv_empty", "Sekken din er tom.") << "\n";
+            } else {
+                std::cout << Loc::str("ui.combat.inv_header", "I sekken har du:") << "\n";
+                for (const auto& it : inventory) {
+                    std::cout << "- " << it->name;
+                    if (isItemEquipped(p, it)) {
+                        std::cout << " " << Loc::str("ui.combat.equipped_tag", "[Utstyrt]");
+                    }
+                    std::cout << "\n";
+                }
+            }
+            continue;
+        }
+
+        std::string arg;
 
         // TRIGGER-PHRASES
         if (m->phraseTrigger.has_value() && !m->phraseTrigger->triggered &&
-            !m->phraseTrigger->phrase.empty() && 
-            combatInput.find(m->phraseTrigger->phrase) != std::string::npos) {
+            !m->phraseTrigger->phrase.empty() &&
+            combatInput.find(toLowerNorwegian(m->phraseTrigger->phrase)) != std::string::npos) {
 
             PhraseTrigger& trig = *m->phraseTrigger;
             trig.triggered = true;
-            p.discoveredTriggers.insert(m->name);
+            recordMonsterEntry(p.discoveredTriggers, *m);
 
             std::cout << "\n" << ui::YELLOW << ui::BOLD
-                              << "========================================================\n"
-                              << "   [!] KRITISK INNSIKT // ANOMALI MANIPULERT [!]\n"
-                              << "========================================================"
-                              << ui::RESET << "\n";
+                      << "========================================================\n"
+                      << Loc::str("ui.combat.trigger_banner", "   [!] KRITISK INNSIKT // ANOMALI MANIPULERT [!]") << "\n"
+                      << "========================================================"
+                      << ui::RESET << "\n";
             if (!trig.asciiArt.empty()) {
                 std::cout << ui::CYAN << trig.asciiArt << ui::RESET << "\n";
             }
@@ -323,51 +397,65 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 monsterStunnedThisTurn = true;
             } else if (trig.effect == TriggerEffect::SelfDestruct) {
                 m->hp = 0;
-                p.defeatedMonsters.insert(m->name);
+                recordMonsterEntry(p.defeatedMonsters, *m);
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
             }
-        } else if (combatInput.rfind("si ", 0) == 0) {
-            std::cout << ui::GRAY << "[MIMIR]: " << ui::RESET << "'Ord har makt på dette kontoret, men akkurat de ordene hadde null effekt.'\n";
         }
-                // THROWABLES
-        else if (combatInput == "kast" || combatInput.rfind("kast ", 0) == 0) {
-            std::string itemName = (combatInput.size() > 5) ? trimCopy(combatInput.substr(5)) : "";
-            if (itemName.empty()) {
-                std::cout << "\nHva vil du kaste? (Bruk: 'kast <gjenstand>')\n";
+        else if (startsWithCmd(combatInput, { "si", "say" }, arg)) {
+            std::cout << ui::GRAY << "[MIMIR]: " << ui::RESET
+                      << Loc::str("ui.combat.say_no_effect",
+                          "'Ord har makt på dette kontoret, men akkurat de ordene hadde null effekt.'") << "\n";
+        }
+        // THROWABLES
+        else if (startsWithCmd(combatInput, { "kast", "throw" }, arg)) {
+            if (arg.empty()) {
+                std::cout << "\n" << Loc::str("ui.combat.throw_what", "Hva vil du kaste? (Bruk: 'kast <gjenstand>')") << "\n";
                 continue;
             }
 
-            auto idxOpt = resolveInventoryItem(itemName, inventory, "Hva vil du kaste?");
+            auto idxOpt = resolveInventoryItem(arg, inventory,
+                Loc::str("ui.combat.throw_prompt", "Hva vil du kaste?"));
             if (!idxOpt) {
-                continue; // Ingen treff eller avbrutt -> mister ikke runden
+                continue;
             }
 
             auto it = inventory.begin() + *idxOpt;
             std::shared_ptr<item> thrownItem = *it;
 
             if (!thrownItem->throwable) {
-                std::cout << "\nDu kan ikke kaste en " << thrownItem->name << ". Det gir ingen mening!\n";
+                std::cout << "\n" << Loc::fmt("ui.combat.cannot_throw",
+                    "Du kan ikke kaste en {item}. Det gir ingen mening!",
+                    { {"item", thrownItem->name} }) << "\n";
                 continue;
             }
 
-            std::cout << "\nDu sikter og kaster din " << thrownItem->name << " hardt mot " << m->name << "!\n";
+            std::cout << "\n" << Loc::fmt("ui.combat.throw_attempt",
+                "Du sikter og kaster din {item} hardt mot {monster}!",
+                { {"item", thrownItem->name}, {"monster", m->name} }) << "\n";
 
             AttackRoll toss = rollToHit(playerThrowAttackBonus(p), m->monsterAC);
 
             if (toss.hit) {
-                if (toss.crit) std::cout << "CRITICAL HIT! Et perfekt kast!\n";
+                if (toss.crit) {
+                    std::cout << Loc::str("ui.combat.throw_crit", "CRITICAL HIT! Et perfekt kast!") << "\n";
+                }
 
                 int totalDamage = rollPlayerThrowDamage(p, *thrownItem, *m, toss.crit);
 
-                // Meldinger ved treff
                 if (!thrownItem->throwHitText.empty()) {
                     std::cout << thrownItem->throwHitText << "\n";
                 } else {
-                    std::cout << "Du treffer " << m->name << " med " << thrownItem->name << " for " << totalDamage << " " << thrownItem->damageType << "-skade!\n";
+                    std::cout << Loc::fmt("ui.combat.throw_hit",
+                        "Du treffer {monster} med {item} for {dmg} {type}-skade!",
+                        {
+                            {"monster", m->name},
+                            {"item", thrownItem->name},
+                            {"dmg", std::to_string(totalDamage)},
+                            {"type", thrownItem->damageType}
+                        }) << "\n";
                 }
 
-                // Ekstra damage
                 bool triggersExtra = (thrownItem->extraDiceCount > 0) && (!thrownItem->isContainer || thrownItem->isFilled);
 
                 if (triggersExtra) {
@@ -377,39 +465,53 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     if (thrownItem->throwAcReduction > 0) {
                         m->monsterAC = std::max(0, m->monsterAC - thrownItem->throwAcReduction);
                         if (!thrownItem->throwAcReductionText.empty()) {
-                            std::cout << m->name << " mister " << thrownItem->throwAcReduction << " AC! (Ny AC: " << m->monsterAC << ").\n";
+                            std::cout << Loc::fmt("ui.combat.throw_ac_reduced",
+                                "{monster} mister {ac} AC! (Ny AC: {new_ac}).",
+                                {
+                                    {"monster", m->name},
+                                    {"ac", std::to_string(thrownItem->throwAcReduction)},
+                                    {"new_ac", std::to_string(m->monsterAC)}
+                                }) << "\n";
                         }
                     }
                 } else if (thrownItem->isContainer && !thrownItem->isFilled) {
                     if (!thrownItem->throwEmptyText.empty()) {
                         std::cout << thrownItem->throwEmptyText << "\n";
                     } else {
-                        std::cout << thrownItem->name << " var tom og treffer med et tørt 'KLONK'!\n";
+                        std::cout << Loc::fmt("ui.combat.throw_empty",
+                            "{item} var tom og treffer med et tørt 'KLONK'!",
+                            { {"item", thrownItem->name} }) << "\n";
                     }
                 }
 
                 m->hp -= totalDamage;
-                std::cout << "Totalt gjorde kastet " << totalDamage << " skade på " << m->name << ".\n";
+                std::cout << Loc::fmt("ui.combat.throw_total_dmg",
+                    "Totalt gjorde kastet {dmg} skade på {monster}.",
+                    { {"dmg", std::to_string(totalDamage)}, {"monster", m->name} }) << "\n";
                 applyItemDot(monsterDots, *thrownItem, m->name);
 
             } else {
-                std::cout << "\nDu bommet grovt! " << thrownItem->name << " seilte forbi monsteret.\n";
+                std::cout << "\n" << Loc::fmt("ui.combat.throw_miss",
+                    "Du bommet grovt! {item} seilte forbi monsteret.",
+                    { {"item", thrownItem->name} }) << "\n";
 
-                // Hvis den eksplosive trykkbeholderen er fylt med dobbel espresso, smeller den i veggen bak monsteret!
-                if (thrownItem->isExplosiveCup && thrownItem->isFilled && thrownItem->contents == "dobbel espresso") {
+                if (thrownItem->isExplosiveCup && thrownItem->isFilled && isDoubleEspresso(thrownItem->contents)) {
                     int splashDmg = std::max(1, rollPlayerThrowDamage(p, *thrownItem, *m, false) / 2);
                     m->hp -= splashDmg;
-                    std::cout << "\nKABOOM!! Koppen treffer veggen rett bak " << m->name << " og detonerer likevel! Trykkbølgen gjør " << splashDmg << " skade!\n";
+                    std::cout << "\n" << Loc::fmt("ui.combat.explosive_cup_splash",
+                        "KABOOM!! Koppen treffer veggen rett bak {monster} og detonerer likevel! Trykkbølgen gjør {dmg} skade!",
+                        { {"monster", m->name}, {"dmg", std::to_string(splashDmg)} }) << "\n";
                 }
             }
 
-            // Blir gjenstanden ødelagt eller tømt etter kastet?
             if (p.equippedWeapon == thrownItem) {
                 p.equippedWeapon = nullptr;
             }
 
             if (thrownItem->destroyOnThrow && rollDice(100) <= thrownItem->breakChancePercent) {
-                std::cout << "\nKRAASJ! Din " << thrownItem->name << " ble ødelagt i sammenstøtet!\n";
+                std::cout << "\n" << Loc::fmt("ui.combat.throw_destroyed",
+                    "KRAASJ! Din {item} ble ødelagt i sammenstøtet!",
+                    { {"item", thrownItem->name} }) << "\n";
 
                 if (thrownItem->spawnsHazardOnThrow) {
                     currentRoom->addHazard(
@@ -419,71 +521,77 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                         thrownItem->hazardDamageType,
                         thrownItem->hazardCharges
                     );
-                    std::cout << "Rester etter " << thrownItem->name << " sprer seg og danner " << thrownItem->hazardName << " på gulvet!\n";
+                    std::cout << Loc::fmt("ui.combat.throw_spawns_hazard",
+                        "Rester etter {item} sprer seg og danner {hazard} på gulvet!",
+                        { {"item", thrownItem->name}, {"hazard", thrownItem->hazardName} }) << "\n";
                 }
                 inventory.erase(it);
             } else {
-                // Gjenstanden overlevde kastet og lander på gulvet
                 if (thrownItem->isContainer && thrownItem->isFilled) {
                     emptyContainer(*thrownItem);
                 }
-                std::cout << thrownItem->name << " landet på gulvet i rommet.\n";
+                std::cout << Loc::fmt("ui.combat.throw_landed",
+                    "{item} landet på gulvet i rommet.",
+                    { {"item", thrownItem->name} }) << "\n";
                 currentRoom->items.push_back(*thrownItem);
                 inventory.erase(it);
             }
 
             if (m->hp <= 0) {
-                p.defeatedMonsters.insert(m->name);
-                std::cout << "Du beseiret " << m->name << " med et velrettet kast! Veien videre er klar.\n";
+                recordMonsterEntry(p.defeatedMonsters, *m);
+                std::cout << Loc::fmt("ui.combat.defeated_throw",
+                    "Du beseiret {monster} med et velrettet kast! Veien videre er klar.",
+                    { {"monster", m->name} }) << "\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
             }
         }
-
-        // DRIKKE - koster en runde, men kun dersom noe blir drukket
-        else if (combatInput == "drikk" || combatInput.rfind("drikk ", 0) == 0) {
-            std::string what = (combatInput.size() > 6) ? trimCopy(combatInput.substr(6)) : "";
-            if (!drinkItem(p, inventory, what)) continue;
+        // DRIKKE
+        else if (startsWithCmd(combatInput, { "drikk", "drink" }, arg)) {
+            if (!drinkItem(p, inventory, arg)) continue;
         }
-
-        else if (combatInput == "lad" || combatInput.rfind("lad ", 0) == 0) {
-            std::string what = (combatInput == "lad") ? "" : combatInput.substr(4);
-            if (!handleReload(what, inventory)) continue;
+        // LADE
+        else if (startsWithCmd(combatInput, { "lad", "reload" }, arg)) {
+            if (!handleReload(arg, inventory)) continue;
         }
-
-        else if (combatInput.rfind("utstyr ", 0) == 0 || combatInput.rfind("bruk ", 0) == 0) {
-            std::string what = trimCopy(combatInput.substr(combatInput.find(' ') + 1));
-            auto idxOpt = resolveInventoryItem(what, inventory, "Hva vil du utstyre?");
+        // UTSTYR / EQUIP
+        else if (startsWithCmd(combatInput, { "utstyr", "bruk", "equip", "use" }, arg)) {
+            if (arg.empty()) {
+                std::cout << Loc::str("ui.combat.equip_what", "Hva vil du utstyre?") << "\n";
+                continue;
+            }
+            auto idxOpt = resolveInventoryItem(arg, inventory,
+                Loc::str("ui.combat.equip_what", "Hva vil du utstyre?"));
             if (!idxOpt) continue;
 
             std::shared_ptr<item> chosen = inventory[*idxOpt];
             std::string type = toLowerNorwegian(chosen->type);
             if (type == "weapon" || type == "våpen") {
                 p.equippedWeapon = chosen;
-                std::cout << "Du byttet våpen til: " << chosen->name << "!\n";
-                // Tips: Bruk 'continue;' her hvis våpenbytte skal være gratis, eller la den gå videre hvis det koster 1 runde.
+                std::cout << Loc::fmt("ui.combat.weapon_switched",
+                    "Du byttet våpen til: {item}!", { {"item", chosen->name} }) << "\n";
             } else {
-                std::cout << "Du kan bare bytte våpen eller drikke i kamp!\n";
+                std::cout << Loc::str("ui.combat.combat_equip_only_weapon",
+                    "Du kan bare bytte våpen eller drikke i kamp!") << "\n";
                 continue;
             }
         }
-
-        //SPELLCASTING
-        else if (combatInput == "cast" || combatInput.rfind("cast ", 0) == 0) {
-            if (combatInput == "cast") {
+        // SPELLCASTING
+        else if (startsWithCmd(combatInput, { "cast" }, arg)) {
+            if (arg.empty()) {
                 listSpells(p, inventory);
                 continue;
             }
-            castResult r = castSpell(p, combatInput.substr(5), m, currentRoom, inventory);
+            castResult r = castSpell(p, arg, m, currentRoom, inventory);
 
-            if (toLowerNorwegian(combatInput.substr(5)).find("duck") != std::string::npos && r == castResult::Cast) {
+            if (toLowerNorwegian(arg).find("duck") != std::string::npos && r == castResult::Cast) {
                 m->attackDamage = std::max(0, baseMonsterAttackDamage - 3);
                 monsterDemoralizedTurns = 3;
             }
 
-            if (!spellUsedTurn(r)) continue;   //Feil input gjør ikke at man mister runden
-            
-            if (r == castResult::Escaped){
+            if (!spellUsedTurn(r)) continue;
+
+            if (r == castResult::Escaped) {
                 currentRoom = p.lastRoom;
                 printRoomDescription(currentRoom);
                 return true;
@@ -491,149 +599,177 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             if (r == castResult::PlayerDied) {
                 std::cout << "\n=== GAME OVER ===\n";
-                std::cout << "Du døde av din egen trylleformel. Mimir logger deg ut, og du tør sverge på at du så ham riste på hodet.\n";
+                std::cout << Loc::str("ui.combat.death_own_spell",
+                    "Du døde av din egen trylleformel. Mimir logger deg ut, og du tør sverge på at du så ham riste på hodet.") << "\n";
                 return false;
             }
             if (m->hp <= 0) {
-                p.defeatedMonsters.insert(m->name);
-                std::cout << "Du beseiret " << m->name << " med magi! Veien videre er klar.\n";
+                recordMonsterEntry(p.defeatedMonsters, *m);
+                std::cout << Loc::fmt("ui.combat.defeated_magic",
+                    "Du beseiret {monster} med magi! Veien videre er klar.",
+                    { {"monster", m->name} }) << "\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
             }
         }
-        else if (combatInput == "bok" || combatInput == "spellbook") {
+        else if (matchesCmd(combatInput, { "bok", "spellbook", "spells", "magi" })) {
             listSpells(p, inventory);
             continue;
         }
-        else if (combatInput == "angrip" || combatInput == "slå" || combatInput == "attack") {
-            // Sjekk om utstyrt våpen krever ammunisjon
+        // ANGRIP / ATTACK
+        else if (matchesCmd(combatInput, { "angrip", "slå", "attack", "hit", "strike" })) {
             if (p.equippedWeapon != nullptr && p.equippedWeapon->maxAmmo > 0) {
                 if (p.equippedWeapon->ammo <= 0) {
-                    std::cout << "\n*KLIKK!* " << p.equippedWeapon->name << " er helt tom for ammunisjon! Du må bytte våpen eller bruke noe annet.\n";
-                    continue; // Spilleren mister ikke runden sin på et tomt klikk
+                    std::cout << "\n" << Loc::fmt("ui.combat.out_of_ammo",
+                        "*KLIKK!* {weapon} er helt tom for ammunisjon! Du må bytte våpen eller bruke noe annet.",
+                        { {"weapon", p.equippedWeapon->name} }) << "\n";
+                    continue;
                 }
                 p.equippedWeapon->ammo--;
             }
 
             AttackRoll a = rollToHit(playerMeleeAttackBonus(p), m->monsterAC);
 
-            //std::cout << "\nDu triller en D20 for å treffe... du fikk " << a.roll << " (+ " << a.total - a.roll << " bonus) = " << a.total << " mot AC " << m->monsterAC << ".\n";
             std::cout << "\n";
-            animateDiceRoll("Angrepskast (D20)", 20, a.roll, a.total - a.roll, m->monsterAC);
-
+            animateDiceRoll(Loc::str("ui.combat.attack_roll_label", "Angrepskast (D20)"), 20, a.roll, a.total - a.roll, m->monsterAC);
 
             if (a.hit) {
                 if (p.equippedWeapon != nullptr) {
                     if (p.equippedWeapon->isRanged) {
-                        std::cout << "Du sikter og fyrer av et skudd med " << p.equippedWeapon->name << "!";
+                        std::cout << Loc::fmt("ui.combat.ranged_attack",
+                            "Du sikter og fyrer av et skudd med {weapon}!",
+                            { {"weapon", p.equippedWeapon->name} });
                         if (p.equippedWeapon->maxAmmo > 0) {
-                            std::cout << " (" << p.equippedWeapon->ammo << "/" << p.equippedWeapon->maxAmmo << " igjen)";
+                            std::cout << " " << Loc::fmt("ui.combat.ammo_left",
+                                "({ammo}/{max} igjen)",
+                                {
+                                    {"ammo", std::to_string(p.equippedWeapon->ammo)},
+                                    {"max", std::to_string(p.equippedWeapon->maxAmmo)}
+                                });
                         }
                         std::cout << "\n";
                     } else {
-                        std::cout << "Du angriper med din " << p.equippedWeapon->name << "!\n";
+                        std::cout << Loc::fmt("ui.combat.melee_attack",
+                            "Du angriper med din {weapon}!",
+                            { {"weapon", p.equippedWeapon->name} }) << "\n";
                     }
                 } else {
-                    std::cout << "Du har ikke valgt et våpen, og slår løs med bare knyttnevene!\n";
+                    std::cout << Loc::str("ui.combat.unarmed_attack",
+                        "Du har ikke valgt et våpen, og slår løs med bare knyttnevene!") << "\n";
                 }
 
                 int damageDealt = rollPlayerMeleeDamage(p, *m, a.crit);
                 m->hp -= damageDealt;
                 if (a.crit) {
-                    std::cout << "CRITICAL HIT! Du gjorde " << damageDealt << " skade på " << m->name << ".\n";
+                    std::cout << Loc::fmt("ui.combat.melee_crit",
+                        "CRITICAL HIT! Du gjorde {dmg} skade på {monster}.",
+                        { {"dmg", std::to_string(damageDealt)}, {"monster", m->name} }) << "\n";
                 } else {
-                    std::cout << "Du traff! Du gjorde " << damageDealt << " skade på " << m->name << ".\n";
+                    std::cout << Loc::fmt("ui.combat.melee_hit",
+                        "Du traff! Du gjorde {dmg} skade på {monster}.",
+                        { {"dmg", std::to_string(damageDealt)}, {"monster", m->name} }) << "\n";
                 }
 
                 if (p.equippedWeapon != nullptr &&
                     toLowerNorwegian(p.equippedWeapon->extraDamageType) == "dazzling") {
                     monsterDazzledTurns = 1;
-                    std::cout << ui::YELLOW << "[DAZZLING] En eksplosjon av 16,8 millioner RGB-farger blender "
-                              << m->name << "! (-4 på neste angrep)\n" << ui::RESET;
+                    std::cout << ui::YELLOW << Loc::fmt("ui.combat.dazzling",
+                        "[DAZZLING] En eksplosjon av 16,8 millioner RGB-farger blender {monster}! (-4 på neste angrep)",
+                        { {"monster", m->name} }) << "\n" << ui::RESET;
                 }
-
                 else if (p.equippedWeapon != nullptr) {
                     applyItemDot(monsterDots, *p.equippedWeapon, m->name);
                 }
 
                 if (m->hp <= 0) {
-                    p.defeatedMonsters.insert(m->name);
-                    std::cout << "Du beseiret " << m->name << "! Veien videre er klar.\n";
+                    recordMonsterEntry(p.defeatedMonsters, *m);
+                    std::cout << Loc::fmt("ui.combat.defeated_melee",
+                        "Du beseiret {monster}! Veien videre er klar.",
+                        { {"monster", m->name} }) << "\n";
                     onMonsterDefeated(m, p, currentRoom);
                     return true;
                 }
             } else if (a.fumble) {
-                std::cout << "FUMBLE! Du snubler i dine egne argumenter, mister balansen og skader deg selv!\n";
-                p.playerHP -= 2;  //Mister 2HP på en fumble - kan revideres
-                std::cout << "Du tok 2 skade. Din HP: " << p.playerHP << "/" << p.playerMaxHP << "\n";
+                std::cout << Loc::str("ui.combat.fumble",
+                    "FUMBLE! Du snubler i dine egne argumenter, mister balansen og skader deg selv!") << "\n";
+                p.playerHP -= 2;
+                std::cout << Loc::fmt("ui.combat.fumble_dmg",
+                    "Du tok 2 skade. Din HP: {hp}/{max}",
+                    { {"hp", std::to_string(p.playerHP)}, {"max", std::to_string(p.playerMaxHP)} }) << "\n";
             } else {
-                std::cout << "Bom! Angrepet ditt preller av eller blir blokkert!.\n";
+                std::cout << Loc::str("ui.combat.miss",
+                    "Bom! Angrepet ditt preller av eller blir blokkert!") << "\n";
             }
         }
-        else if (combatInput == "flykt" || combatInput == "løp" || combatInput == "røm") {
+        // FLYKT / FLEE
+        else if (matchesCmd(combatInput, { "flykt", "løp", "røm", "flee", "run", "escape" })) {
             if (p.lastRoom == nullptr) {
-                std::cout << "\nDet er ingen steder å flykte! Du må kjempe!\n";
+                std::cout << "\n" << Loc::str("ui.combat.cannot_flee",
+                    "Det er ingen steder å flykte! Du må kjempe!") << "\n";
                 continue;
             }
 
-            //Sjekk om spilleren faktisk klarer å flykte. DEX-check
             AttackRoll escapeRoll = rollToHit(p.getModifier(p.dex), m->dc);
-            //std::cout << "\nDu prøver å rømme (triller " << escapeRoll.roll
-                      //<< " + " << p.getModifier(p.dex) << " DEX = " << escapeRoll.total << " mot DC " << m->dc << ")...\n";
             std::cout << "\n";
-            animateDiceRoll("Fluktforsøk (DEX)", 20, escapeRoll.roll, p.getModifier(p.dex), m->dc);
+            animateDiceRoll(Loc::str("ui.combat.flee_roll_label", "Fluktforsøk (DEX)"), 20, escapeRoll.roll, p.getModifier(p.dex), m->dc);
 
+            if (escapeRoll.hit) {
+                currentRoom = p.lastRoom;
+                printRoomDescription(currentRoom, "\n" + Loc::str("ui.combat.flee_success",
+                    "Du kaster deg rundt og slipper unna uten en skramme!"));
+                return true;
+            } else {
+                std::cout << ui::RED << Loc::fmt("ui.combat.flee_hesitate",
+                    "Du nøler et brøkdels sekund på vei ut, og {monster} får inn et gratis angrep i ryggen din!",
+                    { {"monster", m->name} }) << ui::RESET << "\n";
 
-                      if (escapeRoll.hit) {
-                        currentRoom = p.lastRoom;
-                        printRoomDescription(currentRoom, "\nDu kaster deg rundt og slipper unna uten en skramme!");
-                        return true;
-                      } else {
-                        std::cout << ui::RED << "Du nøler et brøkdels sekund på vei ut, og " << m->name
-                                  << " får inn et gratis angrep i ryggen din!" << ui::RESET << "\n";
+                AttackRoll oppAttack = rollToHit(monsterAttackBonus(*m), p.getTotalAC());
+                if (oppAttack.hit) {
+                    int dmg = p.adjustIncomingDamage(rollMonsterDamage(*m, oppAttack.crit));
+                    p.playerHP -= dmg;
+                    if (dmg >= p.playerMaxHP / 4) {
+                        term::playSound(term::SoundCue::HeavyHit);
+                        term::triggerShake(12.0f, 0.35f);
+                    }
+                    std::cout << ui::RED << Loc::fmt("ui.combat.flee_hit",
+                        "AU! Du tar {dmg} skade mens du bråsnur og flykter tappert! (HP: {hp}/{max})",
+                        {
+                            {"dmg", std::to_string(dmg)},
+                            {"hp", std::to_string(p.playerHP)},
+                            {"max", std::to_string(p.playerMaxHP)}
+                        }) << ui::RESET << "\n";
 
-                        AttackRoll oppAttack = rollToHit(monsterAttackBonus(*m), p.getTotalAC());
-                        if (oppAttack.hit) {
-                            int dmg = p.adjustIncomingDamage(rollMonsterDamage(*m, oppAttack.crit));
-                            p.playerHP -= dmg;
-                            if (dmg >= p.playerMaxHP / 4) {
-                                term::playSound(term::SoundCue::HeavyHit); term::triggerShake(12.0f, 0.35f);
-                            }
-                            std::cout << ui::RED << "AU! Du tar " << dmg << " skade mens du bråsnur og flykter tappert! (HP: "
-                                      << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
+                    if (p.playerHP <= 0) {
+                        std::cout << "\n=== GAME OVER ===\n";
+                        std::cout << Loc::str("ui.combat.death_flee",
+                            "Du ble felt i fluktforsøket. Mimir loggfører dette som feilet 'exit-strategi'.") << "\n";
+                        return false;
+                    }
+                } else {
+                    std::cout << Loc::str("ui.combat.flee_dodge",
+                        "Flaks! Klørne sneier bare laptop-sekken din idet du smetter unna!") << "\n";
+                }
 
-                            if (p.playerHP <= 0) {
-                                std::cout << "\n=== GAME OVER ===\n";
-                                std::cout << "Du ble felt i fluktforsøket. Mimir loggfører dette som feilet 'exit-strategi'.\n";
-                                return false;
-                            }
-                        } else {
-                            std::cout << "Flaks! Klørne sneier bare laptop-sekken din idet du smetter unna!\n";
-                        }
-
-                        // TO MULIGE VARIANTER HER...
-                        // 1: Spilleren kommer seg unna etter å ha tatt risken (og eventuelt litt skade)
-                        currentRoom = p.lastRoom;
-                        printRoomDescription(currentRoom, "\nDu snubler anpusten tilbake til forrige rom!");
-                        return true;
-                        
-                        // 2: Spillerens flukforsøk mislyktes, så spilleren blir værende i rommet
-                        // Får teste begge deler, og se hva som flyter best
-                        //continue;
-                      }
+                currentRoom = p.lastRoom;
+                printRoomDescription(currentRoom, "\n" + Loc::str("ui.combat.flee_stumble",
+                    "Du snubler anpusten tilbake til forrige rom!"));
+                return true;
+            }
         }
         else {
-            std::cout << "\nDu nøler, og det koster deg dyrt...\n";
+            std::cout << "\n" << Loc::str("ui.combat.hesitate",
+                "Du nøler, og det koster deg dyrt...") << "\n";
         }
+
         if (p.playerHP <= 0) {
             std::cout << "\n=== GAME OVER ===\n";
-            std::cout << "Du snublet i dine egne føtter. Mimir logger deg ut uten kommentar.\n";
+            std::cout << Loc::str("ui.combat.death_fumble",
+                "Du snublet i dine egne føtter. Mimir logger deg ut uten kommentar.") << "\n";
             return false;
         }
 
-        //Monsterets tur
+        // Monsterets tur
         if (m->hp > 0) {
-            //Sjekk om monsteret tråkker på caltrops
             for (auto hazIt = currentRoom->hazards.begin(); hazIt != currentRoom->hazards.end(); ) {
                 int hazardDmg = 0;
                 for (int i = 0; i < hazIt->damageDiceCount; ++i) {
@@ -642,11 +778,20 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 hazardDmg = applyDamageModifiers(hazardDmg, hazIt->damageType, *m);
                 m->hp -= hazardDmg;
 
-                std::cout << "\nAU! " << m->name << " tråkker rett på " << hazIt->name << " og tar " << hazardDmg << " " << hazIt->damageType << "-skade!\n";
+                std::cout << "\n" << Loc::fmt("ui.combat.hazard_hit",
+                    "AU! {monster} tråkker rett på {hazard} og tar {dmg} {type}-skade!",
+                    {
+                        {"monster", m->name},
+                        {"hazard", hazIt->name},
+                        {"dmg", std::to_string(hazardDmg)},
+                        {"type", hazIt->damageType}
+                    }) << "\n";
 
                 hazIt->charges--;
                 if (hazIt->charges <= 0) {
-                    std::cout << "(" << hazIt->name << " er nå sparket utover og utgjør ingen fare lenger.)\n";
+                    std::cout << Loc::fmt("ui.combat.hazard_cleared",
+                        "({hazard} er nå sparket utover og utgjør ingen fare lenger.)",
+                        { {"hazard", hazIt->name} }) << "\n";
                     hazIt = currentRoom->hazards.erase(hazIt);
                 } else {
                     ++hazIt;
@@ -655,15 +800,15 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 if (m->hp <= 0) break;
             }
 
-            //Hvis monsteret døde av å tråkke på caltrops
-            if (m->hp <=0) {
-                p.defeatedMonsters.insert(m->name);
-                std::cout << m->name << " kollapser etter å ha tråkket på fellene på gulvet! Veien videre er klar.\n";
+            if (m->hp <= 0) {
+                recordMonsterEntry(p.defeatedMonsters, *m);
+                std::cout << Loc::fmt("ui.combat.defeated_hazard",
+                    "{monster} kollapser etter å ha tråkket på fellene på gulvet! Veien videre er klar.",
+                    { {"monster", m->name} }) << "\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
             }
 
-            // Tick Damage over Time på monsteret
             for (auto dotIt = monsterDots.begin(); dotIt != monsterDots.end(); ) {
                 int dotDmg = 0;
                 for (int i = 0; i < dotIt->diceCount; ++i) {
@@ -672,12 +817,20 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 dotDmg = applyDamageModifiers(dotDmg, dotIt->damageType, *m);
                 m->hp -= dotDmg;
 
-                std::cout << ui::YELLOW << "[" << dotIt->name << "] " << m->name
-                          << " tar " << dotDmg << " " << dotIt->damageType << "-skade!" << ui::RESET << "\n";
+                std::cout << ui::YELLOW << Loc::fmt("ui.combat.monster_dot_tick",
+                    "[{dot}] {monster} tar {dmg} {type}-skade!",
+                    {
+                        {"dot", dotIt->name},
+                        {"monster", m->name},
+                        {"dmg", std::to_string(dotDmg)},
+                        {"type", dotIt->damageType}
+                    }) << ui::RESET << "\n";
 
                 dotIt->turnsRemaining--;
                 if (dotIt->turnsRemaining <= 0) {
-                    std::cout << ui::GRAY << "(" << m->name << " er ikke lenger [" << dotIt->name << "].)\n" << ui::RESET;
+                    std::cout << ui::GRAY << Loc::fmt("ui.combat.monster_dot_expired",
+                        "({monster} er ikke lenger [{dot}].)",
+                        { {"monster", m->name}, {"dot", dotIt->name} }) << "\n" << ui::RESET;
                     dotIt = monsterDots.erase(dotIt);
                 } else {
                     ++dotIt;
@@ -687,22 +840,26 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             }
 
             if (m->hp <= 0) {
-                p.defeatedMonsters.insert(m->name);
-                std::cout << m->name << " bukker under for skadene over tid! Veien videre er klar.\n";
+                recordMonsterEntry(p.defeatedMonsters, *m);
+                std::cout << Loc::fmt("ui.combat.defeated_dot",
+                    "{monster} bukker under for skadene over tid! Veien videre er klar.",
+                    { {"monster", m->name} }) << "\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
             }
 
-            
             if (monsterStunnedThisTurn) {
-                std::cout << m->name << " er fortsatt helt satt ut og gjør ingenting denne runden!\n";
+                std::cout << Loc::fmt("ui.combat.monster_stunned",
+                    "{monster} er fortsatt helt satt ut og gjør ingenting denne runden!",
+                    { {"monster", m->name} }) << "\n";
             } else if (p.getEffectBonus(StatusType::chrooted) > 0) {
-                std::cout << m->name << " kaster seg mot veggene i chroot-fengselet og kommer ingen vei. Angrepet forsvinner ut i intet.\n";
+                std::cout << Loc::fmt("ui.combat.monster_chrooted",
+                    "{monster} kaster seg mot veggene i chroot-fengselet og kommer ingen vei. Angrepet forsvinner ut i intet.",
+                    { {"monster", m->name} }) << "\n";
             } else if (m->specialMove.has_value() && m->specialMove->currentCooldown <= 0) {
-                
-                // === BOSS SPECIAL MOVE ===
                 bossAbility& move = *m->specialMove;
-                std::cout << ui::MAGENTA << "[BOSS-TREKK: " << move.name << "] " << ui::RESET << move.message << "\n";
+                std::cout << ui::MAGENTA << Loc::fmt("ui.combat.boss_move_header",
+                    "[BOSS-TREKK: {move}] ", { {"move", move.name} }) << ui::RESET << move.message << "\n";
 
                 int moveDmg = move.bonusDamage;
                 for (int i = 0; i < move.damageDiceCount; ++i) {
@@ -722,26 +879,36 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
                 moveDmg = p.adjustIncomingDamage(moveDmg);
                 p.playerHP -= moveDmg;
-                std::cout << ui::RED << "Du tar " << moveDmg << " " << move.damageType << "-skade! Din HP: " 
-                        << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
+                std::cout << ui::RED << Loc::fmt("ui.combat.boss_move_dmg",
+                    "Du tar {dmg} {type}-skade! Din HP: {hp}/{max}",
+                    {
+                        {"dmg", std::to_string(moveDmg)},
+                        {"type", move.damageType},
+                        {"hp", std::to_string(p.playerHP)},
+                        {"max", std::to_string(p.playerMaxHP)}
+                    }) << ui::RESET << "\n";
 
-                // Påfør debuff KUN hvis spilleren feilet saving throw (eller hvis trekket ikke har save)
                 if (!saved && move.statusTurns > 0) {
                     p.addEffect(move.statusType, move.statusName, move.statusTurns, move.statusMagnitude);
                     const StatusEffect applied{ move.statusType, move.statusName, move.statusTurns, move.statusMagnitude };
-                    std::cout << ui::YELLOW << "[Status] Du er nå [" << move.statusName << "] i " 
-                            << move.statusTurns << " runder (" << describeEffect(applied) << ")!" << ui::RESET << "\n";
+                    std::cout << ui::YELLOW << Loc::fmt("ui.combat.status_applied",
+                        "[Status] Du er nå [{status}] i {turns} runder ({effect})!",
+                        {
+                            {"status", move.statusName},
+                            {"turns", std::to_string(move.statusTurns)},
+                            {"effect", describeEffect(applied)}
+                        }) << ui::RESET << "\n";
                 }
 
-                move.currentCooldown = move.cooldown; // Sett cooldown
+                move.currentCooldown = move.cooldown;
 
                 if (p.playerHP <= 0) {
                     std::cout << "\n=== GAME OVER ===\n";
-                    std::cout << "Du ble evaluert ut av produksjon. Mimir arkiverer deg under 'Uplanlagt avgang'.\n";
+                    std::cout << Loc::str("ui.combat.death_boss_move",
+                        "Du ble evaluert ut av produksjon. Mimir arkiverer deg under 'Uplanlagt avgang'.") << "\n";
                     return false;
                 }
             } else {
-                // === VANLIG ANGREP ===
                 if (m->specialMove.has_value() && m->specialMove->currentCooldown > 0) {
                     m->specialMove->currentCooldown--;
                 }
@@ -750,45 +917,62 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
                 int dazzlePenalty = (monsterDazzledTurns > 0) ? -4 : 0;
                 if (monsterDazzledTurns > 0) {
-                    std::cout << ui::GRAY << "(" << m->name << " myser fortsatt mot det skarpe RGB-lyset: -4 på treff)\n" << ui::RESET;
+                    std::cout << ui::GRAY << Loc::fmt("ui.combat.dazzle_penalty",
+                        "({monster} myser fortsatt mot det skarpe RGB-lyset: -4 på treff)",
+                        { {"monster", m->name} }) << "\n" << ui::RESET;
                     monsterDazzledTurns--;
                 }
 
-                AttackRoll b = rollToHit(monsterAttackBonus(*m)+ dazzlePenalty, p.getTotalAC());
+                AttackRoll b = rollToHit(monsterAttackBonus(*m) + dazzlePenalty, p.getTotalAC());
 
-                //std::cout << m->name << " triller for å treffe deg... Det fikk " << b.total << " mot din AC " << p.getTotalAC() << ".\n";
-                animateDiceRoll(m->name + " angriper (D20)", 20, b.roll, b.total - b.roll, p.getTotalAC());
+                animateDiceRoll(Loc::fmt("ui.combat.monster_attack_label",
+                    "{monster} angriper (D20)", { {"monster", m->name} }),
+                    20, b.roll, b.total - b.roll, p.getTotalAC());
 
                 if (b.hit) {
                     int totalMonsterDamage = p.adjustIncomingDamage(rollMonsterDamage(*m, b.crit));
-                    //Monsteret treffer
                     p.playerHP -= totalMonsterDamage;
                     std::cout << ui::RED;
                     if (b.crit) {
-                        std::cout << "CRITICAL HIT! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
+                        std::cout << Loc::fmt("ui.combat.monster_crit",
+                            "CRITICAL HIT! Du tok {dmg} skade! Din HP: {hp}/{max}",
+                            {
+                                {"dmg", std::to_string(totalMonsterDamage)},
+                                {"hp", std::to_string(p.playerHP)},
+                                {"max", std::to_string(p.playerMaxHP)}
+                            }) << ui::RESET << "\n";
                     } else {
-                        std::cout << "AU! Du tok " << totalMonsterDamage << " skade! Din HP: " << p.playerHP << "/" << p.playerMaxHP << ui::RESET << "\n";
+                        std::cout << Loc::fmt("ui.combat.monster_hit",
+                            "AU! Du tok {dmg} skade! Din HP: {hp}/{max}",
+                            {
+                                {"dmg", std::to_string(totalMonsterDamage)},
+                                {"hp", std::to_string(p.playerHP)},
+                                {"max", std::to_string(p.playerMaxHP)}
+                            }) << ui::RESET << "\n";
                     }
                     if (p.playerHP <= 0) {
                         std::cout << "\n=== GAME OVER ===\n";
-                        std::cout << "Deadlinemonsteret vant denne gangen. Mimir er skuffet og logger deg ut!\n";
+                        std::cout << Loc::str("ui.combat.death_monster",
+                            "Deadlinemonsteret vant denne gangen. Mimir er skuffet og logger deg ut!") << "\n";
                         return false;
-                    }      
+                    }
                 } else {
-                    std::cout << "Flaks! Du dukker unna angrepet til " << m->name << ".\n";
+                    std::cout << Loc::fmt("ui.combat.monster_miss",
+                        "Flaks! Du dukker unna angrepet til {monster}.",
+                        { {"monster", m->name} }) << "\n";
                 }
             }
-            
         }
+
         if (!p.activeEffects.empty()) {
-            std::cout << "Aktive effekter: ";
+            std::cout << Loc::str("ui.combat.active_effects", "Aktive effekter: ");
             for (const auto& eff : p.activeEffects) {
-                std::cout << "[" << eff.name << " (" << eff.turnsRemaining << " runder)] ";
+                std::cout << "[" << eff.name << " (" << eff.turnsRemaining << " "
+                          << Loc::str("ui.combat.turns_unit", "runder") << ")] ";
             }
             std::cout << "\n";
         }
 
-        // Tick Damage over Time på spilleren
         for (auto dotIt = p.activeDots.begin(); dotIt != p.activeDots.end(); ) {
             int dotDmg = 0;
             for (int i = 0; i < dotIt->diceCount; ++i) {
@@ -797,12 +981,19 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             dotDmg = p.adjustIncomingDamage(dotDmg);
             p.playerHP -= dotDmg;
 
-            std::cout << ui::RED << "[" << dotIt->name << "] Du tar " << dotDmg
-                      << " skade! (HP: " << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
+            std::cout << ui::RED << Loc::fmt("ui.combat.player_dot_tick",
+                "[{dot}] Du tar {dmg} skade! (HP: {hp}/{max})",
+                {
+                    {"dot", dotIt->name},
+                    {"dmg", std::to_string(dotDmg)},
+                    {"hp", std::to_string(p.playerHP)},
+                    {"max", std::to_string(p.playerMaxHP)}
+                }) << ui::RESET << "\n";
 
             dotIt->turnsRemaining--;
             if (dotIt->turnsRemaining <= 0) {
-                std::cout << ui::GRAY << "(Effekten [" << dotIt->name << "] har gitt seg.)\n" << ui::RESET;
+                std::cout << ui::GRAY << Loc::fmt("ui.combat.player_dot_expired",
+                    "(Effekten [{dot}] har gitt seg.)", { {"dot", dotIt->name} }) << "\n" << ui::RESET;
                 dotIt = p.activeDots.erase(dotIt);
             } else {
                 ++dotIt;
@@ -811,7 +1002,8 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
         if (p.playerHP <= 0) {
             std::cout << "\n=== GAME OVER ===\n";
-            std::cout << "Du bukket under for etterskjelvene. Mimir logger dette som 'ubehandlet teknisk gjeld'.\n";
+            std::cout << Loc::str("ui.combat.death_dot",
+                "Du bukket under for etterskjelvene. Mimir logger dette som 'ubehandlet teknisk gjeld'.") << "\n";
             return false;
         }
 
@@ -819,7 +1011,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
             monsterDemoralizedTurns--;
             if (monsterDemoralizedTurns == 0) {
                 m->attackDamage = baseMonsterAttackDamage;
-                std::cout << ui::GRAY << "(" << m->name << " har ristet av seg tvilen og slår med full styrke igjen.)\n" << ui::RESET;
+                std::cout << ui::GRAY << Loc::fmt("ui.combat.demoralize_expired",
+                    "({monster} har ristet av seg tvilen og slår med full styrke igjen.)",
+                    { {"monster", m->name} }) << "\n" << ui::RESET;
             }
         }
         p.tickEffects();

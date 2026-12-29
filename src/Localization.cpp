@@ -193,6 +193,41 @@ void Loc::applyToSpell(spell& s) {
     copyIfString(obj, "statusName", s.statusName);
 }
 
+void Loc::applyToLoreBook(const std::string& flagName,
+                          std::string& header,
+                          std::string& subtitle,
+                          std::vector<std::string>& paragraphs,
+                          std::string& insightText,
+                          std::string& damageText) {
+    if (g_currentLang == Language::Norwegian) return;
+
+    const std::string base = "lorebooks." + flagName;
+    const json* node = resolvePath(base);
+    if (!node || !node->is_object()) return;
+
+    if (node->contains("header") && (*node)["header"].is_string()) {
+        header = (*node)["header"].get<std::string>();
+    }
+    if (node->contains("subtitle") && (*node)["subtitle"].is_string()) {
+        subtitle = (*node)["subtitle"].get<std::string>();
+    }
+    if (node->contains("paragraphs") && (*node)["paragraphs"].is_array()) {
+        std::vector<std::string> translated;
+        for (const auto& p : (*node)["paragraphs"]) {
+            if (p.is_string()) translated.push_back(p.get<std::string>());
+        }
+        if (!translated.empty()) {
+            paragraphs = std::move(translated);
+        }
+    }
+    if (node->contains("insightText") && (*node)["insightText"].is_string()) {
+        insightText = (*node)["insightText"].get<std::string>();
+    }
+    if (node->contains("damageText") && (*node)["damageText"].is_string()) {
+        damageText = (*node)["damageText"].get<std::string>();
+    }
+}
+
 void Loc::applyToRoom(Room& room) {
     const json* rooms = resolvePath("rooms");
     if (!rooms || !rooms->is_object() || !rooms->contains(room.id)) return;

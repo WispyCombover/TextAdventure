@@ -33,4 +33,10 @@ public:
     static void applyToMonster(monster& m);
     static void applyToNpc(NPC& npc, const std::string& factoryKey);
     static void applyToSpell(spell& s);
+    static void applyToLoreBook(const std::string& flagName,
+                                std::string& header,
+                                std::string& subtitle,
+                                std::vector<std::string>& paragraphs,
+                                std::string& insightText,
+                                std::string& damageText);
 };

@@ -84,7 +84,6 @@ bool startNewSession(
     allRooms.clear();
     inventory.clear();
 
-    // INTROTEKST (legg evt. intro_1..3 under "ui.intro" i en.json)
     std::cout << ui::CYAN << ui::BOLD;
     std::cout << "====================================================================\n";
     std::cout << "   MIMIR OS v0.9-alpha // EMERGENCY RECOVERY PROTOCOL INITIATED     \n";
@@ -104,7 +103,6 @@ bool startNewSession(
     std::cout << "\n";
     ui::printDivider('-', 68);
 
-    // SPILLER-AUTENTISERING (NAVN)
     std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " "
               << Loc::str("ui.prompt.auth_start", "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'") << "\n";
 
@@ -136,10 +134,8 @@ bool startNewSession(
     return true;
 }
 
-
 } // namespace
 
-//int main(int argc, char** argv) {
 int gameMain(int argc, char** argv) {
     for (int i = 1; i + 1 < argc; ++i) {
         if (std::strcmp(argv[i], "--seed") == 0) {
@@ -158,7 +154,6 @@ int gameMain(int argc, char** argv) {
     SetConsoleMode(hOut, dwMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
 #endif
 
-    // Last inn lagrede brukerinnstillinger og aktiver fargetema
     loadSettings(gSettings);
     Loc::setLanguage(gSettings.language);
     ui::applyTheme(gSettings.theme);
@@ -168,10 +163,9 @@ int gameMain(int argc, char** argv) {
     std::vector<std::shared_ptr<item>> inventory;
     Room* currentRoom = nullptr;
 
-        bool appActive = true;
+    bool appActive = true;
 
     while (appActive) {
-                // HOVEDMENY / SPLASH-SCREEN
         term::setFullscreenMode(true);
         term::clear();
         term::setSplashMusic(true);
@@ -204,11 +198,13 @@ int gameMain(int argc, char** argv) {
                     currentRoom = buildWorld(allRooms);
                     if (loadGame(p, currentRoom, allRooms, inventory)) {
                         term::setSplashMusic(false);
-                        printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, " + p.name + ".");
+                        printRoomDescription(currentRoom, Loc::fmt("ui.prompt.session_loaded",
+                            "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, {name}.", { {"name", p.name} }));
                         syncHud(p, currentRoom, inventory);
                         inMainMenu = false;
                     } else {
-                        std::cout << ui::RED << "\n[MIMIR]: 'Fant ingen gyldig lagringsfil.' " << ui::RESET << "Trykk ENTER for å gå tilbake...";
+                        std::cout << ui::RED << "\n" << Loc::str("ui.prompt.no_save_found",
+                            "[MIMIR]: 'Fant ingen gyldig lagringsfil.' Trykk ENTER for å gå tilbake...") << ui::RESET;
                         std::string dummy;
                         if (!term::readLine(dummy)) {
                             term::setSplashMusic(false);
@@ -235,7 +231,6 @@ int gameMain(int argc, char** argv) {
 
         bool running = true;
 
-        // GAME-LOOP
         while (running) {
             std::string deathReason = Loc::str("ui.death.default",
                 "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.");
@@ -248,7 +243,6 @@ int gameMain(int argc, char** argv) {
                             "Du falt i kamp mot {monster}. Mimir loggfører hendelsen som 'uplanlagt nedetid'.",
                             { {"monster", monsterName} });
                     } else {
-                        // Spilleren skrev 'avslutt'/'quit' i kamp -> tilbake til hovedmeny
                         running = false;
                         break;
                     }
@@ -277,7 +271,6 @@ int gameMain(int argc, char** argv) {
                         break;
                     }
                     else {
-                        // Tilbake til hovedmeny i stedet for å lukke programmet
                         running = false;
                         break;
                     }
@@ -290,7 +283,6 @@ int gameMain(int argc, char** argv) {
             ui::printPrompt(p, currentRoom);
             std::string input;
             if (!term::readLine(input)) {
-                // Vinduet ble lukket (X-knappen / EOF) -> avslutt helt
                 appActive = false;
                 break;
             }
@@ -302,34 +294,29 @@ int gameMain(int argc, char** argv) {
                         "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen.");
                     continue;
                 }
-                // Spilleren skrev 'avslutt'/'quit' -> tilbake til hovedmeny
                 running = false;
             }
             else if (p.hasFlag("game_completed")) {
-                // 1. Gi spilleren tid til å lese slutt-teksten på Utrullingsterrassen
                 term::setQuickActions({});
-                std::cout << "\n" << ui::GREEN << "Trykk ENTER for å gå videre til rulleteksten..." << ui::RESET;
+                std::cout << "\n" << ui::GREEN << Loc::str("ui.prompt.press_enter_credits",
+                    "Trykk ENTER for å gå videre til rulleteksten...") << ui::RESET;
                 std::string dummy;
                 term::readLine(dummy);
 
-                // 2. Kjør end-credits i fullskjerm (samme modus som splashscreen!)
                 term::setFullscreenMode(true);
-                term::setSplashMusic(true); // Valgfritt: spill av musikk under rulleteksten!
+                term::setSplashMusic(true);
                 playEndCredits(p);
 
-                // 3. Avslutt spilløkten -> hopper rett ut til while (appActive) og showSplashScreen()!
                 running = false;
             }
             else if (currentRoom != prevRoom && gSettings.autosaveOnRoomChange && currentRoom && currentRoom->safeZone) {
                 saveGame(p, currentRoom, allRooms, inventory);
                 std::cout << ui::GRAY << Loc::str("ui.prompt.autosaved", "[SYSTEM] Autolagret i sikker sone.") << "\n" << ui::RESET;
             }
-
         }
     }
 
     return 0;
-
 }
 
 int main(int argc, char** argv) {

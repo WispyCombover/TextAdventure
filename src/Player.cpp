@@ -18,18 +18,18 @@ void restoreDefaultQuickActions() {
     }
 }
 
-} // namespace
-
-static std::string getSlotName(int slot) {
+std::string getSlotName(int slot) {
     switch (slot) {
-        case SlotHead: return "Hode";
-        case SlotBody: return "Kropp";
-        case SlotArms: return "Armer";
-        case SlotLegs: return "Ben";
-        case SlotOffHandShield: return "Skjold";
-        default:       return "Ukjent";
+        case SlotHead:          return Loc::str("ui.player.slot_head", "Hode");
+        case SlotBody:          return Loc::str("ui.player.slot_body", "Kropp");
+        case SlotArms:          return Loc::str("ui.player.slot_arms", "Armer");
+        case SlotLegs:          return Loc::str("ui.player.slot_legs", "Ben");
+        case SlotOffHandShield: return Loc::str("ui.player.slot_shield", "Skjold");
+        default:                return Loc::str("ui.player.slot_unknown", "Ukjent");
     }
 }
+
+} // namespace
 
 int player::getTotalAC() const {
     if (godMode) return 100;
@@ -76,22 +76,22 @@ const StatusProfile* statusProfile(StatusType type) {
 
 std::string describeEffect(const StatusEffect& e) {
     const StatusProfile* prof = statusProfile(e.type);
-    if (!prof) return "ingen direkte effekt";
+    if (!prof) return Loc::str("ui.player.effect_none", "ingen direkte effekt");
 
     auto scaled = [&e](int coef) { return (e.magnitude * coef) / 2; };
     std::string out;
-    auto add = [&out](int value, const char* label) {
+    auto add = [&out](int value, const std::string& label) {
         if (value == 0) return;
         if (!out.empty()) out += ", ";
         out += (value > 0 ? "+" : "") + std::to_string(value) + " " + label;
     };
-    add(scaled(prof->attack),      "angrep");
-    add(scaled(prof->throwAttack), "kastangrep");
-    add(scaled(prof->damage),      "skade");
-    add(scaled(prof->spell),       "magi");
-    add(scaled(prof->ac),          "AC");
-    add(-scaled(prof->damageTaken), "skade du tar");
-    return out.empty() ? "ingen merkbar effekt" : out;
+    add(scaled(prof->attack),       Loc::str("ui.player.stat_attack", "angrep"));
+    add(scaled(prof->throwAttack),  Loc::str("ui.player.stat_throw", "kastangrep"));
+    add(scaled(prof->damage),       Loc::str("ui.player.stat_damage", "skade"));
+    add(scaled(prof->spell),        Loc::str("ui.player.stat_spell", "magi"));
+    add(scaled(prof->ac),           Loc::str("ui.player.stat_ac", "AC"));
+    add(-scaled(prof->damageTaken), Loc::str("ui.player.stat_damage_taken", "skade du tar"));
+    return out.empty() ? Loc::str("ui.player.effect_negligible", "ingen merkbar effekt") : out;
 }
 
 int xpNeededForLevel(int currentLvl) {
@@ -107,44 +107,50 @@ int xpNeededForLevel(int currentLvl) {
 void player::chooseBackground() {
     term::setQuickActions({ "1", "2", "3" });
 
-    std::cout << "\n  " << ui::CYAN << "[1] SELVLÆRT KODER" << ui::RESET
+    std::cout << "\n  " << ui::CYAN << Loc::str("ui.player.bg1_title", "[1] SELVLÆRT KODER") << ui::RESET
               << "      " << ui::YELLOW << "INT 14 | DEX 12 | CON 10 | STR 8" << ui::RESET << "\n"
-              << "      Kjapp i hodet, skarp på tastaturet.\n\n"
-              << "  " << ui::CYAN << "[2] DRIFT OG SUPPORT" << ui::RESET
+              << "      " << Loc::str("ui.player.bg1_desc", "Kjapp i hodet, skarp på tastaturet.") << "\n\n"
+              << "  " << ui::CYAN << Loc::str("ui.player.bg2_title", "[2] DRIFT OG SUPPORT") << ui::RESET
               << "    " << ui::YELLOW << "STR 14 | CON 12 | DEX 10 | INT 8" << ui::RESET << "\n"
-              << "      Vant til tunge servere og sinte brukere.\n\n"
-              << "  " << ui::CYAN << "[3] INFORMATIKKSTUDENT" << ui::RESET
+              << "      " << Loc::str("ui.player.bg2_desc", "Vant til tunge servere og sinte brukere.") << "\n\n"
+              << "  " << ui::CYAN << Loc::str("ui.player.bg3_title", "[3] INFORMATIKKSTUDENT") << ui::RESET
               << "  " << ui::YELLOW << "CON 12 | INT 12 | DEX 10 | STR 10" << ui::RESET << "\n"
-              << "      Herdet av lange netter på lesesalen.\n\n";
+              << "      " << Loc::str("ui.player.bg3_desc", "Herdet av lange netter på lesesalen.") << "\n\n";
 
     int invalidTries = 0;
 
     while (true) {
-        std::cout << "\nVelg bakgrunn (1-3): > ";
+        std::cout << "\n" << Loc::str("ui.player.choose_bg_prompt", "Velg bakgrunn (1-3): > ");
         std::string choice;
 
         if (!term::readLine(choice)) {
             std::cin.clear();
             background = Background::VibeCoder;
             str = 8; dex = 11; con = 9; intel = 8;
-            std::cout << "\n[MIMIR]: 'Input-strøm avbrutt. HR antar du ba en KI fylle ut skjemaet. Profil satt: Vibe-koder.'\n";
+            std::cout << "\n" << Loc::str("ui.player.bg_vibecoder_msg",
+                "[MIMIR]: 'Input-strøm avbrutt. HR antar du ba en KI fylle ut skjemaet. Profil satt: Vibe-koder.'") << "\n";
             break;
         }
+
+        choice = trimCopy(choice);
 
         if (choice == "1") {
             background = Background::SelfTaught;
             intel = 14; dex = 12; con = 10; str = 8;
-            std::cout << "\n[MIMIR]: 'Profil satt: Selvlært koder.'\n";
+            std::cout << "\n" << Loc::str("ui.player.bg_selftaught_msg",
+                "[MIMIR]: 'Profil satt: Selvlært koder.'") << "\n";
             break;
         } else if (choice == "2") {
             background = Background::Support;
             str = 14; con = 12; dex = 10; intel = 8;
-            std::cout << "\n[MIMIR]: 'Profil satt: Drift og support.'\n";
+            std::cout << "\n" << Loc::str("ui.player.bg_support_msg",
+                "[MIMIR]: 'Profil satt: Drift og support.'") << "\n";
             break;
         } else if (choice == "3") {
             background = Background::Student;
             con = 12; intel = 12; dex = 10; str = 10;
-            std::cout << "\n[MIMIR]: 'Profil satt: Informatikkstudent.'\n";
+            std::cout << "\n" << Loc::str("ui.player.bg_student_msg",
+                "[MIMIR]: 'Profil satt: Informatikkstudent.'") << "\n";
             break;
         }
 
@@ -152,11 +158,13 @@ void player::chooseBackground() {
         if (invalidTries >= 3) {
             background = Background::NepotismHire;
             str = 9; dex = 9; con = 10; intel = 8;
-            std::cout << "\n[MIMIR]: 'Tre ugyldige forsøk. Du må være nevøen til styrelederen. Profil satt: Sjefens nevø.'\n";
+            std::cout << "\n" << Loc::str("ui.player.bg_nepotism_msg",
+                "[MIMIR]: 'Tre ugyldige forsøk. Du må være nevøen til styrelederen. Profil satt: Sjefens nevø.'") << "\n";
             break;
         }
 
-        std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
+        std::cout << "\n" << Loc::str("ui.player.invalid_1_3",
+            "[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'") << "\n";
     }
 
     playerMaxHP += getModifier(con) * 2;
@@ -174,7 +182,7 @@ void player::chooseBackground() {
     }
 
     term::setQuickActions({ "" });
-    std::cout << "\nTrykk ENTER for å starte sesjonen...";
+    std::cout << "\n" << Loc::str("ui.player.press_enter_start", "Trykk ENTER for å starte sesjonen...");
     std::string dummy;
     term::readLine(dummy);
     restoreDefaultQuickActions();
@@ -194,24 +202,24 @@ void player::chooseSpecialization() {
 
     std::cout << "\n" << ui::CYAN << ui::BOLD
               << "====================================================================\n"
-              << "   DU HAR NÅDD LEVEL 3! TID FOR Å VELGE FAGRETNING\n"
+              << "   " << Loc::str("ui.player.spec_header", "DU HAR NÅDD LEVEL 3! TID FOR Å VELGE FAGRETNING") << "\n"
               << "====================================================================\n"
               << ui::RESET << "\n";
 
-    std::cout << "  " << ui::CYAN << "[1] BACKEND-UTVIKLER" << ui::RESET
+    std::cout << "  " << ui::CYAN << Loc::str("ui.player.spec1_title", "[1] BACKEND-UTVIKLER") << ui::RESET
               << "    " << ui::YELLOW << "+2 INT | +1 CON" << ui::RESET << "\n"
-              << "      Spells gjør +2 ekstra skade.\n\n"
-              << "  " << ui::CYAN << "[2] FRONTEND-UTVIKLER" << ui::RESET
+              << "      " << Loc::str("ui.player.spec1_desc", "Spells gjør +2 ekstra skade.") << "\n\n"
+              << "  " << ui::CYAN << Loc::str("ui.player.spec2_title", "[2] FRONTEND-UTVIKLER") << ui::RESET
               << "   " << ui::YELLOW << "+2 DEX | +1 INT" << ui::RESET << "\n"
-              << "      +1 ekstra AC og +2 på kastevåpen.\n\n"
-              << "  " << ui::CYAN << "[3] SYSADMIN / DEVOPS" << ui::RESET
+              << "      " << Loc::str("ui.player.spec2_desc", "+1 ekstra AC og +2 på kastevåpen.") << "\n\n"
+              << "  " << ui::CYAN << Loc::str("ui.player.spec3_title", "[3] SYSADMIN / DEVOPS") << ui::RESET
               << "   " << ui::YELLOW << "+2 STR | +1 CON" << ui::RESET << "\n"
-              << "      +2 ekstra skade i nærkamp.\n\n";
+              << "      " << Loc::str("ui.player.spec3_desc", "+2 ekstra skade i nærkamp.") << "\n\n";
 
     int invalidTries = 0;
 
     while (true) {
-        std::cout << "\nVelg spesialisering (1-3): > ";
+        std::cout << "\n" << Loc::str("ui.player.choose_spec_prompt", "Velg spesialisering (1-3): > ");
         std::string choice;
 
         if (!term::readLine(choice)) {
@@ -219,24 +227,30 @@ void player::chooseSpecialization() {
             spec = Specialization::PRConsultant;
             dex += 1;
             intel = std::max(1, intel - 1);
-            std::cout << "\n[MIMIR]: 'Input-strøm brutt. Du er tvangsoverført til PR- og kommunikasjonsavdelingen (+1 DEX, -1 INT). Lykke til med pressemeldingen.'\n";
+            std::cout << "\n" << Loc::str("ui.player.spec_pr_msg",
+                "[MIMIR]: 'Input-strøm brutt. Du er tvangsoverført til PR- og kommunikasjonsavdelingen (+1 DEX, -1 INT). Lykke til med pressemeldingen.'") << "\n";
             break;
         }
+
+        choice = trimCopy(choice);
 
         if (choice == "1") {
             spec = Specialization::Backend;
             intel += 2; con += 1;
-            std::cout << "\n[MIMIR]: 'Tilgang oppgradert: Backend-utvikler!'\n";
+            std::cout << "\n" << Loc::str("ui.player.spec_backend_msg",
+                "[MIMIR]: 'Tilgang oppgradert: Backend-utvikler!'") << "\n";
             break;
         } else if (choice == "2") {
             spec = Specialization::Frontend;
             dex += 2; intel += 1;
-            std::cout << "\n[MIMIR]: 'Tilgang oppgradert: Frontend-utvikler!'\n";
+            std::cout << "\n" << Loc::str("ui.player.spec_frontend_msg",
+                "[MIMIR]: 'Tilgang oppgradert: Frontend-utvikler!'") << "\n";
             break;
         } else if (choice == "3") {
             spec = Specialization::Sysadmin;
             str += 2; con += 1;
-            std::cout << "\n[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'\n";
+            std::cout << "\n" << Loc::str("ui.player.spec_sysadmin_msg",
+                "[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'") << "\n";
             break;
         }
 
@@ -244,10 +258,12 @@ void player::chooseSpecialization() {
         if (invalidTries >= 3) {
             spec = Specialization::AgileCoach;
             con += 1;
-            std::cout << "\n[MIMIR]: 'Beslutningsvegring registrert etter 3 forsøk. HR har utnevnt deg til Sertifisert Agile Coach (+1 CON, null teknisk innflytelse)!'\n";
+            std::cout << "\n" << Loc::str("ui.player.spec_agile_msg",
+                "[MIMIR]: 'Beslutningsvegring registrert etter 3 forsøk. HR har utnevnt deg til Sertifisert Agile Coach (+1 CON, null teknisk innflytelse)!'") << "\n";
             break;
         }
-        std::cout << "\n[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'\n";
+        std::cout << "\n" << Loc::str("ui.player.invalid_1_3",
+            "[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'") << "\n";
     }
 
     int conDiff = getModifier(con) - oldConMod;
@@ -265,7 +281,7 @@ void player::chooseSpecialization() {
     }
 
     term::setQuickActions({ "" });
-    std::cout << "\nTrykk ENTER for å fortsette...";
+    std::cout << "\n" << Loc::str("ui.player.press_enter_continue", "Trykk ENTER for å fortsette...");
     std::string dummy;
     term::readLine(dummy);
     restoreDefaultQuickActions();
@@ -273,7 +289,8 @@ void player::chooseSpecialization() {
 
 void player::gainXp(int amount) {
     playerXP += amount;
-    std::cout << "\n[XP] Du fikk " << amount << " XP!\n";
+    std::cout << "\n" << Loc::fmt("ui.player.gained_xp", "[XP] Du fikk {xp} XP!",
+        { {"xp", std::to_string(amount)} }) << "\n";
 
     bool leveledUp = false;
 
@@ -282,8 +299,12 @@ void player::gainXp(int amount) {
         applyLevelUp();
         leveledUp = true;
 
-        std::cout << "\n🎉 LEVEL UP! Du er nå på level " << playerLvl << "!\n";
-        std::cout << "HP økte til " << playerMaxHP << ", og din base damage er nå " << playerBaseDamage << ".\n";
+        std::cout << "\n" << Loc::fmt("ui.player.level_up",
+            "LEVEL UP! Du er nå på level {lvl}!",
+            { {"lvl", std::to_string(playerLvl)} }) << "\n";
+        std::cout << Loc::fmt("ui.player.level_up_stats",
+            "HP økte til {hp}, og din base damage er nå {dmg}.",
+            { {"hp", std::to_string(playerMaxHP)}, {"dmg", std::to_string(playerBaseDamage)} }) << "\n";
     }
     if (playerLvl >= 3 && spec == Specialization::None) {
         chooseSpecialization();
@@ -308,8 +329,9 @@ void player::applyLevelUp() {
 
 void player::rest(bool isSafeZone) {
     if (!isSafeZone && restCooldown > 0) {
-        std::cout << "[MIMIR]: 'Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent "
-                  << restCooldown << " trekk til (eller finn en trygg hvilesone).'\n";
+        std::cout << Loc::fmt("ui.player.rest_cooldown",
+            "[MIMIR]: 'Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent {turns} trekk til (eller finn en trygg hvilesone).'",
+            { {"turns", std::to_string(restCooldown)} }) << "\n";
         return;
     }
 
@@ -325,15 +347,23 @@ void player::rest(bool isSafeZone) {
     for (auto it = activeEffects.begin(); it != activeEffects.end(); ) {
         if (it->type == StatusType::sugarCrash) {
             it = activeEffects.erase(it);
-            std::cout << "[Status] Hvilen kurerte ditt [Sukkerkrasj]!\n";
+            std::cout << Loc::str("ui.player.cured_sugar_crash",
+                "[Status] Hvilen kurerte ditt [Sukkerkrasj]!") << "\n";
         } else {
             ++it;
         }
     }
 
-    std::cout << "\nDu lener deg tilbake og tar en velfortjent pust i bakken...\n";
-    std::cout << "Du gjenvinner " << (playerHP - oldHp) << " HP (" << playerHP << "/" << playerMaxHP << ") "
-              << "og " << (playerMana - oldMana) << " Mana (" << playerMana << "/" << playerMaxMana << ").\n";
+    std::cout << "\n" << Loc::str("ui.player.rest_intro",
+        "Du lener deg tilbake og tar en velfortjent pust i bakken...") << "\n";
+    std::cout << Loc::fmt("ui.player.rest_recovered",
+        "Du gjenvinner {hp_gain} HP ({hp}/{max_hp}) og {mp_gain} Mana ({mp}/{max_mp}).",
+        { {"hp_gain", std::to_string(playerHP - oldHp)},
+          {"hp", std::to_string(playerHP)},
+          {"max_hp", std::to_string(playerMaxHP)},
+          {"mp_gain", std::to_string(playerMana - oldMana)},
+          {"mp", std::to_string(playerMana)},
+          {"max_mp", std::to_string(playerMaxMana)} }) << "\n";
 
     if (!isSafeZone) {
         restCooldown = 4;
@@ -342,23 +372,23 @@ void player::rest(bool isSafeZone) {
 
 std::string player::getBackgroundName() const {
     switch (background) {
-        case Background::SelfTaught:   return "Selvlært koder";
-        case Background::Support:      return "Drift og support";
-        case Background::Student:      return "Informatikkstudent";
-        case Background::NepotismHire: return "Sjefens nevø";
-        case Background::VibeCoder:    return "Vibe-koder";
-        default:                       return "Ingen";
+        case Background::SelfTaught:   return Loc::str("ui.player.bg_name_selftaught", "Selvlært koder");
+        case Background::Support:      return Loc::str("ui.player.bg_name_support", "Drift og support");
+        case Background::Student:      return Loc::str("ui.player.bg_name_student", "Informatikkstudent");
+        case Background::NepotismHire: return Loc::str("ui.player.bg_name_nepotism", "Sjefens nevø");
+        case Background::VibeCoder:    return Loc::str("ui.player.bg_name_vibecoder", "Vibe-koder");
+        default:                       return Loc::str("ui.player.bg_name_none", "Ingen");
     }
 }
 
 std::string player::getSpecializationName() const {
     switch (spec) {
-        case Specialization::Backend:      return "Backend-utvikler";
-        case Specialization::Frontend:     return "Frontend-utvikler";
-        case Specialization::Sysadmin:     return "Sysadmin / DevOps";
-        case Specialization::AgileCoach:   return "Agile Coach (HR-straff)";
-        case Specialization::PRConsultant: return "PR-rådgiver (Tvangsoverført)";
-        default:                           return "Ingen (Låses opp på lvl 3)";
+        case Specialization::Backend:      return Loc::str("ui.player.spec_name_backend", "Backend-utvikler");
+        case Specialization::Frontend:     return Loc::str("ui.player.spec_name_frontend", "Frontend-utvikler");
+        case Specialization::Sysadmin:     return Loc::str("ui.player.spec_name_sysadmin", "Sysadmin / DevOps");
+        case Specialization::AgileCoach:   return Loc::str("ui.player.spec_name_agile", "Agile Coach (HR-straff)");
+        case Specialization::PRConsultant: return Loc::str("ui.player.spec_name_pr", "PR-rådgiver (Tvangsoverført)");
+        default:                           return Loc::str("ui.player.spec_name_none", "Ingen (Låses opp på lvl 3)");
     }
 }
 
@@ -368,8 +398,8 @@ void player::printStats() const {
     };
 
     std::cout << "\n=== " << name << " (Level " << playerLvl << ") ===\n";
-    std::cout << "Bakgrunn:       " << getBackgroundName() << "\n";
-    std::cout << "Spesialisering: " << getSpecializationName() << "\n";
+    std::cout << Loc::str("ui.player.stats_bg", "Bakgrunn:       ") << getBackgroundName() << "\n";
+    std::cout << Loc::str("ui.player.stats_spec", "Spesialisering: ") << getSpecializationName() << "\n";
     std::cout << "HP: " << playerHP << "/" << playerMaxHP
               << " | Mana: " << playerMana << "/" << playerMaxMana
               << " | XP: " << playerXP << "/" << xpToNextLevel
@@ -380,7 +410,8 @@ void player::printStats() const {
     std::cout << "CON: " << con   << " (" << formatMod(getModifier(con))   << ")  |  "
               << "INT: " << intel << " (" << formatMod(getModifier(intel)) << ")\n";
     std::cout << "------------------------------------------\n";
-    std::cout << "Våpen: " << (equippedWeapon ? equippedWeapon->name : "Ingen (knyttnever)") << "\n";
+    std::cout << Loc::str("ui.player.stats_weapon", "Våpen: ")
+              << (equippedWeapon ? equippedWeapon->name : Loc::str("ui.player.stats_fists", "Ingen (knyttnever)")) << "\n";
 
     for (int slot = 1; slot <= 5; ++slot) {
         std::cout << getSlotName(slot) << ": ";
@@ -388,24 +419,26 @@ void player::printStats() const {
         if (it != equippedArmour.end() && it->second != nullptr) {
             std::cout << it->second->name << " (+" << it->second->acBonus << " AC)\n";
         } else {
-            std::cout << "Tom\n";
+            std::cout << Loc::str("ui.player.stats_empty_slot", "Tom") << "\n";
         }
     }
 
     if (!activeEffects.empty()) {
-        std::cout << "Aktive effekter: ";
+        std::cout << Loc::str("ui.player.stats_effects", "Aktive effekter: ");
         for (const auto& eff : activeEffects) {
-            std::cout << "[" << eff.name << " (" << eff.turnsRemaining << " runder)] ";
+            std::cout << "[" << eff.name << " (" << eff.turnsRemaining << " "
+                      << Loc::str("ui.player.stats_turns", "runder") << ")] ";
         }
         std::cout << "\n";
     }
 
     if (failedGodModeAttempts > 0) {
-        std::cout << ui::RED << "HR-anmerkning: " << failedGodModeAttempts
-                  << " mislykkede forsøk på uautorisert godmode-tilgang" << ui::RESET << "\n";
+        std::cout << ui::RED << Loc::fmt("ui.player.stats_hr_note",
+            "HR-anmerkning: {count} mislykkede forsøk på uautorisert godmode-tilgang",
+            { {"count", std::to_string(failedGodModeAttempts)} }) << ui::RESET << "\n";
     }
     if (godMode) {
-        std::cout << ui::YELLOW << "Status: [GOD-MODE AKTIV]" << ui::RESET << "\n";
+        std::cout << ui::YELLOW << Loc::str("ui.player.stats_godmode", "Status: [GOD-MODE AKTIV]") << ui::RESET << "\n";
     }
 
     std::cout << "==========================================\n";
@@ -423,7 +456,7 @@ void player::respec() {
     spec = Specialization::None;
 
     std::cout << "\n====================================================================\n";
-    std::cout << "   HR-PORTALEN: REKALIBRERING AV STILLINGSINSTRUKS (RESPEC)\n";
+    std::cout << "   " << Loc::str("ui.player.respec_header", "HR-PORTALEN: REKALIBRERING AV STILLINGSINSTRUKS (RESPEC)") << "\n";
     std::cout << "====================================================================\n";
 
     chooseBackground();
@@ -447,7 +480,10 @@ void player::respec() {
     playerHP      = playerMaxHP;
     playerMana    = playerMaxMana;
 
-    std::cout << ui::GREEN << "\n[HR-SYSTEM]: Kompetanseprofil oppdatert! "
-              << "HP og Mana er fullt gjenopprettet (" << playerHP << "/" << playerMaxHP << " HP, "
-              << playerMana << "/" << playerMaxMana << " Mana)." << ui::RESET << "\n";
+    std::cout << ui::GREEN << "\n" << Loc::fmt("ui.player.respec_done",
+        "[HR-SYSTEM]: Kompetanseprofil oppdatert! HP og Mana er fullt gjenopprettet ({hp}/{max_hp} HP, {mp}/{max_mp} Mana).",
+        { {"hp", std::to_string(playerHP)},
+          {"max_hp", std::to_string(playerMaxHP)},
+          {"mp", std::to_string(playerMana)},
+          {"max_mp", std::to_string(playerMaxMana)} }) << ui::RESET << "\n";
 }
