@@ -1,4 +1,5 @@
 #include "Credits.h"
+#include "Terminal.h"
 #include "Utils.h"
 #include <iostream>
 #include <vector>
@@ -9,66 +10,138 @@
 
 namespace {
 
-// Hjelpefunksjon for å tegne en linje med fast bredde inni rammen
-std::string padCenter(const std::string& text, int width) {
-    if (static_cast<int>(text.size()) >= width) {
-        return text.substr(0, width);
+constexpr int VIEWPORT_WIDTH = 108;
+constexpr int BOX_WIDTH = 72;
+
+// Teller synlige UTF-8-tegn (unngår at æ, ø, å skyver på høyre kant av rammen)
+int visibleLength(const std::string& s) {
+    int count = 0;
+    for (unsigned char c : s) {
+        if ((c & 0xC0) != 0x80) {
+            count++;
+        }
     }
-    int left = (width - static_cast<int>(text.size())) / 2;
-    int right = width - static_cast<int>(text.size()) - left;
+    return count;
+}
+
+std::string padCenter(const std::string& text, int width) {
+    int visLen = visibleLength(text);
+    if (visLen >= width) {
+        return text;
+    }
+    int left = (width - visLen) / 2;
+    int right = width - visLen - left;
     return std::string(left, ' ') + text + std::string(right, ' ');
 }
 
-// Tegner selve jakt-animasjonen nederst på skjermen
+std::string leftMargin() {
+    int pad = (VIEWPORT_WIDTH - (BOX_WIDTH + 2)) / 2;
+    return std::string(pad > 0 ? pad : 0, ' ');
+}
+
+void resetCursorTop() {
+#ifdef USE_RAYLIB_GUI
+    term::clear();
+#else
+    std::cout << "\033[H";
+#endif
+}
+
+void setCursorVisible(bool visible) {
+#ifndef USE_RAYLIB_GUI
+    std::cout << (visible ? "\033[?25h" : "\033[?25l");
+#else
+    (void)visible;
+#endif
+}
+
+// Tegner jakt-animasjonen med flere monstre nederst på skjermen
 void renderChaseScene(int frame, int width) {
-    // Syklus på 160 frames: 0-79 = Wizard jager Spiller, 80-159 = Spiller jager Wizard
-    int cycle = frame % 160;
-    bool playerChasing = (cycle >= 80);
-    int progress = cycle % 80;
+    const std::string margin = leftMargin();
+    const int framesPerScene = 75;
+    int sceneIndex = (frame / framesPerScene) % 4;
+    int progress = frame % framesPerScene;
 
-    // Beregn X-posisjon (fra -15 til width + 15)
-    int span = width + 25;
-    int leadX = playerChasing
-        ? width - ((progress * span) / 80) + 5   // Beveger seg mot venstre
-        : ((progress * span) / 80) - 15;         // Beveger seg mot høyre
+    // Scene 0 og 2 går mot høyre, Scene 1 og 3 går mot venstre
+    bool movingLeft = (sceneIndex == 1 || sceneIndex == 3);
 
-    int chaserX = playerChasing ? leadX + 18 : leadX - 18;
+    int span = width + 28;
+    int leadX = movingLeft
+        ? width - ((progress * span) / framesPerScene) + 6
+        : ((progress * span) / framesPerScene) - 18;
 
-    // Enkel løpe-animasjon som veksler hvert 3. bilde
+    int chaserX = movingLeft ? leadX + 20 : leadX - 20;
+
+    // Veksle steg/munn hvert 3. bilde
     bool step = ((frame / 3) % 2 == 0);
 
-    std::vector<std::string> playerSprite;
-    std::vector<std::string> wizardSprite;
+    std::vector<std::string> leadSprite(3);
+    std::vector<std::string> chaserSprite(3);
+    std::string statusLabel;
+    std::string sceneColor = ui::YELLOW;
 
-    if (!playerChasing) {
-        // Spiller løper mot høyre (panikk)
-        playerSprite = {
-            "   o/  ",
-            "  /|   ",
-            step ? "  / \\  " : "   |   "
-        };
-        // Merge Conflict Wizard jager mot høyre
-        wizardSprite = {
-            "  /^\\  ",
-            " (o_o) ",
-            step ? " /| |\\ " : "  | |  "
-        };
-    } else {
-        // Merge Conflict Wizard flykter mot venstre
-        wizardSprite = {
-            "  /^\\  ",
-            " (O_O) ",
-            step ? " /| |\\ " : "  | |  "
-        };
-        // Spiller jager mot venstre med våpen hevet!
-        playerSprite = {
-            " \\o [M]",
-            "  |\\   ",
-            step ? " / \\   " : "  |    "
-        };
+    switch (sceneIndex) {
+        case 0: // Merge Conflict Wizard jager spilleren ->
+            statusLabel = "<<<<<<< HEAD (MERGE-KONFLIKT I PROD!)";
+            sceneColor = ui::YELLOW;
+            chaserSprite = {
+                "  /^\\  ",
+                " (o_o) ",
+                step ? " /| |\\ " : "  | |  "
+            };
+            leadSprite = {
+                "   o/  ",
+                "  /|   ",
+                step ? "  / \\  " : "   |   "
+            };
+            break;
+
+        case 1: // <- Spilleren jager Merge Conflict Wizard med IBM Model M!
+            statusLabel = "[git push --force-with-lease]";
+            sceneColor = ui::GREEN;
+            leadSprite = {
+                "  /^\\  ",
+                " (O_O) ",
+                step ? " /| |\\ " : "  | |  "
+            };
+            chaserSprite = {
+                " \\o [M]",
+                "  |\\   ",
+                step ? " / \\   " : "  |    "
+            };
+            break;
+
+        case 2: // Phishing Mimic (pizzaboks) jager spilleren ->
+            statusLabel = "[GRATIS PIZZA I KANTINA! (KLIKK HER)]";
+            sceneColor = ui::MAGENTA;
+            chaserSprite = {
+                " ._____. ",
+                step ? "/(V)(V)\\" : "|======|",
+                step ? "\\______/" : "|______|"
+            };
+            leadSprite = {
+                "  \\o/  ",
+                "   |   ",
+                step ? "  / \\  " : "   |   "
+            };
+            break;
+
+        case 3: // <- The Deadline Monster jager spilleren!
+            statusLabel = "[T-MINUS 00:01 - ER VI LIVE SNART?!]";
+            sceneColor = ui::RED;
+            chaserSprite = {
+                " \\ | / ",
+                step ? "-(X_X)-" : "=(X_X)=",
+                " / | \\ "
+            };
+            leadSprite = {
+                "  \\o   ",
+                "  /|   ",
+                step ? " / \\   " : "  |    "
+            };
+            break;
     }
 
-    // Bygg 3 linjer for scenen
     std::vector<std::string> canvas(3, std::string(width, ' '));
 
     auto blit = [&](const std::vector<std::string>& sprite, int startX) {
@@ -82,60 +155,56 @@ void renderChaseScene(int frame, int width) {
         }
     };
 
-    if (!playerChasing) {
-        blit(wizardSprite, chaserX);
-        blit(playerSprite, leadX);
-    } else {
-        blit(wizardSprite, leadX);
-        blit(playerSprite, chaserX);
-    }
+    blit(chaserSprite, chaserX);
+    blit(leadSprite, leadX);
 
-    // Skriv ut scenen med farger og gulv
-    std::string statusLabel = playerChasing
-        ? "  [git push --force-with-lease]  "
-        : "  <<<<<<< HEAD (LØP FOR LIVET!)  ";
-
-    std::cout << ui::GRAY << padCenter(statusLabel, width + 2) << ui::RESET << "\n";
+    std::cout << margin << ui::GRAY << padCenter(statusLabel, width + 2) << ui::RESET << "\n";
     for (int r = 0; r < 3; ++r) {
-        std::cout << " " << (playerChasing ? ui::GREEN : ui::YELLOW) << canvas[r] << ui::RESET << " \n";
+        std::cout << margin << " " << sceneColor << canvas[r] << ui::RESET << " \n";
     }
-    std::cout << ui::CYAN << " " << std::string(width, '=') << " " << ui::RESET << "\n";
+    std::cout << margin << ui::CYAN << " " << std::string(width, '=') << " " << ui::RESET << "\n";
 }
 
 } // namespace
 
 void playEndCredits(const player& p) {
-    const int width = 72;
+    const std::string margin = leftMargin();
     const int viewportHeight = 14;
+    const int framesPerLine = 10;
 
-    // Bygg rulleteksten (tilpass med ekte navn og roller!)
     std::vector<std::string> credits = {
         "",
         "",
         "",
         "==========================================",
-        "MIMIR AS: THE DEPLOYMENT",
+        "KONTORET // MIMIR OS v0.9-alpha",
         "==========================================",
         "",
         "DU OVERLEVDE ARBEIDSDAGEN!",
         "",
         "--- DESIGN, KODE & VERDENSBYGGING ---",
-        "[Ditt Navn / Studio]",
+        "Yann Maximillian Brachel",
         "",
         "--- SPESIELL TAKK TIL ---",
         "Alle utviklere som har mistet et semikolon",
         "Per fra drift (fortsatt på ferie)",
         "Odd i Y2K-bunkeren",
-        "Gummianden pa linje 42",
+        "Gummianden på linje 42",
+        "",
+        "",
+        "--- STOR TAKK TIL SPILLTESTERNE ---",
+        "--- SOM VAR VILLIGE TIL Å TESTE ---",
+        "--- ET TEKSTEVENTYR I 2026 ---",
+        "",
         "",
         "--- INGEN DYR BLE SKADD ---",
-        "(Men 4 812 009 moter ble avlyst",
+        "(Men 4 812 009 møter ble avlyst",
         "og en kaffemaskin fikk sjokk)",
         "",
         "--- DIN SLUTTSTATISTIKK ---",
         "Ansatt: " + p.name,
         "Stilling: " + p.getSpecializationName() + " (Lvl " + std::to_string(p.playerLvl) + ")",
-        "Gjenstaende HP: " + std::to_string(p.playerHP) + "/" + std::to_string(p.playerMaxHP),
+        "Gjenstående HP: " + std::to_string(p.playerHP) + "/" + std::to_string(p.playerMaxHP),
         "",
         "",
         "Takk for at du spilte!",
@@ -148,24 +217,23 @@ void playEndCredits(const player& p) {
         credits.push_back("");
     }
 
-    // Skjul markøren og tøm skjermen én gang
-    std::cout << "\033[?25l\033[2J";
+    term::setQuickActions({});
+    std::cout << "\033[2J";
+    setCursorVisible(false);
 
-    int totalFrames = static_cast<int>(credits.size()) * 4; // 4 frames per tekstlinje
+    int totalFrames = static_cast<int>(credits.size()) * framesPerLine;
 
     for (int frame = 0; frame < totalFrames; ++frame) {
-        // Flytt markør til øverste venstre hjørne (unngår flimring!)
-        std::cout << "\033[H";
+        resetCursorTop();
 
-        // Toppramme for rulletekst
-        std::cout << ui::CYAN << "+" << std::string(width, '-') << "+\n" << ui::RESET;
+        std::cout << "\n";
+        std::cout << margin << ui::CYAN << "+" << std::string(BOX_WIDTH, '-') << "+\n" << ui::RESET;
 
-        int scrollOffset = frame / 4;
+        int scrollOffset = frame / framesPerLine;
         for (int row = 0; row < viewportHeight; ++row) {
             int lineIdx = scrollOffset + row;
             std::string text = (lineIdx < static_cast<int>(credits.size())) ? credits[lineIdx] : "";
 
-            // Uthev overskrifter med farge
             std::string color = ui::RESET;
             if (text.find("---") != std::string::npos || text.find("===") != std::string::npos) {
                 color = ui::YELLOW;
@@ -173,18 +241,24 @@ void playEndCredits(const player& p) {
                 color = ui::GREEN;
             }
 
-            std::cout << ui::CYAN << "|" << color << padCenter(text, width) << ui::CYAN << "|\n" << ui::RESET;
+            std::cout << margin << ui::CYAN << "|" << color << padCenter(text, BOX_WIDTH) << ui::CYAN << "|\n" << ui::RESET;
         }
 
-        std::cout << ui::CYAN << "+" << std::string(width, '-') << "+\n\n" << ui::RESET;
+        std::cout << margin << ui::CYAN << "+" << std::string(BOX_WIDTH, '-') << "+\n\n" << ui::RESET;
 
-        // Tegn jakt-animasjonen under rulleteksten
-        renderChaseScene(frame, width);
+        renderChaseScene(frame, BOX_WIDTH);
 
-        std::cout << std::flush;
+        std::cout << "\n" << margin << ui::GRAY << padCenter("(Trykk ENTER eller ESC for å hoppe over)", BOX_WIDTH + 2) << ui::RESET << "\n";
+        std::cout.flush();
+
+        int key = static_cast<unsigned char>(term::pollKey());
+        if (key == '\r' || key == '\n' || key == 27) {
+            break;
+        }
+
         std::this_thread::sleep_for(std::chrono::milliseconds(75));
     }
 
-    // Vis markøren igjen
-    std::cout << "\033[?25h\n";
+    setCursorVisible(true);
+    term::clear();
 }

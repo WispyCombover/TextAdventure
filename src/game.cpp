@@ -34,6 +34,7 @@
 #include "Localization.h"
 #include "Terminal.h"
 #include "HudSync.h"
+#include "Credits.h"
 
 //TO-DO AND WISHLIST:
 // Legge inn saving-throws for monstrene? Vurderes mot balanse
@@ -284,10 +285,26 @@ int gameMain(int argc, char** argv) {
                 // Spilleren skrev 'avslutt'/'quit' -> tilbake til hovedmeny
                 running = false;
             }
+            else if (p.hasFlag("game_completed")) {
+                // 1. Gi spilleren tid til å lese slutt-teksten på Utrullingsterrassen
+                term::setQuickActions({});
+                std::cout << "\n" << ui::GREEN << "Trykk ENTER for å gå videre til rulleteksten..." << ui::RESET;
+                std::string dummy;
+                term::readLine(dummy);
+
+                // 2. Kjør end-credits i fullskjerm (samme modus som splashscreen!)
+                term::setFullscreenMode(true);
+                term::setSplashMusic(true); // Valgfritt: spill av musikk under rulleteksten!
+                playEndCredits(p);
+
+                // 3. Avslutt spilløkten -> hopper rett ut til while (appActive) og showSplashScreen()!
+                running = false;
+            }
             else if (currentRoom != prevRoom && gSettings.autosaveOnRoomChange && currentRoom && currentRoom->safeZone) {
                 saveGame(p, currentRoom, allRooms, inventory);
                 std::cout << ui::GRAY << "[SYSTEM] Autolagret i sikker sone.\n" << ui::RESET;
             }
+
         }
     }
 
