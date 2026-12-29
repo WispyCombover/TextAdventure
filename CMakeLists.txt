@@ -3,6 +3,7 @@ project(MimirOS LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # Force MSVC to treat all .cpp/.h source files as UTF-8 (fixes æ, ø, å mojibake)
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
@@ -10,6 +11,10 @@ add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 option(BUILD_GUI "Build graphical raylib version for Steam" ON)
 
 file(GLOB_RECURSE SOURCES "src/*.cpp")
+
+if(WIN32)
+    list(APPEND SOURCES "${CMAKE_SOURCE_DIR}/app.rc")
+endif()
 
 if(BUILD_GUI)
     include(FetchContent)
@@ -34,7 +39,17 @@ if(BUILD_GUI)
             "-framework AudioToolbox"
         )
     endif()
-    target_compile_definitions(${PROJECT_NAME} PRIVATE USE_RAYLIB_GUI)
+        target_compile_definitions(${PROJECT_NAME} PRIVATE USE_RAYLIB_GUI)
+
+    # Skjul konsollvinduet i Release-modus på Windows, men behold vanlig int main()
+    if(WIN32 AND MSVC)
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            WIN32_EXECUTABLE $<$<CONFIG:Release>:TRUE>
+        )
+        target_link_options(${PROJECT_NAME} PRIVATE
+            $<$<CONFIG:Release>:/ENTRY:mainCRTStartup>
+        )
+    endif()
 else()
     add_executable(${PROJECT_NAME} ${SOURCES})
     target_include_directories(${PROJECT_NAME} PRIVATE include)

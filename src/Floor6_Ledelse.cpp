@@ -301,9 +301,9 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
             .exits = {
                 { "sør", "f6_strategy_gallery" },
                 { "øst", "f6_crisis_room", "f6_crisis_door",
-                  "Lydisolert dør merket 'KRISEHÅNDTERING & PR-BEREDSKAP'." }
-                // { "opp", "f7_boardroom_antechamber", "f6_board_lift_door",
-                //   "Gullbelagt heisdør merket '7. ETASJE – STYREROMMET / MIMIR CORE'." }
+                  "Lydisolert dør merket 'KRISEHÅNDTERING & PR-BEREDSKAP'." },
+                { "opp", "f7_boardroom_antechamber", "f6_board_lift_door",
+                   "Gullbelagt heisdør merket '7. ETASJE – STYREROMMET / MIMIR CORE'." }
             },
             .scenery = {
                 { {"heis", "heisdør", "styreheis", "dør"},
