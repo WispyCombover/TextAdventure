@@ -133,7 +133,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 "Et trangt bøttekott der moppene og vaskebøttene har måttet vike for å gi plass til en hjemmesnekret "
                 "serverklynge av sammenkoblede Raspberry Pi-er, en gammel Cisco-svitsj og tre skjermer som lyser i mørket. "
                 "Viften suser behagelig, og luften lukter av klorin og nytraktet kaffe. I en campingstol sitter en blek "
-                "utvikler i hettegenser med en skål nudler. Utgangen er tilbake mot ØST.",
+                "utvikler i hettegenser med en skål nudler. En av skjermene viser innholdet i en 'README.md'-fil. Utgangen er tilbake mot ØST.",
             .discoveryXP = 25,
             .exits = {
                 { "øst", "hr_reception", "shadow_it_door" }
@@ -151,7 +151,8 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   " 2. Hvis trivselsundersøkelsen angriper: kryss av 5 og si \"alt er bra, ingen kommentarer\".\n"
                   " 3. Trenger du å endre stats/skills? Ta medarbeidersamtalen på møterom 401 i vest!'" },
                 { {"notat", "profil", "hr-sjef"},
-                  "Et lite klistremerke på skjermkanten: 'ADVARSEL: HR-direktøren er knall RØD på fargetesten. Unngå øyekontakt. Praktikantene er så kuet at de alle har blitt GRØNNE.'" }
+                  "Et lite klistremerke på skjermkanten: 'ADVARSEL: HR-direktøren er knall RØD på fargetesten. Unngå øyekontakt. Praktikantene er så kuet at de alle har blitt GRØNNE.'" },
+                { {"readme", "logg", "skjerm"}, "På den ene skjermen ruller en README.md-fil skrevet av Skygge-Admin: 'De la ned EDB-avdelingen i 2003 og tok fra oss root-tilgangen i 2018. Så vi bygde vår egen EDB-sentral her inne bak moppebøttene. Vi kjører fortsatt backup på magnetbånd og script fra 1994 – og til forskjell fra HR-portalen har vi hatt 100 % oppetid.'"}
             },
             .npcFactories = { createShadowItAdmin },
             .safeZone = true
@@ -194,7 +195,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 "Mot VEST leder en glassdør inn til Møteromsfløyen, mens en tung dør mot ØST vokter inngangen til "
                 "Kultur- & Administrasjonsfløyen. Rett til høyre for den østlige døren er det montert en liten "
                 "passordterminal på veggen. Rett frem mot NORD åpner korridoren seg mot HR-avdelingens åpne "
-                "landskap. Venterommet ligger tilbake mot SØR.",
+                "landskap. Det står en glassmonter midt i korridoren der det ligger et gammel vedtak printet og montert på noe som ser ut som en marmorplate plassert på en rød fløyelspute. Venterommet ligger tilbake mot SØR.",
             .discoveryXP = 10,
             .exits = {
                 { "sør",  "hr_reception" },
@@ -213,7 +214,8 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "En liten berøringsterminal montert på veggen til høyre for den østlige døren. På skjermen står det: "
                   "'ADGANGSKONTROLL – KULTURFLØYEN. TAST INN PASSORD:'." },
                 { {"vegg", "kunst", "bilde"},
-                  "Et abstrakt maleri i pastellfarger. Under står det: 'Kjøpt inn for 45 000 kr fra trivselsbudsjettet i stedet for julebord'." }
+                  "Et abstrakt maleri i pastellfarger. Under står det: 'Kjøpt inn for 45 000 kr fra trivselsbudsjettet i stedet for julebord'." },
+                { {"glassmonter", "monter", "historie"}, "Et gullinnrammet styrevedtak fra 2003: 'VEDTAK OM MODERNISERING: Den utdaterte betegnelsen EDB-avdelingen legges ned med umiddelbar virkning og erstattes av IT-støtte. Samtidig omdøpes Personalavdelingen til Human Resources (og senere People & Culture). Budsjettet for nye servere overføres til teambuilding og verdiprosesser.' Prosjekt Optimal Fremtid – full automatisering av selskapsledelsen innen Q4."}
             },
             .interactables = {
                 {
@@ -316,28 +318,73 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .safeZone = true
         },
 
-        // ===================== MØTEROM 402: EXIT-INTERVJU & OFFBOARDING =====================
+                // ===================== MØTEROM 402: EXIT-INTERVJU & OFFBOARDING =====================
         {
             .id = "hr_meeting_room_402",
             .name = "Møterom 402: Exit-intervju & Offboarding",
             .description =
                 "Et nakent, kjølig rom med kun ett stålgrått bord og to plaststoler. På bordet ligger en pappeske "
                 "for personlige eiendeler, en saks for å klippe adgangskort og en makuleringsmaskin som durer "
-                "forventningsfullt i hjørnet. Utgangen tilbake til møteromsfløyen er mot NORD.",
+                "forventningsfullt i hjørnet. Ved siden av saksen ligger en gammel sluttattest. Utgangen tilbake til møteromsfløyen er mot NORD.",
             .discoveryXP = 15,
             .exits = {
                 { "nord", "hr_meeting_rooms_wing", "hr_meeting_402_door" }
             },
             .scenery = {
                 { {"makuleringsmaskin", "makulator", "hjørne"},
-                  "En industrimakulator merket 'TILBAKEMELDINGER FRA SLUTTSAMTALER'." },
+                  "En industrimakulator merket 'TILBAKEMELDINGER FRA SLUTTSAMTALER'. Det sitter en bunt halvt "
+                  "oppkuttede ark fast i matingen, og kurven under er full av papirstrimler." },
                 { {"pappeske", "eske", "bord", "saks"},
-                  "På pappesken står det trykt: 'Takk for innsatsen! Husk å levere tilbake kaffekoppen før du går'." }
+                  "På pappesken står det trykt: 'Takk for innsatsen! Husk å levere tilbake kaffekoppen før du går.' "
+                  "Oppi esken ligger et overklippet adgangskort og en avskjedslapp fra en tidligere utvikler." },
+                { {"avskjedslapp", "lapp", "kort"},
+                  "På avskjedslappen står det med sint kulepenn: 'Jeg slutter! Og til den som overtar pulten min: "
+                  "Hvis HR prøver å dra deg inn i Kulturfløyen i øst, ikke tro på krystalltullet deres – si høyt at "
+                  "\"vi er ikke en familie\"!'" },
+                { {"sluttattest", "attest", "mappe"}, "En uhentet sluttattest som ligger ved siden av saksen: 'Attest for Bjørn (EDB-operatør 1985–2013). Bjørn slutter etter eget ønske etter å ha nektet å delta på et tredagers seminar i Agile Mindfulness. Han etterlater seg en gul post-it-lapp på rack 42 i 3. etasje. Ingen vet hva serveren gjør, og vi tør ikke spørre ham nå.'"}
+            },
+            .interactables = {
+                {
+                    .id = "hr_402_offboarding_shredder",
+                    .nouns = { "makuleringsmaskin", "makulator", "strimler", "ark", "pappeske", "eske" },
+                    .solutions = {
+                        {
+                            .verbs = { "teip", "lim", "fiks", "sett sammen", "bruk", "reparer" },
+                            .requiresItem = "gaffateip",
+                            .consumesItem = false,
+                            .successText =
+                                "Du drar ut en remse sølvgrå gaffateip og pusler sammen de viktigste strimlene fra makulatoren!\n"
+                                "På det rekonstruerte arket står det:\n"
+                                "'IT-VARSEL: HR har endret passordet til Kulturfløyen i øst til Sommer2026! (med utropstegn).'\n"
+                                "Under papirstrimlene i kurven finner du også en uåpnet energidrikk!"
+                        },
+                        {
+                            .verbs = { "rot", "søk", "let", "les", "undersøk", "plukk", "fisk" },
+                            .stat = "dex",
+                            .dc = 13,
+                            .startText = "Du fisker forsiktig ut de lengste papirstrimlene fra makulatorvalsen uten å kutte deg (DEX-sjekk: {roll} vs {dc})...",
+                            .successText =
+                                "Du klarer å tyde teksten på de halvt oppkuttede strimlene:\n"
+                                "'NYTT PASSORD KULTURFLØYEN (ØST): Sommer2026!'\n"
+                                "I bunnen av kurven ligger også en gjenglemt energidrikk!",
+                            .failText = "Strimlene glipper mellom fingrene dine og faller ned i papirstøvet. Kanskje litt gaffateip hadde gjort det lettere å sette dem sammen?"
+                        }
+                    },
+                    .noSolutionText = "Makulatoren er full av oppkuttede tilbakemeldinger. Prøv å ROTE i strimlene eller TEIPE dem sammen.",
+                    .alreadySolvedText = "Du har allerede rekonstruert notatet fra makulatoren (Passord: Sommer2026!).",
+                    .solvedText = "[SPOR FUNNET] Du avslørte passordet 'Sommer2026!' til Kulturfløyen og fant en hvit Monster!",
+                    .rewardItems = { "hvit monster" },
+                    .rewardXp = 25,
+                    .setsFlags = { "found_kultur_password" },
+                    .sceneryAfter = {
+                        { {"makuleringsmaskin", "makulator", "hjørne"},
+                          "Makulatoren står rolig. De sammenklistrede strimlene ligger på bordet med teksten 'Sommer2026!'." }
+                    }
+                }
             }
-            // TODO: Legg til NPC, gåte eller side-quest-elementer her
         },
 
-        // ===================== MØTEROM 403: VERDIWORKSHOP (NORD I SEKSJON 2) =====================
+                // ===================== MØTEROM 403: VERDIWORKSHOP (NORD I SEKSJON 2) =====================
         {
             .id = "hr_meeting_room_403",
             .name = "Møterom 403: Verdiworkshop & Synergi",
@@ -352,11 +399,52 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             },
             .scenery = {
                 { {"flipover", "ark", "vegg", "lapper"},
-                  "En tegning av et isfjell der toppen er merket 'Lønn' og bunnen er merket 'Emosjonelt eierskap til kjerneleveransen'." },
+                  "En tegning av et isfjell der toppen er merket 'Lønn' og bunnen er merket 'Emosjonelt eierskap til kjerneleveransen'. "
+                  "Under står det en ufullstendig sirkel: 'DISRUPTION -> EMPOWERMENT -> ???'." },
                 { {"tusjer", "bord", "twist"},
-                  "En samling whiteboard-tusjer uten kork. Alle er uttørket unntatt en knallrosa." }
+                  "En samling whiteboard-tusjer uten kork. Alle er uttørket unntatt en knallrosa. "
+                  "Ved siden av twist-bollen ligger en fargekode-oversikt for ledergruppen." },
+                { {"oversikt", "fargekode", "ledergruppen"},
+                  "Et internt HR-notat: 'Kalibreringsnøkkel for Drømmeteamet: 1. IT-utvikler (Blå), 2. Mellomleder (Gul), "
+                  "3. HR-direktør (Rød), 4. Praktikant (Grønn).'" }
+            },
+            .interactables = {
+                {
+                    .id = "hr_403_value_workshop",
+                    .nouns = { "flipover", "ark", "sirkel", "tusjer", "tusj", "workshop" },
+                    .solutions = {
+                        {
+                            .verbs = { "bruk", "skriv", "fullfør", "tegn", "synergi", "workshop" },
+                            .requiresItem = "synergiens manifest",
+                            .consumesItem = false,
+                            .successText =
+                                "Du slår opp i 'Synergiens Manifest' fra 2. etasje og fyller inn det manglende leddet med knallrosa tusj:\n"
+                                "'DISRUPTION -> EMPOWERMENT -> LAVTHENGENDE FRUKT!'\n"
+                                "Flipover-stativet gir fra seg et mekanisk *KLIKK!* og slipper ned en skjult konvolutt som var teipet på baksiden!"
+                        },
+                        {
+                            .verbs = { "skriv", "fullfør", "tegn", "analyser", "studer", "les" },
+                            .stat = "int",
+                            .dc = 14,
+                            .startText = "Du prøver å tenke som en ekstern endringskonsulent for å fullføre verdidiagrammet (INT-sjekk: {roll} vs {dc})...",
+                            .successText =
+                                "Du griper den rosa tusjen og skriver 'LAVTHENGENDE FRUKT' i den tomme sirkelen!\n"
+                                "En skjult konvolutt teipet bak flipover-platen løsner og faller på gulvet!",
+                            .failText = "Hjernen din nekter å sette sammen flere meningsløse fremmedord uten et oppslagsverk (som Synergiens Manifest)."
+                        }
+                    },
+                    .noSolutionText = "Verdidiagrammet på flipoveren mangler siste ledd. Prøv å SKRIVE eller FULLFØRE det med tusjen.",
+                    .alreadySolvedText = "Verdidiagrammet på flipoveren er fullført i skrikende knallrosa. Konvolutten bak er allerede hentet.",
+                    .solvedText = "[VERDIWORKSHOP FULLFØRT] Du fant en 'løs side (grep)' og en dobbel espresso!",
+                    .rewardItems = { "løs side (grep)", "dobbel espresso" },
+                    .rewardXp = 30,
+                    .setsFlags = { "completed_hr_workshop" },
+                    .sceneryAfter = {
+                        { {"flipover", "ark", "vegg", "lapper"},
+                          "Flipoveren viser den fullførte synergi-sirkelen i knallrosa tusj." }
+                    }
+                }
             }
-            // TODO: Legg til NPC, gåte eller side-quest-elementer her
         },
 
         // ===================== MØTEROM 404: KONFLIKTHÅNDTERING (SØR I SEKSJON 2) =====================
@@ -492,10 +580,13 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 { {"post-it", "lapper", "alter"},
                   "Tusenvis av gule og rosa post-it-lapper stablet i en pyramide. På toppen står det: 'VI ER EN FAMILIE'." },
                 { {"sertifikater", "vegg", "diplom"},
-                  "Et diplom signert av HR-direktøren: 'Sertifisert Verdibærer – Nivå 3'." }
-            }
-            // TODO: Legg til NPCer, flere rom eller side-quest (f.eks. HR-parallell til Synergi-kulten) her!
+                  "Et diplom signert av HR-direktøren: 'Sertifisert Verdibærer – Nivå 3'." },
+                { {"yogamatter", "matter", "saltlamper"},
+                  "Resirkulerte yogamatter lagt ut i en perfekt sirkel. En lapp ved døren sier: 'Husk å ta av skoene og legge igjen kritisk tenkning i gangen. Namaste.'" }
+            },
+            .npcFactories = { createMindfulnessInstructor }
         },
+
 
         // ===================== REKRUTTERING & TALENT-LAB =====================
         {

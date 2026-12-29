@@ -37,11 +37,63 @@ struct CombatQuickbarGuard {
 
 } // namespace
 
+void updateRoomAfterBossDefeat(Room* room) {
+    if (!room) return;
+
+    if (room->id == "sala_segfault") {
+        room->description =
+            "Møterommet ser ut til å ha krasjet midt i en kvartalspresentasjon. Stoler ligger veltet, "
+            "dokumenter flyr rundt som konfetti, og prosjektoren på veggen viser en blendende blåskjerm. "
+            "Midt i rommet er det nå bare en svidd flekk der den løse pekeren kortsluttet. Utgangen er tilbake gjennom DØR.";
+    }
+    else if (room->id == "f5_deadline_hall") {
+        room->description =
+            "Du står i den store, halvsirkelformede salen under den gigantiske nedtellingsklokken som fortsatt blinker "
+            "'Q4 LEVERANSE: T-MINUS 00:00:01'. Midt i salen ligger restene av The Deadline Monster spredt rundt alteret "
+            "av uleste e-poster, mens den tykke, glødende grønne fiberkabelen fortsetter oppover gjennom taket mot 6. etasje. "
+            "Mot VEST ligger Regnskapslandskapet, mot ØST ligger Kontraktsgalleriet, og mot NORD vokter porten trappen til 6. etasje.";
+    }
+    else if (room->id == "f5_controlling_wing") {
+        room->description =
+            "Et kjølig kontorlandskap der veggene er tapetsert med lameller av utskrevne Excel-ark i skriftstørrelse 4. "
+            "De tre ultrabrede skjermene midt i rommet viser nå bare en frossen 'Microsoft Excel svarer ikke'-dialog etter "
+            "at regneark-lichen krasjet. Mot NORD leder en dør inn til Revisjonsarkivet, mens Regnskapslandskapet ligger mot ØST.";
+    }
+    else if (room->id == "f5_legal_wing") {
+        room->description =
+            "Et tungt, mørkt rom med bokhyller fra gulv til tak fulle av Norges Lover og EU-direktiver. Gulvet er strødd "
+            "med strimlede konsulentfakturaer uten PO-nummer etter oppgjøret med fakturaspøkelset. Mot NORD ligger Arkivhvelvet "
+            "bak en tung hvelvdør, mens Kontraktsgalleriet er tilbake mot VEST.";
+    }
+    else if (room->id == "f6_vision_room") {
+        room->description =
+            "Et mørklagt auditorium der en gigantisk 8K-projektor lyser opp veggen med lysbilde 412 av 900. "
+            "Rundt talerstolen ligger hundrevis av krøllete PowerPoint-lysbilder strødd utover gulvet etter at revisoren "
+            "forsvant i en sky av manglende dokumentasjon. Utgangen er tilbake mot SØR.";
+    }
+    else if (room->id == "f7_process_hall") {
+        room->description =
+            "En blendende hvit sal der de selvskrivende ISO-9001-flytskjemaene på veggene har frosset i en uendelig feilmelding. "
+            "Passasjen forbi den blinkende overvåkingskonsollen mot NORD står nå åpen inn mot Legacy-broen. "
+            "Glassatriet ligger tilbake mot ØST.";
+    }
+    else if (room->id == "f7_mimir_core_sanctum") {
+        room->description =
+            "Du står i den katedralhøye kjernesalen under kuppeltaket av mørkt glass. Midt i rommet roterer MIMIR CORE v7.0 "
+            "nå rolig og lavmælt i sikker hvilemodus, mens tusenvis av holografiske møteinnkallelser har sluknet. "
+            "Bak kjernen mot NORD står døren åpen ut mot Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.";
+        room->safeZone = true;
+    }
+}
+
 static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
     if(m->isUniqueBoss) {
         steam::unlockAchievement("boss_" + toLowerNorwegian(m->name));
     }
     p.gainXp(m->xpReward);
+
+    // Oppdater rombeskrivelsen dersom bossen var en fast del av rommet
+    updateRoomAfterBossDefeat(currentRoom);
 
     //MONEY MONEY MONEY (kB)
     if (m->maxDataReward > 0) {

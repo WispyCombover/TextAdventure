@@ -1400,6 +1400,71 @@ namespace {
                     },
                     .dc = 16
                 },
+                                {
+                    .id = "toxic_positivity_guru",
+                    .name = "Krystall-Kari (The Toxic Positivity Guru)",
+                    .aliases = { "kari", "krystall-kari", "guru", "mindfulness" },
+                    .description = "En svevende HR-fasilitator i lotusstilling omgitt av en kvelende sky av duftlys, saltlamper og påtvungen takknemlighet. Øynene gløder lavendelgrått mens hun messer 'Namaste' i en øredøvende frekvens.",
+                    .level = 5,
+                    .hp = 82,
+                    .maxHp = 82,
+                    .attackDamage = 3,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 8,
+                    .xpReward = 95,
+                    .monsterAC = 17,
+                    .weaknesses = { "sonic", "sanitize" },
+                    .resistances = { "psychic" },
+                    .attackMessage = "Plinger på en messingklokke og tvinger deg til å reframing-puste bort din egen overtid!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 3000,
+                    .maxDataReward = 6000,
+                    .asciiArt = R"(
+                         . ~ * ~ .
+                      (  ( ^‿^ )  )  "NAMASTE, RESSURS!"
+                         /|  V  |\    <-- Saltlampe-aura
+                         _/_   _\_    (Lotus-sveving)
+                    )",
+                    .fieldNote = "Tidlige eksperimenter med å kombinere Agile Scrum og krystallhealing gikk fryktelig galt. Immun mot psykisk skade, men svært sårbar for krass realitetsorientering.",
+                    .lootTable = {
+                        { getItem("ørepropper i skum"), 80 },
+                        { getItem("svart hull-brygg"), 60 },
+                        { getItem("løs side (chmod 777)"), 50 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "Påtvungen Takknemlighets-sirkel",
+                        .message = "Krystall-Kari tenner tre nye duftpinner og tvinger deg til å nevne tre ting du er takknemlig for ved siste nedbemanning!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 3,
+                        .damageDiceSides = 6,
+                        .bonusDamage = 2,
+                        .damageType = "psychic",
+                        .saveStat = "int",
+                        .saveDC = 15,
+                        .saveSuccessText = "Du lukker øynene, teller ned fra 100 i binærtall og motstår den emosjonelle manipulasjonen!",
+                        .saveFailText = "Du blir svimmel av lavendeldamp og meningsløse floskler!",
+                        .statusType = StatusType::kpiEvaluated,
+                        .statusName = "Mindfulness-tåke",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "vi er ikke en familie",
+                        .message = "Du bryter inn i messingen med en iskald sannhet: «VI ER IKKE EN FAMILIE – DETTE ER EN ARBEIDSPLASS!»\n"
+                                   "Saltlampene rundt henne sprekker med et smell! Auraen hennes kollapser fullstendig (-4 AC, mister denne runden, blir svak mot bludgeoning)!",
+                        .asciiArt = R"(
+                           [ILLUSJON BRUTT: ARBEIDSKONTRAKT GJELDER]
+                                \  ( O_O )  /  "Men... fredagsvaflene?!"
+                        )",
+                        .mimirComment = "Arbeidsmiljøloven § 1-1 bekrefter påstanden din. Kritisk treff på HR-retorikken.",
+                        .effect = TriggerEffect::Vulnerable,
+                        .acMod = -4,
+                        .xpBonus = 65,
+                        .addedWeakness = "bludgeoning"
+                    },
+                    .dc = 15
+                },
                 {
                     .name = "The Ergonomic Inquisitor",
                     .description = "En nidkjær HMS-spesialist bevæpnet med et stålmålebånd, en ergonomisk korsryggpute og en dømmende holdning til hvordan du sitter ved pulten.",

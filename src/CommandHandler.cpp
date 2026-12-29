@@ -163,8 +163,20 @@ const std::vector<Command>& commandTable() {
             { {"åpne", "open"}, ArgsMode::Required, "Hva vil du åpne?",
               [done](Ctx& c) { handleOpen(c.args, c.currentRoom, c.p); return done; },
               kMove, "åpne <dør>", "Åpne en dør." },
-            { {"lås opp", "unlock"}, ArgsMode::Required, "Hva vil du låse opp?",
-              [done](Ctx& c) { handleUnlock(c.argsLower, c.currentRoom, c.inventory); return done; },
+                        { {"lås opp", "unlock"}, ArgsMode::Required, "Hva vil du låse opp?",
+              [done](Ctx& c) {
+                  handleUnlock(c.argsLower, c.currentRoom, c.inventory);
+                  if (c.currentRoom && c.currentRoom->id == "corridor_east") {
+                      auto exIt = c.currentRoom->exits.find("nord");
+                      if (exIt != c.currentRoom->exits.end() && exIt->second.door && !exIt->second.door->isLocked) {
+                          c.currentRoom->description =
+                              "Du kommer til et lite hjørne av korridoren. Døren til kopirommet mot NORD står nå ulåst, og "
+                              "det høres engasjert prat fra møterommet 'THE BIKESHED' mot SØR. Her ser du også en liten sittegruppe "
+                              "og en gammel kaffemaskin. Du kan gå tilbake mot VEST.";
+                          c.currentRoom->scenery["dør"] = "Døren til kopirommet står nå ulåst.";
+                      }
+                  }
+                  return done; },
               kMove, "lås opp <dør>", "Lås opp en dør (f.eks. 'lås opp nord')." },
             { {"tast", "kode"}, ArgsMode::Optional, nullptr,
               [done](Ctx& c) {

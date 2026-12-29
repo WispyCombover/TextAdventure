@@ -144,7 +144,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                 { "nord", "f6_vision_room",      "f6_vision_door",
                   "Skyvedør merket 'VISJONS-VERKSTEDET – KUN FOR PARTNERE'." }
             },
-            .items = { "utbetalingsbilag" },
+            .items = { "utbetalingsbilag", "sluttrapport: prosjekt optimal fremtid" },
             .scenery = {
                 { {"tavler", "matrise", "2x2"},
                   "En 2x2-matrise der alle fire feltene er merket 'Mer Konsulenttimer'. Nederst står det: "
@@ -180,8 +180,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                   "Lysbilde 412 viser en pil som peker på en sirkel som peker på en trekant. "
                   "I foredragsnotatene nederst står det: 'Husk: Ikke la noen stille konkrete spørsmål om hva produktet faktisk gjør!'" },
                 { {"talerstol", "bord", "utskrifter"},
-                  "På talerstolen ligger et nøkkelkort-emne merket 'OVERSTYRING DEL 1 – VISJONSKLARERING'. "
-                  "En lapp ved siden av sier: 'Må kombineres med CEO-koden for å låse opp styreheisen.'" }
+                  "På talerstolen ligger et utkast til årets generalforsamling: 'FASE 3: FJERN MENNESKELIG INNHOLD FRA STYREROMMET. Mimir Core v7.0 tar over all beslutningsmyndighet fra kl. 09:00. MERK: Siste overstyringsknapp for styreheisen er flyttet til CEO-pulten i østfløyen.'" }
             },
             .fixedMonsterLevel = 6,
             .fixedMonsterName = "The Compliance Auditor"
@@ -259,7 +258,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                   "Mimir låste døren fra innsiden fem sekunder senere. Bruk konsollen på pulten for å tilkalle heisen.'" },
                 { {"dukke", "utstillingsdukke", "vest", "patagonia"},
                   "Utstillingsdukken har en innebygd høyttaler i brystlommen. Når du trykker på den, sier den med "
-                  "entusiastisk stemme: 'Vi står overfor spennende tider og må snu alle steiner!'" },
+                  "entusiastisk stemme: 'Vi står overfor spennende tider og må snu alle steiner... BZZZT... REKALIBRERER: Menneskelig ledelse er avviklet. Styremedlemmene er plassert i karantene i 7. etasje. Ikke kom opp.'" },
                 { {"golf", "putting-matte", "matte"},
                   "En kunstgressmatte med en automatisk ballretur. Koppen er merket 'Q4 Bonus'." }
             },
@@ -302,7 +301,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                 { "sør", "f6_strategy_gallery" },
                 { "øst", "f6_crisis_room", "f6_crisis_door",
                   "Lydisolert dør merket 'KRISEHÅNDTERING & PR-BEREDSKAP'." },
-                { "opp", "f7_boardroom_antechamber", "f6_board_lift_door",
+                { "opp", "f7_board_lift", "f6_board_lift_door",
                    "Gullbelagt heisdør merket '7. ETASJE – STYREROMMET / MIMIR CORE'." }
             },
             .scenery = {

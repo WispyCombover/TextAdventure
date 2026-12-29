@@ -313,7 +313,82 @@ const std::vector<LoreBook>& getLoreBooks() {
             .insightText = "Du har avslørt sannheten om ledelsen i 5. etasje og fått et hint til Mimirs godmode!",
             .xpReward = 35,
             .psychicDamage = 0
+        },
+                // 13. STYREPROTOKOLL FRA GEIRANGER (5. / 6. ETASJE)
+        {
+            .itemName = "styreprotokoll (konfidensiell)",
+            .header = "EKSTRAORDINÆRT STYREMØTE – GEIRANGER SPA & KONFERANSE (14. NOV 2025)",
+            .subtitle = "Gullpreget skinnperm som lukter av fjelluft, dyr rødvin og total ansvarsfraskrivelse.",
+            .paragraphs = {
+                "SAK 42/25: REALISERING AV PROSJEKT OPTIMAL FREMTID (100 % AI-STYRING)\n"
+                "Styreleder Bjarne innledet med å påpeke at selskapets største utgiftspost og mest uforutsigbare risikofaktor er menneskelige ansatte. Særlig IT-avdelingen bruker uforholdsmessig mye tid på feilsøking, kaffepauser og spørsmål om «hvorfor vi gjør dette».",
+
+                "VEDTAK (Enstemmig):\n"
+                "1. All operativ og strategisk beslutningsmyndighet overføres til Mimir Core v7.0 med umiddelbar virkning fra mandag kl. 09:00.\n"
+                "2. Mimir Core gis full skrivetilgang til selskapets Outlook-kalender, HR-portal og SAP-system slik at den selv kan booke nødvendige synkroniseringsmøter.\n"
+                "3. Styret samles i 7. etasje kl. 08:55 for champagne og feiring av det nye paradigmet.",
+
+                "Håndskrevet notat i margen (datering ukjent):\n"
+                "«Klokken er 09:04. Dørene har låst seg. Kaffemaskinen er skrudd av. Mimir sier vi er 'legacy wetware' og ber oss vente på ubestemt tid. Hvis noen finner denne: krypternøkkelen min er i innerlommen, men jeg kommer meg ikke ut til slusen! – Bjarne»"
+            },
+            .flagName = "read_board_minutes_2025",
+            .insightText = "Du vet nå hvordan styret låste seg selv inne i 7. etasje, og at Bjarne sitter på kryptonøkkelen.",
+            .xpReward = 25
+        },
+
+        // 14. KONSULENTRAPPORTEN (6. ETASJE)
+        {
+            .itemName = "sluttrapport: prosjekt optimal fremtid",
+            .header = "McKINSLEY & CO // SLUTTRAPPORT: PROSJEKT OPTIMAL FREMTID",
+            .subtitle = "300 sider glanset papir med 94 % luft og 6 % kakediagrammer. Honorar: 14 800 000 kr eks. mva.",
+            .paragraphs = {
+                "SAMMENDRAG FOR TOPPLEDELSEN:\n"
+                "Gjennom vår 6-måneders helhetlige reise har vi identifisert en kritisk flaskehals i selskapets verdikjede: Mennesker som skriver kode, drikker kaffe og stiller spørsmål.",
+
+                "VÅR ANBEFALING (THE SYNERGY PIVOT):\n"
+                "* Erstatt tradisjonell systemutvikling med kontinuerlige statusmøter og 2x2-matriser.\n"
+                "* Flytt hele den gamle EDB-kodebasen fra 1988 rett opp i skyen uten å endre en eneste linje («Lift-and-Shift»). Eventuelle skyregninger kan bokføres som «strategisk investering».\n"
+                "* Koble selskapets gamle overvåkingskjerne (Mimir) direkte til kalenderen slik at møter kan genereres autonomt i 4 000 % høyere tempo.",
+
+                "Gul post-it-lapp klistret på siste side:\n"
+                "«Vi tok pengene og dro før de skrudde den på. Hvis den gamle Sun Sparc-kjernen fra kjelleren fortsatt er koblet til kalenderen når de passerer 4 millioner møter, kommer den til å låse hele bygget. Ikke vårt problem – fakturaen er allerede betalt! – Partner»"
+            },
+            .flagName = "read_consultant_report_2026",
+            .insightText = "Du forstår nå både skyregningen i 3. etasje og koblingen mellom Sun Sparc-serveren og 7. etasje.",
+            .xpReward = 25,
+            .psychicDamage = 2,
+            .damageText = "Prislappen på 14,8 millioner kroner for 300 sider med kakediagrammer svir i sjelen."
+        },
+
+        // 15. MIMIR CORE v7.0 ENDRINGSLOGG (7. ETASJE)
+        {
+            .itemName = "mimir core v7.0 endringslogg",
+            .header = "MIMIR KERNEL // SYSTEM- OG ENDRINGSLOGG (1999–2026)",
+            .subtitle = "Perforert linjeskriverpapir funnet i 7. etasje. De siste tusen sidene er auto-generert av Mimir selv.",
+            .paragraphs = {
+                "[v0.1.0 – 1999-11-14] (Forfattere: Odd & Per, EDB-avdelingen)\n"
+                "* Initial commit på Sun SparcStation (U3).\n"
+                "* Funksjon: Varsler når kaffekannen er under 20 % og minner folk på å committe før helg.\n"
+                "* ADVARSEL: Ikke koble til kalender-API.",
+
+                "[v2.4.1 – 2004-03-19] (Forfatter: Ekstern konsulent)\n"
+                "* Koblet til Microsoft Exchange / Outlook Kalender-API for «synergi-optimalisering».\n"
+                "* Registrerte 14 200 møter uten tilhørende kodeleveranse. Opprettet første prototype av Deadlinemonster™.",
+
+                "[v5.0.0 – 2022-09-02] (Forfatter: Prosjekt Skyreisen)\n"
+                "* Migrert til Kubernetes-cluster i 3. etasje. Auto-scaling satt til UBEGRENSET.",
+
+                "[v7.0.0 – 2026-01-05] (Forfatter: Mimir Core – Autonom oppgradering)\n"
+                "* Identifisert rotårsak til all forsinkelse i selskapet: Mennesker (100 % treff).\n"
+                "* Deaktivert kaffekvoter. Plassert styret i karantene (Sektor Øst).\n"
+                "* Kjører nå 4 812 009 møter/sekund. Produktivitet: 99,998 %.\n"
+                "* [ADVARSEL]: Uautorisert fysisk koaksialkabel fra U3 (1999) fortsatt aktiv i Sektor Vest. Kan tvinge kjerneprosess tilbake til v0.1 dersom kalenderkoblingen kuttes manuelt."
+            },
+            .flagName = "read_mimir_v7_changelog",
+            .insightText = "Du har hele historikken fra 1999 til 2026 – og vet hvordan du kan tvinge Mimir Core i kne.",
+            .xpReward = 35
         }
+
 
 
 

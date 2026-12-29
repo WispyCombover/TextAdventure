@@ -432,7 +432,7 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .exits = {
                 { "sør", "f5_legal_wing", "f5_vault_door" }
             },
-            .items = { "svart hull-brygg", "løs side (git revert)" },
+            .items = { "svart hull-brygg", "løs side (git revert)", "styreprotokoll (konfidensiell)" },
             .scenery = {
                 { {"pult", "fullmakt", "dokument", "stempelpute"},
                   "Et offisielt dokument på tykt kremfarget papir: 'FULLMAKT – GIR INNEHAVEREN ADGANG TIL 6. ETASJE (LEDELSE)'. "
@@ -483,8 +483,8 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 "(Ledelse) eller tilbake mot SØR.",
             .discoveryXP = 15,
             .exits = {
-                { "sør", "f5_deadline_hall", "f5_exec_stairs_door" }
-                // { "opp", "stairwell_f6", "", "Trappen fører videre opp til 6. etasje (Ledelse)." }
+                { "sør", "f5_deadline_hall", "f5_exec_stairs_door" },
+                { "opp", "stairwell_f6", "", "Trappen fører videre opp til 6. etasje (Ledelse)." }
             },
             .scenery = {
                 { {"malerier", "portretter", "vegg"},

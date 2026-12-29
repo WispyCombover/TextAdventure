@@ -55,4 +55,5 @@ public:
     void addExit(const std::string& direction, Room* neighbor);
     void addExit(std::initializer_list<std::string> directions, Room* neighbor);
     void addHazard(const std::string& hazardName, int diceCount, int diceSides, const std::string& dmgType, int charges);
+    void updateRoomAfterBossDefeat(Room* room);
 };

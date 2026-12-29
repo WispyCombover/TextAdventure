@@ -1091,6 +1091,34 @@ namespace {
             .type = "book",
             .isQuestItem = false
         },
+                {
+            .id = "item_book_q4_board_minutes",
+            .name = "styreprotokoll (konfidensiell)",
+            .description = "En gullpreget skinnperm merket 'EKSTRAORDINÆRT STYREMØTE – GEIRANGER 2025'. Den lukter av fjelluft, dyrt rødvin og total ansvarsfraskrivelse. Skriv 'les styreprotokoll' for å lese.",
+            .value = 1200,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .id = "item_book_consultant_report_2026",
+            .name = "sluttrapport: prosjekt optimal fremtid",
+            .description = "En 300-siders glanset konsulentrapport fra McKinsley & Co med 94 % luft og 6 % kakediagrammer. Prislapp på baksiden: 14 800 000 kr. Skriv 'les sluttrapport' for å lese.",
+            .value = 1500,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+        {
+            .id = "item_book_mimir_v7_patchnotes",
+            .name = "mimir core v7.0 endringslogg",
+            .description = "En utskrift på perforert linjeskriverpapir funnet i toppetasjen. De første linjene er skrevet av mennesker i 1999, men de siste tusen sidene er auto-generert av Mimir selv. Skriv 'les mimir core v7.0 endringslogg' for å lese.",
+            .value = 2000,
+            .currency = "kB",
+            .type = "book",
+            .isQuestItem = false
+        },
+
 
 
 

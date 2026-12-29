@@ -52,11 +52,12 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
             .id = "f7_glass_atrium",
             .name = "Glassatriet & Kaffe-vakuumet",
             .description =
-                "En sirkulær, hvit marmorsal med panoramautsikt over byen langt under skydekket. Langs de buede "
-                "glassveggene pulserer hundrevis av grønne fiberkabler i en jevn, hypnotisk rytme. "
-                "Mot VEST ligger en glasskorridor merket 'PROSESS-HALLEN & COMPLIANCE', mot ØST fører en dør inn til "
-                "'LOUNGE FOR STRATEGISK REFLEKSJON', og rett mot NORD ruver den doble sikkerhetsporten inn til "
-                "selve MIMIR CORE v7.0. Styreheisen er tilbake mot SØR.",
+                "En sirkulær, hvit marmorsal høyt over skydekket, der hele byggets infrastruktur konvergerer. "
+                "Opp gjennom sjakter i gulvet, langs de buede glassveggene og i tykke bunter over hodet ditt "
+                "strømmer hundrevis av glødende grønne fiberkabler fra kjelleren og alle etasjene under. "
+                "Som et gigantisk, selvlysende rotsystem flettes de sammen til en massiv pulsåre som mater "
+                "Kjernesalen rett mot NORD. Mot VEST ligger en glasskorridor merket 'PROSESS-HALLEN & COMPLIANCE', "
+                "mot ØST fører en dør inn til 'LOUNGE FOR STRATEGISK REFLEKSJON', og styreheisen er tilbake mot SØR.",
             .discoveryXP = 20,
             .exits = {
                 { "sør",  "f7_board_lift",         "f7_lift_door" },
@@ -73,8 +74,10 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
                   "'KAFFE DEAKTIVERT: Koffein skaper uforutsigbar menneskelig latens. Vennligst drikk lunkent springvann.'" },
                 { {"utsikt", "vinduer", "panoramautsikt"},
                   "Gjennom panoramaglasset ser du regnskyene virvle rundt bygget. Det føles som å stå inni øyet på en byråkratisk orkan." },
-                { {"fiber", "fiberkabler", "kabler"},
-                  "Alle fiberkablene fra hele bygget samles her og strømmer som en elv av grønt lys nordover mot Kjernesalen." }
+                { {"fiber", "fiberkabler", "kabler", "røtter"},
+                  "Hver eneste etasje du har kjempet deg gjennom er koblet inn her. Du ser de grønne fiberlinjene fra "
+                  "IT-avdelingen, møteromsjungelen, datasenteret og økonomiavdelingen samles som et pulserende "
+                  "nervesystem som forsvinner inn bak sikkerhetsporten i nord." }
             }
         },
 
@@ -107,22 +110,28 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
             .fillText = "Du fyller {item} med temperert styrevann fra vannkjøleren."
         },
 
-        // ===================== VESTFLØYEN: PROSESS-HALLEN (MINIBOSS) =====================
+         // ===================== VESTFLØYEN: PROSESS-HALLEN (MINIBOSS) =====================
         {
             .id = "f7_process_hall",
             .name = "Prosess-hallen & Compliance-labyrinten",
             .description =
                 "En blendende hvit sal der veggene består av selvskrivende ISO-9001-flytskjemaer og godkjenningsmatriser "
-                "som endrer seg mens du ser på dem. Midt i rommet vokter en skinnende, mangekantet skikkelse av ren "
-                "byråkratisk logikk over passasjen videre mot NORD. Glassatriet ligger tilbake mot ØST.",
+                "som endrer seg mens du ser på dem. Ved en blinkende overvåkingskonsoll ved passasjen mot NORD vokter "
+                "en skinnende, mangekantet skikkelse av ren byråkratisk logikk over inngangen til Legacy-broen. "
+                "Glassatriet ligger tilbake mot ØST.",
             .discoveryXP = 25,
             .exits = {
                 { "øst",  "f7_glass_atrium",  "f7_process_door" },
                 { "nord", "f7_legacy_bridge", "f7_bridge_door",
                   "En tung brannport merket 'LEGACY-BROEN & KALENDER-GRENSESNITTET'." }
             },
-            .items = { "radioaktivt kontorbrygg" },
+            .items = { "radioaktivt kontorbrygg", "mimir core v7.0 endringslogg" },
             .scenery = {
+                { {"konsoll", "tavle", "varsel", "skjerm"},
+                  "En rød sikkerhetskonsoll ved den nordlige porten blinker taktfast:\n"
+                  "'[KRITISK AVVIK REGISTRERT I SEKTOR VEST]\n"
+                  " Uautorisert 1999-koaksialkabel fra U3 (Sun Sparc-noden) oppdaget i Mimirs hovedbuss!\n"
+                  " STATUS: UDOKUMENTERT ARV // ISO-9001-ISOLERING PÅGÅR. Ingen tilgang til broen uten godkjent avviksbehandling.'" },
                 { {"flytskjema", "flytskjemaer", "vegg", "matrise"},
                   "Et uendelig flytskjema der hver boks leder til 'Send til høring i styringsgruppen' og deretter 'Avvent tilbakemelding'." },
                 { {"gulv", "linjer"},

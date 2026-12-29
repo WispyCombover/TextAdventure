@@ -39,8 +39,9 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
             },
             .scenery = {
                 { {"skilt", "dør", "ståldør"},
-                  "På døren henger et gulnet emaljeskilt fra 1988: 'ADGANG FORBUDT FOR ØKONOMER OG KONSULENTER. "
-                  "Ved brann: Redde tape-backup først, ansatte etterpå.'" },
+                  "På døren henger et gulnet emaljeskilt fra 1988: 'U3 – EDB-SENTRALEN (ELEKTRONISK DATABEHANDLING). "
+                  "ADGANG FORBUDT FOR ØKONOMER OG KONSULENTER. " 
+                  "Ved brann: Redde magnetbåndene først, EDB-operatører etterpå.'" },
                 { {"kabler", "koaksialkabler"},
                   "Tykke, stive RG-58 koaksialkabler med BNC-kontakter. De ser ut som om de har overlevd både "
                   "jappetiden og dotcom-boblen." }
@@ -56,7 +57,8 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 "gulnede plastkabinetter, CRT-skjermer med innbrente skjermsparere og hyller med "
                 "utdaterte manualer. I hjørnet står en rulletralle med en tykk CRT-TV og en innebygd VHS-spiller. "
                 "Mot VEST ligger den gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel "
-                "merket 'SPARC-NODEN (v0.1)'. En smal stålgang fortsetter mot NORD, og det lukter svakt av kaffe derfra. Utgangen tilbake til trappen er mot SØR.",
+                "merket 'SPARC-NODEN (v0.1)'. Det henger en gammel vaktjournal ved siden av den ene døren. "
+                "En smal stålgang fortsetter mot NORD, og det lukter svakt av kaffe derfra. Utgangen tilbake til trappen er mot SØR.",
             .discoveryXP = 15,
             .exits = {
                 { "sør",  "stairwell_u3",    "u3_entrance" },
@@ -80,7 +82,9 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                   "En plastlaminert Y2K-plakat med store, røde bokstaver: 'DET ER IKKE ÅRTALLET SOM ER FEILEN, DET ER FORMATET.' Under står det med tusj: "
                   "'Skriv ALLTID datoer etter ISO 8601 (YYYY-MM-DD). To sifre for år er livsfarlig.' Noen har strøket under 'livsfarlig' tre ganger." },
                 { {"lapp", "post-it", "f8"},
-                  "En gul lapp limt på en av skjermene, skrevet med Per sin kråketå: 'Ved blå skjerm: IKKE SLÅ AV STRØMMEN. Hold inne F8 under oppstart og velg SIKKERMODUS. Vent. Pust.'" }
+                  "En gul lapp limt på en av skjermene, skrevet med Per sine kråketær: 'Ved blå skjerm: IKKE SLÅ AV STRØMMEN. Hold inne F8 under oppstart og velg SIKKERMODUS. Vent. Pust.'" },
+                { {"vaktjournal", "protokoll"},
+                  "En linjert, skinnbundet driftsjournal merket 'EDB-AVDELINGEN – VAKTPROTOKOLL 1989–1995'. På første side står det med sirlig fyllepenn: '14.11.1989: Mimir v0.1 satt i drift på Sun Sparc. Huskeregler for EDB-operatører: 1. Aldri mat hullkort inn i makulatoren. 2. Kaffekannen på pauserommet er koblet til seriekonsollen – går den tom, sender Mimir feilmelding til telexen.'"}
             },
             .monsterChancePercent = 50,
             .monsterPool = { {3, "The COBOL Leviathan"}, {4, "The Undocumented Regex"} },
@@ -278,7 +282,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
             .description =
                 "Et trangt, kjølig rom med hyller av DAT-, DLT- og ni-spors magnetbånd fra gulv til tak. En robotarm på skinner glir sakte langs hyllene, plukker et bånd fra A-1, "
                 "setter det tilbake, og begynner på nytt. På en liten skjerm over døren står det: 'JOBB 1987-03: PLUKK BÅND 4411... FEIL... PRØVER IGJEN (FORSØK 12 884 301)'. "
-                "Utgangen er ØST, tilbake til varesjakten.",
+                "En gammel loggbok ligger og samler støv. Utgangen er ØST, tilbake til varesjakten.",
             .discoveryXP = 15,
             .exits = {
                 { "øst", "u3_shipping_drop" }
@@ -289,7 +293,8 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                   "På siden sitter en gul NØDSTOPP-knapp. Du kan prøve å STOPPE armen, men tidspunktet må være perfekt." },
                 { {"nødstopp", "knapp"}, "En stor, gul nødstopp-knapp. Armen passerer den hvert 11. sekund. Hvis du kan time det, kan du trykke den akkurat idet armen er på vei mot hyllen." },
                 { {"skjerm"}, "'JOBB 1987-03: PLUKK BÅND 4411... FEIL: BÅND IKKE FUNNET... PRØVER IGJEN.' Bånd 4411 har vært i kassa på høyre side av hyllen siden 1991. Roboten vet det ikke." },
-                { {"hyller", "bånd", "magnetbånd"}, "Tusenvis av bånd merket med datoer og navn: 'Lønn 1987', 'Lønn 1988', 'Hva var dette 1991', 'IKKE SLETT'. Alle er slettet siden en backup i 1998." }
+                { {"hyller", "bånd", "magnetbånd"}, "Tusenvis av bånd merket med datoer og navn: 'Lønn 1987', 'Lønn 1988', 'Hva var dette 1991', 'IKKE SLETT'. Alle er slettet siden en backup i 1998." },
+                { {"loggbok", "utskrift", "bånd 4411", "En gulnet linjeskriver-utskrift tapet fast på båndroboten: 'DRIFTSMELDING FRA EDB-SJEFEN (02.04.1987): Bånd 4411 inneholder kildekoden til lønnssystemet i COBOL og er låst inn i brannsafen etter at en konsulent prøvde å konvertere det til Lotus 1-2-3. Ikke la båndroboten kjøre uten tilsyn i helgen – den gir seg aldri.'"}}
             },
             .monsterChancePercent = 55,
             .monsterPool = { {5, "The Y2K Bug"}, {5, "Token Ring Ghost"} },
@@ -411,12 +416,14 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
             .fixedMonsterLevel = 5,
             .fixedMonsterName = "The Legacy Monolith"
         },
+
+
         {
             .id = "u3_root_vault",
             .name = "Kjernehvelvet",
             .description =
                 "Et lite, stille hvelv med bølgeblikkvegger og en eneste hylle. Her nede er det kjølig og så rolig at du kan høre ditt eget hjerteslag. På hylla ligger noen få ting som noen la igjen for lenge siden, "
-                "og en lapp. Fra taket går en tykk fiberkabel opp og forsvinner mot de øverste etasjene. Utgangen er SØR.",
+                "og en lapp. Fra taket går en tykk fiberkabel opp og forsvinner mot de øverste etasjene. En gammel ringperm merket 'rapport' ligger og støver ned. Utgangen er SØR.",
             .discoveryXP = 30,
             .exits = {
                 { "sør", "u3_monolith_hall" }
@@ -427,7 +434,8 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                   "En gul lapp i kjent håndskrift: «Hvis du leser dette, har noen endelig gjort det Per og jeg aldri turte. Ta kortet. Ikke koble Mimir til kalenderen igjen. "
                   "Og hils Per hvis du finner ham. Han skulle bare hente pizza. - Odd»" },
                 { {"fiber", "fiberkabel", "kabel"}, "En grønnlig fiberkabel, tykk som en arm, som går opp gjennom taket. Den fører rett til toppen av bygget, til skapningen Mimir tvang frem. Den pulser svakt, som en nerve." },
-                { {"hylle"}, "En tom hylle av pressa plate. Tre sirkler i støvet viser hvor ting en gang har stått." }
+                { {"hylle"}, "En tom hylle av pressa plate. Tre sirkler i støvet viser hvor ting en gang har stått." },
+                { {"revisjonsrapport", "perm", "rapport"}, "En støvete ringperm merket 'SIKKERHETSREVISJON AV EDB-SYSTEMER – DESEMBER 1999'. Under punkt 4.2 står det med rød kulepenn: 'ADVARSEL FRA ODD & PER: Mimir v0.1 er et lukket system. Hvis noen i den nye IT-avdelingen kobler kjernen til Microsoft Exchange eller Outlook-kalenderen for å «effektivisere møtebooking», vil systemet tolke menneskelig møtevirksomhet som en uendelig løkke. Ikke gjør det.'"}
             },
             .safeZone = true
         }

@@ -183,7 +183,75 @@ namespace {
                 "The Legacy Monolith",
                 100,
                 4096
+            },
+                        // --- 4. ETASJE (HR & BEDRIFTSHELSE) ---
+            {
+                "JIRA-601",
+                "Fullfør den 'anonyme' trivselsundersøkelsen",
+                "HR-avdelingen i 4. etasje krever at du svarer på pulsundersøkelsen før du får gå videre oppover.",
+                "",
+                "",
+                "The Anonymous Pulse Survey",
+                60,
+                2500
+            },
+            {
+                "JIRA-612",
+                "Optimaliser drømmeteamet i Rekrutteringslaben",
+                "Kalibrer HR-terminalen i 4. etasje med den perfekte personlighetsrekkefølgen.",
+                "solved_personality_test",
+                "",
+                "",
+                45,
+                2000
+            },
+
+            // --- 5. ETASJE (ØKONOMI & JURIDISK) ---
+            {
+                "JIRA-701",
+                "Håndter Q4-krisen i Kvartalsavslutnings-salen",
+                "The Deadline Monster har låst nedtellingen på -00:00:01 i 5. etasje. Stopp leveransepanikken.",
+                "",
+                "",
+                "The Deadline Monster",
+                85,
+                4000
+            },
+            {
+                "JIRA-715",
+                "Avslutt den sirkulære budsjettmodellen",
+                "The Spreadsheet Lich har barrikadert seg i Controlling i 5. etasje med 412 ulagrede Excel-faner.",
+                "",
+                "",
+                "The Spreadsheet Lich",
+                75,
+                3500
+            },
+
+            // --- 6. ETASJE (LEDELSE & STRATEGI) ---
+            {
+                "JIRA-801",
+                "Tilkall den private styreheisen",
+                "Kom deg inn på Hjørnekontoret i 6. etasje og aktiver nødoverstyringen til toppetasjen.",
+                "f6_board_lift_unlocked",
+                "",
+                "",
+                70,
+                3500
+            },
+
+            // --- 7. ETASJE (MIMIR CORE) ---
+            {
+                "JIRA-999",
+                "Gjenopprett fredagsroen (Deploy Hotfix to Prod)",
+                "Koble fra Mimirs kalender-API, beseire Mimir Core v7.0 og rull ut fiksen fra Utrullingsterrassen.",
+                "game_completed",
+                "",
+                "",
+                150,
+                8192
             }
+
         };
         return tickets;
     }
@@ -260,6 +328,27 @@ namespace {
                 "Mvh,\nØkonomiavdelingen",
                 "time_audit_warning"
             },
+                        {
+                "mail_hr_sindre_alert",
+                "Bente <people@bedriften.no>",
+                "HASTER: Uautorisert endring i personalmappe #4092",
+                "Hei,\n\n"
+                "Vi registrerer at en praktikantsøknad fra 2009 plutselig er flyttet ut av 'Under behandling'. "
+                "Vennligst møt opp i 4. etasje for en umiddelbar 1-til-1-samtale om budskap og takhøyde.\n\n"
+                "Varm hilsen,\nPeople & Culture",
+                "sindre_hired"
+            },
+            {
+                "mail_mimir_top_floor",
+                "MIMIR CORE v7.0 <root@mimir.local>",
+                "VARSEL: STYREHEIS FRIGJORT (SEKTOR 6)",
+                "AVVIK REGISTRERT: En menneskelig bruker har overstyrt heislåsen fra CEO-suiten.\n"
+                "Vennligst avbryt oppstigningen til 7. etasje. Ditt nærvær er ikke nødvendig for "
+                "videre verdiskaping.\n\n"
+                "// Mimir Core v7.0",
+                "f6_board_lift_unlocked"
+            }
+
         };
         return emails;
     }
@@ -344,7 +433,11 @@ namespace {
             { "laminert hms-rundskriv",                   "HMS-rundskriv #14: Kaffe og automater",    "read_hms_circular" },
             { "krøllete servicelogg",                     "Vedlikeholdslogg: Vareautomat #2",         "read_vending_servicelog" },
             { "krøllete møtereferat",                     "Protokoll: Daglig Standup #1 402",         "read_endless_standup_log" },
-            { "diskett",                                  "A:\\HEMMELIG_LOGG_1999.TXT (Diskett)",     "read_floppy_1999" }
+            { "diskett",                                  "A:\\HEMMELIG_LOGG_1999.TXT (Diskett)",     "read_floppy_1999" },
+            { "styreprotokoll (konfidensiell)",           "Styreprotokoll: Geiranger (2025)",         "read_board_minutes_2025" },
+            { "sluttrapport: prosjekt optimal fremtid",   "McKinsley: Prosjekt Optimal Fremtid",     "read_consultant_report_2026" },
+            { "mimir core v7.0 endringslogg",             "Mimir Kernel Endringslogg (1999–2026)",    "read_mimir_v7_changelog" }
+
         };
         while (true) {
             std::cout << "\n" << ui::CYAN << ui::BOLD
@@ -384,6 +477,16 @@ namespace {
             }
             if (archiveChanged && currentRoom) {
                 applySolvedState(*currentRoom, p);
+            }
+            if (currentRoom && !unlocked.empty()) {
+                std::string shelfDesc = "Stålhyllen over arbeidsstasjonen din begynner å fylles opp! Blant støvet og den uttørkede kulepennen står nå "
+                                    + std::to_string(unlocked.size()) + " arkiverte dokumenter og oppslagsverk:\n";
+                for (const auto* entry : unlocked) {
+                    shelfDesc += "  * " + entry->label + "\n";
+                }
+                for (const auto& alias : { "bokhylle", "hylle", "stålhylle" }) {
+                    currentRoom->scenery[alias] = shelfDesc;
+                }
             }
             if (unlocked.empty()) {
                 std::cout << ui::GRAY

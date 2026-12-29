@@ -24,7 +24,9 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "desperate_controller",   createDesperateController },
         { "shaken_controller",      createShakenController },
         { "executive_assistant",    createExecutiveAssistant },
-        { "board_chairman",         createBoardChairman }
+        { "board_chairman",         createBoardChairman },
+        { "mindfulness_instructor", createMindfulnessInstructor }
+
 
     };
     auto it = registry.find(id);
@@ -36,6 +38,119 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         return npc;
     }
     return nullptr;
+}
+
+// ====== KRYSTALL-KARI (AGILE MINDFULNESS-FASILITATOR – 4. ETASJE KULTURFLØYEN) ======
+std::unique_ptr<NPC> createMindfulnessInstructor() {
+    auto kari = std::make_unique<NPC>();
+    kari->id = "mindfulness_instructor";
+    kari->name = "Krystall-Kari (Agile Mindfulness-fasilitator)";
+    kari->aliases = { "kari", "krystall-kari", "instruktør", "fasilitator" };
+    kari->description =
+        "En kvinne i flagrende linbukser og mørkeblå Patagonia-vest som sitter i lotusstilling på en "
+        "resirkulert yogamatte omringet av saltlamper. Hun har øynene lukket og et salig, litt skremmende smil.";
+    kari->isMerchant = false;
+    kari->startNodeForState = { 0, 5 }; // 0 = ikke fullført, 1 = bestått seansen
+    kari->vestReaction =
+        "Kari åpner begge øynene på vidt gap og gjør en dyp, ærbødig bukking fra lotusstilling.\n"
+        "«Namaste, eksekutiv sjel! Namaste! Jeg ser på Patagonia-vesten din at du allerede vibrerer "
+        "på styrets frekvens! Namaste! Hvis du skal inn i rekrutteringslaben i sør, er den hellige "
+        "team-koden selvfølgelig BYRG (Blå, Gul, Rød, Grønn). Namaste!»";
+
+    // Node 0: Start
+    kari->dialogueTree.push_back({
+        "Kari plinger på en liten messingklokke og folder hendene foran brystet uten å åpne øynene.\n"
+        "«Namaste, vakre ressurs! Namaste! Jeg kjenner at auraen din har altfor mange uløste Jira-tickets, {name}. "
+        "Namaste! Sett deg ned på yogamatten, lukk øynene, og la oss puste inn bedriftens kjerneverdier sammen... Namaste!»",
+        {
+            { .playerText = "Sett deg ned på matten og bli med på pusteøvelsen («Namaste...»)",
+              .nextNodeIndex = 1 },
+            { .playerText = "[Ørepropper] Dytt inn øreproppene i skum og lat som du mediterer (Bruk ørepropper i skum)",
+              .nextNodeIndex = 2,
+              .requiresItem = "ørepropper i skum",
+              .setsState = 1,
+              .xpReward = 25,
+              .setsFlags = { "learned_byrg_code" } },
+            { .playerText = "[Headsett] Ta på støydempende headsett med ANC og nikk tomt (Bruk støydempende headsett)",
+              .nextNodeIndex = 2,
+              .requiresItem = "støydempende headsett",
+              .setsState = 1,
+              .xpReward = 25,
+              .setsFlags = { "learned_byrg_code" } },
+            { .playerText = "[Patagonia-vest] Jeg leder en strategisk mindfulness-revisjon for styret.",
+              .nextNodeIndex = 3,
+              .setsState = 1,
+              .xpReward = 25,
+              .requiresVest = true,
+              .setsFlags = { "learned_byrg_code" } },
+            { .playerText = "«Kutt ut det 'Namaste'-maset. Dette er bare ubetalt hviletid.»",
+              .nextNodeIndex = 4 },
+            { .playerText = "Rygge sakte ut av rommet uten å lage en lyd. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: FELLEN! Spilleren blir med på ubeskyttet mindfulness
+    kari->dialogueTree.push_back({
+        "«Nydelig, namaste! Pust inn synergi... pust ut fagforeningsrettigheter... Namaste! "
+        "Kjenn hvordan du gir slipp på all kritisk sans og omfavner vår 100 % anonyme pulsundersøkelse... NAMASTE!»\n\n"
+        "En kvelende bølge av påtvungen takknemlighet og HR-floskler skyller over deg! Plutselig reiser en ruvende, "
+        "ansiktsløs trivsels-monolitt seg opp fra yogamattene med blinkende avkrysningsbokser!",
+        {
+            { .playerText = "(Å nei, det er en felle! Gjør deg klar til kamp!)",
+              .nextNodeIndex = -1,
+              .spawnMonsterName = "Krystall-Kari (The Toxic Positivity Guru)",
+              .spawnMonsterLevel = 5 }
+        }
+    });
+
+    // Node 2: Smart løsning med ørepropper / støydempende headsett
+    kari->dialogueTree.push_back({
+        "Du stenger ute den monotone messingen og nikker salig mens Kari gjentar «Namaste» førti ganger på rad.\n"
+        "«Fantastisk tilstedeværelse! Namaste! Auraen din er nå fullstendig aligned med vårt verdikompass! "
+        "Ta med deg denne hellige innsikten inn i Rekrutteringslaben mot sør: Drømmeteamet kalibreres alltid i "
+        "rekkefølgen Blå, Gul, Rød, Grønn – BYRG! Namaste!»",
+        {
+            { .playerText = "«Namaste.» (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 3: Patagonia-vest-bløff
+    kari->dialogueTree.push_back({
+        "Kari bøyer hodet helt ned i yogamatten i dyp ærbødighet.\n"
+        "«Namaste, høye leder! Namaste! Vi visualiserer økt aksjonærverdi hvert kvarter! "
+        "Koden til Rekrutteringslaben i sør er BYRG (Blå, Gul, Rød, Grønn). Måtte synergiens lys skinne på din KPI! Namaste!»",
+        {
+            { .playerText = "Fortsett pustingen. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 4: Avviser henne -> Utløser også fellen!
+    kari->dialogueTree.push_back({
+        "Karis salige smil stivner til en iskald maske. Øynene hennes gløder svakt lavendelgrått.\n"
+        "«Namaste... Jeg merker at du bærer på giftig motstand og manglende psykologisk trygghet. Namaste! "
+        "La oss ta en umiddelbar 360-graders trivselssjekk på auraen din... NAMASTE!»\n"
+        "Saltlampene blinker rødt idet en trivsels-monolitt materialiserer seg midt i yogasirkelen!",
+        {
+            { .playerText = "(Forsvar deg!)",
+              .nextNodeIndex = -1,
+              .spawnMonsterName = "Krystall-Kari (The Toxic Positivity Guru)",
+              .spawnMonsterLevel = 5 }
+        }
+    });
+
+    // Node 5: Etter bestått seanse (questState == 1)
+    kari->dialogueTree.push_back({
+        "«Namaste, opplyste kollega! Namaste! Husk at drømmeteamet i sør er BYRG. Namaste!»",
+        {
+            { .playerText = "Namaste, Kari. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    return kari;
 }
 
 // ====== STYRELEDER BJARNE (7. ETASJE – KARANTENELOUNGEN) ======

@@ -5,6 +5,7 @@
 #include "Interactable.h"
 #include "Utils.h"
 #include "SteamIntegration.h"
+#include "Combat.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -700,6 +701,15 @@ bool loadGame(player& p,
         it->second->isOpen   = ds.isOpen;
         it->second->isLocked = ds.isLocked;
     }
+    if (auto it = doors.find("copy"); it != doors.end() && !it->second->isLocked) {
+        if (Room* eastCorr = findRoom(allRooms, "corridor_east")) {
+            eastCorr->description =
+                "Du kommer til et lite hjørne av korridoren. Døren til kopirommet mot NORD står nå ulåst, og "
+                "det høres engasjert prat fra møterommet 'THE BIKESHED' mot SØR. Her ser du også en liten sittegruppe "
+                "og en gammel kaffemaskin. Du kan gå tilbake mot VEST.";
+        }
+    }
+
 
     // Rom: monstre, gjenstander, skjulte ting, NPCer
     monsterManual manual;
@@ -756,9 +766,13 @@ bool loadGame(player& p,
     // Scenery som puzzles har endret må gjenskapes etter lasting
     for (const auto& room : allRooms) {
         applySolvedState(*room, p);
+        if (room->visited && !room->occupant) {
+            updateRoomAfterBossDefeat(room.get());
+        }
     }
 
     savedRoom->visited = true;
     currentRoom = savedRoom;
     return true;
+
 }

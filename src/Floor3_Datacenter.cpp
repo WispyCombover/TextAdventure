@@ -69,7 +69,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .name = "Datasenteret - Vaktrommet",
             .description =
                 "Et trangt, varmt rom (det eneste i hele etasjen) med et vaktbord, en rykende kaffetrakter og en vegg av overvåkingsskjermer som alle viser den samme tomme gangen. "
-                "Bak vaktbordet sitter en eldre mann og løser kryssord. Heisen er mot ØST og trappegangen mot VEST. Slusen inn til selve datasenteret ligger mot NORD.",
+                "Bak vaktbordet sitter en eldre mann og løser kryssord. På veggen bak ham henger et falmet, gammelt bilde. Heisen er mot ØST og trappegangen mot VEST. Slusen inn til selve datasenteret ligger mot NORD.",
             .discoveryXP = 10,
             .exits = {
                 { "øst",  "elevator_f3",  "", "Heisen som brakte deg hit." },
@@ -85,7 +85,8 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                   "knekt kosteskaft" },
                 { {"kaffetrakter", "trakter"}, "En evigvarende kaffetrakter som aldri har vært tom og aldri har vært ren. Du kan fylle en kopp her." },
                 { {"skjermer", "overvåking", "kameraer"}, "Åtte skjermer som viser nøyaktig samme tomme gang fra åtte forskjellige vinkler. Ingen har sett på dem på tretten år." },
-                { {"kryssord"}, "Et kryssord fra Dagbladet. Han har skrevet «SEGFAULT» på 'Ting som skjer når man ikke har kontroll' (sju bokstaver) og er stolt av det." }
+                { {"kryssord"}, "Et kryssord fra Dagbladet. Han har skrevet «SEGFAULT» på 'Ting som skjer når man ikke har kontroll' (sju bokstaver) og er stolt av det." },
+                { {"bilde", "innrammet bilde", "vegg"}, "Et falmet polaroidbilde på veggen over kaffetrakteren. Det viser tre menn i hvite frakker foran en stormaskin på størrelse med en garasje. Under står det: 'EDB-avdelingen feirer 10 MB harddisk-oppgradering, høsten 1986. Vi trodde aldri vi skulle klare å fylle den.'"}
             },
             .npcFactories = { createNightGuard },
             .safeZone = true,
@@ -250,7 +251,8 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                   "Noen har forsøkt å rydde, men gitt opp halvveis." },
                 { {"hyller", "reoler", "graveyard"},
                   "Rader med utrangerte servere, noen uten sider, noen med håndskrevne dødsannonser. "
-                  "Det lukter ozon, støv og resignasjon." }
+                  "Det lukter ozon, støv og resignasjon." },
+                { {"postmortem", "rapport", "skjerm"}, "En gulnet utskrift med tittelen 'POST-MORTEM: PROSJEKT SKYREISEN (2022)'. Teksten lyder: 'I stedet for å skrive om den gamle EDB-kodebasen fra 1988, valgte styringsgruppen å pakke hele Linux-bildet inn i én gigantisk Docker-container og laste den opp i skyen. Resultat: Samme feil som i 1988, men nå koster hvert feilslag 480 000 kroner i timen i sky-trafikk.'"}
             },
             .monsterChancePercent = 70,
             .monsterPool = { {3, "The COBOL Leviathan"}, {4, "The Zombie Cronjob"} },
@@ -481,9 +483,10 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             },
             .items = { "løs side (iptables -j drop)", "grønn monster" },
             .scenery = {
-                { {"skap", "prod", "databaser"}, "Hvert skap er merket med et navn som en gang var forskjellig fra de andre: PROD, PROD-REPLIKA, PROD-REPLIKA-2, TEST, TEST-ENDELIG, FRAMTIDENS-PROD. Alle peker på den samme databasen." },
+                { {"skap", "prod", "databaser"}, "Hvert skap er merket med et navn som en gang var forskjellig fra de andre: PROD, PROD-REPLIKA, PROD-REPLIKA-2, TEST, TEST-ENDELIG, FRAMTIDENS-PROD. Alle peker på den samme databasen. På prod-skapet henger en gammel perm merket 'endringslogg'." },
                 { {"utskrifter", "gulv", "papir"}, "Utskrifter av SQL-spørringer med røde streker over. Én av dem er signert 'Bobby'. Under navnet står det: 'Jeg trodde input var rent.'" },
-                { {"vegg", "maling", "graffiti"}, "«SELECT * FROM livet WHERE ansvar = 0». Under står det med mindre bokstaver: «0 rows returned.»" }
+                { {"vegg", "maling", "graffiti"}, "«SELECT * FROM livet WHERE ansvar = 0». Under står det med mindre bokstaver: «0 rows returned.»" },
+                { {"endringslogg", "logg", "perm"}, "En slitt mappe merket 'DB-MIGRERING 2007: FRA FLATFIL TIL SQL'. På siste side har noen skriblet i panikk: 'Vi migrerte hele personalregisteret fra EDB-arkivet i natt! Dessverre glemte konsulentene å validere tekstfeltene, og den nye praktikanten har visst et spesialtegn i etternavnet sitt. Alt går sikkert fint.'"}
             },
             .fixedMonsterLevel = 4,
             .fixedMonsterName = "Bobby Tables (The Dropper of Databases)"
