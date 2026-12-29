@@ -14,16 +14,25 @@ bool g_initialized = false;
 
 // Map internal game trigger/egg IDs -> Steamworks Partner Portal Achievement API Names
 const std::unordered_map<std::string, std::string> kAchievementMap = {
-    { "usb_killer_pc",           "ACH_USB_KILLER" },
-    { "runner_beat_per",         "ACH_BEAT_PER" },
-    { "godmode_unlocked",        "ACH_GODMODE" },
-    { "boss_rogue_pointer",      "ACH_BOSS_SEGFAULT" },
-    { "boss_erke_fasilitatoren", "ACH_BOSS_SYNERGY" },
-    { "boss_bobby_tables",       "ACH_BOSS_BOBBY" },
-    { "boss_legacy_monolith",    "ACH_BOSS_MONOLITH" },
-    { "boss_deadline_monster",   "ACH_BOSS_DEADLINE" },
-    { "boss_the_process",        "ACH_GAME_COMPLETE" }
+    { "usb_killer_pc",                                   "ACH_USB_KILLER" },
+    { "runner_beat_per",                                 "ACH_BEAT_PER" },
+    { "godmode_unlocked",                                "ACH_GODMODE" },
+    { "namaste_overload",                                "ACH_NAMASTE" },
+    { "putt_birdie",                                     "ACH_GOLF_CEO" },
+    { "drink_champagne",                                 "ACH_CHAMPAGNE" },
+    { "coffee_zero",                                     "ACH_COFFEE_ZERO" },
+    { "boss_rogue pointer",                              "ACH_BOSS_SEGFAULT" },
+    { "boss_erke-fasilitatoren",                         "ACH_BOSS_SYNERGY" },
+    { "boss_bobby tables (the dropper of databases)",    "ACH_BOSS_BOBBY" },
+    { "boss_the legacy monolith",                        "ACH_BOSS_MONOLITH" },
+    { "boss_krystall-kari (the toxic positivity guru)",   "ACH_BOSS_KARI" },
+    { "boss_the anonymous pulse survey",                 "ACH_BOSS_SURVEY" },
+    { "boss_the deadline monster",                       "ACH_BOSS_DEADLINE" },
+    { "boss_the spreadsheet lich",                       "ACH_BOSS_LICH" },
+    { "boss_the phantom invoice",                        "ACH_BOSS_INVOICE" },
+    { "boss_the process (mimir core v7.0)",              "ACH_GAME_COMPLETE" }
 };
+
 
 } // namespace
 

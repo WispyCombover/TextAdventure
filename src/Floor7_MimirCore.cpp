@@ -95,7 +95,7 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
             .exits = {
                 { "vest", "f7_glass_atrium", "f7_reflection_door" }
             },
-            .items = { "svart hull-brygg" },
+            .items = { "svart hull-brygg", "gullbelagt kopi luwak-espresso", "koffein-singularitet (ultra nitro)" },
             .scenery = {
                 { {"styrebord", "bord", "ipad"},
                   "Alle iPad-ene rundt bordet viser samme melding: 'Vennligst vent – din strategi er viktig for oss (Estimert ventetid: 412 år)'." },
@@ -153,7 +153,7 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
             .exits = {
                 { "sør", "f7_process_hall", "f7_bridge_door" }
             },
-            .items = { "løs side (rm -rf /)" },
+            .items = { "løs side (rm -rf /)", "koffein-singularitet (ultra nitro)" },
             .scenery = {
                 { {"konsoll", "terminal", "seriekonsoll", "api"},
                   "Konsollen viser: 'KALENDER-SYNK: AKTIV (4 812 009 MØTER/SEK) // STATUS: USTOPPELIG'. "

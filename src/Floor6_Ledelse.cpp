@@ -144,7 +144,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                 { "nord", "f6_vision_room",      "f6_vision_door",
                   "Skyvedør merket 'VISJONS-VERKSTEDET – KUN FOR PARTNERE'." }
             },
-            .items = { "utbetalingsbilag", "sluttrapport: prosjekt optimal fremtid" },
+            .items = { "utbetalingsbilag", "sluttrapport: prosjekt optimal fremtid", "monster nitro (super dry)" },
             .scenery = {
                 { {"tavler", "matrise", "2x2"},
                   "En 2x2-matrise der alle fire feltene er merket 'Mer Konsulenttimer'. Nederst står det: "
@@ -250,7 +250,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
             .exits = {
                 { "sør", "f6_kpi_observatory", "f6_ceo_door" }
             },
-            .items = { "svart hull-brygg" },
+            .items = { "svart hull-brygg", "styrets gullklubbe" },
             .scenery = {
                 { {"skrivebord", "bord", "glassbord"},
                   "På det blankpolerte glassbordet ligger en golfball, en gullpenn og en nødkonsoll for Styreheisen. "
@@ -325,7 +325,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
             .exits = {
                 { "vest", "f6_board_lift_lobby", "f6_crisis_door" }
             },
-            .items = { "radioaktivt kontorbrygg" },
+            .items = { "radioaktivt kontorbrygg", "gullbelagt kopi luwak-espresso", "monster nitro (super dry)" },
             .scenery = {
                 { {"pressemeldinger", "papirer", "bord"},
                   "En bunke ferdigtrykte ark: 'VI TAR FULLT ANSVAR (UTEN KONSEKVENSER): Vi beklager eventuelle ulemper "

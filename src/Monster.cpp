@@ -948,7 +948,7 @@ namespace {
                     )",
                     .fieldNote = "Overlever selv om du drar ut nettverkskabelen. Ingen vet hvilken server den egentlig kjører på.",
                     .lootTable = {
-                        { getItem("hvit monster"), 65 },
+                        { getItem("lilla monster (ultra violet)"), 65 },
                         { getItem("vpn-dongle"), 25},
                         { getItem("bobleplast"), 40},
                         { getItem("boks med trykkluft"), 45 },
@@ -1336,7 +1336,7 @@ namespace {
                     .fieldNote = "Har ødelagt flere usikrede Word-dokumenter enn strømbrudd og kaffesøl til sammen. Kan ikke klikkes bort.",
                     .lootTable = {
                         { getItem("blålysbriller"), 50 },
-                        { getItem("hvit monster"), 65 },
+                        { getItem("lilla monster (ultra violet)"), 65 },
                         { getItem("løs side (ctrl+z)"), 35 }
                     },
                     .phraseTrigger = PhraseTrigger{
@@ -1682,7 +1682,9 @@ namespace {
                     .fieldNote = "Byggets apex-predator. Livnærer seg på koffein, overtid og knuste drømmer.",
                     .lootTable = {
                         { getItem("produksjonsnøklene"), 100 },
-                        { getItem("gammel smultring"), 5 }
+                        { getItem("gammel smultring"), 5 },
+                        { getItem("gullbelagt kopi luwak-espresso"), 100 },
+                        { getItem("svart hull-brygg"), 100 }
                     },
                     .specialMove = bossAbility{
                         .name = "FREDAGSDEPLOY KL. 15:59",
@@ -1747,7 +1749,8 @@ namespace {
                     .lootTable = {
                         { getItem("svart hull-brygg"), 60 },
                         { getItem("vpn-dongle"), 50 },
-                        { getItem("løs side (iptables -j drop)"), 45 }
+                        { getItem("løs side (iptables -j drop)"), 45 },
+                        { getItem("monster nitro (super dry)"), 65 }
                     },
                     .phraseTrigger = PhraseTrigger{
                         .phrase = "isoler serveren",
@@ -1834,7 +1837,8 @@ namespace {
                     .lootTable = {
                         { getItem("utbetalingsbilag"), 100 },
                         { getItem("svart hull-brygg"), 60 },
-                        { getItem("løs side (iptables -j drop)"), 50 }
+                        { getItem("løs side (iptables -j drop)"), 50 },
+                        { getItem("gullbelagt kopi luwak-espresso"), 75 }
                     },
                     .specialMove = bossAbility{
                         .name = "Løpende Timepris (15 min påbegynt)",
@@ -1897,7 +1901,8 @@ namespace {
                     .lootTable = {
                         { getItem("zero-trust rustning"), 60 },
                         { getItem("svart hull-brygg"), 80 },
-                        { getItem("løs side (fork bomb)"), 75 }
+                        { getItem("løs side (fork bomb)"), 75 },
+                        { getItem("monster nitro (super dry)"), 65 }
                     },
                     .specialMove = bossAbility{
                         .name = "Kvartalsavslutning & Kostnadskutt",
@@ -1951,7 +1956,7 @@ namespace {
                     .damageDiceSides = 8,
                     .xpReward = 500,
                     .monsterAC = 19,
-                    .weaknesses = {"sanitize", "lightning"},
+                    .weaknesses = {"sanitize", "lightning", "fire"},
                     .resistances = {"psychic", "bludgeoning", "slashing"},
                     .attackMessage = "Optimaliserer bort stillingsinstruksen din og sender en auto-generert oppsigelse i kalenderen!",
                     .isUniqueBoss = true,

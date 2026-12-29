@@ -359,6 +359,12 @@ std::unique_ptr<NPC> createExecutiveAssistant() {
     ea->shopInventory.push_back(getItem("overklokket monster-brygg"));
     ea->shopInventory.push_back(getItem("løs side (rm -rf /)"));
     ea->shopInventory.push_back(getItem("løs side (git push --force)"));
+    ea->shopInventory.push_back(getItem("gullbelagt kopi luwak-espresso"));
+    ea->shopInventory.push_back(getItem("høyspent fiber-pisk"));
+    ea->shopInventory.push_back(getItem("ar-strategibriller (enterprise edition)"));
+    ea->shopInventory.push_back(getItem("air-gapped serverkabinett"));
+    ea->shopInventory.push_back(getItem("monster nitro (super dry)"));
+    ea->shopInventory.push_back(getItem("rosa monster (pipeline punch)"));
 
     return ea;
 }
@@ -743,6 +749,10 @@ std::unique_ptr<NPC> createDesperateController() {
     ctrl->shopInventory.push_back(getItem("boks med trykkluft"));
     ctrl->shopInventory.push_back(getItem("løs side (fork bomb)"));
     ctrl->shopInventory.push_back(getItem("løs side (git revert)"));
+    ctrl->shopInventory.push_back(getItem("gullbelagt kopi luwak-espresso"));
+    ctrl->shopInventory.push_back(getItem("høyspent fiber-pisk"));
+    ctrl->shopInventory.push_back(getItem("lilla monster (ultra violet)"));
+    ctrl->shopInventory.push_back(getItem("rosa monster (pipeline punch)"));
 
     return ctrl;
 }

@@ -53,6 +53,11 @@ const std::vector<EasterEggDef> kEasterEggs = {
     { "bikeshedding",  "Parkinsons lov",            "Delta i fargedebatten i The Bikeshed.", 15 },
     { "git_flush",     "git branch -D",             "Kvitt deg med gamle synder på IT-toalettet.", 15 },
     { "usb_killer_pc", "Curiosity Fried the PC",    "Du ignorerte en tydelig advarsel på en ukjent minnepinne.", 25 },
+    { "namaste_overload", "Namaste Overload",          "Overdriv hilsenen i Kulturfløyen (4. etasje).", 15 },
+    { "putt_birdie",      "Hole in One (Q4)",          "Ta et slag på putting-matten på Hjørnekontoret (6. etasje).", 20 },
+    { "drink_champagne",  "Alkoholfritt opprør",       "Sprett bonus-sjampanjen i Krisehåndteringsrommet (6. etasje).", 15 },
+    { "coffee_zero",      "Kaffe-vakuum",              "Prøv å bestille en espresso i Glassatriet (7. etasje).", 20 },
+
 
 };
 
@@ -220,7 +225,24 @@ const std::vector<EggCommand>& eggCommands() {
 
         { {"flush", "trekk ned"}, ArgsMode::None,
           "Du trekker ned. Rørene gurgler tilfreds, og en uferdig feature-branch fra 2022 forsvinner endelig ut i det store intet.",
-          false, "git_flush", "restrooms_it" }
+          false, "git_flush", "restrooms_it" },
+
+                { {"namaste"}, ArgsMode::None,
+          "Du folder hendene, lukker øynene og messer 'NAMASTE!' med slik indre kraft at tre saltlamper begynner å vibrere i resonans. Krystall-Kari nikker i dyp, respektfull stillhet.",
+          false, "namaste_overload", "hr_secret_wing" },
+
+        { {"putt", "golf", "slå ball"}, ArgsMode::None,
+          "Du griper gullputteren, sikter nøye over kunstgresset og sender golfballen rett i koppen merket 'Q4 Bonus'! Et usynlig publikum klapper høflig fra høyttalerne i taket.",
+          false, "putt_birdie", "f6_ceo_office" },
+
+        { {"sjampanje", "champagne", "skål", "sprett"}, ArgsMode::None,
+          "POP! Korken fyker rett i det lydisolerte taket! Du tar en slurk av den alkoholfrie eplemosten merket 'Q4 Bonuskickoff – AVLYST'. Den smaker syrlig av knuste drømmer og eplekonsentrat.",
+          false, "drink_champagne", "f6_crisis_room" },
+
+        { {"bestill kaffe", "espresso", "trakt kaffe"}, ArgsMode::None,
+          "Du trykker febrilsk på den krombelagte espressomaskinen. Skjermen blinker kjølig: 'FEIL 451: Koffein utilgjengelig av strategiske årsaker. Vennligst optimaliser din egen døgnrytme.'",
+          false, "coffee_zero", "f7_glass_atrium" },
+
     };
     return eggs;
 }

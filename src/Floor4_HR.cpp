@@ -138,7 +138,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .exits = {
                 { "øst", "hr_reception", "shadow_it_door" }
             },
-            .items = { "løs side (iptables -j drop)" },
+            .items = { "løs side (iptables -j drop)", "lilla monster (ultra violet)" },
             .scenery = {
                 { {"klynge", "raspberry", "servere", "svitsj"},
                   "Tolv Raspberry Pi-er teipet fast på en kryssfinerplate med gaffateip. En liten OLED-skjerm viser: "
@@ -397,6 +397,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
             .exits = {
                 { "sør", "hr_meeting_rooms_wing_west", "hr_meeting_403_door" }
             },
+            .items = { "lilla monster (ultra violet)" },
             .scenery = {
                 { {"flipover", "ark", "vegg", "lapper"},
                   "En tegning av et isfjell der toppen er merket 'Lønn' og bunnen er merket 'Emosjonelt eierskap til kjerneleveransen'. "

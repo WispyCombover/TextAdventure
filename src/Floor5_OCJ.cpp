@@ -163,7 +163,7 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 { "sør",  "f5_expense_lounge",   "f5_expense_door",
                   "Halvåpen dør merket 'REISEREGNING, DIETT & REPRESENTASJON'." }
             },
-            .items = { "halvspist energibar" },
+            .items = { "halvspist energibar", "rosa monster (pipeline punch)" },
             .scenery = {
                 { {"printer", "matriseprinter", "utskrift"},
                   "En gammel matriseskriver som spytter ut endeløse remser med teksten: 'AVVIK I DEBET/KREDIT: 0,01 KR – AVBRYT ALT ARBEID'." },
@@ -192,7 +192,7 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .exits = {
                 { "nord", "f5_accounting_bullpen", "f5_expense_door" }
             },
-            .items = { "dobbel espresso", "gaffateip" },
+            .items = { "dobbel espresso", "gaffateip", "rosa monster (pipeline punch)" },
             .scenery = {
                 { {"skanner", "kvitteringsskanner", "maskin"},
                   "En kvitteringsskanner med rød feilmelding: 'PAPIRSTOPP: Taxfree-kvittering fra Gardermoen kl. 04:15 godtas ikke som faglitteratur'." },

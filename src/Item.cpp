@@ -168,6 +168,15 @@ namespace {
             .stationName = "Kaffemaskinen",
             .hint = "Damp sammen energidrikk og melkekaffe ved en kaffemaskin."
         },
+        {
+            .ingredient1 = "lilla monster (ultra violet)",
+            .ingredient2 = "monster nitro (super dry)",
+            .resultItem = "koffein-singularitet (ultra nitro)",
+            .craftText = "Du heller den lilla Ultra Violet-boksen sammen med nitrogenladet Monster Nitro. Blandingen gnistrer lilla og neongrønt som en mini-reaktor!",
+            .category = "Koffein & Kjemi",
+            .hint = "Kombiner den lilla mana-Monsteren med nitrogengass for maksimal hjernekraft."
+        },
+
 
         // ====== HJEMMELODDET ELEKTRONIKK ======
         {
@@ -501,6 +510,35 @@ namespace {
             .extraDiceCount = 1,
             .extraDamageType = "Lightning"
         },
+        {
+            .id = "item_fiber_optic_whip",
+            .name = "høyspent fiber-pisk",
+            .description = "En avkappet stamkabel fra Mimirs hovedbuss med blottlagte optiske kjerner og 48V PoE-strøm i enden. Gjør 2d8 Slashing + 2d6 Lightning-skade.",
+            .value = 35,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 8,
+            .damageDiceCount = 2,
+            .damageType = "Slashing",
+            .extraDiceSides = 6,
+            .extraDiceCount = 2,
+            .extraDamageType = "Lightning"
+        },
+        {
+            .id = "item_golden_gavel_of_synergy",
+            .name = "styrets gullklubbe",
+            .description = "En massiv ordførerklubbe i forgylt messing med inskripsjonen 'ENSTEMMIG VEDTATT'. Hvert slag runger som et kvartalsresultat (2d10 Bludgeoning + 1d8 Sonic).",
+            .value = 40,
+            .currency = "MB",
+            .type = "weapon",
+            .damageDiceSides = 10,
+            .damageDiceCount = 2,
+            .damageType = "Bludgeoning",
+            .extraDiceSides = 8,
+            .extraDiceCount = 1,
+            .extraDamageType = "Sonic"
+        },
+
 
         // ====== CONSUMABLES ======
         {
@@ -721,6 +759,71 @@ namespace {
             .effectFlatBonus = 2,
             .consumeText = "Du styrter det neongrønne brygget. Det smaker som smeltet kretskort og karamell, og sender pulsen rett i taket!"
         },
+        {
+            .id = "item_executive_golden_espresso",
+            .name = "gullbelagt kopi luwak-espresso",
+            .description = "Brygget på verdens dyreste kaffebønner importert på styrets representasjonsbudsjett. Gjenoppretter 4d8 + 6 HP og fjerner all eksistensiell tretthet.",
+            .value = 4,
+            .currency = "MB",
+            .type = "consumable",
+            .effect = itemEffect::healHp,
+            .effectDiceSides = 8,
+            .effectDiceCount = 4,
+            .effectFlatBonus = 6,
+            .consumeText = "Du styrter den fløyelsmyke, gullskimrende espressoen. Du føler deg plutselig verdt 4,5 millioner i årslønn og 12 måneders etterlønn!"
+        },
+                {
+            .id = "item_ultra_violet_monster",
+            .name = "lilla monster (ultra violet)",
+            .description = "En matt lilla boks med mystisk, syntetisk druesmak. Den gløder svakt som en arkaisk manakrystall og gjenoppretter 3d6 + 3 Mana.",
+            .value = 120,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::restoreMana,
+            .effectDiceSides = 6,
+            .effectDiceCount = 3,
+            .effectFlatBonus = 3,
+            .consumeText = "Du styrter den lilla boksen. Det smaker kunstig drue, ozon og ren binær magi – manabanken din fylles opp!"
+        },
+        {
+            .id = "item_pipeline_punch",
+            .name = "rosa monster (pipeline punch)",
+            .description = "En tropisk, knallrosa boks med pasjonsfrukt og guava. Utviklernes hemmelige våpen når CI/CD-pipelinen står i brann. Gjenoppretter 3d6 + 2 Mana og gir [Hyperfokus].",
+            .value = 160,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::focusBoost,
+            .effectDiceSides = 6,
+            .effectDiceCount = 3,
+            .effectFlatBonus = 2,
+            .consumeText = "Du spretter den rosa boksen. Smaken av pasjonsfrukt og koffein får hele kodebasen til å kompilere i hodet ditt!"
+        },
+        {
+            .id = "item_monster_nitro",
+            .name = "monster nitro (super dry)",
+            .description = "Lad opp med lystgass (N2O) og neongrønn sitrus. Teksturen er kremet som en milkshake og gir et øyeblikkelig arkaisk sjokk (+4d6 + 4 Mana).",
+            .value = 250,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::restoreMana,
+            .effectDiceSides = 6,
+            .effectDiceCount = 4,
+            .effectFlatBonus = 4,
+            .consumeText = "PSSSSJH! Nitrogengassen bruser på tungen som statisk elektrisitet. Hjernen din kjører nå på 5.2 GHz!"
+        },
+        {
+            .id = "item_arcane_caffeine_singularity",
+            .name = "koffein-singularitet (ultra nitro)",
+            .description = "En ulovlig blanding av Lilla Monster og Monster Nitro. Boksen er iskald på utsiden og glovarm inni. Gjenoppretter 5d6 + 6 Mana og gir [Hyperfokus].",
+            .value = 500,
+            .currency = "kB",
+            .type = "consumable",
+            .effect = itemEffect::focusBoost,
+            .effectDiceSides = 6,
+            .effectDiceCount = 5,
+            .effectFlatBonus = 6,
+            .consumeText = "Du drikker singulariteten. Du ser gjennom matrisen, hører farger og forstår plutselig hvordan Kubernetes-nettverket fungerer!"
+        },
 
         // ====== ARMOUR / SHIELDS ======
         // Light armour
@@ -938,6 +1041,17 @@ namespace {
             .acBonus = 6,
             .equipSlot = 2
         },
+        {
+            .id = "item_apple_vision_pro_enterprise",
+            .name = "ar-strategibriller (enterprise edition)",
+            .description = "Et svindyrt AR-headsett innkjøpt til ledergruppen for å visualisere 3D-kakediagrammer. Det filtrerer bort all negativ virkelighet og gir +4 AC.",
+            .value = 30,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 4,
+            .equipSlot = 1
+        },
+
 
         // ====== TRINKETS ======
         {
