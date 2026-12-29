@@ -16,6 +16,7 @@
 #include "Monster.h"
 #include "RoomBlueprint.h"
 #include "Terminal.h"
+#include "Credits.h"
 
 std::optional<size_t> resolveInventoryItem(
     const std::string& rawQuery,
@@ -523,6 +524,12 @@ const std::vector<Command>& commandTable() {
             { {"testfx glitch"}, ArgsMode::Optional, nullptr,
             [done](Ctx& c) {
                 term::triggerGlitch(0.8f, 1.8f);
+                return done;
+            },
+            nullptr, "", "" },
+            { {"testcredits", "credits"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) {
+                playEndCredits(c.p);
                 return done;
             },
             nullptr, "", "" },
