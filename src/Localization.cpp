@@ -82,13 +82,35 @@ void copyIfStringVec(const json& obj, const char* key, std::vector<std::string>&
 
 } // namespace
 
+const nlohmann::json* Loc::raw(const std::string& dotPath) {
+    return resolvePath(dotPath);
+}
+
 bool Loc::setLanguage(Language lang) {
     g_currentLang = lang;
-    const std::string path = (lang == Language::English) ? "lang/en.json" : "lang/no.json";
+    const std::string filename = (lang == Language::English) ? "en.json" : "no.json";
 
-    std::ifstream in(path);
+    const std::vector<std::filesystem::path> candidates = {
+        std::filesystem::path("lang") / filename,
+        std::filesystem::path("..") / "lang" / filename,
+        std::filesystem::path("../..") / "lang" / filename,
+        std::filesystem::path("../../..") / "lang" / filename
+    };
+
+    std::ifstream in;
+    std::filesystem::path usedPath;
+    for (const auto& p : candidates) {
+        in.open(p);
+        if (in.is_open()) {
+            usedPath = p;
+            break;
+        }
+        in.clear();
+    }
+
     if (!in.is_open()) {
-        std::cerr << "[i18n] Could not open " << path << ", using built-in C++ strings.\n";
+        std::cerr << "[i18n] Could not open lang/" << filename
+                  << " (cwd: " << std::filesystem::current_path().string() << ")\n";
         g_root = json::object();
         return false;
     }
@@ -96,12 +118,11 @@ bool Loc::setLanguage(Language lang) {
     try {
         in >> g_root;
     } catch (const std::exception& e) {
-        std::cerr << "[i18n] JSON parse error in " << path << ": " << e.what() << "\n";
+        std::cerr << "[i18n] JSON parse error in " << usedPath.string() << ": " << e.what() << "\n";
         g_root = json::object();
         return false;
     }
 
-    // Update raylib quick-action pills to match active language
     if (lang == Language::English) {
         term::setQuickActions({ "look", "inv", "stats", "help" });
     } else {

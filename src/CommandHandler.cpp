@@ -3,6 +3,8 @@
 #include <optional>
 #include <random>
 #include <numeric>
+#include <unordered_map>
+#include <nlohmann/json.hpp>
 #include "CommandHandler.h"
 #include "CommandHandlers.h"
 #include "CommandRegistry.h"
@@ -17,6 +19,67 @@
 #include "RoomBlueprint.h"
 #include "Terminal.h"
 #include "Credits.h"
+#include "Localization.h"
+
+namespace {
+
+Command makeCmd(
+    const std::string& locKey,
+    std::vector<std::string> defaultNames,
+    ArgsMode mode,
+    const char* defaultMissingMsg,
+    std::function<CmdResult(CommandContext&)> fn,
+    const char* category,
+    const char* defaultUsage,
+    const char* defaultDesc,
+    const std::string& reqRoom = "")
+{
+    const std::string base = "ui.commands_help." + locKey;
+
+    std::vector<std::string> mergedNames = defaultNames;
+    if (const auto* namesArr = Loc::raw(base + ".names")) {
+        if (namesArr->is_array()) {
+            for (const auto& entry : *namesArr) {
+                if (entry.is_string()) {
+                    std::string n = toLowerNorwegian(entry.get<std::string>());
+                    if (!n.empty() && std::find(mergedNames.begin(), mergedNames.end(), n) == mergedNames.end()) {
+                        mergedNames.push_back(std::move(n));
+                    }
+                }
+            }
+        }
+    }
+
+    std::string usage = Loc::str(base + ".usage", defaultUsage ? defaultUsage : "");
+    std::string desc  = Loc::str(base + ".description", defaultDesc ? defaultDesc : "");
+
+    static std::unordered_map<std::string, std::string> strCache;
+    const std::string langPrefix = std::to_string(static_cast<int>(Loc::currentLanguage())) + ":" + locKey;
+
+    std::string missingKey = langPrefix + ":missing";
+    if (defaultMissingMsg) {
+        strCache[missingKey] = Loc::str(base + ".missingArgsMsg", defaultMissingMsg);
+    }
+
+    std::string usageKey = langPrefix + ":usage";
+    strCache[usageKey] = usage;
+
+    std::string descKey = langPrefix + ":desc";
+    strCache[descKey] = desc;
+
+    return Command{
+        std::move(mergedNames),
+        mode,
+        defaultMissingMsg ? strCache[missingKey].c_str() : nullptr,
+        std::move(fn),
+        category,
+        strCache[usageKey].c_str(),
+        strCache[descKey].c_str(),
+        reqRoom
+    };
+}
+
+} // namespace
 
 std::optional<size_t> resolveInventoryItem(
     const std::string& rawQuery,
@@ -27,14 +90,12 @@ std::optional<size_t> resolveInventoryItem(
     std::string cleanInput = toLowerNorwegian(trimCopy(rawQuery));
     if (cleanInput.empty()) return std::nullopt;
 
-    // 1. Exact ID match first (unambiguous for code/JSON/scripts)
     for (size_t i = 0; i < inventory.size(); ++i) {
         if (!inventory[i]->id.empty() && toLowerNorwegian(inventory[i]->id) == cleanInput) {
             return i;
         }
     }
 
-    // 2. Exact Name or Alias match
     for (size_t i = 0; i < inventory.size(); ++i) {
         if (toLowerNorwegian(inventory[i]->name) == cleanInput) {
             return i;
@@ -46,7 +107,6 @@ std::optional<size_t> resolveInventoryItem(
         }
     }
 
-    // 3. Partial match on Name or Alias (deduplicated by name)
     std::vector<size_t> matchingIndices;
     std::vector<std::string> seenNames;
 
@@ -71,7 +131,8 @@ std::optional<size_t> resolveInventoryItem(
 
     if (matchingIndices.empty()) {
         if (!silentIfMissing) {
-            std::cout << "Du har ingen '" << rawQuery << "' i sekken.\n";
+            std::cout << Loc::fmt("ui.commands.item_not_in_inv",
+                "Du har ingen '{item}' i sekken.", { {"item", rawQuery} }) << "\n";
         }
         return std::nullopt;
     }
@@ -80,21 +141,22 @@ std::optional<size_t> resolveInventoryItem(
         return matchingIndices[0];
     }
 
-    std::cout << "Flere gjenstander matcher '" << rawQuery << "'. " << promptContext << "\n";
+    std::cout << Loc::fmt("ui.commands.multiple_items",
+        "Flere gjenstander matcher '{query}'. {context}",
+        { {"query", rawQuery}, {"context", promptContext} }) << "\n";
     for (size_t i = 0; i < matchingIndices.size(); ++i) {
         std::cout << "  [" << (i + 1) << "] " << inventory[matchingIndices[i]]->name << "\n";
     }
-    std::cout << "  [0] Avbryt\n> ";
+    std::cout << "  [0] " << Loc::str("ui.commands.cancel", "Avbryt") << "\n> ";
 
     std::string choice;
-    //std::getline(std::cin, choice);
     term::readLine(choice);
     choice = toLowerNorwegian(trimCopy(choice));
 
     try {
         int num = std::stoi(choice);
         if (num == 0) {
-            std::cout << "Avbrutt.\n";
+            std::cout << Loc::str("ui.commands.cancel", "Avbrutt.") << "\n";
             return std::nullopt;
         }
         if (num >= 1 && static_cast<size_t>(num) <= matchingIndices.size()) {
@@ -102,7 +164,7 @@ std::optional<size_t> resolveInventoryItem(
         }
     } catch (...) {}
 
-    std::cout << "Ugyldig valg.\n";
+    std::cout << Loc::str("ui.commands.invalid_choice", "Ugyldig valg.") << "\n";
     return std::nullopt;
 }
 
@@ -120,7 +182,6 @@ const Command* findCommand(const std::string& lower, const Room* currentRoom, si
     const Command* best = nullptr;
     matchedLen = 0;
     for (const auto& cmd : commandTable()) {
-        // Hopp over kommandoen hvis den krever et spesifikt rom og vi er i feil rom
         if (!cmd.requiredRoomId.empty() && (!currentRoom || currentRoom->id != cmd.requiredRoomId)) {
             continue;
         }
@@ -140,286 +201,358 @@ const Command* findCommand(const std::string& lower, const Room* currentRoom, si
 const std::vector<Command>& commandTable() {
     using Ctx = CommandContext;
     const auto done = CmdResult::Continue;
-    constexpr const char* kMove = "Bevegelse & Utforskning";
-    constexpr const char* kItems = "Gjenstander & Utstyr";
-    constexpr const char* kSocial = "Sosialt & Magi";
-    constexpr const char* kSystem = "Karakter & System";
 
-    static const std::vector<Command> table = [done, kMove, kItems, kSocial, kSystem] {
-        std::vector<Command> t = {
-            // ---------- Bevegelse & Utforskning ----------
-            { {"gå", "go"}, ArgsMode::Required, "Hvor vil du gå?",
-              [done](Ctx& c) { handleMove(c.args, c.p, c.currentRoom, c.inventory); return done; },
-              kMove, "gå <retning>", "Beveg deg (f.eks. 'gå nord', 'gå øst')." },
-            { {"se", "look"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) {
-                  if (c.args.empty()) printRoomDescription(c.currentRoom);
-                  else handleLook(c.args, c.currentRoom, c.inventory, c.p);
-                  return done; },
-              kMove, "se [mål]", "Se deg rundt i rommet, eller se nærmere på noe." },
-            { {"undersøk", "inspiser", "examine", "inspect"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) { handleExamine(c.args, c.currentRoom, c.inventory, c.p); return done; },
-              kMove, "undersøk <ting>", "Sjekk gjenstander og omgivelser nøye for ledetråder eller loot." },
-            { {"åpne", "open"}, ArgsMode::Required, "Hva vil du åpne?",
-              [done](Ctx& c) { handleOpen(c.args, c.currentRoom, c.p); return done; },
-              kMove, "åpne <dør>", "Åpne en dør." },
-                        { {"lås opp", "unlock"}, ArgsMode::Required, "Hva vil du låse opp?",
-              [done](Ctx& c) {
-                  handleUnlock(c.argsLower, c.currentRoom, c.inventory);
-                  if (c.currentRoom && c.currentRoom->id == "corridor_east") {
-                      auto exIt = c.currentRoom->exits.find("nord");
-                      if (exIt != c.currentRoom->exits.end() && exIt->second.door && !exIt->second.door->isLocked) {
-                          c.currentRoom->description =
-                              "Du kommer til et lite hjørne av korridoren. Døren til kopirommet mot NORD står nå ulåst, og "
-                              "det høres engasjert prat fra møterommet 'THE BIKESHED' mot SØR. Her ser du også en liten sittegruppe "
-                              "og en gammel kaffemaskin. Du kan gå tilbake mot VEST.";
-                          c.currentRoom->scenery["dør"] = "Døren til kopirommet står nå ulåst.";
-                      }
-                  }
-                  return done; },
-              kMove, "lås opp <dør>", "Lås opp en dør (f.eks. 'lås opp nord')." },
-            { {"tast", "kode"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) {
-                  // Uten kodepanel i rommet kan "kode ..." sikte på et puzzle (f.eks. asset-skapet)
-                  if (c.currentRoom->scenery.count("kodepanel") == 0 &&
-                      tryInteract(c.p, *c.currentRoom, c.inventory, c.lower, InteractMode::Any)) return done;
-                  handleCode(c.args, c.currentRoom);
-                  return done; },
-              kMove, "tast <kode>", "Tast inn en kode på et kodepanel." },
-            { {"trapp", "trappen", "etasje", "etasjer"}, ArgsMode::None, nullptr,
-              [done](Ctx&) { std::cout << "Du må stå i en trappegang for å bytte etasje.\n"; return done; },
-              kMove, "trapp", "Velg etasje når du står i en trappegang." },
-            { {"kjøp", "buy", "bestill"}, ArgsMode::Optional, nullptr,
-              [done](Ctx&) { std::cout << "Det er ingenting å kjøpe her.\n"; return done; },
-              kItems, "kjøp <vare>", "Kjøp noe fra en automat." },
+    static Language builtForLang = static_cast<Language>(-1);
+    static std::vector<Command> table;
+    static std::string sMove, sItems, sSocial, sSystem;
 
+    if (builtForLang == Loc::currentLanguage() && !table.empty()) {
+        return table;
+    }
 
-            // ---------- Gjenstander & Utstyr ----------
-            { {"ta på"}, ArgsMode::Required, "Hva vil du ta på deg?",
-              [done](Ctx& c) { handleUse(c.argsLower, c.p, c.currentRoom, c.inventory); return done; },
-              nullptr, "", "" },
-            { {"ta", "take"}, ArgsMode::Required, "Hva vil du ta?",
-              [done](Ctx& c) { handleTake(c.args, c.currentRoom, c.inventory); return done; },
-              kItems, "ta <ting>", "Plukk opp en gjenstand fra rommet." },
-            { {"utstyr", "status", "stats", "gear", "profil"}, ArgsMode::None, nullptr,
-              [done](Ctx& c) { c.p.printStats(); return done; },
-              kSystem, "status / stats", "Vis HP, mana, attributes, nivå og utstyrt gear." },
-            { {"bruk", "use", "utstyr", "equip", "plugg", "koble"}, ArgsMode::Required, "Hva vil du bruke?",
-              [done](Ctx& c) {
-                  std::string target = c.args;
-                  handleUse(target, c.p, c.currentRoom, c.inventory);
-                  return done;
-              },
-              kItems, "bruk / utstyr <ting>", "Ta på rustning, utstyr våpen eller bruk en gjenstand." },
-            { {"fyll", "fill"}, ArgsMode::Required, "Hva vil du fylle?",
-              [done](Ctx& c) { handleFill(c.args, c.currentRoom, c.inventory); return done; },
-              kItems, "fyll <beholder>", "Fyll en beholder (f.eks. 'fyll kaffekopp')." },
-            { {"drikk", "drink"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) { drinkItem(c.p, c.inventory, c.args); return done; },
-              kItems, "drikk [ting]", "Drikk innholdet i en beholder." },
-            { {"kombiner", "craft", "lag", "mekk"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) { handleCraft(c.args, c.currentRoom, c.p, c.inventory); return done; },
-              kItems, "kombiner <a> med <b>", "Sett sammen to gjenstander til noe nytt." },
-            { {"inventar", "sekk", "i"}, ArgsMode::None, nullptr, cmdInventory,
-              kItems, "sekk (eller 'i')", "Vis hva du bærer på." },
-            // CommandHandler.cpp - i commandTable()
-            // CommandHandler.cpp
-            { {"lad", "reload"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) { handleReload(c.args, c.inventory); return done; },
-              kItems, "lad [våpen]", "Lad et våpen som bruker ammunisjon (f.eks. 'lad stiftepistol')." },
+    builtForLang = Loc::currentLanguage();
+    sMove   = Loc::str("ui.commands.categories.move",   "Bevegelse & Utforskning");
+    sItems  = Loc::str("ui.commands.categories.items",  "Gjenstander & Utstyr");
+    sSocial = Loc::str("ui.commands.categories.social", "Sosialt & Magi");
+    sSystem = Loc::str("ui.commands.categories.system", "Karakter & System");
 
-            // ---------- Sosialt & Magi ----------
-            { {"snakk", "talk", "prat"}, ArgsMode::Required, "Hvem vil du snakke med?",
-              [done](Ctx& c) { handleTalk(c.args, c.currentRoom, c.p, c.inventory); return done; },
-              kSocial, "snakk <person>", "Start en samtale eller handel med noen i rommet." },
-            { {"bok", "spellbook", "trylleformler", "spells"}, ArgsMode::None, nullptr,
-              [done](Ctx& c) { listSpells(c.p, c.inventory); return done; },
-              kSocial, "bok / spells", "Åpne trylleformelboken og se kjente formler." },
-            { {"les", "read"}, ArgsMode::Required, "Hva vil du lese?",
-              [done](Ctx& c) { handleRead(c.args, c.p, c.inventory); return done; },
-              kSocial, "les <ting>", "Les en bok, et dokument eller en løs formelside." },
-            { {"cast"}, ArgsMode::Optional, nullptr, cmdCast,
-              kSocial, "cast <formel>", "Kast en trylleformel (krever spellbook og mana)." },
-            { {"logbook", "loggbok", "bestiary", "monstre"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) { printBestiary(c.p); return done; },
-              kSocial, "loggbok", "Se monstrene du har møtt." },
-            { {"logg inn", "sjekk pc", "bruk pc"}, ArgsMode::Optional, nullptr, cmdLogin,
-              nullptr, "", "" },
-            { {"oppskrifter", "recipes", "kokebok", "crafting"}, ArgsMode::None, nullptr,
-              [done](Ctx& c) { listRecipes(c.p); return done; },
-              kItems, "oppskrifter", "Se oppdagede og uoppdagede crafting-oppskrifter." },
+    const char* kMove   = sMove.c_str();
+    const char* kItems  = sItems.c_str();
+    const char* kSocial = sSocial.c_str();
+    const char* kSystem = sSystem.c_str();
 
-            // ---------- Karakter & System ----------
-            { {"saldo", "lommebok", "wallet"}, ArgsMode::None, nullptr,
-              [done](Ctx& c) { std::cout << "Tilgjengelig båndbredde: " << formatDataCurrency(c.p.dataBalanceKB) << "\n"; return done; },
-              kSystem, "saldo", "Sjekk tilgjengelig båndbredde (kB/MB/GB)." },
-            { {"hvil", "rest", "pause"}, ArgsMode::None, nullptr, cmdRest,
-              kSystem, "hvil / pause", "Ta en pause for å gjenvinne litt HP og mana." },
-            { {"lagre", "save"}, ArgsMode::None, nullptr,
-              [done](Ctx& c) {
-                  saveGame(c.p, c.currentRoom, c.allRooms, c.inventory);
-                  mimir::react(mimir::Event::Save, c.p, c.currentRoom);
-                  return done; },
-              kSystem, "lagre", "Lagre spillet." },
-            { {"last", "load"}, ArgsMode::None, nullptr, cmdLoad,
-              kSystem, "last", "Last inn lagret spill." },
-            { {"mimir", "hint", "hjelp meg"}, ArgsMode::Optional, nullptr, cmdMimir,
-              kSystem, "hint / mimir", "Spør Mimir om et hint (koster 64 kB båndbredde)." },
-            { {"hjelp", "help", "?"}, ArgsMode::None, nullptr, cmdHelp,
-              kSystem, "hjelp", "Vis denne oversikten." },
-            { {"avslutt", "quit"}, ArgsMode::None, nullptr, cmdQuit,
-              kSystem, "avslutt", "Avslutt spillet." },
+    table = {
+        // ---------- Bevegelse & Utforskning ----------
+        makeCmd("gaa", {"gå", "go"}, ArgsMode::Required, "Hvor vil du gå?",
+            [done](Ctx& c) { handleMove(c.args, c.p, c.currentRoom, c.inventory); return done; },
+            kMove, "gå <retning>", "Beveg deg (f.eks. 'gå nord', 'gå øst')."),
 
-            // ---------- Skjulte ----------
-            { {"eggs", "eastereggs", "hemmeligheter", "egg"}, ArgsMode::None, nullptr,
-              [done](Ctx& c) { printEasterEggLog(c.p); return done; },
-              nullptr, "", "" },
+        makeCmd("se", {"se", "look"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) {
+                if (c.args.empty()) printRoomDescription(c.currentRoom);
+                else handleLook(c.args, c.currentRoom, c.inventory, c.p);
+                return done; },
+            kMove, "se [mål]", "Se deg rundt i rommet, eller se nærmere på noe."),
 
-            // ---------- Godmode ----------
-            { {"godmode"}, ArgsMode::None, nullptr,
-              [done](Ctx& c) {
-                  if (c.p.godMode) {
-                      c.p.godMode = false;
-                      std::cout << ui::YELLOW << "[DEBUG] GOD-MODE DEAKTIVERT." << ui::RESET << "\n";
-                      return done;
-                  }
+        makeCmd("undersoek", {"undersøk", "inspiser", "examine", "inspect"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) { handleExamine(c.args, c.currentRoom, c.inventory, c.p); return done; },
+            kMove, "undersøk <ting>", "Sjekk gjenstander og omgivelser nøye for ledetråder eller loot."),
 
-                  std::string playerLower = toLowerNorwegian(trimCopy(c.p.name));
+        makeCmd("aapne", {"åpne", "open"}, ArgsMode::Required, "Hva vil du åpne?",
+            [done](Ctx& c) { handleOpen(c.args, c.currentRoom, c.p); return done; },
+            kMove, "åpne <dør>", "Åpne en dør."),
 
-                  if (playerLower != "yann") {
-                      struct NerdRiddle {
-                          std::string question;
-                          std::vector<std::string> validAnswers; // Skrives ferdig renset (små bokstaver, uten tegnsetting)
-                      };
+        makeCmd("laas_opp", {"lås opp", "unlock"}, ArgsMode::Required, "Hva vil du låse opp?",
+            [done](Ctx& c) {
+                handleUnlock(c.argsLower, c.currentRoom, c.inventory);
+                if (c.currentRoom && c.currentRoom->id == "corridor_east") {
+                    auto exIt = c.currentRoom->exits.find("nord");
+                    if (exIt == c.currentRoom->exits.end()) {
+                        exIt = c.currentRoom->exits.find("north");
+                    }
+                    if (exIt != c.currentRoom->exits.end() && exIt->second.door && !exIt->second.door->isLocked) {
+                        c.currentRoom->description = Loc::str(
+                            "rooms.corridor_east.description_unlocked",
+                            "Du kommer til et lite hjørne av korridoren. Døren til kopirommet mot NORD står nå ulåst, og "
+                            "det høres engasjert prat fra møterommet 'THE BIKESHED' mot SØR. Her ser du også en liten sittegruppe "
+                            "og en gammel kaffemaskin. Du kan gå tilbake mot VEST.");
+                        c.currentRoom->scenery["dør"] = Loc::str("rooms.corridor_east.door_unlocked", "Døren til kopirommet står nå ulåst.");
+                        c.currentRoom->scenery["door"] = Loc::str("rooms.corridor_east.door_unlocked", "Døren til kopirommet står nå ulåst.");
+                    }
+                }
+                return done; },
+            kMove, "lås opp <dør>", "Lås opp en dør (f.eks. 'lås opp nord')."),
 
-                      if (c.p.failedGodModeAttempts > 0) {
-                          std::cout << ui::GREEN << "[MIMIR]: Tilbake igjen allerede? Du har feilet " 
-                                    << c.p.failedGodModeAttempts << " gang(er) før. Dette blir gøy.\n" << ui::RESET;
-                      }
+        makeCmd("tast", {"tast", "kode"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) {
+                if (c.currentRoom->scenery.count("kodepanel") == 0 &&
+                    c.currentRoom->scenery.count("keypad") == 0 &&
+                    tryInteract(c.p, *c.currentRoom, c.inventory, c.lower, InteractMode::Any)) return done;
+                handleCode(c.args, c.currentRoom);
+                return done; },
+            kMove, "tast <kode>", "Tast inn en kode på et kodepanel."),
 
-                      static const std::vector<NerdRiddle> riddles = {
-                          {
-                              "What is best in life?",
-                              { "to crush your enemies see them driven before you and hear the lamentations of their women" }
-                          },
-                          {
-                              "I kultfilmen 'The Adventures of Buckaroo Banzai' står det en vannmelon i en skrustikke på laben.\nHva er det eneste svaret på hvorfor den er der?",
-                              { "ill tell you later", "i will tell you later" }
-                          },
-                          {
-                              "Hvilket statusnummer returnerer en kaffekanne når du ber den brygge kaffe over HTCPCP (RFC 2324)?",
-                              { "418", "418 im a teapot", "418 i am a teapot" }
-                          },
-                          {
-                              "Hva er det virkelige navnet på D&D-guden Vecna før han ble en lich, stavet baklengs?",
-                              { "ecnav" }
-                          },
-                          {
-                              "I Doom (1993): Hva er det fulle navnet til den berømte 'demonen' som egentlig bare er John Romeros avkappede hode på en påle?",
-                              { "icon of sin", "the icon of sin" }
-                          },
-                          {
-                              "Hvilket magisk heksadesimalt tall (8 tegn, uten 0x) brukes til å identifisere en kompilert Java .class-fil?",
-                              { "cafebabe" }
-                          },
-                          {
-                              "I 'The Elder Scrolls III: Morrowind': Hva heter den beryktede rullen du finner på en fallende trollmann rett utenfor Seyda Neen?",
-                              { "scroll of icarian flight", "icarian flight" }
-                          },
-                          {
-                              "Hva står forkortelsen BOFH for i Simon Travaglias klassiske IT-historier fra 90-tallet?",
-                              { "bastard operator from hell" }
-                          },
-                          {
-                              "I Quake III Arena-kildekoden finnes en berømt kommentar ved 'Fast Inverse Square Root' (0x5f3759df). Hva er de tre siste ordene i kommentaren?",
-                              { "what the fuck", "wtf" }
-                          },
-                          {
-                              "Hva heter verdensromskipet i kultserien 'Red Dwarf' som Dave Lister er strandet på?",
-                              { "red dwarf" }
-                          },
-                          {
-                              "Hvilken feilmelding (to ord) dukker opp i klassiske Unix-systemer når en kjørende prosess mister sin foreldreprosess og blir adoptert av init, men fortsatt ligger i prosesstabellen?",
-                              { "zombie process", "defunct process" }
-                          },
-                          {
-                              "I tekstspillet 'Zork I': Hva er det magiske ordet du må si i stuen for å åpne den hemmelige passasjen (eller teleportere i Colossal Cave Adventure)?",
-                              { "xyzzy" }
-                          },
-                          {
-                              "I 'Dune' (bøkene): Hva heter det hemmelige kampspråket som Atreides-familien bruker?",
-                              { "battle language", "chakobsa" }
-                          },
-                          {
-                              "Hvilket filsystem ble utviklet av Hans Reiser, men ble beryktet etter at skaperen ble dømt for drap?",
-                              { "reiserfs", "reiser4" }
-                          }
-                      };
+        makeCmd("trapp", {"trapp", "trappen", "etasje", "etasjer"}, ArgsMode::None, nullptr,
+            [done](Ctx&) {
+                std::cout << Loc::str("ui.commands.need_stairwell", "Du må stå i en trappegang for å bytte etasje.") << "\n";
+                return done; },
+            kMove, "trapp", "Velg etasje når du står i en trappegang."),
 
-                      std::vector<size_t> indices(riddles.size());
-                      std::iota(indices.begin(), indices.end(), 0);
-                      static std::mt19937 rng(std::random_device{}());
-                      std::shuffle(indices.begin(), indices.end(), rng);
+        makeCmd("kjoep", {"kjøp", "buy", "bestill"}, ArgsMode::Optional, nullptr,
+            [done](Ctx&) {
+                std::cout << Loc::str("ui.commands.nothing_to_buy", "Det er ingenting å kjøpe her.") << "\n";
+                return done; },
+            kItems, "kjøp <vare>", "Kjøp noe fra en automat."),
 
-                      bool isTrond = (playerLower == "trond" || playerLower == "judas");
-                      size_t requiredQuestions = isTrond ? 2 : 1;
+        // ---------- Gjenstander & Utstyr ----------
+        makeCmd("ta_paa", {"ta på"}, ArgsMode::Required, "Hva vil du ta på deg?",
+            [done](Ctx& c) { handleUse(c.argsLower, c.p, c.currentRoom, c.inventory); return done; },
+            nullptr, "", ""),
 
-                      if (isTrond) {
-                          std::cout << ui::GREEN << "[MIMIR]: Åh nei du, " << c.p.name << "! Ikke fullt så enkelt denne gangen gitt!\n"
-                                    << "Siden du er en beryktet erkenerd, må du gjennom en to-trinns prøve!\n" << ui::RESET;
-                      } else {
-                          std::cout << ui::GREEN << "[MIMIR]: Jasså, du prøver å jukse deg til krefter som ikke er dine?\n"
-                                    << "Du må først vise deg verdig, for med stor makt kommer stort ansvar!\n" << ui::RESET;
-                      }
+        makeCmd("ta", {"ta", "take"}, ArgsMode::Required, "Hva vil du ta?",
+            [done](Ctx& c) { handleTake(c.args, c.currentRoom, c.inventory); return done; },
+            kItems, "ta <ting>", "Plukk opp en gjenstand fra rommet."),
 
-                      for (size_t q = 0; q < requiredQuestions; ++q) {
-                          const auto& riddle = riddles[indices[q]];
-                          std::string userAnswer;
+        makeCmd("utstyr", {"utstyr", "status", "stats", "gear", "profil"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) { c.p.printStats(); return done; },
+            kSystem, "status / stats", "Vis HP, mana, attributes, nivå og utstyrt gear."),
 
-                          if (requiredQuestions > 1) {
-                              std::cout << ui::GREEN << "\n[PRØVE " << (q + 1) << "/" << requiredQuestions << "]: "
-                                        << riddle.question << "\n" << ui::RESET << "> ";
-                          } else {
-                              std::cout << ui::GREEN << riddle.question << "\n" << ui::RESET << "> ";
-                          }
+        makeCmd("bruk", {"bruk", "use", "utstyr", "equip", "plugg", "koble"}, ArgsMode::Required, "Hva vil du bruke?",
+            [done](Ctx& c) {
+                std::string target = c.args;
+                handleUse(target, c.p, c.currentRoom, c.inventory);
+                return done; },
+            kItems, "bruk / utstyr <ting>", "Ta på rustning, utstyr våpen eller bruk en gjenstand."),
 
-                          //std::getline(std::cin, userAnswer);
-                          term::readLine(userAnswer);
+        makeCmd("fyll", {"fyll", "fill"}, ArgsMode::Required, "Hva vil du fylle?",
+            [done](Ctx& c) { handleFill(c.args, c.currentRoom, c.inventory); return done; },
+            kItems, "fyll <beholder>", "Fyll en beholder (f.eks. 'fyll kaffekopp')."),
 
-                          std::string cleaned = toLowerNorwegian(trimCopy(userAnswer));
-                          cleaned.erase(std::remove_if(cleaned.begin(), cleaned.end(), [](char ch) {
-                              return ch == ',' || ch == '.' || ch == '!' || ch == '\'' || ch == '?';
-                          }), cleaned.end());
+        makeCmd("drikk", {"drikk", "drink"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) { drinkItem(c.p, c.inventory, c.args); return done; },
+            kItems, "drikk [ting]", "Drikk innholdet i en beholder."),
 
-                          bool isCorrect = std::find(riddle.validAnswers.begin(), riddle.validAnswers.end(), cleaned) != riddle.validAnswers.end();
+        makeCmd("kombiner", {"kombiner", "craft", "lag", "mekk"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) { handleCraft(c.args, c.currentRoom, c.p, c.inventory); return done; },
+            kItems, "kombiner <a> med <b>", "Sett sammen to gjenstander til noe nytt."),
 
-                          if (!isCorrect) {
-                              c.p.failedGodModeAttempts++;
-                              std::cout << ui::GREEN << "[MIMIR]: Feil! Du er åpenbart ikke verdig! (Hendelsen er loggført på rullebladet ditt.)" << ui::RESET << "\n";
-                              return done;
-                          }
-                      }
+        makeCmd("inventar", {"inventar", "sekk", "i"}, ArgsMode::None, nullptr, cmdInventory,
+            kItems, "sekk (eller 'i')", "Vis hva du bærer på."),
 
-                      std::cout << ui::GREEN << "\n[MIMIR]: Jeg bøyer meg i støvet. Du har bestått prøven.\n" << ui::RESET;
-                  }
+        makeCmd("lad", {"lad", "reload"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) { handleReload(c.args, c.inventory); return done; },
+            kItems, "lad [våpen]", "Lad et våpen som bruker ammunisjon (f.eks. 'lad stiftepistol')."),
 
-                  c.p.godMode = true;
-                  c.p.str = 20;
-                  c.p.dex = 20;
-                  c.p.con = 20;
-                  c.p.intel = 20;
-                  c.p.playerMaxHP = std::max(c.p.playerMaxHP, 100);
-                  c.p.playerHP = c.p.playerMaxHP;
-                  c.p.playerMaxMana = std::max(c.p.playerMaxMana, 100);
-                  c.p.playerMana = c.p.playerMaxMana;
+        // ---------- Sosialt & Magi ----------
+        makeCmd("snakk", {"snakk", "talk", "prat"}, ArgsMode::Required, "Hvem vil du snakke med?",
+            [done](Ctx& c) { handleTalk(c.args, c.currentRoom, c.p, c.inventory); return done; },
+            kSocial, "snakk <person>", "Start en samtale eller handel med noen i rommet."),
 
-                  std::cout << ui::YELLOW << "[DEBUG] GOD-MODE AKTIVERT (Alle stats = 20, AC 100, full HP/Mana)." << ui::RESET << "\n";
-                  mimir::say("Gratulerer. Du har nå 20 i samtlige egenskaper og uendelig selvtillit – akkurat som en nyutdannet IT-konsulent med eget enkeltpersonforetak. Jeg loggfører dette som 'kreativ bruk av administratorrettigheter'.");
-                  return done;
-              },
-              nullptr, "", "" },
-            { {"tp", "teleport"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) {
+        makeCmd("bok", {"bok", "spellbook", "trylleformler", "spells"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) { listSpells(c.p, c.inventory); return done; },
+            kSocial, "bok / spells", "Åpne trylleformelboken og se kjente formler."),
+
+        makeCmd("les", {"les", "read"}, ArgsMode::Required, "Hva vil du lese?",
+            [done](Ctx& c) { handleRead(c.args, c.p, c.inventory); return done; },
+            kSocial, "les <ting>", "Les en bok, et dokument eller en løs formelside."),
+
+        makeCmd("cast", {"cast"}, ArgsMode::Optional, nullptr, cmdCast,
+            kSocial, "cast <formel>", "Kast en trylleformel (krever spellbook og mana)."),
+
+        makeCmd("logbook", {"logbook", "loggbok", "bestiary", "monstre"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) { printBestiary(c.p); return done; },
+            kSocial, "loggbok", "Se monstrene du har møtt."),
+
+        makeCmd("logg_inn", {"logg inn", "sjekk pc", "bruk pc"}, ArgsMode::Optional, nullptr, cmdLogin,
+            nullptr, "", ""),
+
+        makeCmd("oppskrifter", {"oppskrifter", "recipes", "kokebok", "crafting"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) { listRecipes(c.p); return done; },
+            kItems, "oppskrifter", "Se oppdagede og uoppdagede crafting-oppskrifter."),
+
+        // ---------- Karakter & System ----------
+        makeCmd("saldo", {"saldo", "lommebok", "wallet"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) {
+                std::cout << Loc::fmt("ui.commands.bandwidth_balance",
+                    "Tilgjengelig båndbredde: {balance}",
+                    { {"balance", formatDataCurrency(c.p.dataBalanceKB)} }) << "\n";
+                return done; },
+            kSystem, "saldo", "Sjekk tilgjengelig båndbredde (kB/MB/GB)."),
+
+        makeCmd("hvil", {"hvil", "rest", "pause"}, ArgsMode::None, nullptr, cmdRest,
+            kSystem, "hvil / pause", "Ta en pause for å gjenvinne litt HP og mana."),
+
+        makeCmd("lagre", {"lagre", "save"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) {
+                saveGame(c.p, c.currentRoom, c.allRooms, c.inventory);
+                mimir::react(mimir::Event::Save, c.p, c.currentRoom);
+                return done; },
+            kSystem, "lagre", "Lagre spillet."),
+
+        makeCmd("last", {"last", "load"}, ArgsMode::None, nullptr, cmdLoad,
+            kSystem, "last", "Last inn lagret spill."),
+
+        makeCmd("mimir", {"mimir", "hint", "hjelp meg"}, ArgsMode::Optional, nullptr, cmdMimir,
+            kSystem, "hint / mimir", "Spør Mimir om et hint (koster 64 kB båndbredde)."),
+
+        makeCmd("hjelp", {"hjelp", "help", "?"}, ArgsMode::None, nullptr, cmdHelp,
+            kSystem, "hjelp", "Vis denne oversikten."),
+
+        makeCmd("avslutt", {"avslutt", "quit"}, ArgsMode::None, nullptr, cmdQuit,
+            kSystem, "avslutt", "Avslutt spillet."),
+
+        // ---------- Skjulte ----------
+        makeCmd("eggs", {"eggs", "eastereggs", "hemmeligheter", "egg"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) { printEasterEggLog(c.p); return done; },
+            nullptr, "", ""),
+
+        // ---------- Godmode ----------
+        makeCmd("godmode", {"godmode"}, ArgsMode::None, nullptr,
+            [done](Ctx& c) {
+                if (c.p.godMode) {
+                    c.p.godMode = false;
+                    std::cout << ui::YELLOW << "[DEBUG] GOD-MODE DEAKTIVERT." << ui::RESET << "\n";
+                    return done;
+                }
+
+                std::string playerLower = toLowerNorwegian(trimCopy(c.p.name));
+
+                if (playerLower != "yann") {
+                    struct NerdRiddle {
+                        std::string question;
+                        std::vector<std::string> validAnswers;
+                    };
+
+                    if (c.p.failedGodModeAttempts > 0) {
+                        std::cout << ui::GREEN << "[MIMIR]: Tilbake igjen allerede? Du har feilet "
+                                  << c.p.failedGodModeAttempts << " gang(er) før. Dette blir gøy.\n" << ui::RESET;
+                    }
+
+                    std::vector<NerdRiddle> riddles;
+                    if (const auto* jsonRiddles = Loc::raw("ui.godmode_riddles")) {
+                        if (jsonRiddles->is_array()) {
+                            for (const auto& item : *jsonRiddles) {
+                                if (item.is_object() && item.contains("question") && item.contains("answers")) {
+                                    NerdRiddle r;
+                                    r.question = item["question"].get<std::string>();
+                                    for (const auto& ans : item["answers"]) {
+                                        if (ans.is_string()) {
+                                            r.validAnswers.push_back(ans.get<std::string>());
+                                        }
+                                    }
+                                    if (!r.question.empty() && !r.validAnswers.empty()) {
+                                        riddles.push_back(std::move(r));
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (riddles.empty()) {
+                        riddles = {
+                            {
+                                "What is best in life?",
+                                { "to crush your enemies see them driven before you and hear the lamentations of their women" }
+                            },
+                            {
+                                "I kultfilmen 'The Adventures of Buckaroo Banzai' står det en vannmelon i en skrustikke på laben.\nHva er det eneste svaret på hvorfor den er der?",
+                                { "ill tell you later", "i will tell you later" }
+                            },
+                            {
+                                "Hvilket statusnummer returnerer en kaffekanne når du ber den brygge kaffe over HTCPCP (RFC 2324)?",
+                                { "418", "418 im a teapot", "418 i am a teapot" }
+                            },
+                            {
+                                "Hva er det virkelige navnet på D&D-guden Vecna før han ble en lich, stavet baklengs?",
+                                { "ecnav" }
+                            },
+                            {
+                                "I Doom (1993): Hva er det fulle navnet til den berømte 'demonen' som egentlig bare er John Romeros avkappede hode på en påle?",
+                                { "icon of sin", "the icon of sin" }
+                            },
+                            {
+                                "Hvilket magisk heksadesimalt tall (8 tegn, uten 0x) brukes til å identifisere en kompilert Java .class-fil?",
+                                { "cafebabe" }
+                            },
+                            {
+                                "I 'The Elder Scrolls III: Morrowind': Hva heter den beryktede rullen du finner på en fallende trollmann rett utenfor Seyda Neen?",
+                                { "scroll of icarian flight", "icarian flight" }
+                            },
+                            {
+                                "Hva står forkortelsen BOFH for i Simon Travaglias klassiske IT-historier fra 90-tallet?",
+                                { "bastard operator from hell" }
+                            },
+                            {
+                                "I Quake III Arena-kildekoden finnes en berømt kommentar ved 'Fast Inverse Square Root' (0x5f3759df). Hva er de tre siste ordene i kommentaren?",
+                                { "what the fuck", "wtf" }
+                            },
+                            {
+                                "Hva heter verdensromskipet i kultserien 'Red Dwarf' som Dave Lister er strandet på?",
+                                { "red dwarf" }
+                            },
+                            {
+                                "Hvilken feilmelding (to ord) dukker opp i klassiske Unix-systemer når en kjørende prosess mister sin foreldreprosess og blir adoptert av init, men fortsatt ligger i prosesstabellen?",
+                                { "zombie process", "defunct process" }
+                            },
+                            {
+                                "I tekstspillet 'Zork I': Hva er det magiske ordet du må si i stuen for å åpne den hemmelige passasjen (eller teleportere i Colossal Cave Adventure)?",
+                                { "xyzzy" }
+                            },
+                            {
+                                "I 'Dune' (bøkene): Hva heter det hemmelige kampspråket som Atreides-familien bruker?",
+                                { "battle language", "chakobsa" }
+                            },
+                            {
+                                "Hvilket filsystem ble utviklet av Hans Reiser, men ble beryktet etter at skaperen ble dømt for drap?",
+                                { "reiserfs", "reiser4" }
+                            }
+                        };
+                    }
+
+                    std::vector<size_t> indices(riddles.size());
+                    std::iota(indices.begin(), indices.end(), 0);
+                    static std::mt19937 rng(std::random_device{}());
+                    std::shuffle(indices.begin(), indices.end(), rng);
+
+                    bool isTrond = (playerLower == "trond" || playerLower == "judas");
+                    size_t requiredQuestions = isTrond ? 2 : 1;
+
+                    if (isTrond) {
+                        std::cout << ui::GREEN << "[MIMIR]: Åh nei du, " << c.p.name << "! Ikke fullt så enkelt denne gangen gitt!\n"
+                                  << "Siden du er en beryktet erkenerd, må du gjennom en to-trinns prøve!\n" << ui::RESET;
+                    } else {
+                        std::cout << ui::GREEN << "[MIMIR]: Jasså, du prøver å jukse deg til krefter som ikke er dine?\n"
+                                  << "Du må først vise deg verdig, for med stor makt kommer stort ansvar!\n" << ui::RESET;
+                    }
+
+                    for (size_t q = 0; q < requiredQuestions; ++q) {
+                        const auto& riddle = riddles[indices[q]];
+                        std::string userAnswer;
+
+                        if (requiredQuestions > 1) {
+                            std::cout << ui::GREEN << "\n[PRØVE " << (q + 1) << "/" << requiredQuestions << "]: "
+                                      << riddle.question << "\n" << ui::RESET << "> ";
+                        } else {
+                            std::cout << ui::GREEN << riddle.question << "\n" << ui::RESET << "> ";
+                        }
+
+                        term::readLine(userAnswer);
+
+                        std::string cleaned = toLowerNorwegian(trimCopy(userAnswer));
+                        cleaned.erase(std::remove_if(cleaned.begin(), cleaned.end(), [](char ch) {
+                            return ch == ',' || ch == '.' || ch == '!' || ch == '\'' || ch == '?';
+                        }), cleaned.end());
+
+                        bool isCorrect = std::find(riddle.validAnswers.begin(), riddle.validAnswers.end(), cleaned) != riddle.validAnswers.end();
+
+                        if (!isCorrect) {
+                            c.p.failedGodModeAttempts++;
+                            std::cout << ui::GREEN << "[MIMIR]: Feil! Du er åpenbart ikke verdig! (Hendelsen er loggført på rullebladet ditt.)" << ui::RESET << "\n";
+                            return done;
+                        }
+                    }
+
+                    std::cout << ui::GREEN << "\n[MIMIR]: Jeg bøyer meg i støvet. Du har bestått prøven.\n" << ui::RESET;
+                }
+
+                c.p.godMode = true;
+                c.p.str = 20;
+                c.p.dex = 20;
+                c.p.con = 20;
+                c.p.intel = 20;
+                c.p.playerMaxHP = std::max(c.p.playerMaxHP, 100);
+                c.p.playerHP = c.p.playerMaxHP;
+                c.p.playerMaxMana = std::max(c.p.playerMaxMana, 100);
+                c.p.playerMana = c.p.playerMaxMana;
+
+                std::cout << ui::YELLOW << "[DEBUG] GOD-MODE AKTIVERT (Alle stats = 20, AC 100, full HP/Mana)." << ui::RESET << "\n";
+                mimir::say("Gratulerer. Du har nå 20 i samtlige egenskaper og uendelig selvtillit – akkurat som en nyutdannet IT-konsulent med eget enkeltpersonforetak. Jeg loggfører dette som 'kreativ bruk av administratorrettigheter'.");
+                return done;
+            },
+            nullptr, "", ""),
+
+        makeCmd("tp", {"tp", "teleport"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) {
                 if (!c.p.godMode) {
                     std::cout << "[MIMIR]: 'Ingen tilgang. Aktiver godmode først.'\n";
                     return done;
@@ -434,70 +567,68 @@ const std::vector<Command>& commandTable() {
                 for (size_t i = 0; i < c.allRooms.size(); ++i) {
                     if (std::to_string(i) == c.argsLower ||
                         toLowerNorwegian(c.allRooms[i]->name).find(c.argsLower) != std::string::npos) {
-                            c.currentRoom = c.allRooms[i].get();
-                            restockVendingMachines(c.currentRoom);
-                            printRoomDescription(c.currentRoom, "[DEBUG] Teleporterte til " + c.currentRoom->name);
-                            return done;
-                        }
+                        c.currentRoom = c.allRooms[i].get();
+                        restockVendingMachines(c.currentRoom);
+                        printRoomDescription(c.currentRoom, "[DEBUG] Teleporterte til " + c.currentRoom->name);
+                        return done;
+                    }
                 }
                 std::cout << "[DEBUG] Fant ingen rom som matcher '" << c.args << "'.\n";
                 return done;
-              },
-              nullptr, "", "" },
-            { {"giveitem", "gi"}, ArgsMode::Optional, nullptr,
-              [done](Ctx& c) {
-                  if (!c.p.godMode) {
-                      mimir::say("Ingen tilgang. Aktiver godmode først.");
-                      return done;
-                  }
+            },
+            nullptr, "", ""),
 
-                  const auto& allItems = itemList();
+        makeCmd("giveitem", {"giveitem", "gi"}, ArgsMode::Optional, nullptr,
+            [done](Ctx& c) {
+                if (!c.p.godMode) {
+                    mimir::say("Ingen tilgang. Aktiver godmode først.");
+                    return done;
+                }
 
-                  // Uten argumenter eller med "list": vis alle tilgjengelige gjenstander
-                  if (c.argsLower.empty() || c.argsLower == "list" || c.argsLower == "liste") {
-                      std::cout << ui::CYAN << "Tilgjengelige gjenstander (" << allItems.size() << " stk):\n" << ui::RESET;
-                      for (const auto& it : allItems) {
-                          std::cout << "  - " << it.name << ui::GRAY << " [" << it.type << "]" << ui::RESET << "\n";
-                      }
-                      std::cout << ui::GRAY << "\nBruk: 'giveitem <navn>' eller 'giveitem all'\n" << ui::RESET;
-                      return done;
-                  }
+                const auto& allItems = itemList();
 
-                  // Gi absolutt alt i databasen
-                  if (c.argsLower == "all" || c.argsLower == "alle") {
-                      for (const auto& it : allItems) {
-                          c.inventory.push_back(std::make_shared<item>(getItem(it.name)));
-                      }
-                      std::cout << ui::YELLOW << "[DEBUG] La til alle " << allItems.size() << " gjenstander i sekken!" << ui::RESET << "\n";
-                      mimir::say("Du stappet hele varebeholdningen ned i én ryggsekk. Ergonomisk sett er dette et mareritt.");
-                      return done;
-                  }
+                if (c.argsLower.empty() || c.argsLower == "list" || c.argsLower == "liste") {
+                    std::cout << ui::CYAN << "Tilgjengelige gjenstander (" << allItems.size() << " stk):\n" << ui::RESET;
+                    for (const auto& it : allItems) {
+                        std::cout << "  - " << it.name << ui::GRAY << " [" << it.type << "]" << ui::RESET << "\n";
+                    }
+                    std::cout << ui::GRAY << "\nBruk: 'giveitem <navn>' eller 'giveitem all'\n" << ui::RESET;
+                    return done;
+                }
 
-                  // 1. Sjekk eksakt treff først
-                  for (const auto& it : allItems) {
-                      if (toLowerNorwegian(it.name) == c.argsLower) {
-                          item spawned = getItem(it.name);
-                          c.inventory.push_back(std::make_shared<item>(spawned));
-                          std::cout << ui::YELLOW << "[DEBUG] La til '" << spawned.name << "' i sekken." << ui::RESET << "\n";
-                          return done;
-                      }
-                  }
+                if (c.argsLower == "all" || c.argsLower == "alle") {
+                    for (const auto& it : allItems) {
+                        c.inventory.push_back(std::make_shared<item>(getItem(it.name)));
+                    }
+                    std::cout << ui::YELLOW << "[DEBUG] La til alle " << allItems.size() << " gjenstander i sekken!" << ui::RESET << "\n";
+                    mimir::say("Du stappet hele varebeholdningen ned i én ryggsekk. Ergonomisk sett er dette et mareritt.");
+                    return done;
+                }
 
-                  // 2. Fallback til delvis treff (f.eks. "giveitem flail" eller "giveitem 3310")
-                  for (const auto& it : allItems) {
-                      if (toLowerNorwegian(it.name).find(c.argsLower) != std::string::npos) {
-                          item spawned = getItem(it.name);
-                          c.inventory.push_back(std::make_shared<item>(spawned));
-                          std::cout << ui::YELLOW << "[DEBUG] La til '" << spawned.name << "' i sekken." << ui::RESET << "\n";
-                          return done;
-                      }
-                  }
+                for (const auto& it : allItems) {
+                    if (toLowerNorwegian(it.name) == c.argsLower) {
+                        item spawned = getItem(it.name);
+                        c.inventory.push_back(std::make_shared<item>(spawned));
+                        std::cout << ui::YELLOW << "[DEBUG] La til '" << spawned.name << "' i sekken." << ui::RESET << "\n";
+                        return done;
+                    }
+                }
 
-                  std::cout << ui::RED << "[DEBUG] Fant ingen gjenstand som matcher '" << c.args << "'. Skriv 'giveitem list' for oversikt." << ui::RESET << "\n";
-                  return done;
-              },
-              nullptr, "", "" },
-            { {"forcecrit"}, ArgsMode::None, nullptr,
+                for (const auto& it : allItems) {
+                    if (toLowerNorwegian(it.name).find(c.argsLower) != std::string::npos) {
+                        item spawned = getItem(it.name);
+                        c.inventory.push_back(std::make_shared<item>(spawned));
+                        std::cout << ui::YELLOW << "[DEBUG] La til '" << spawned.name << "' i sekken." << ui::RESET << "\n";
+                        return done;
+                    }
+                }
+
+                std::cout << ui::RED << "[DEBUG] Fant ingen gjenstand som matcher '" << c.args << "'. Skriv 'giveitem list' for oversikt." << ui::RESET << "\n";
+                return done;
+            },
+            nullptr, "", ""),
+
+        makeCmd("forcecrit", {"forcecrit"}, ArgsMode::None, nullptr,
             [done](Ctx& c) {
                 if (!c.p.godMode) {
                     mimir::say("Ingen tilgang. Aktiver godmode først.");
@@ -507,8 +638,9 @@ const std::vector<Command>& commandTable() {
                 std::cout << ui::YELLOW << "[DEBUG] Neste D20-kast blir en garantert 20!" << ui::RESET << "\n";
                 return done;
             },
-            nullptr, "", "" },
-            { {"forcefumble"}, ArgsMode::None, nullptr,
+            nullptr, "", ""),
+
+        makeCmd("forcefumble", {"forcefumble"}, ArgsMode::None, nullptr,
             [done](Ctx& c) {
                 if (!c.p.godMode) {
                     mimir::say("Ingen tilgang. Aktiver godmode først.");
@@ -518,8 +650,9 @@ const std::vector<Command>& commandTable() {
                 std::cout << ui::YELLOW << "[DEBUG] Neste D20-kast blir en garantert 1!" << ui::RESET << "\n";
                 return done;
             },
-            nullptr, "", "" },
-            { {"testfx"}, ArgsMode::Optional, nullptr,
+            nullptr, "", ""),
+
+        makeCmd("testfx", {"testfx"}, ArgsMode::Optional, nullptr,
             [done](Ctx& c) {
                 if (c.argsLower == "fumble" || c.argsLower == "hit") {
                     term::playSound(term::SoundCue::HeavyHit);
@@ -532,38 +665,36 @@ const std::vector<Command>& commandTable() {
                 }
                 return done;
             },
-            nullptr, "", "" },
-            { {"testfx glitch"}, ArgsMode::Optional, nullptr,
+            nullptr, "", ""),
+
+        makeCmd("testfx_glitch", {"testfx glitch"}, ArgsMode::Optional, nullptr,
             [done](Ctx& c) {
                 term::triggerGlitch(0.8f, 1.8f);
                 return done;
             },
-            nullptr, "", "" },
-            { {"testcredits", "credits"}, ArgsMode::None, nullptr,
+            nullptr, "", ""),
+
+        makeCmd("testcredits", {"testcredits", "credits"}, ArgsMode::None, nullptr,
             [done](Ctx& c) {
                 playEndCredits(c.p);
                 return done;
             },
-            nullptr, "", "" },
+            nullptr, "", "")
+    };
 
-            // ---------- GODMODE END ----------
+    for (const auto& egg : eggCommands()) {
+        table.push_back({ egg.triggers, egg.mode, nullptr,
+            [&egg, done](Ctx& c) {
+                std::string text = egg.text;
+                const size_t pos = text.find("{name}");
+                if (pos != std::string::npos) text.replace(pos, 6, c.p.name);
+                if (egg.wrapped) printWrapped(text);
+                else std::cout << text << "\n";
+                triggerEasterEgg(c.p, egg.eggId);
+                return done; },
+            nullptr, "", "", egg.requiredRoomId });
+    }
 
-        };
-
-        for (const auto& egg : eggCommands()) {
-            t.push_back({ egg.triggers, egg.mode, nullptr,
-                [&egg, done](Ctx& c) {
-                    std::string text = egg.text;
-                    const size_t pos = text.find("{name}");
-                    if (pos != std::string::npos) text.replace(pos, 6, c.p.name);
-                    if (egg.wrapped) printWrapped(text);
-                    else std::cout << text << "\n";
-                    triggerEasterEgg(c.p, egg.eggId);
-                    return done; },
-                nullptr, "", "", egg.requiredRoomId }); // <-- Sendes inn her
-        }
-        return t;
-    }();
     return table;
 }
 
@@ -595,7 +726,7 @@ static bool dispatchCommand(
     if (const Command* cmd = findCommand(lower, currentRoom, matchedLen)) {
         CommandContext ctx{ p, currentRoom, allRooms, inventory, lower, "", "" };
         if (matchedLen < raw.size()) {
-            ctx.args = trimCopy(raw.substr(matchedLen));    // toLowerNorwegian bevarer bytelengde
+            ctx.args = trimCopy(raw.substr(matchedLen));
             ctx.argsLower = toLowerNorwegian(ctx.args);
         }
         if (cmd->argsMode == ArgsMode::Required && ctx.args.empty()) {
@@ -605,10 +736,10 @@ static bool dispatchCommand(
         return cmd->run(ctx) == CmdResult::Continue;
     }
 
-    // 4: Puzzle uten eksplisitte verb ("fiks", ting med tom verbs-liste)
     if (tryInteract(p, *currentRoom, inventory, lower, InteractMode::Any)) return true;
 
-    std::cout << "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.\n";
+    std::cout << Loc::str("ui.commands.unknown",
+        "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.") << "\n";
     mimir::react(mimir::Event::UnknownCommand, p, currentRoom);
     return true;
 }
@@ -624,7 +755,6 @@ bool processCommand(
 
     const Room* before = currentRoom;
     const bool keepPlaying = dispatchCommand(input, p, currentRoom, allRooms, inventory);
-    if (keepPlaying) mimir::tick(p, currentRoom, currentRoom != before);   // Idle / lav HP
+    if (keepPlaying) mimir::tick(p, currentRoom, currentRoom != before);
     return keepPlaying;
 }
-

@@ -9074,7 +9074,7 @@
     }
   },
   "npcs": {
-    "createMindfulnessInstructor": {
+    "mindfulness_instructor": {
       "name": "Krystall-Kari (Agile Mindfulness-fasilitator)",
       "description": "En kvinne i flagrende linbukser og mørkeblå Patagonia-vest som sitter i lotusstilling på en resirkulert yogamatte omringet av saltlamper. Hun har øynene lukket og et salig, litt skremmende smil.",
       "vestReaction": "Kari åpner begge øynene på vidt gap og gjør en dyp, ærbødig bukking fra lotusstilling.\n«Namaste, eksekutiv sjel! Namaste! Jeg ser på Patagonia-vesten din at du allerede vibrerer på styrets frekvens! Namaste! Hvis du skal inn i rekrutteringslaben i sør, er den hellige team-koden selvfølgelig BYRG (Blå, Gul, Rød, Grønn). Namaste!»",
@@ -9122,7 +9122,7 @@
         }
       ]
     },
-    "createBoardChairman": {
+    "board_chairman": {
       "name": "Styreleder Bjarne (62)",
       "description": "En sølvgrå, velkledd mann i skreddersydd mørkeblå dress som har mistet slipset og all selvtillit. Han sitter krøket over en iPad som viser et snurrende timeglass og stirrer desperat mot den skuddsikre glassdøren.",
       "vestReaction": "Bjarne myser på Patagonia-vesten din og sukker tungt.\n«Åh, du er fra konsulenthuset som solgte oss dette... Vel, gratulerer – optimaliseringen var så vellykket at styret nå har null operativ tilgang og lunkent vann fra dispenseren!»",
@@ -9165,7 +9165,7 @@
         }
       ]
     },
-    "createExecutiveAssistant": {
+    "executive_assistant": {
       "name": "Camilla (Executive Assistant to the CEO)",
       "description": "En plettfri kvinne i mørkeblå drakt som sitter bak en buet resepsjonsdisk i valnøtt. Hun har en Bluetooth-øreplugg i det ene øret, en gullbelagt iPad i hånden og et smil som er så stramt at det ser ut til å være holdt oppe av ren viljestyrke og tørrsjampo.",
       "vestReaction": "Camilla retter seg øyeblikkelig opp i ryggen og klikker sammen hælene.\n«Åh, god ettermiddag! Jeg ser styreuniformen er på plass! Koden til CEO-suiten er selvfølgelig 4200 som vanlig – si bare fra hvis du trenger ekstra konsulentbudsjett på gullkortet!»",
@@ -9214,7 +9214,7 @@
         }
       ]
     },
-    "createShakenController": {
+    "shaken_controller": {
       "name": "Siri (Interim Project Controller)",
       "description": "En blek kvinne i krøllete hvit skjorte og løsnet slips. Hun har presset seg inn mot veggen i foajeen, og hendene skjelver så hardt at kaffekoppen hun holder klirrer mot underkoppen. Øynene flakker stadig mot den tunge eikedøren mot nord.",
       "vestReaction": "Siri stirrer på Patagonia-vesten og gullkortet som om de er eksplosiver.\n«Du er en av dem fra toppen… Ikke si at de har sendt deg ned for å «synergisere» dette også.»",
@@ -9359,7 +9359,7 @@
         }
       ]
     },
-    "createDesperateController": {
+    "desperate_controller": {
       "name": "Torstein (Senior Controller, Kostnadssted 404)",
       "description": "En utslitt tallknuser i krøllete hvit skjorte, slips på halv tolv og en grønn regnskapsfører-skjerm på pannen. Han har barrikadert seg bak en festning av permer og tviholder på en kalkulator.",
       "vestReaction": "Torstein kaster seg bak ringpermene med et kvalt hyl når han ser Patagonia-vesten og gullkortet ditt.\n«IKKE SIGNER NOE! Jeg godkjenner ikke én eneste konsulentfaktura uten tre anbud og et gyldig PO-nummer!»",
@@ -9400,7 +9400,7 @@
         }
       ]
     },
-    "createOdd": {
+    "odd_u3": {
       "name": "Odd (Systemarkitekt, siden 1988)",
       "description": "En mager mann i brun cardigan og kassettbånd-briller teipet i stagen. Han sitter på en campingstol med en lodde-kolbe i den ene hånden og en kopp kaffe i den andre. Kaffen har en tynn hinne av gammel mugg. Han virker ikke bekymret.",
       "dialogue": [
@@ -9474,7 +9474,7 @@
         }
       ]
     },
-    "createHrAppraisalRep": {
+    "hr_appraisal_rep": {
       "name": "Knut-Arne (Senior Karriererådgiver)",
       "description": "En sympatisk HR-rådgiver i linbukser og runde briller som lener seg fremover i en empatisk 45-graders vinkel. Han holder en iPad med ditt personalkort oppe.",
       "dialogue": [
@@ -9516,7 +9516,7 @@
         }
       ]
     },
-    "createHrRep": {
+    "hr_rep": {
       "name": "Bente (Senior People & Culture Partner)",
       "description": "En smilende kvinne i pastellblå blazer med et navneskilt der det står 'Spør meg om takhøyde!'. Smilet hennes når aldri helt opp til øynene.",
       "dialogue": [
@@ -9581,7 +9581,7 @@
         }
       ]
     },
-    "createShadowItAdmin": {
+    "shadow_it_admin": {
       "name": "Skygge-Admin (Uautorisert Drift)",
       "description": "En utvikler i hettegenser med en skål nudler og tre bærbare PC-er på fanget. Han har ikke vært i et HR-møte siden 2017.",
       "dialogue": [
@@ -9607,7 +9607,7 @@
         }
       ]
     },
-    "createStandupTrond": {
+    "standup_trond": {
       "name": "Trond (Scrum-novise)",
       "description": "En blek utvikler med voldsomme poser under øynene. Han vugger mekanisk fra hæl til tå for å holde blodsirkulasjonen i gang ved ståbordet.",
       "dialogue": [
@@ -9648,7 +9648,7 @@
         }
       ]
     },
-    "createNightGuard": {
+    "night_guard": {
       "name": "Nattevakt Reidar",
       "description": "En pensjonist-men-ikke-helt i ullgenser og refleksvest som har sittet bak vaktbordet siden før «skyen» ble oppfunnet. Han løser kryssord med kulepenn og har et blikk som har sett fem omorganiseringer og overlevd alle.",
       "dialogue": [
@@ -9710,7 +9710,7 @@
         }
       ]
     },
-    "createExhaustedSre": {
+    "exhausted_sre": {
       "name": "Vakthavende SRE",
       "description": "En kvinne med et ansikt som en uløst on-call-rotasjon. Hun har på seg samme hettegenser som i går. Og i forgårs. Foran henne står tre tomme energidrikkbokser og en iPad med en alarm som aldri slutter å ringe.",
       "dialogue": [
@@ -9752,7 +9752,7 @@
         }
       ]
     },
-    "createSynergyLeader": {
+    "synergy_leader": {
       "name": "Erke-Fasilitatoren",
       "description": "En mann i strøken, mørkeblå Patagonia-vest over en krøllete skjorte. Han holder en rød laserpeker som et septer og smiler et så bredt, innøvd smil at det ser smertefullt ut.",
       "dialogue": [
@@ -9822,7 +9822,7 @@
         }
       ]
     },
-    "createCanteenCoffeeGuy": {
+    "canteen_coffee_guy": {
       "name": "Nervøs Backend-utvikler",
       "description": "En utvikler med mørke ringer under øynene som står og tviholder på en rykende varm dobbel espresso. Han kaster stadig nervøse blikk mot døren ut til transitkorridoren.",
       "vestReaction": "Han skvetter voldsomt til og søler nesten dobbel-espressoen over hele seg når han ser Patagonia-vesten og gullkortet ditt.\n«Åh herregud! En fra Sirkelen! Nei takk, jeg er allerede onboardet i et annet paradigme! Jeg må løpe!»",
@@ -9894,7 +9894,7 @@
         }
       ]
     },
-    "createMailroomClerk": {
+    "mailroom_clerk": {
       "name": "Post-Per",
       "dialogue": [
         {
@@ -9940,7 +9940,7 @@
         }
       ]
     },
-    "createPraktikant": {
+    "praktikant": {
       "name": "Praktikanten (siden 2009)",
       "description": "En blek, tynn ung mann i en falmet «Velkommen til teamet!»-t-skjorte. Det ligger støv på skuldrene hans, og han blinker sjeldnere enn det er trygt.",
       "vestReaction": "Praktikanten stivner helt når han ser Patagonia-vesten og gullkortet ditt.\n«Er... er du fra HR eller ledelsen? Jeg lover at jeg ikke har tatt mer enn fem minutters pause siden 2014! Vær så snill, ikke omorganiser meg!»",
@@ -10017,7 +10017,7 @@
         }
       ]
     },
-    "createOldWiseVeteran": {
+    "old_wise_veteran": {
       "name": "Odd, den gamle systemarkitekten",
       "description": "En gråsprengt mann i hjemmestrikket genser, med en Nokia på pulten, en termos på størrelse med en brannslukker og en skjerm som fortsatt viser grønn tekst på svart bunn. Rundt ham ligger høye stabler med utskrevne RFC-er.",
       "vestReaction": "Odd stopper opp, drar brilleglassene ned på nesetippen og stirrer vantro på Patagonia-vesten og gullkortet ditt.\n«Herregud. De kloner dere i 5. etasje nå. Jeg har sett tre omorganiseringer og to konsulenthus i den vesten der – ingen av dem overlevde en fredagsdeploy.»",
@@ -10162,7 +10162,7 @@
         }
       ]
     },
-    "createLockedInSecopsVoice": {
+    "locked_in_secops_voice": {
       "name": "Stemme fra kopirommet",
       "description": "Du kan ikke se hvem det er gjennom døren, men basert på den desperate bankingen er det noen som har vært sperret inne alt for lenge.",
       "dialogue": [
@@ -10189,7 +10189,7 @@
         }
       ]
     },
-    "createFreedSecops": {
+    "freed_secops": {
       "name": "Utslitt SecOps-analytiker",
       "description": "En blek sikkerhetsanalytiker i sort hettegenser med en halvdrukket termos og et lettet blikk. Hun ser ut som om hun nettopp har overlevd en gisselsituasjon med en HP LaserJet.",
       "dialogue": [
@@ -10223,7 +10223,7 @@
         }
       ]
     },
-    "createSlitenSenior": {
+    "sliten_senior": {
       "name": "Gretten Seniorutvikler",
       "description": "En utslitt seniorutvikler med mørke ringer under øynene, bustete hår og en falmet hettegenser. Han stirrer oppgitt på deg mens han tviholder på et halvt oppspist knekkebrød med brunost.",
       "vestReaction": "Han myser på den mørkeblå Patagonia-vesten din og det glinsende gullkortet i brystlommen, og tar en demonstrativt lang bit av knekkebrødet.\n«Flott vest. Skal du 'synergisere' koden min nå, eller har onkelen din i styret sendt deg ned for å spørre hvorfor vi ikke bare bruker blockchain?»",
@@ -10266,7 +10266,7 @@
         }
       ]
     },
-    "createFirewallGuru": {
+    "firewall_guru": {
       "name": "Brannmur-Guruen",
       "description": "En småtrøtt seniorutvikler med tre skjermer og en tom boks hvit Monster™.",
       "vestReaction": "Brannmur-Guruen lar blikket hvile på Patagonia-vesten og firma-Amex-kortet ditt, og sukker tungt.\n«Å nei. Ikke en til fra lederetasjen med gullkort. Hvis du er her for å be om 'raskere WiFi i styrerommet', kan du snu i døra. Og skal du handle, gjelder styrehonorar-priser.»",

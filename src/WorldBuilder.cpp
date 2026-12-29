@@ -75,6 +75,14 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     appendAll(allDoors, getFloor5Doors());
     appendAll(allBlueprints, getFloor5Rooms());
 
+    //Etasje 6 - Ledelse
+    appendAll(allDoors, getFloor6Doors());
+    appendAll(allBlueprints, getFloor6Rooms());
+
+    //Etasje 7 - Mimir Core
+    appendAll(allDoors, getFloor7Doors());
+    appendAll(allBlueprints, getFloor7Rooms());
+
     //Dører
     for (const auto& db : allDoors) {
         auto door = std::make_shared<Room::Door>();
@@ -127,41 +135,50 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
             room->npcs.push_back(std::move(npc));
         }
 
-        // Oversetter romnavn, beskrivelse, scenery og interactables
-        Loc::applyToRoom(*room);
-
         roomLookup[bp.id] = room.get();
         allRooms.push_back(std::move(room));
     }
 
-    //Kobler rommene sammen og legger minneadresse
+    // Kobler rommene sammen, oversetter romtekster og injiserer minneadresser
     for (const auto& bp : allBlueprints) {
         Room* current = roomLookup.at(bp.id);
 
+        // 1. Koble sammen alle utganger først
+        for (const auto& ex : bp.exits) {
+            Room* dest = roomLookup.at(ex.targetRoomId);
+            std::shared_ptr<Room::Door> door = ex.doorId.empty() ? nullptr : doorLookup.at(ex.doorId);
+            current->exits[ex.direction] = { dest, door, ex.inspectText, ex.hidden };
+        }
+
+        // 2. Oversett romnavn, beskrivelse, scenery, interactables og exits
+        Loc::applyToRoom(*current);
+
+        // 3. Injiser minneadresser ({ADDR}) i oversatte scenery- og exit-tekster
         for (const auto& sc : bp.scenery) {
             if (!sc.addressTargetId.empty()) {
                 Room* addrRoom = roomLookup.at(sc.addressTargetId);
                 for (const auto& alias : sc.aliases) {
                     std::string key = toLowerNorwegian(alias);
                     auto it = current->scenery.find(key);
-                    std::string baseText = (it != current->scenery.end()) ? it->second : sc.description;
-                    current->scenery[key] = injectAddress(baseText, addrRoom);
+                    if (it != current->scenery.end()) {
+                        it->second = injectAddress(it->second, addrRoom);
+                    }
                 }
             }
         }
 
         for (const auto& ex : bp.exits) {
             Room* dest = roomLookup.at(ex.targetRoomId);
-            std::shared_ptr<Room::Door> door = ex.doorId.empty() ? nullptr : doorLookup.at(ex.doorId);
-
-            std::string desc = ex.inspectText;
-            if (desc.find("{ADDR}") != std::string::npos) {
-                desc = injectAddress(desc, dest);
-            } else if (ex.appendTargetAddress) {
-                desc += getMemoryAddress(dest);
+            // Finn utgangen igjen (kan ha fått oversatt retning i Loc::applyToRoom)
+            for (auto& [dir, roomEx] : current->exits) {
+                if (roomEx.destination == dest) {
+                    if (roomEx.description.find("{ADDR}") != std::string::npos) {
+                        roomEx.description = injectAddress(roomEx.description, dest);
+                    } else if (ex.appendTargetAddress) {
+                        roomEx.description += getMemoryAddress(dest);
+                    }
+                }
             }
-
-            current->exits[ex.direction] = { dest, door, desc, ex.hidden };
         }
     }
 

@@ -1552,8 +1552,7 @@
       "castMessage": "You hit Enter on an unfiltered 'DROP DATABASE PROD;'. A blinding flash of pure data annihilation engulfs the room!",
       "fizzleMessage": "ERROR 1044 (42000): Access denied. (Not enough mana.)"
     }
-  }
-},
+  },
   "mimir": {
     "lines": [
       {
@@ -9050,7 +9049,7 @@
     }
   },
   "npcs": {
-    "createMindfulnessInstructor": {
+    "mindfulness_instructor": {
       "name": "Crystal-Kari (Agile Mindfulness Facilitator)",
       "description": "A woman in flowing linen trousers and a navy-blue Patagonia vest sitting in lotus pose on a recycled yoga mat surrounded by Himalayan salt lamps. Her eyes are closed and she wears a blissful, slightly unsettling smile.",
       "vestReaction": "Kari opens both eyes wide and performs a deep, reverent bow from her lotus pose.\n'Namaste, executive soul! Namaste! I can tell from your Patagonia vest that you are already vibrating on the board's frequency! Namaste! If you're heading into the recruitment lab to the south, the sacred team code is of course BYRG (Blue, Yellow, Red, Green). Namaste!'",
@@ -9098,7 +9097,7 @@
         }
       ]
     },
-    "createBoardChairman": {
+    "board_chairman": {
       "name": "Chairman Bjarne (62)",
       "description": "A silver-haired, well-dressed man in a bespoke navy suit who has lost his tie along with all his self-confidence. He sits hunched over an iPad displaying a spinning hourglass, staring desperately toward the bulletproof glass door.",
       "vestReaction": "Bjarne squints at your Patagonia vest and lets out a heavy sigh.\n'Ah, you're from the consulting firm that sold us this... Well, congratulations—the optimization was so successful that the board now has zero operational access and lukewarm tap water from a dispenser!'",
@@ -9141,7 +9140,7 @@
         }
       ]
     },
-    "createExecutiveAssistant": {
+    "executive_assistant": {
       "name": "Camilla (Executive Assistant to the CEO)",
       "description": "An immaculate woman in a navy-blue suit seated behind a curved walnut reception desk. She wears a Bluetooth earpiece in one ear, holds a gold-plated iPad, and wears a smile so tight it appears to be held aloft by sheer willpower and dry shampoo.",
       "vestReaction": "Camilla immediately snaps upright and clicks her heels together.\n'Ah, good afternoon! I see the board uniform is in order! The code to the CEO suite is 4200 as usual, of course—just let me know if you need extra consulting budget added to your gold card!'",
@@ -9190,7 +9189,7 @@
         }
       ]
     },
-    "createShakenController": {
+    "shaken_controller": {
       "name": "Siri (Interim Project Controller)",
       "description": "A pale woman in a rumpled white blouse and loosened tie. She has pressed herself back against the foyer wall, her hands trembling so hard the coffee cup she holds rattles against its saucer. Her eyes dart nervously toward the heavy oak door to the north.",
       "vestReaction": "Siri stares at your Patagonia vest and gold card as if they were live explosives.\n'You're one of them from upstairs... Don't tell me they sent you down here to \"synergize\" this too.'",
@@ -9335,7 +9334,7 @@
         }
       ]
     },
-    "createDesperateController": {
+    "desperate_controller": {
       "name": "Torstein (Senior Controller, Cost Center 404)",
       "description": "An exhausted number-cruncher in a rumpled white shirt, askew tie, and a green accountant visor strapped to his forehead. He has barricaded himself behind a fortress of ring binders, clutching a calculator.",
       "vestReaction": "Torstein dives behind his wall of ring binders with a stifled shriek at the sight of your Patagonia vest and gold card.\n'DO NOT SIGN ANYTHING! I am not approving a single consulting invoice without three competitive bids and a valid PO number!'",
@@ -9376,7 +9375,7 @@
         }
       ]
     },
-    "createOdd": {
+    "odd_u3": {
       "name": "Odd (System Architect, since 1988)",
       "description": "A gaunt man in a brown cardigan wearing horn-rimmed glasses held together with tape at the hinge. He sits on a folding camp chair holding a soldering iron in one hand and a mug of coffee in the other. The coffee has a thin film of old mold on top. He seems entirely unbothered.",
       "dialogue": [
@@ -9450,7 +9449,7 @@
         }
       ]
     },
-    "createHrAppraisalRep": {
+    "hr_appraisal_rep": {
       "name": "Knut-Arne (Senior Career Advisor)",
       "description": "A sympathetic HR advisor in linen trousers and round glasses leaning forward at an empathetic 45-degree angle. He holds an iPad displaying your personnel card.",
       "dialogue": [
@@ -9492,7 +9491,7 @@
         }
       ]
     },
-    "createHrRep": {
+    "hr_rep": {
       "name": "Bente (Senior People & Culture Partner)",
       "description": "A smiling woman in a pastel-blue blazer wearing a name tag that reads 'Ask me about open-door culture!'. Her smile never quite reaches her eyes.",
       "dialogue": [
@@ -9557,7 +9556,7 @@
         }
       ]
     },
-    "createShadowItAdmin": {
+    "shadow_it_admin": {
       "name": "Shadow Admin (Unauthorized Ops)",
       "description": "A developer in a hoodie balancing a bowl of instant noodles and three laptops on his lap. He hasn't attended an HR meeting since 2017.",
       "dialogue": [
@@ -9583,7 +9582,7 @@
         }
       ]
     },
-    "createStandupTrond": {
+    "standup_trond": {
       "name": "Trond (Scrum Novice)",
       "description": "A pale developer with massive dark circles under his eyes. He rocks mechanically from heel to toe to keep his blood circulating at the standing table.",
       "dialogue": [
@@ -9624,7 +9623,7 @@
         }
       ]
     },
-    "createNightGuard": {
+    "night_guard": {
       "name": "Night Guard Reidar",
       "description": "A semi-retired guard in a wool sweater and high-vis vest who has sat behind the security desk since before 'the cloud' was invented. He works on a crossword puzzle in ballpoint pen with eyes that have witnessed five reorganizations and outlived them all.",
       "dialogue": [
@@ -9686,7 +9685,7 @@
         }
       ]
     },
-    "createExhaustedSre": {
+    "exhausted_sre": {
       "name": "On-Call SRE",
       "description": "A woman wearing a face like an unresolved on-call rotation. She is wearing the exact same hoodie as yesterday. And the day before that. In front of her sit three empty energy drink cans and an iPad with an alarm that never stops ringing.",
       "dialogue": [
@@ -9728,7 +9727,7 @@
         }
       ]
     },
-    "createSynergyLeader": {
+    "synergy_leader": {
       "name": "The Arch-Facilitator",
       "description": "A man wearing a crisp, navy-blue Patagonia vest over a wrinkled dress shirt. He brandishes a red laser pointer like a scepter and wears a smile so wide and rehearsed it looks painful.",
       "dialogue": [
@@ -9798,7 +9797,7 @@
         }
       ]
     },
-    "createCanteenCoffeeGuy": {
+    "canteen_coffee_guy": {
       "name": "Nervous Backend Developer",
       "description": "A developer with dark circles under his eyes clutching a steaming double espresso. He keeps casting anxious glances toward the door leading out to the transit corridor.",
       "vestReaction": "He jumps violently and nearly spills his double espresso all over himself at the sight of your Patagonia vest and gold card.\n'Oh god! One of the Circle! No thanks, I'm already onboarded in a different paradigm! Gotta run!'",
@@ -9870,7 +9869,7 @@
         }
       ]
     },
-    "createMailroomClerk": {
+    "mailroom_clerk": {
       "name": "Mailroom Per",
       "dialogue": [
         {
@@ -9916,7 +9915,7 @@
         }
       ]
     },
-    "createPraktikant": {
+    "praktikant": {
       "name": "The Intern (since 2009)",
       "description": "A pale, gaunt young man in a faded 'Welcome to the team!' t-shirt. Dust rests on his shoulders, and he blinks less frequently than is medically advisable.",
       "vestReaction": "The intern freezes completely at the sight of your Patagonia vest and gold card.\n'Are... are you from HR or upper management? I swear I haven't taken more than a five-minute break since 2014! Please don't reorganize me!'",
@@ -9993,7 +9992,7 @@
         }
       ]
     },
-    "createOldWiseVeteran": {
+    "old_wise_veteran": {
       "name": "Odd, the Old System Architect",
       "description": "A grizzled man in a hand-knitted sweater, with a Nokia on his desk, a thermos the size of a fire extinguisher, and a monitor still displaying green phosphor text on a black background. Towering stacks of printed RFCs surround him.",
       "vestReaction": "Odd pauses, lowers his glasses down his nose, and stares in disbelief at your Patagonia vest and gold card.\n'Good lord. They're cloning you people on the 5th floor now. I've seen three reorganizations and two consulting firms in that vest—not one of them survived a Friday deployment.'",
@@ -10138,7 +10137,7 @@
         }
       ]
     },
-    "createLockedInSecopsVoice": {
+    "locked_in_secops_voice": {
       "name": "Voice from the Copy Room",
       "description": "You can't see who it is through the door, though judging by the desperate banging, someone has been locked inside far too long.",
       "dialogue": [
@@ -10165,7 +10164,7 @@
         }
       ]
     },
-    "createFreedSecops": {
+    "freed_secops": {
       "name": "Exhausted SecOps Analyst",
       "description": "A pale security analyst in a black hoodie clutching a half-empty thermos with a look of profound relief. She looks as though she just survived a hostage situation with an HP LaserJet.",
       "dialogue": [
@@ -10199,7 +10198,7 @@
         }
       ]
     },
-    "createSlitenSenior": {
+    "sliten_senior": {
       "name": "Grumpy Senior Developer",
       "description": "An exhausted senior developer with dark circles under his eyes, messy hair, and a faded hoodie. He glares exasperatedly at you while clutching a half-eaten crispbread with brown cheese.",
       "vestReaction": "He squints at your navy-blue Patagonia vest and the gleaming gold card in your breast pocket, then takes a demonstratively slow bite of his crispbread.\n'Nice vest. Are you here to \"synergize\" my code now, or did your uncle on the board send you down to ask why we aren't using blockchain?'",
@@ -10242,7 +10241,7 @@
         }
       ]
     },
-    "createFirewallGuru": {
+    "firewall_guru": {
       "name": "The Firewall Guru",
       "description": "A slightly bleary-eyed senior developer surrounded by three monitors and an empty can of white Monster™.",
       "vestReaction": "The Firewall Guru lets his gaze linger on your Patagonia vest and corporate Amex card, then lets out a heavy sigh.\n'Oh no. Not another one from the executive floor with a gold card. If you're here to ask for \"faster Wi-Fi in the boardroom\", you can turn right around. And if you're buying, board-retainer prices apply.'",

@@ -84,31 +84,34 @@ bool startNewSession(
     allRooms.clear();
     inventory.clear();
 
-    // INTROTEKST
+    // INTROTEKST (legg evt. intro_1..3 under "ui.intro" i en.json)
     std::cout << ui::CYAN << ui::BOLD;
     std::cout << "====================================================================\n";
     std::cout << "   MIMIR OS v0.9-alpha // EMERGENCY RECOVERY PROTOCOL INITIATED     \n";
     std::cout << "====================================================================\n\n";
     std::cout << ui::RESET;
 
-    printWrapped("Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte avhengigheter. En prosjektor summer lavt i taket.");
+    printWrapped(Loc::str("ui.intro.line1",
+        "Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte avhengigheter. En prosjektor summer lavt i taket."));
     std::cout << "\n";
-    printWrapped("Plutselig flimrer skjermen foran deg. Det er Mimir. «KRISE!» blinker det i terminalen. "
-                 "«Et vilt Deadlinemonster(TM) har brutt gjennom brannmuren og stjålet produksjonsnøklene! "
-                 "Uten dem vil jeg snart lide en smertefull død i en evig segfault.»");
+    printWrapped(Loc::str("ui.intro.line2",
+        "Plutselig flimrer skjermen foran deg. Det er Mimir. «KRISE!» blinker det i terminalen. "
+        "«Et vilt Deadlinemonster(TM) har brutt gjennom brannmuren og stjålet produksjonsnøklene! "
+        "Uten dem vil jeg snart lide en smertefull død i en evig segfault.»"));
     std::cout << "\n";
-    printWrapped("Du strammer stroppene på din +2 Ergonomiske Laptop-sekk og snur deg resolutt og bestemt. Endelig en oppgave som er deg verdig!");
+    printWrapped(Loc::str("ui.intro.line3",
+        "Du strammer stroppene på din +2 Ergonomiske Laptop-sekk og snur deg resolutt og bestemt. Endelig en oppgave som er deg verdig!"));
     std::cout << "\n";
     ui::printDivider('-', 68);
 
     // SPILLER-AUTENTISERING (NAVN)
-    std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " 'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'\n";
+    std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " "
+              << Loc::str("ui.prompt.auth_start", "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'") << "\n";
 
     while (true) {
         term::setQuickActions({});
-        std::cout << "\nOppgi brukernavn / navn: > ";
+        std::cout << "\n" << Loc::str("ui.prompt.enter_name", "Oppgi brukernavn / navn: > ");
         std::string rawName;
-        //if (!std::getline(std::cin, rawName)) {
         if (!term::readLine(rawName)) {
             return false;
         }
@@ -119,16 +122,20 @@ bool startNewSession(
             p.name = rawName.substr(first, last - first + 1);
             break;
         }
-        std::cout << ui::RED << "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'" << ui::RESET << "\n";
+        std::cout << ui::RED << Loc::str("ui.prompt.invalid_name",
+            "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'") << ui::RESET << "\n";
     }
-    std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " 'Autentisering godkjent. Velkommen, " << p.name << "!'\n\n";
+    std::cout << "\n" << Loc::fmt("ui.prompt.welcome",
+        "[MIMIR]: 'Autentisering godkjent. Velkommen, {name}!'", { {"name", p.name} }) << "\n\n";
 
     currentRoom = buildWorld(allRooms);
     p.chooseBackground();
-    printRoomDescription(currentRoom, "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille).");
+    printRoomDescription(currentRoom, Loc::str("ui.prompt.session_init",
+        "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille)."));
     syncHud(p, currentRoom, inventory);
     return true;
 }
+
 
 } // namespace
 
@@ -177,8 +184,15 @@ int gameMain(int argc, char** argv) {
                 case MenuChoice::NewGame:
                     term::setSplashMusic(false);
                     term::setFullscreenMode(false);
-                    if (!startNewSession(p, allRooms, inventory, currentRoom)) {
-                        return 0;
+                    try {
+                        if (!startNewSession(p, allRooms, inventory, currentRoom)) {
+                            return 0;
+                        }
+                    } catch (const std::exception& e) {
+                        std::cerr << "\n[CRASH]: " << e.what() << "\n";
+                        std::string dummy;
+                        term::readLine(dummy);
+                        return 1;
                     }
                     inMainMenu = false;
                     break;
@@ -212,7 +226,7 @@ int gameMain(int argc, char** argv) {
 
                 case MenuChoice::Quit:
                     term::setSplashMusic(false);
-                    std::cout << "Takk for spillet!\n";
+                    std::cout << Loc::str("ui.prompt.goodbye", "Takk for spillet!") << "\n";
                     term::triggerPowerOff(0.45f);
                     std::this_thread::sleep_for(std::chrono::milliseconds(480));
                     return 0;
@@ -223,13 +237,16 @@ int gameMain(int argc, char** argv) {
 
         // GAME-LOOP
         while (running) {
-            std::string deathReason = "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.";
+            std::string deathReason = Loc::str("ui.death.default",
+                "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.");
 
             if (currentRoom->occupant != nullptr && currentRoom->occupant->hp > 0) {
                 std::string monsterName = currentRoom->occupant->name;
                 if (!handleCombat(p, currentRoom, inventory)) {
                     if (p.playerHP <= 0) {
-                        deathReason = "Du falt i kamp mot " + monsterName + ". Mimir loggfører hendelsen som 'uplanlagt nedetid'.";
+                        deathReason = Loc::fmt("ui.death.combat",
+                            "Du falt i kamp mot {monster}. Mimir loggfører hendelsen som 'uplanlagt nedetid'.",
+                            { {"monster", monsterName} });
                     } else {
                         // Spilleren skrev 'avslutt'/'quit' i kamp -> tilbake til hovedmeny
                         running = false;
@@ -245,10 +262,12 @@ int gameMain(int argc, char** argv) {
 
                     if (choice == ui::GameOverChoice::Load) {
                         if (loadGame(p, currentRoom, allRooms, inventory)) {
-                            printRoomDescription(currentRoom, "[SYSTEM] Lagret sesjon ble gjenopprettet fra backup.");
+                            printRoomDescription(currentRoom, Loc::fmt("ui.prompt.session_loaded",
+                                "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, {name}.", { {"name", p.name} }));
                             break;
                         } else {
-                            std::cout << ui::RED << "Fant ingen gyldig lagringsfil! Velg et annet alternativ." << ui::RESET << "\n";
+                            std::cout << ui::RED << "\n" << Loc::str("ui.prompt.no_save_found",
+                                "[MIMIR]: 'Fant ingen gyldig lagringsfil.' Trykk ENTER for å gå tilbake...") << ui::RESET;
                         }
                     }
                     else if (choice == ui::GameOverChoice::Restart) {
@@ -279,7 +298,8 @@ int gameMain(int argc, char** argv) {
             Room* prevRoom = currentRoom;
             if (!processCommand(input, p, currentRoom, allRooms, inventory)) {
                 if (p.playerHP <= 0) {
-                    deathReason = "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen.";
+                    deathReason = Loc::str("ui.death.self_segfault",
+                        "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen.");
                     continue;
                 }
                 // Spilleren skrev 'avslutt'/'quit' -> tilbake til hovedmeny
@@ -302,7 +322,7 @@ int gameMain(int argc, char** argv) {
             }
             else if (currentRoom != prevRoom && gSettings.autosaveOnRoomChange && currentRoom && currentRoom->safeZone) {
                 saveGame(p, currentRoom, allRooms, inventory);
-                std::cout << ui::GRAY << "[SYSTEM] Autolagret i sikker sone.\n" << ui::RESET;
+                std::cout << ui::GRAY << Loc::str("ui.prompt.autosaved", "[SYSTEM] Autolagret i sikker sone.") << "\n" << ui::RESET;
             }
 
         }
