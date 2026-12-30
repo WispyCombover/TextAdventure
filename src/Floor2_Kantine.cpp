@@ -2,13 +2,13 @@
 #include "NPC.h"
 #include "Item.h"
 #include "Localization.h"
+#include "Utils.h"
 #include <random>
 #include <algorithm>
 
 // TO-DO:
 // --------------------
-// Innredning, items, monsters, flavour...
-
+// Innredning, items, monsters, flavour..
 
 struct VendingProduct {
     std::string locKey;
