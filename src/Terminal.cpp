@@ -534,11 +534,11 @@ void drawMinimapPanel(
         }
     }
 
-    // Vis tooltip nederst i radarvinduet ved hover
+        // Vis tooltip nederst i radarvinduet ved hover
     if (hoveredNode) {
         std::string tip = hoveredNode->label;
-        if (hoveredNode->isLocked) tip += " [Låst]";
-        else if (!hoveredNode->clickCmd.empty()) tip += " (Klikk: gå)";
+        if (hoveredNode->isLocked) tip += Loc::str("ui.hud.locked_tag", " [Låst]");
+        else if (!hoveredNode->clickCmd.empty()) tip += Loc::str("ui.hud.click_to_go", " (Klikk: gå)");
 
         std::string utfTip = normalizeToUtf8(tip);
         Rectangle tipBg = { box.x + 6.0f, box.y + box.height - 24.0f, box.width - 12.0f, 18.0f };
@@ -569,10 +569,10 @@ void drawStatusAndInventoryPanel(
     float y = box.y + 12.0f;
     float innerW = box.width - 28.0f;
 
-    std::string title = normalizeToUtf8(hud.playerName.empty() ? "ANSATT" : hud.playerName)
+        std::string defaultName = Loc::str("ui.hud.employee_default", "ANSATT");
+    std::string title = normalizeToUtf8(hud.playerName.empty() ? defaultName : hud.playerName)
                         + "  [LVL " + std::to_string(hud.level) + "]";
     DrawTextEx(font, title.c_str(), { x, y }, 17.0f, 1.0f, bright);
-    y += 28.0f;
 
     float hpRatio = (hud.maxHp > 0) ? std::clamp(static_cast<float>(hud.hp) / hud.maxHp, 0.0f, 1.0f) : 0.0f;
     DrawRectangleRec({ x, y, innerW, 22.0f }, { 38, 16, 20, 255 });
@@ -596,9 +596,8 @@ void drawStatusAndInventoryPanel(
     DrawTextEx(font, statLine.c_str(), { x, y }, 15.0f, 1.0f, { 250, 218, 95, 255 });
     y += 22.0f;
 
-    std::string wpnLine = normalizeToUtf8("Våpen: " + hud.equippedWeapon);
+    std::string wpnLine = normalizeToUtf8(Loc::str("ui.hud.weapon_prefix", "Våpen: ") + hud.equippedWeapon);
     DrawTextEx(font, wpnLine.c_str(), { x, y }, 15.0f, 1.0f, { 110, 240, 140, 255 });
-    y += 28.0f;
 
     DrawLineEx({ x, y }, { x + innerW, y }, 1.0f, edge);
     y += 10.0f;

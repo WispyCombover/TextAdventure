@@ -45,7 +45,8 @@
       "session_loaded": "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, {name}.",
       "no_save_found": "[MIMIR]: 'Fant ingen gyldig lagringsfil.' Trykk ENTER for å gå tilbake...",
       "autosaved": "[SYSTEM] Autolagret i trygg sone.",
-      "goodbye": "Takk for spillet!"
+      "goodbye": "Takk for spillet!",
+      "auth_start": "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'"
     },
     "commands": {
       "unknown": "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.",

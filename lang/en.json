@@ -45,7 +45,8 @@
       "session_loaded": "[SYSTEM] Saved session restored! Welcome back, {name}.",
       "no_save_found": "[MIMIR]: 'No valid save file found.' Press ENTER to return...",
       "autosaved": "[SYSTEM] Autosaved in safe zone.",
-      "goodbye": "Thanks for playing!"
+      "goodbye": "Thanks for playing!",
+      "auth_start": "'Before I grant you access to the production environment, I need to log who is on duty.'"
     },
     "commands": {
       "unknown": "Unknown command. Type 'help' for a list of available commands.",
