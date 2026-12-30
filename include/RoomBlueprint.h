@@ -84,3 +84,5 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms();
 const std::vector<RoomBlueprint>& getFloorU2Rooms();
 const std::vector<DoorBlueprint>& getFloorU3Doors();
 const std::vector<RoomBlueprint>& getFloorU3Rooms();
+const std::vector<DoorBlueprint>& getFloorU4Doors();
+const std::vector<RoomBlueprint>& getFloorU4Rooms();

@@ -25,8 +25,8 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "shaken_controller",      createShakenController },
         { "executive_assistant",    createExecutiveAssistant },
         { "board_chairman",         createBoardChairman },
-        { "mindfulness_instructor", createMindfulnessInstructor }
-
+        { "mindfulness_instructor", createMindfulnessInstructor },
+        { "per_from_ops",           createPerFromOps }
 
     };
     auto it = registry.find(id);
@@ -38,6 +38,111 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         return npc;
     }
     return nullptr;
+}
+
+// ====== PER FRA DRIFT (U4 – EDB-PAUSEROMMET 1988) ======
+std::unique_ptr<NPC> createPerFromOps() {
+    auto per = std::make_unique<NPC>();
+    per->id = "per_from_ops";
+    per->name = "Per fra drift";
+    per->aliases = { "per", "drift", "driftsjef", "mann" };
+    per->description =
+        "En avslappet mann i 50-årene med tykk strikkegenser, fløyelsbukse og det mest uthvilte "
+        "ansiktsuttrykket du har sett i hele bygget. Han holder en rykende varm kaffekopp og ser ut som "
+        "en mann som ikke har sett en eneste Jira-ticket på over tjue år.";
+    per->isMerchant = false;
+    per->startNodeForState = { 0, 2, 4 };
+    per->vestReaction =
+        "Per myser på den mørkeblå Patagonia-vesten din og tar en rolig slurk av kaffen.\n"
+        "«Jøss, en fleecevest! Sist jeg så en sånn her nede var i '98, rett før vi blokkerte all "
+        "trafikk fra lederetasjen i brannmuren. Men siden du fant trappen helt hit, er du vel til å stole på.»";
+
+    // Node 0: Første møte (questState 0)
+    per->dialogueTree.push_back({
+        "*Per tar en rolig slurk av kaffen og løfter øyenbrynene over brillekanten.*\n"
+        "«Jøss. En besøkende? Har de endelig funnet trappen ned hit, {name}? Jeg trodde jeg hadde teipet godt nok "
+        "over skiltet i 1999. Velkommen til EDB-sentralen! Vil du ha et stykke nybakt pizza?»",
+        {
+            { .playerText = "«Per?! Alle oppe i bygget tror du har vært på ferie siden 2015!»",
+              .nextNodeIndex = 1,
+              .setsState = 1,
+              .xpReward = 25 },
+            { .playerText = "«Odd i U3 ba meg hilse hvis jeg fant deg!»",
+              .nextNodeIndex = 2,
+              .setsState = 1,
+              .xpReward = 35 },
+            { .playerText = "«Hva er det egentlig som skjuler seg bak den tunge døren i nord?»",
+              .nextNodeIndex = 3 },
+            { .playerText = "«Takk for kaffen, jeg tar en titt rundt først.» (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Forklarer forsvinningen i 1999
+    per->dialogueTree.push_back({
+        "*Per ler så kaffen skvulper i koppen.*\n"
+        "«Ferie? Nei da, jeg satte bare autosvar på e-posten og lukket ståldøren bak meg! "
+        "Husker du da jeg gikk for å hente pizza nyttårsaften 1999? Jeg tok vareheisen feil vei og havnet "
+        "her nede i den gamle 1988-sentralen. Ingen møter, ingen Scrum-mastere, ingen skyfakturaer. "
+        "Bare 412 kilobyte med ren, feilfri COBOL. Hvorfor i all verden skulle jeg gå opp igjen?»",
+        {
+            { .playerText = "«Odd i U3 ba meg hilse hvis jeg fant deg!»",
+              .nextNodeIndex = 2,
+              .xpReward = 20 },
+            { .playerText = "«Hva er bak den tunge døren i nord?»",
+              .nextNodeIndex = 3 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Hilsen fra Odd (questState 1)
+    per->dialogueTree.push_back({
+        "*Per smiler varmt og nikker mot telex-maskinen ved døren.*\n"
+        "«Gamle Odd! Han sitter fortsatt i Y2K-bunkeren og passer på Sparc-boksen, tenker jeg? "
+        "Vi sender telex til hverandre hver fredag kl. 15:55. Hils tilbake og si at pizzaen endelig "
+        "er ferdig – etter 27 år! Og du, {name} – siden du har tatt deg bryet med å rydde opp i kaoset "
+        "der oppe, ta dette spesialbrygget jeg har kokt på 1988-kaffe!»",
+        {
+            { .playerText = "«Takk, Per! Hvordan kommer jeg meg inn i Kildekode-hvelvet i nord?»",
+              .nextNodeIndex = 3,
+              .giveItemName = "koffein-singularitet (ultra nitro)",
+              .setsState = 2,
+              .xpReward = 40 },
+            { .playerText = "«Det skal jeg hilse og si!» (Avslutt samtalen)",
+              .nextNodeIndex = -1,
+              .giveItemName = "koffein-singularitet (ultra nitro)",
+              .setsState = 2,
+              .xpReward = 40 }
+        }
+    });
+
+    // Node 3: Hint til hullkortleseren i vest
+    per->dialogueTree.push_back({
+        "«Bak døren i nord ligger det opprinnelige 1988-hvelvet – og den tykke sjøkabelen som går videre "
+        "ut mot datasenteret i Irland. Gå inn i Hullkort- og Telex-salen rett over gangen på vestsiden, "
+        "plukk opp det stansede 1988-programkortet på arbeidsbordet og mat det inn i den gamle IBM-hullkortleseren. "
+        "Den godtar kun ekte hullkort – ingen JSON eller YAML der i gården!»",
+        {
+            { .playerText = "«Notert! Takk for tipset, Per.» (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 4: Etter at belønning er gitt (questState 2)
+    per->dialogueTree.push_back({
+        "*Per løfter kaffekoppen i en skål fra den brune velursofaen.*\n"
+        "«Ta deg gjerne en kopp ekte Moccamaster-kaffe før du går videre. Og hvis du noen gang får nok av "
+        "konsulenter og kalenderinvitasjoner, står det en ledig stol her nede!»",
+        {
+            { .playerText = "«Hvordan åpner jeg Kildekode-hvelvet i nord igjen?»",
+              .nextNodeIndex = 3 },
+            { .playerText = "«Kos deg videre på 'ferie', Per!» (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    return per;
 }
 
 // ====== KRYSTALL-KARI (AGILE MINDFULNESS-FASILITATOR – 4. ETASJE KULTURFLØYEN) ======

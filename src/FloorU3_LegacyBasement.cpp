@@ -16,7 +16,9 @@ const std::vector<DoorBlueprint>& getFloorU3Doors() {
         // Kjerneluken i Sparc-rommet: åpnes av Sparc-terminalen når den får et tastatur (setsFlags "unlock_door")
         { .id = "u3_core_bulkhead", .locked = true, .keyName = "kun-mimir-kan-åpne-denne" },
         // Døren inn til Monolitt-hallen: åpnes av bass-døren i Kabelgrøften (hørselsvern eller CON-sjekk)
-        { .id = "u3_monolith_door", .locked = true, .keyName = "kun-hørselsvern-slipper-inn" }
+        { .id = "u3_monolith_door", .locked = true, .keyName = "kun-hørselsvern-slipper-inn" },
+        { .id = "u4_hatch_door",    .locked = true, .keyName = "kun-etter-rulletekst" }
+
     };
     return doors;
 }
@@ -250,7 +252,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
             .safeZone = true
         },
 
-        // ===================== NORD: Y2K-BUNKEREN (safe zone, Odd) =====================
+                // ===================== NORD: Y2K-BUNKEREN (safe zone, Odd) =====================
         {
             .id = "u3_bunker",
             .name = "Y2K-bunkeren",
@@ -260,16 +262,46 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 "Utgangen er SØR, tilbake til testlaben.",
             .discoveryXP = 15,
             .exits = {
-                { "sør", "u3_garage_lab" }
+              { "sør", "u3_garage_lab" },
+              { .direction = "ned",
+                .targetRoomId = "stairwell_u4",
+                .doorId = "u4_hatch_door",
+                .inspectText = "En smal, skjult ståltrapp under den ubrukte feltsengen som leder enda dypere ned i grunnmuren.",
+                .hidden = true }
             },
             .scenery = {
                 { {"nedtelling", "tavle", "whiteboard", "vegg"},
                   "En whiteboard-tavle: 'DAGER TIL 01.01.2000:' og under det en rekke overstrykede tall som ender i et enkelt, trassig '0'. Noen har skrevet '(fortsatt)' ved siden av." },
-                { {"senger", "feltsenger", "seng"}, "To brune feltsenger fra Forsvarets overskuddslager. Den ene er tydelig brukt av en voksen mann i 25 år. Den andre er pent oppredd og har aldri blitt rørt." },
+                { {"senger", "feltsenger", "seng"}, "To brune feltsenger fra Forsvarets overskuddslager. Den ene er tydelig brukt av en voksen mann i 25 år. Den andre er pent oppredd og har aldri blitt rørt – men når du ser nøye etter, stikker det frem en glippe under sengebunnen." },
                 { {"kaffetrakter", "trakter", "kaffe"}, "En fornærmet, sotete kaffetrakter. Kannen er full av noe som en gang var kaffe. Du kan fylle en kopp her, hvis du er modig." },
                 { {"pizza", "pizzaeske", "eske"}, "En pizzaeske fra '99. Innholdet har gått over til noe som minner om stein. På lokket står det med tusj: 'PER: tilbake straks.'" }
             },
             .npcFactories = { createOdd },
+            .interactables = {
+                {
+                    .id = "u3_bunker_secret_hatch",
+                    .nouns = { "senger", "feltsenger", "seng", "glippe", "sengebunn" },
+                    .requiresFlag = "game_completed",
+                    .lockedText = "Du kikker under den ubrukte feltsengen. Betonggulvet under virker hult, men luken er sveiset fast fra innsiden – helt til systemet i toppetasjen er satt i hvilemodus.",
+                    .solutions = {
+                        {
+                            .verbs = { "flytt", "skyv", "dra", "løft", "åpne", "undersøk", "sjekk" },
+                            .successText =
+                                "Med Mimir Core satt i hvilemodus slipper den magnetiske låsen under den ubrukte feltsengen!\n"
+                                "Du skyver feltsengen til side og løfter opp en tung gulvluke. Under åpenbarer det seg en smal "
+                                "ståltrapp som leder NED i mørket – og nederst skimter du en gulnet plakat over en dør merket 'U4'!"
+                        }
+                    },
+                    .alreadySolvedText = "Den ubrukte feltsengen står skjøvet til side, og ståltrappen NED til U4 ligger åpen.",
+                    .solvedText = "[HEMMELIG ETASJE OPPDAGET] Du kan nå gå NED til U4 – Den glemte bunnen!",
+                    .rewardXp = 50,
+                    .setsFlags = { "u4_discovered", "unlock_door:u4_hatch_door" },
+                    .sceneryAfter = {
+                        { {"senger", "feltsenger", "seng"},
+                          "Den ubrukte feltsengen er skjøvet til side. En smal ståltrapp leder NED til U4." }
+                    }
+                }
+            },
             .safeZone = true,
             .liquidSource = "kaffe",
             .fillText = "Du fyller {item} fra Odds evigvarende kaffetrakter. Den smaker av loddetinn, tid og en liten, ukuelig optimisme."

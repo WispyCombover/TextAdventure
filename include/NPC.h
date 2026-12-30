@@ -80,5 +80,6 @@ std::unique_ptr<NPC> createShakenController();
 std::unique_ptr<NPC> createExecutiveAssistant();
 std::unique_ptr<NPC> createBoardChairman();
 std::unique_ptr<NPC> createMindfulnessInstructor();
+std::unique_ptr<NPC> createPerFromOps();
 
 std::unique_ptr<NPC> createNpcById(const std::string& id);

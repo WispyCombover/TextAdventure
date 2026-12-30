@@ -44,6 +44,9 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     std::vector<DoorBlueprint> allDoors;
     std::vector<RoomBlueprint> allBlueprints;
 
+    appendAll(allDoors, getFloorU4Doors());
+    appendAll(allBlueprints, getFloorU4Rooms());
+
     appendAll(allDoors, getFloorU3Doors());
     appendAll(allBlueprints, getFloorU3Rooms());
 
@@ -193,6 +196,7 @@ Room* buildWorld(std::vector<std::unique_ptr<Room>>& allRooms) {
     }
 
     auto getFloorKey = [](const std::string& id) -> std::string {
+        if (id.rfind("u4_", 0) == 0 || id == "stairwell_u4") return "U4";
         if (id.rfind("u3_", 0) == 0 || id == "stairwell_u3") return "U3";
         if (id.rfind("archive_", 0) == 0 || id == "stairwell_u2") return "U2";
         if (id.rfind("u1_", 0) == 0 || id == "stairwell_u1" || id == "mailroom_hub" ||

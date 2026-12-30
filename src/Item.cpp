@@ -1053,6 +1053,18 @@ namespace {
             .acBonus = 4,
             .equipSlot = 1
         },
+        {
+            .id = "item_golden_edb_motherboard_1988",
+            .name = "gullbelagt 1988 edb-hovedkort",
+            .aliases = { "edb-hovedkort", "hovedkort", "1988 hovedkort", "golden motherboard" },
+            .description = "Et massivt, gullbelagt kretskort fra Norsk Data (1988), loddet for hånd med ekte gullbaner og keramiske brikker. Det avgir en beroligende 50 Hz-summing som nøytraliserer all modernitet og byråkratisk støy (+6 AC).",
+            .value = 50,
+            .currency = "MB",
+            .type = "shield",
+            .acBonus = 6,
+            .equipSlot = 5,
+            .isQuestItem = false
+        },
 
 
         // ====== TRINKETS ======
@@ -1476,6 +1488,27 @@ namespace {
             .value = 0,
             .currency = "kB",
             .type = "key",
+            .isQuestItem = true
+        },
+        // ====== U4 (1988 EDB-SENTRALEN) ======
+        {
+            .id = "item_edb_brass_key",
+            .name = "messingnøkkel merket 'u4'",
+            .aliases = { "messingnøkkel", "u4-nøkkel", "u4 nøkkel", "nøkkel u4", "edb brass key" },
+            .description = "En tung, irret messingnøkkel med et stanset messingmerke: 'U4 – EDB-SENTRALEN (1988)'. Den kjennes varm å ta på.",
+            .value = 0,
+            .currency = "kB",
+            .type = "key",
+            .isQuestItem = true
+        },
+        {
+            .id = "item_punched_card_1988",
+            .name = "hullet programkort (1988)",
+            .aliases = { "programkort", "hullkort 1988", "stanset hullkort", "punched card" },
+            .description = "Et stivt, kremfarget 80-kolonners IBM-hullkort med presist stansede rektangulære hull. Øverst står det trykt: 'MIMIR OPERATOR AUTH // 1988-EDB'.",
+            .value = 50,
+            .currency = "kB",
+            .type = "quest",
             .isQuestItem = true
         },
 

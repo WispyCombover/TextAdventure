@@ -1466,6 +1466,36 @@
       "throwEmptyText": "The mug was empty and hits with a dry 'CLONK'!",
       "throwAcReductionText": "The floor becomes slick as ice from the spilled coffee!"
     },
+        "item_edb_brass_key": {
+      "name": "brass key labeled 'u4'",
+      "aliases": [
+        "brass key",
+        "u4 key",
+        "key u4",
+        "edb brass key"
+      ],
+      "description": "A heavy, tarnished brass key stamped with 'U4 - EDB CENTRAL (1988)'. It feels strangely warm to the touch."
+    },
+    "item_punched_card_1988": {
+      "name": "punched program card (1988)",
+      "aliases": [
+        "program card",
+        "punch card 1988",
+        "punched card",
+        "1988 card"
+      ],
+      "description": "A stiff, cream-colored 80-column IBM punch card with precisely punched rectangular holes. Printed along the top edge: 'MIMIR OPERATOR AUTH // 1988-EDB'."
+    },
+    "item_golden_edb_motherboard_1988": {
+      "name": "gold-plated 1988 edb motherboard",
+      "aliases": [
+        "edb motherboard",
+        "motherboard",
+        "1988 motherboard",
+        "golden motherboard"
+      ],
+      "description": "A massive, gold-plated circuit board from Norsk Data (1988), hand-soldered with real gold traces and ceramic chips. It emits a soothing 50 Hz hum that neutralizes all modernity and bureaucratic noise (+6 AC)."
+    },
     "item_pen": {
       "name": "pen",
       "description": "An ordinary BIC ballpoint pen that has dried out. Improvised stabbing weapon (1d4 damage)."
@@ -2907,6 +2937,187 @@
     }
   },
   "rooms": {
+        "stairwell_u4": {
+      "name": "Stairwell - U4 (The Forgotten Sub-Basement)",
+      "description": "The narrow steel staircase ends in a low-ceilinged concrete chamber not listed on any fire map. Ahead stands a heavy, riveted steel door bearing a yellowed enamel sign: 'U4 - CLOSED'. Hanging above the door is a half-torn 1988 poster showing a pixelated microcomputer and faded blue stripes. The air smells faintly of warm electronics, solder, and... oregano? You can climb UP back to the Y2K bunker, or head IN.",
+      "exits": [
+        {
+          "direction": "up",
+          "inspectText": "The narrow steel staircase leading back up to the Y2K bunker in U3."
+        },
+        {
+          "direction": "in",
+          "inspectText": "A riveted steel door labeled 'U4 - EDB CENTRAL (1988)'. The door stands ajar now that Mimir has let go."
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "poster",
+            "wall",
+            "picture"
+          ],
+          "description": "A half-torn 1988 advertisement poster: 'THE OFFICE OF THE FUTURE IS PAPERLESS! (With our new 20 MB Winchester disk drives)'. Beneath the peeled corner you can read 'U4 - CLOSED'."
+        },
+        {
+          "aliases": [
+            "door",
+            "steel door",
+            "lock"
+          ],
+          "description": "A solid steel door with a brass plaque: 'EDB DEPARTMENT - AUTHORIZED OPERATORS ONLY. No entry for HR or external consultants.'"
+        }
+      ]
+    },
+    "u4_edb_reception": {
+      "name": "EDB Central (Anno 1988)",
+      "description": "You step into a perfectly preserved time capsule from 1988. The walls are lined with wood paneling and beige acoustic tiles, and rows of green and amber CRT terminals glow with a warm, soothing hum. Not a single Jira ticket, Slack ping, or calendar invite exists down here. To the WEST a glass door leads into the Punch-Card & Telex Hall, to the EAST you hear the crackle of an 80s radio from the EDB Breakroom, and to the NORTH a heavy vault door guards the Source Code Vault. The exit is to the SOUTH.",
+      "exits": [
+        {
+          "direction": "south"
+        },
+        {
+          "direction": "west",
+          "inspectText": "A swinging door labeled 'PUNCH-CARD READER, LINE PRINTERS & TELEX'."
+        },
+        {
+          "direction": "east",
+          "inspectText": "An open door letting out the sound of 1980s radio and the aroma of freshly brewed coffee."
+        },
+        {
+          "direction": "north",
+          "inspectText": "A heavy fireproof door labeled 'SOURCE CODE VAULT (1988)'. Its lock is controlled by the punch-card reader in the west wing."
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "terminals",
+            "crt",
+            "monitors"
+          ],
+          "description": "Beige Tandberg and Norsk Data terminals with crisp amber lettering. The main screen reads: 'SYSTEM STATUS: 100% OPTIMAL // MEETINGS SINCE 1999: 0 // CLOUD COST: $0.00'."
+        },
+        {
+          "aliases": [
+            "paneling",
+            "wall",
+            "diploma"
+          ],
+          "description": "Hanging on the wall is a framed diploma from 1988: 'Norway's Most Reliable EDB Department. We don't need the internet - we have telex!'"
+        }
+      ]
+    },
+        "u4_punchcard_hall": {
+      "name": "Punch-Card & Telex Hall",
+      "description": "A hall dominated by a towering IBM punch-card reader, two humming line printers stacked with continuous fanfold paper, and a telex machine ticking calmly in the corner. On the workbench sits a stack of blank punch cards and a mechanical keypunch. The exit back to EDB Central is to the EAST.",
+      "exits": [
+        {
+          "direction": "east"
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "card reader",
+            "reader",
+            "machine",
+            "ibm"
+          ],
+          "description": "A heavy beige punch-card reader with a large green 'LOAD DECK' button. A plaque on the front reads: 'Feed a valid program punch card to verify operator access to the Source Code Vault.'"
+        },
+        {
+          "aliases": [
+            "telex",
+            "line printer",
+            "paper"
+          ],
+          "description": "The telex machine prints a continuous status strip: 'PING TO ODD (U3): OK // PING TO REST OF WORLD: DISCONNECTED (AND THANK GOODNESS FOR THAT)'."
+        }
+      ],
+      "interactables": {
+        "u4_punchcard_compiler": {
+          "noSolutionText": "The punch-card reader stands ready with an open feed slot. Pick up and feed in a valid punch card!",
+          "alreadySolvedText": "The punch-card reader glows green: 'PROGRAM VERIFIED - VAULT OPEN'.",
+          "solvedText": "[VAULT UNLOCKED] The door to the Source Code Vault to the NORTH in EDB Central now stands open!",
+          "solutions": [
+            {
+              "successText": "*CLACK-SWISH-CLACK!* The punch-card reader devours the punched card at high speed!\nThe line printer roars to life and hammers out a receipt:\n  > COBOL SYNTAX ........ APPROVED\n  > FRAMEWORKS COUNTED .. 0\n  > VAULT DOOR (NORTH) .. UNLOCKED!\nA heavy mechanical *CLUNK!* echoes from the Source Code Vault door out in EDB Central!"
+            },
+            {
+              "successText": "You feed in the old punch card from U2. The machine beeps politely: 'VALID FORMAT, WRONG SECTOR. Use the punched 1988 program card on the workbench here!'"
+            }
+          ],
+          "sceneryAfter": [
+            "The punch-card reader glows steadily green. The program card has finished reading."
+          ]
+        }
+      }
+    },
+
+    "u4_breakroom_1988": {
+      "name": "EDB Breakroom (1988)",
+      "description": "A cozy brown-and-orange breakroom with a striped velour sofa, amber glass ashtrays, and a coffee maker bubbling contentedly on the counter. On the table sits an empty 'Peppes Pizza (1999)' box beside a piping-hot, freshly baked homemade pizza. Lounging on the sofa is a relaxed man in a wool sweater and corduroy trousers, holding a coffee mug with a wide grin. The exit is to the WEST.",
+      "exits": [
+        {
+          "direction": "west"
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "coffee maker",
+            "coffee",
+            "pot"
+          ],
+          "description": "A classic 1987 Moccamaster. No quota, no card reader, no queue ticket - just real, strong coffee."
+        },
+        {
+          "aliases": [
+            "pizza",
+            "pizza box",
+            "box",
+            "table"
+          ],
+          "description": "Next to the old 1999 box sits a steaming fresh pizza baked in the breakroom's toaster oven. It looks 100% genuine - zero phishing."
+        },
+        {
+          "aliases": [
+            "radio",
+            "cassette player"
+          ],
+          "description": "A Tandberg Solvsuper playing soft, crackling 1988 synthpop."
+        }
+      ]
+    },
+    "u4_amber_vault": {
+      "name": "Source Code Vault & The External Line",
+      "description": "A cool, fireproof archive vault deep inside U4. Along the walls stand magnetic tapes and ring binders holding the original, hand-commented source code for the entire company from 1988. In the center of the floor stands an amber terminal next to a thick, armored submarine cable vanishing straight into the bedrock to the west. The exit back to EDB Central is to the SOUTH.",
+      "exits": [
+        {
+          "direction": "south"
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "submarine cable",
+            "cable",
+            "bedrock",
+            "wall"
+          ],
+          "description": "A thick, armored fiber-and-copper cable labeled: 'EXTERNAL LINE - DESTINATION: DATA CENTER IRELAND / BOARD OFFSHORE NODES'. It hums faintly. It seems Mimir was only one local node in a much larger network..."
+        },
+        {
+          "aliases": [
+            "source code",
+            "binders",
+            "magnetic tapes"
+          ],
+          "description": "Handwritten binders from 1988: 'Payroll, Inventory & Coffee Control - Total size: 412 KB. Running error-free for 38 years.'"
+        }
+      ]
+    },
     "spawn": {
       "name": "The Meeting Room",
       "description": "The meeting room looks like most meeting rooms. You see a table surrounded by eight chairs. A projector hangs from the ceiling, and a projection screen hangs on the wall.\n On the table sits an empty, well-used coffee mug that someone left behind, and honestly, it feels like there is always an empty, well-used coffee mug left behind in this meeting room. Next to it lies an old BIC pen.\n In one corner stands an aging whiteboard covered in nearly illegible scribbles, and a faint light filters through the frosted glass walls flanking the door leading out.",
@@ -9354,10 +9565,18 @@
         }
       }
     },
-    "u3_bunker": {
-      "name": "Y2K Bunker",
-      "description": "A small, low-ceilinged room furnished with two army cots, a folding card table, and a coffee maker that has been running nonstop since New Year's Eve 1999. Hanging on the wall is a homemade countdown sign, and in the corner sits a camp chair with a man in a cardigan staring motionless at a CRT monitor. Smells of solder, stale pizza, and stubborn pride. The exit is SOUTH, back to the test lab.",
-      "fillText": "You fill {item} from Odd's eternal coffee maker. It tastes of solder, time, and a small, indomitable optimism.",
+        "u3_bunker": {
+      "name": "The Y2K Bunker",
+      "description": "A small, low-ceilinged room with two folding cots, a collapsible card table, and a coffee maker that has been running nonstop since New Year's Eve 1999. On the wall hangs a homemade countdown board, and in the corner sits a camping chair with a man in a cardigan staring motionless at a CRT monitor. It smells of solder, old pizza, and pride. The exit is SOUTH, back to the test lab.",
+      "exits": [
+        {
+          "direction": "south"
+        },
+        {
+          "direction": "down",
+          "inspectText": "A narrow, hidden steel staircase beneath the unused cot leading even deeper into the bedrock."
+        }
+      ],
       "scenery": [
         {
           "aliases": [
@@ -9366,23 +9585,24 @@
             "whiteboard",
             "wall"
           ],
-          "description": "A whiteboard reading: 'DAYS UNTIL 01.01.2000:' followed by a series of crossed-out numbers ending in a single, defiant '0'. Someone wrote '(still)' beside it."
+          "description": "A whiteboard reading: 'DAYS UNTIL 01.01.2000:' followed by a row of crossed-out numbers ending in a single, defiant '0'. Someone has written '(still)' next to it."
         },
         {
           "aliases": [
             "cots",
-            "army cots",
+            "folding cots",
+            "cot",
             "bed"
           ],
-          "description": "Two brown military surplus cots. One has clearly been slept on by a grown man for 25 years. The other is neatly made and has never been touched."
+          "description": "Two brown folding cots from military surplus. One has clearly been used by a grown man for 25 years. The other is neatly made and has never been touched - yet looking closely, you spot a faint gap beneath the bed frame."
         },
         {
           "aliases": [
             "coffee maker",
-            "drip brewer",
+            "pot",
             "coffee"
           ],
-          "description": "An offended, soot-stained coffee maker. The carafe is full of something that used to be coffee. You can fill a mug here, if you're brave."
+          "description": "An offended, soot-stained coffee maker. The pot is full of something that used to be coffee. You can fill a mug here, if you are brave enough."
         },
         {
           "aliases": [
@@ -9390,14 +9610,25 @@
             "pizza box",
             "box"
           ],
-          "description": "A pizza box from '99. Its contents have petrified into something resembling slate. Written on the lid in Sharpie: 'PER: brb.'"
+          "description": "A pizza box from '99. Its contents have petrified into something resembling stone. Written on the lid in marker: 'PER: back soon.'"
         }
       ],
-      "exits": [
-        {
-          "direction": "south"
+      "interactables": {
+        "u3_bunker_secret_hatch": {
+          "lockedText": "You peek under the unused cot. The concrete floor beneath sounds hollow, yet the hatch is welded shut from the inside - until the system on the top floor is put into sleep mode.",
+          "alreadySolvedText": "The unused cot has been pushed aside, and the steel staircase DOWN to U4 lies open.",
+          "solvedText": "[SECRET FLOOR DISCOVERED] You can now go DOWN to U4 - The Forgotten Sub-Basement!",
+          "solutions": [
+            {
+              "successText": "With Mimir Core in sleep mode, the magnetic lock beneath the unused cot releases!\nYou push the cot aside and lift a heavy floor hatch. Beneath it, a narrow steel staircase leads DOWN into the dark - and at the bottom you spot a yellowed poster above a door marked 'U4'!"
+            }
+          ],
+          "sceneryAfter": [
+            "The unused cot has been pushed aside. A narrow steel staircase leads DOWN to U4."
+          ]
         }
-      ]
+      },
+      "fillText": "You fill {item} from Odd's perpetual coffee maker. It tastes of solder, time, and a tiny, indomitable optimism."
     },
     "u3_tape_library": {
       "name": "Tape Library",
@@ -10188,6 +10419,56 @@
     }
   },
   "npcs": {
+        "per_from_ops": {
+      "name": "Per from Ops",
+      "aliases": [
+        "per",
+        "ops",
+        "operations",
+        "man"
+      ],
+      "description": "A relaxed man in his 50s wearing a thick knit sweater, corduroy trousers, and the most well-rested expression you have seen in the entire building. He holds a steaming mug of coffee and looks like a man who hasn't seen a single Jira ticket in over twenty years.",
+      "vestReaction": "Per squints at your navy-blue Patagonia vest and takes a calm sip of coffee.\n'Well, look at that - a fleece vest! Last time I saw one of those down here was in '98, right before we blocked all traffic from the executive floor in the firewall. Still, if you found the stairs all the way down here, you must be alright.'",
+      "nodes": [
+        {
+          "npcText": "*Per takes a calm sip of coffee and raises his eyebrows over the rim of his glasses.*\n'Well, well. A visitor? Did they finally find the stairs down here, {name}? I thought I taped over that sign well enough back in 1999. Welcome to EDB Central! Care for a slice of freshly baked pizza?'",
+          "options": [
+            "'Per?! Everyone upstairs thinks you've been on vacation since 2015!'",
+            "'Odd in U3 told me to say hello if I found you!'",
+            "'What is actually behind that heavy door to the north?'",
+            "'Thanks for the coffee, I'll take a look around first.' (End conversation)"
+          ]
+        },
+        {
+          "npcText": "*Per laughs so hard coffee sloshes in his mug.*\n'Vacation? Nah, I just turned on my out-of-office auto-reply and shut the steel door behind me! Remember when I went out for pizza on New Year's Eve 1999? I took the freight elevator the wrong way and ended up down here in the old 1988 central. No meetings, no Scrum Masters, no cloud bills. Just 412 kilobytes of pure, bug-free COBOL. Why on earth would I ever go back upstairs?'",
+          "options": [
+            "'Odd in U3 told me to say hello if I found you!'",
+            "'What is behind that heavy door to the north?'",
+            "(Back)"
+          ]
+        },
+        {
+          "npcText": "*Per smiles warmly and nods toward the telex machine by the door.*\n'Good old Odd! Still sitting in the Y2K bunker watching over the Sparc box, I bet? We send telexes to each other every Friday at 15:55. Tell him the pizza is finally ready - after 27 years! And hey, {name} - since you went through the trouble of cleaning up that mess upstairs, take this special brew I cooked up with 1988 coffee!'",
+          "options": [
+            "'Thanks, Per! How do I get into the Source Code Vault to the north?'",
+            "'I'll be sure to pass that along!' (End conversation)"
+          ]
+        },
+        {
+          "npcText": "'Behind the north door lies the original 1988 vault - and the thick submarine cable running out toward the data center in Ireland. Head into the Punch-Card & Telex Hall across the corridor on the west side, grab the punched 1988 program card on the workbench, and feed it into the old IBM card reader. It only accepts real punch cards - no JSON or YAML down here!'",
+          "options": [
+            "'Noted! Thanks for the tip, Per.' (Back)"
+          ]
+        },
+        {
+          "npcText": "*Per raises his coffee mug in a toast from the brown velour sofa.*\n'Help yourself to a cup of real Moccamaster coffee before you head out. And if you ever get tired of consultants and calendar invites, there's a spare chair waiting for you down here!'",
+          "options": [
+            "'How do I open the Source Code Vault to the north again?'",
+            "'Enjoy the rest of your \"vacation\", Per!' (End conversation)"
+          ]
+        }
+      ]
+    },
     "mindfulness_instructor": {
       "name": "Crystal-Kari (Agile Mindfulness Facilitator)",
       "description": "A woman in flowing linen trousers and a navy-blue Patagonia vest sitting in lotus pose on a recycled yoga mat surrounded by Himalayan salt lamps. Her eyes are closed and she wears a blissful, slightly unsettling smile.",

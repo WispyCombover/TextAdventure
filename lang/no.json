@@ -1379,6 +1379,37 @@
       "throwEmptyText": "Koppen var tom og treffer med et tørt 'KLONK'!",
       "throwAcReductionText": "Gulvet blir såpeglatt av kaffesølet!"
     },
+        "item_edb_brass_key": {
+      "name": "messingnøkkel merket 'u4'",
+      "aliases": [
+        "messingnøkkel",
+        "u4-nøkkel",
+        "u4 nøkkel",
+        "nøkkel u4",
+        "edb brass key"
+      ],
+      "description": "En tung, irret messingnøkkel med et stanset messingmerke: 'U4 – EDB-SENTRALEN (1988)'. Den kjennes varm å ta på."
+    },
+    "item_punched_card_1988": {
+      "name": "hullet programkort (1988)",
+      "aliases": [
+        "programkort",
+        "hullkort 1988",
+        "stanset hullkort",
+        "punched card"
+      ],
+      "description": "Et stivt, kremfarget 80-kolonners IBM-hullkort med presist stansede rektangulære hull. Øverst står det trykt: 'MIMIR OPERATOR AUTH // 1988-EDB'."
+    },
+    "item_golden_edb_motherboard_1988": {
+      "name": "gullbelagt 1988 edb-hovedkort",
+      "aliases": [
+        "edb-hovedkort",
+        "hovedkort",
+        "1988 hovedkort",
+        "golden motherboard"
+      ],
+      "description": "Et massivt, gullbelagt kretskort fra Norsk Data (1988), loddet for hånd med ekte gullbaner og keramiske brikker. Det avgir en beroligende 50 Hz-summing som nøytraliserer all modernitet og byråkratisk støy (+6 AC)."
+    },
     "item_pen": {
       "name": "penn",
       "description": "En vanlig BIC-penn som har tørket inn. Improvisert stikkvåpen (1d4 skade)."
@@ -2940,6 +2971,187 @@
     }
   },
   "rooms": {
+    "stairwell_u4": {
+      "name": "Trappegangen - U4 (Den glemte bunnen)",
+      "description": "Trappen slutter her i et lavloftet betongkammer som ikke står oppført på noen branninstruks. Foran deg står en tung, naglebeslått ståldør merket med et gulnet emaljeskilt: 'U4 – STENGT'. Over døren henger en halvveis revet plakat fra 1988 med en pikselert datamaskin og falmede blå striper. Luften lukter svakt av varm elektronikk, loddetinn og... oregano? Du kan gå OPP tilbake til Y2K-bunkeren, eller gå INN.",
+      "exits": [
+        {
+          "direction": "opp",
+          "inspectText": "Den smale ståltrappen tilbake opp til Y2K-bunkeren i U3."
+        },
+        {
+          "direction": "inn",
+          "inspectText": "En naglebeslått ståldør merket 'U4 – EDB-SENTRALEN (1988)'. Døren står på gløtt etter at Mimir slapp taket."
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "plakat",
+            "vegg",
+            "bilde"
+          ],
+          "description": "En halvt nedrevet reklameplakat fra 1988: 'FREMTIDENS KONTOR ER PAPIRLØST! (Med våre nye 20 MB Winchester-platelager)'. Under den oppbrettede fliken skimter du 'U4 – STENGT'."
+        },
+        {
+          "aliases": [
+            "dør",
+            "ståldør",
+            "lås"
+          ],
+          "description": "En solid ståldør med messingskilt: 'EDB-AVDELINGEN – KUN AUTORISERTE OPERATØRER. Ingen adgang for HR eller eksterne rådgivere.'"
+        }
+      ]
+    },
+    "u4_edb_reception": {
+      "name": "EDB-sentralen (Anno 1988)",
+      "description": "Du trår inn i en perfekt bevart tidskapsel fra 1988. Veggene er kledd i trepanel og beige akustikkplater, og langs gulvet står rekker med grønne og ravfargede CRT-terminaler som lyser med et varmt, beroligende skjær. Ikke en eneste Jira-ticket, Slack-ping eller kalenderinvitasjon finnes her nede. Mot VEST leder en glassdør inn til Hullkort- & Telex-salen, mot ØST høres knitringen fra et radioapparat i EDB-pauserommet, og mot NORD vokter en tung arkivdør inngangen til Gullarkivet. Utgangen er mot SØR.",
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "vest",
+          "inspectText": "En svingdør merket 'HULLKORTLESER, LINJESKRIVERE & TELEX'."
+        },
+        {
+          "direction": "øst",
+          "inspectText": "En åpen dør der lyden av P1 fra 80-tallet og duften av nytraktet kaffe siver ut."
+        },
+        {
+          "direction": "nord",
+          "inspectText": "En tung brannsikker dør merket 'KILDEKODE-HVELVET (1988)'. Låsen styres av hullkortleseren i vestfløyen."
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "terminaler",
+            "crt",
+            "skjermer"
+          ],
+          "description": "Beige Tandberg- og Norsk Data-terminaler med skarpe, ravfargede bokstaver. På hovedskjermen står det: 'SYSTEM STATUS: 100 % OPTIMAL // ANTALL MØTER SIDEN 1999: 0 // SKYKOSTNAD: 0,00 KR'."
+        },
+        {
+          "aliases": [
+            "trepanel",
+            "vegg",
+            "diplom"
+          ],
+          "description": "På veggen henger et innrammet diplom fra 1988: 'Norges mest driftssikre EDB-avdeling. Vi trenger ikke internett – vi har telex!'"
+        }
+      ]
+    },
+    "u4_punchcard_hall": {
+      "name": "Hullkort- & Telex-salen",
+      "description": "En sal dominert av en ruvende IBM-hullkortleser, to brummende linjeskrivere med sammenhengende matematikkpapir og en telex-maskin som tikker rolig i hjørnet. På arbeidsbordet ligger en bunke blanke hullkort og en mekanisk hullkort-stanser. Utgangen tilbake til EDB-sentralen er mot ØST.",
+      "exits": [
+        {
+          "direction": "øst"
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "hullkortleser",
+            "leser",
+            "maskin",
+            "ibm"
+          ],
+          "description": "En tung, beige hullkortleser med en stor grønn 'LOAD DECK'-knapp. Et skilt på fronten sier: 'Mat inn et gyldig program-hullkort for å verifisere operatør-tilgang til Kildekode-hvelvet.'"
+        },
+        {
+          "aliases": [
+            "telex",
+            "linjeskriver",
+            "papir"
+          ],
+          "description": "Telex-maskinen skriver ut en strimmel med kontinuerlig statusrapport: 'PING TIL ODD (U3): OK // PING TIL RESTEN AV VERDEN: FRAKOBLET (OG TAKK FOR DET)'."
+        }
+      ],
+      "interactables": {
+        "u4_punchcard_compiler": {
+          "noSolutionText": "Hullkortleseren står klar med åpen matespalte. Plukk opp og mat inn et gyldig hullkort!",
+          "alreadySolvedText": "Hullkortleseren lyser grønt: 'PROGRAM VERIFISERT – HVELV ÅPENT'.",
+          "solvedText": "[HVELV LÅST OPP] Døren til Kildekode-hvelvet mot NORD i EDB-sentralen står nå åpen!",
+          "solutions": [
+            {
+              "successText": "*KLAKK-SVISJ-KLAKK!* Hullkortleseren sluker det stansede kortet i rasende fart!\nLinjeskriveren våkner til liv og hamrer ut en kvittering:\n  > COBOL-SYNTAKS ...... GODKJENT\n  > ANTALL RAMMEVERK ... 0\n  > HVELVDØR (NORD) .... LÅST OPP!\nEt tungt mekanisk *KLUNK!* høres fra døren til Kildekode-hvelvet ute i sentralen!"
+            },
+            {
+              "successText": "Du mater inn det gamle hullkortet fra U2. Maskinen piper høflig: 'GYLDIG FORMAT, MEN FEIL SEKTOR. Bruk det stansede 1988-programkortet på bordet her!'"
+            }
+          ],
+          "sceneryAfter": [
+            "Hullkortleseren lyser jevnt grønt. Programkortet er ferdig lest."
+          ]
+        }
+      }
+    },
+        "u4_breakroom_1988": {
+      "name": "EDB-pauserommet (1988)",
+      "description": "Et lunt, brunt og oransje pauserom med stripete velursofa, askebegre i ravfarget glass og en kaffetrakter som putrer fornøyd på benken. På bordet ligger en eske fra 'Peppes Pizza (1999)' ved siden av en rykende varm, nybakt hjemmelaget pizza. I sofaen sitter en avslappet mann i ullgenser og fløyelsbukse med en kaffekopp i hånden og smiler bredt. Utgangen er mot VEST.",
+      "exits": [
+        {
+          "direction": "vest"
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "kaffetrakter",
+            "kaffe",
+            "kanne"
+          ],
+          "description": "En klassisk Moccamaster fra 1987. Ingen kvote, ingen kortleser, ingen kølapp – bare ekte, sterk kaffe."
+        },
+        {
+          "aliases": [
+            "pizza",
+            "pizzaeske",
+            "eske",
+            "bord"
+          ],
+          "description": "Ved siden av den gamle 1999-esken står en rykende fersk pizza stekt i pauserommets egen hybelkomfyr. Den ser 100 % ekte ut – null phishing."
+        },
+        {
+          "aliases": [
+            "radio",
+            "kassettspiller"
+          ],
+          "description": "En Tandberg Sølvsuper som spiller lav, knitrende synthpop fra 1988."
+        }
+      ],
+      "fillText": "Du skjenker deg en rykende varm kopp ekte 1988-kaffe fra Pers Moccamaster!"
+    },
+    "u4_amber_vault": {
+      "name": "Kildekode-hvelvet & Den Eksterne Linjen",
+      "description": "Et kjølig, brannsikkert arkivhvelv innerst i U4. Langs veggene står magnetbånd og ringpermer med den originale, håndkommenterte kildekoden til hele selskapet fra 1988. Midt på gulvet står en ravfarget terminal ved siden av en tykk, pansret sjøkabel som forsvinner rett inn i grunnfjellet mot vest. Utgangen tilbake til EDB-sentralen er mot SØR.",
+      "exits": [
+        {
+          "direction": "sør"
+        }
+      ],
+      "scenery": [
+        {
+          "aliases": [
+            "sjøkabel",
+            "kabel",
+            "fjell",
+            "vegg"
+          ],
+          "description": "En tykk, armert fiber- og kobberkabel merket: 'EKSTERN LINJE – DESTINASJON: DATASENTER IRLAND / STYRETS OFFSHORE-NODER'. Den summer svakt. Det virker som om Mimir bare var én lokal node i et mye større nettverk..."
+        },
+        {
+          "aliases": [
+            "kildekode",
+            "permer",
+            "magnetbånd"
+          ],
+          "description": "Håndskrevne permer fra 1988: 'Lønn, Lager & Kaffestyring – Total størrelse: 412 KB. Kjører uten feil i 38 år.'"
+        }
+      ]
+    },
     "spawn": {
       "name": "Møterommet",
       "description": "Møterommet er som møterom flest. Du ser et bord med åtte stoler rundt. I taket henger en prosjektor, og på veggen henger et lerret.\n På bordet står det en tom og godt brukt kaffekopp som noen har glemt igjen, og det virker egentlig som om det alltid står igjen en tom og godt brukt kaffekopp i dette møterommet. I tillegg det en gammel bic-penn ved siden av.\n  I et hjørne står en gammel whiteboard-tavle med nesten uleselige skriblerier, og det kommer et svakt lys gjennom de frostede glassveggene på hver side av døren som leder ut.",
@@ -9381,10 +9593,18 @@
         }
       }
     },
-    "u3_bunker": {
+            "u3_bunker": {
       "name": "Y2K-bunkeren",
       "description": "Et lite, lavt rom med to feltsenger, et sammenleggbart kortbord og en kaffetrakter som har gått uavbrutt siden nyttårsaften 1999. På veggen henger en hjemmelaget nedtelling, og i et hjørne står en campingstol med en mann i cardigan som sitter helt stille foran en CRT-skjerm. Det lukter loddetinn, gammel pizza og stolthet. Utgangen er SØR, tilbake til testlaben.",
-      "fillText": "Du fyller {item} fra Odds evigvarende kaffetrakter. Den smaker av loddetinn, tid og en liten, ukuelig optimisme.",
+      "exits": [
+        {
+          "direction": "sør"
+        },
+        {
+          "direction": "ned",
+          "inspectText": "En smal, skjult ståltrapp under den ubrukte feltsengen som leder enda dypere ned i grunnmuren."
+        }
+      ],
       "scenery": [
         {
           "aliases": [
@@ -9401,7 +9621,7 @@
             "feltsenger",
             "seng"
           ],
-          "description": "To brune feltsenger fra Forsvarets overskuddslager. Den ene er tydelig brukt av en voksen mann i 25 år. Den andre er pent oppredd og har aldri blitt rørt."
+          "description": "To brune feltsenger fra Forsvarets overskuddslager. Den ene er tydelig brukt av en voksen mann i 25 år. Den andre er pent oppredd og har aldri blitt rørt – men når du ser nøye etter, stikker det frem en glippe under sengebunnen."
         },
         {
           "aliases": [
@@ -9420,11 +9640,22 @@
           "description": "En pizzaeske fra '99. Innholdet har gått over til noe som minner om stein. På lokket står det med tusj: 'PER: tilbake straks.'"
         }
       ],
-      "exits": [
-        {
-          "direction": "sør"
+      "interactables": {
+        "u3_bunker_secret_hatch": {
+          "lockedText": "Du kikker under den ubrukte feltsengen. Betonggulvet under virker hult, men luken er sveiset fast fra innsiden – helt til systemet i toppetasjen er satt i hvilemodus.",
+          "alreadySolvedText": "Den ubrukte feltsengen står skjøvet til side, og ståltrappen NED til U4 ligger åpen.",
+          "solvedText": "[HEMMELIG ETASJE OPPDAGET] Du kan nå gå NED til U4 – Den glemte bunnen!",
+          "solutions": [
+            {
+              "successText": "Med Mimir Core satt i hvilemodus slipper den magnetiske låsen under den ubrukte feltsengen!\nDu skyver feltsengen til side og løfter opp en tung gulvluke. Under åpenbarer det seg en smal ståltrapp som leder NED i mørket – og nederst skimter du en gulnet plakat over en dør merket 'U4'!"
+            }
+          ],
+          "sceneryAfter": [
+            "Den ubrukte feltsengen er skjøvet til side. En smal ståltrapp leder NED til U4."
+          ]
         }
-      ]
+      },
+      "fillText": "Du fyller {item} fra Odds evigvarende kaffetrakter. Den smaker av loddetinn, tid og en liten, ukuelig optimisme."
     },
     "u3_tape_library": {
       "name": "Båndbiblioteket",
@@ -10213,6 +10444,56 @@
     }
   },
   "npcs": {
+    "per_from_ops": {
+      "name": "Per fra drift",
+      "aliases": [
+        "per",
+        "drift",
+        "driftsjef",
+        "mann"
+      ],
+      "description": "En avslappet mann i 50-årene med tykk strikkegenser, fløyelsbukse og det mest uthvilte ansiktsuttrykket du har sett i hele bygget. Han holder en rykende varm kaffekopp og ser ut som en mann som ikke har sett en eneste Jira-ticket på over tjue år.",
+      "vestReaction": "Per myser på den mørkeblå Patagonia-vesten din og tar en rolig slurk av kaffen.\n«Jøss, en fleecevest! Sist jeg så en sånn her nede var i '98, rett før vi blokkerte all trafikk fra lederetasjen i brannmuren. Men siden du fant trappen helt hit, er du vel til å stole på.»",
+      "nodes": [
+        {
+          "npcText": "*Per tar en rolig slurk av kaffen og løfter øyenbrynene over brillekanten.*\n«Jøss. En besøkende? Har de endelig funnet trappen ned hit, {name}? Jeg trodde jeg hadde teipet godt nok over skiltet i 1999. Velkommen til EDB-sentralen! Vil du ha et stykke nybakt pizza?»",
+          "options": [
+            "«Per?! Alle oppe i bygget tror du har vært på ferie siden 2015!»",
+            "«Odd i U3 ba meg hilse hvis jeg fant deg!»",
+            "«Hva er det egentlig som skjuler seg bak den tunge døren i nord?»",
+            "«Takk for kaffen, jeg tar en titt rundt først.» (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "*Per ler så kaffen skvulper i koppen.*\n«Ferie? Nei da, jeg satte bare autosvar på e-posten og lukket ståldøren bak meg! Husker du da jeg gikk for å hente pizza nyttårsaften 1999? Jeg tok vareheisen feil vei og havnet her nede i den gamle 1988-sentralen. Ingen møter, ingen Scrum-mastere, ingen skyfakturaer. Bare 412 kilobyte med ren, feilfri COBOL. Hvorfor i all verden skulle jeg gå opp igjen?»",
+          "options": [
+            "«Odd i U3 ba meg hilse hvis jeg fant deg!»",
+            "«Hva er bak den tunge døren i nord?»",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "*Per smiler varmt og nikker mot telex-maskinen ved døren.*\n«Gamle Odd! Han sitter fortsatt i Y2K-bunkeren og passer på Sparc-boksen, tenker jeg? Vi sender telex til hverandre hver fredag kl. 15:55. Hils tilbake og si at pizzaen endelig er ferdig – etter 27 år! Og du, {name} – siden du har tatt deg bryet med å rydde opp i kaoset der oppe, ta dette spesialbrygget jeg har kokt på 1988-kaffe!»",
+          "options": [
+            "«Takk, Per! Hvordan kommer jeg meg inn i Kildekode-hvelvet i nord?»",
+            "«Det skal jeg hilse og si!» (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "«Bak døren i nord ligger det opprinnelige 1988-hvelvet – og den tykke sjøkabelen som går videre ut mot datasenteret i Irland. Gå inn i Hullkort- og Telex-salen rett over gangen på vestsiden, plukk opp det stansede 1988-programkortet på arbeidsbordet og mat det inn i den gamle IBM-hullkortleseren. Den godtar kun ekte hullkort – ingen JSON eller YAML der i gården!»",
+          "options": [
+            "«Notert! Takk for tipset, Per.» (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "*Per løfter kaffekoppen i en skål fra den brune velursofaen.*\n«Ta deg gjerne en kopp ekte Moccamaster-kaffe før du går videre. Og hvis du noen gang får nok av konsulenter og kalenderinvitasjoner, står det en ledig stol her nede!»",
+          "options": [
+            "«Hvordan åpner jeg Kildekode-hvelvet i nord igjen?»",
+            "«Kos deg videre på 'ferie', Per!» (Avslutt samtalen)"
+          ]
+        }
+      ]
+    },
     "mindfulness_instructor": {
       "name": "Krystall-Kari (Agile Mindfulness-fasilitator)",
       "description": "En kvinne i flagrende linbukser og mørkeblå Patagonia-vest som sitter i lotusstilling på en resirkulert yogamatte omringet av saltlamper. Hun har øynene lukket og et salig, litt skremmende smil.",
