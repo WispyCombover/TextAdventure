@@ -349,31 +349,31 @@ bool readSpellPage(player& p, std::vector<std::shared_ptr<item>>& inventory, con
     }
     const item& spellbookPage = **it;
     if (spellbookPage.teachesSpell.empty()) {
-        std::cout << Loc::fmt("ui.spells.page_nothing_to_learn",
+        std::cout << Loc::fmt("spells.page_nothing_to_learn",
             "Du myser på {item}, men finner ingenting du kan lære av den.",
             {{"item", spellbookPage.name}}) << "\n";
         return false;
     }
     if (!hasSpellbook(inventory)) {
-        std::cout << Loc::str("ui.spells.no_book_for_page",
+        std::cout << Loc::str("spells.no_book_for_page",
             "Du har ingen bok å sette siden inn i.") << "\n";
         return false;
     }
     const spell* s = findSpell(spellbookPage.teachesSpell);
     if (!s) return false;
     if (isSpellKnown(p, *s)) {
-        std::cout << Loc::fmt("ui.spells.already_known",
+        std::cout << Loc::fmt("spells.already_known",
             "Du kan allerede '{spell}'. Siden er overflødig og tar bare opp plass i sekken.",
             {{"spell", s->name}}) << "\n";
         return false;
     }
 
     p.knownSpells.insert(s->name);
-    std::cout << Loc::fmt("ui.spells.learned_spell",
+    std::cout << Loc::fmt("spells.learned_spell",
         "Du setter siden inn i boken. Skriften svømmer foran øynene dine, og blir sakte leselig: '{spell}' (level {level}).",
         {{"spell", s->name}, {"level", std::to_string(s->level)}}) << "\n";
     if (p.playerLvl < s->level) {
-        std::cout << Loc::fmt("ui.spells.level_requirement_hint",
+        std::cout << Loc::fmt("spells.level_requirement_hint",
             "Du skjønner ikke helt hvordan den virker ennå. Den krever level {level}.",
             {{"level", std::to_string(s->level)}}) << "\n";
     }
@@ -419,7 +419,7 @@ const spell* resolveKnownSpell(const player& p, const std::string& query) {
     if (matches.empty()) return nullptr;
     if (matches.size() == 1) return matches[0];
 
-    std::cout << Loc::fmt("ui.spells.multiple_matches",
+    std::cout << Loc::fmt("spells.multiple_matches",
         "Flere kjente formler matcher '{query}'. Hvilken vil du kaste?",
         {{"query", trim(query)}}) << "\n";
     for (size_t i = 0; i < matches.size(); ++i) {
@@ -449,13 +449,15 @@ bool hasSpellbook(const std::vector<std::shared_ptr<item>>& inventory) {
 
 void listSpells(const player& p, const std::vector<std::shared_ptr<item>>& inventory) {
     if (!hasSpellbook(inventory)) {
-        std::cout << Loc::str("ui.spells.no_spellbook",
-            "Du har ingen trylleformelbok. Kanskje det finnes en et sted?") << "\n";
+        std::cout << ui::GRAY << Loc::str("spells.no_spellbook",
+            "Du har ingen trylleformelbok. Kanskje det finnes en et sted?") << ui::RESET << "\n";
         return;
     }
 
     const auto& spells = spellList();
-    std::cout << "\n--- Necronomicon Manualis --- (Mana: " << p.playerMana << "/" << p.playerMaxMana << ")\n";
+    ui::printSectionHeader(Loc::str("spells.book_header", "NECRONOMICON MANUALIS // TRYLLEFORMELBOK"));
+    std::cout << "  " << ui::GRAY << Loc::str("spells.mana_label", "Tilgjengelig Mana: ")
+              << ui::MAGENTA << ui::BOLD << p.playerMana << "/" << p.playerMaxMana << ui::RESET << "\n\n";
 
     int maxLevel = 0;
     for (const auto& s : spells) maxLevel = std::max(maxLevel, s.level);
@@ -472,29 +474,49 @@ void listSpells(const player& p, const std::vector<std::shared_ptr<item>>& inven
 
         known += static_cast<int>(learned.size());
 
-        std::cout << "\n== LEVEL " << lvl;
-        if (p.playerLvl < lvl) {
-            std::cout << " " << Loc::fmt("ui.spells.locked_level",
-                "(LÅST: du er level {level})", {{"level", std::to_string(p.playerLvl)}});
+        const bool unlocked = (p.playerLvl >= lvl);
+        std::cout << ui::CYAN << ui::BOLD << "=== "
+                  << Loc::fmt("spells.level_header", "NIVÅ {lvl}", {{"lvl", std::to_string(lvl)}})
+                  << " ===" << ui::RESET;
+        if (!unlocked) {
+            std::cout << "  " << ui::RED
+                      << Loc::fmt("spells.locked_level", "(LÅST: du er level {level})",
+                                  {{"level", std::to_string(p.playerLvl)}})
+                      << ui::RESET;
         }
-        std::cout << " ==\n";
+        std::cout << "\n";
 
-        std::sort(learned.begin(), learned.end(), [](const spell* a, const spell* b) { return a->manaCost < b->manaCost; });
+        std::sort(learned.begin(), learned.end(), [](const spell* a, const spell* b) {
+            if (a->manaCost != b->manaCost) return a->manaCost < b->manaCost;
+            return a->name < b->name;
+        });
 
         for (const spell* s : learned) {
-            std::cout << " " << s->name << " (" << s->manaCost << " mana)\n" << "     " << s->description << "\n";
+            std::cout << "  "
+                      << (unlocked ? (std::string(ui::YELLOW) + ui::BOLD) : std::string(ui::GRAY))
+                      << s->name << ui::RESET
+                      << "  " << ui::MAGENTA << "[" << s->manaCost << " MP]" << ui::RESET << "\n";
+            printWrapped(s->description, 76, "    ");
+            std::cout << "\n";
         }
     }
 
     if (known == 0) {
-        std::cout << Loc::str("ui.spells.all_pages_blank", "Alle sider er tomme.") << "\n";
+        std::cout << "  " << ui::GRAY << Loc::str("spells.all_pages_blank",
+            "Alle sider er tomme.") << ui::RESET << "\n\n";
     }
+
+    ui::printDivider('-', 76);
     if (missing > 0) {
-        std::cout << "\n" << Loc::fmt("ui.spells.missing_pages",
-            "{count} sider er tomme, eller limt sammen av kaffe. Løse sider må finnes og leses (les <side>).",
-            {{"count", std::to_string(missing)}}) << "\n";
+        std::cout << "  " << ui::GRAY
+                  << Loc::fmt("spells.missing_pages",
+                              "{count} sider er tomme, eller limt sammen av kaffe. Løse sider må finnes og leses (les <side>).",
+                              {{"count", std::to_string(missing)}})
+                  << ui::RESET << "\n";
     }
-    std::cout << "\n" << Loc::str("ui.spells.usage_hint", "Bruk: cast <trylleformel>") << "\n";
+    std::cout << "  " << ui::CYAN
+              << Loc::str("spells.usage_hint", "Bruk: cast <trylleformel>")
+              << ui::RESET << "\n";
 }
 
 castResult castSpell(
@@ -505,28 +527,28 @@ castResult castSpell(
     std::vector<std::shared_ptr<item>>& inventory)
 {
     if (!hasSpellbook(inventory)) {
-        std::cout << Loc::str("ui.spells.no_spellbook_cast",
+        std::cout << Loc::str("spells.no_spellbook_cast",
             "Du står og gestikulerer, men uten trylleformelbok vet du ikke hva du skal si.") << "\n";
         return castResult::NoSpellbook;
     }
 
     const spell* s = resolveKnownSpell(p, spellName);
     if (!s) {
-        std::cout << Loc::fmt("ui.spells.not_found",
+        std::cout << Loc::fmt("spells.not_found",
             "bash: {spell}: command not found. (Skriv 'cast' for å se formlene dine.)",
             {{"spell", trim(spellName)}}) << "\n";
         return castResult::NotFound;
     }
 
     if (p.playerLvl < s->level) {
-        std::cout << Loc::fmt("ui.spells.level_too_low",
+        std::cout << Loc::fmt("spells.level_too_low",
             "Boken åpner seg på feil side. '{spell}' krever level {level}.",
             {{"spell", s->name}, {"level", std::to_string(s->level)}}) << "\n";
         return castResult::LevelTooLow;
     }
 
     if (s->needsTarget && target == nullptr) {
-        std::cout << Loc::fmt("ui.spells.no_target",
+        std::cout << Loc::fmt("spells.no_target",
             "Det er ingenting å bruke '{spell}' på her.", {{"spell", s->name}}) << "\n";
         return castResult::NoTarget;
     }
@@ -540,7 +562,7 @@ castResult castSpell(
             std::string reqDisplay = (s->requiresItem.rfind("item_", 0) == 0)
                 ? getItem(s->requiresItem).name
                 : s->requiresItem;
-            std::cout << Loc::fmt("ui.spells.missing_item",
+            std::cout << Loc::fmt("spells.missing_item",
                 "Du trenger '{item}' for å bruke '{spell}'.",
                 {{"item", reqDisplay}, {"spell", s->name}}) << "\n";
             return castResult::MissingItem;
@@ -564,21 +586,21 @@ castResult castSpell(
 
     p.sudoActive = false;
     if (sudoWasActive) {
-        std::cout << Loc::str("ui.spells.sudo_active",
+        std::cout << Loc::str("spells.sudo_active",
             "[sudo] Ingen mana brukt, og ingenting kan gå galt.") << "\n";
     }
 
     if (!sudoWasActive) {
         int stabilityRoll = rollDice(20);
         if (s->level >= 3) {
-            animateDiceRoll(Loc::str("ui.spells.compile_roll_label", "Kompileringskontroll (D20)"),
+            animateDiceRoll(Loc::str("spells.compile_roll_label", "Kompileringskontroll (D20)"),
                             20, stabilityRoll, 0, 2);
         }
         if (stabilityRoll == 1) {
-            std::cout << Loc::str("ui.spells.fumble",
+            std::cout << Loc::str("spells.fumble",
                 "Segmentation fault (core dumped). Trylleformelen går av i hendene på deg!") << "\n";
             p.playerHP -= 2;
-            std::cout << Loc::fmt("ui.spells.fumble_dmg",
+            std::cout << Loc::fmt("spells.fumble_dmg",
                 "Du tok 2 skade. Din HP: {hp}/{maxHp}",
                 {{"hp", std::to_string(p.playerHP)}, {"maxHp", std::to_string(p.playerMaxHP)}}) << "\n";
             return (p.playerHP <= 0) ? castResult::PlayerDied : castResult::Fumbled;
@@ -602,13 +624,13 @@ castResult castSpell(
                 std::set<std::string> seenHidden;
                 for (const auto& [key, itemName] : currentRoom->hiddenItems) {
                     if (!seenHidden.insert(itemName).second) continue;
-                    std::cout << " " << Loc::fmt("ui.spells.nmap_hidden",
+                    std::cout << " " << Loc::fmt("spells.nmap_hidden",
                         "[skjult tjeneste] Noe lytter bak '{key}'.", {{"key", key}}) << "\n";
                     foundAny = true;
                 }
             }
             if (!foundAny) {
-                std::cout << " " << Loc::str("ui.spells.nmap_none",
+                std::cout << " " << Loc::str("spells.nmap_none",
                     "Alle porter er lukket. Ingenting svarer.") << "\n";
             }
             return castResult::Cast;
@@ -627,14 +649,14 @@ castResult castSpell(
                             std::cout << its[i].name << (i + 1 < its.size() ? ", " : "");
                         std::cout << "\n";
                     } else {
-                        std::cout << " [" << dir << "] " << Loc::fmt("ui.spells.locate_unvisited",
+                        std::cout << " [" << dir << "] " << Loc::fmt("spells.locate_unvisited",
                             "{count} gjenstand(er) i et rom du ikke har besøkt.",
                             {{"count", std::to_string(ex.destination->items.size())}}) << "\n";
                     }
                 }
             }
             if (!foundAny) {
-                std::cout << " " << Loc::str("ui.spells.locate_none",
+                std::cout << " " << Loc::str("spells.locate_none",
                     "locate: ingen treff i indeksen.") << "\n";
             }
             return castResult::Cast;
@@ -642,25 +664,25 @@ castResult castSpell(
 
         case spellSpecial::Sandwich:
             if (!sudoWasActive) {
-                std::cout << Loc::str("ui.spells.sandwich_denied",
+                std::cout << Loc::str("spells.sandwich_denied",
                     "'Lag den selv,' svarer terminalen. Mana og tid er tapt.") << "\n";
                 return castResult::Cast;
             }
-            std::cout << Loc::str("ui.spells.sandwich_granted",
+            std::cout << Loc::str("spells.sandwich_granted",
                 "'Okay.' Noe som ligner et ostesmørbrød materialiserer seg i hendene dine.") << "\n";
             break;
 
         case spellSpecial::ForkBomb:
             if (currentRoom) {
-                currentRoom->addHazard(Loc::str("ui.spells.forkbomb_hazard", "en forkbomb"), 2, 6, "Lightning", 4);
+                currentRoom->addHazard(Loc::str("spells.forkbomb_hazard", "en forkbomb"), 2, 6, "Lightning", 4);
             }
-            std::cout << Loc::str("ui.spells.forkbomb_msg",
+            std::cout << Loc::str("spells.forkbomb_msg",
                 "Prosessene formerer seg raskere enn noen rekker å telle. Rommet blir et stort prosess-tre.") << "\n";
             return castResult::Cast;
 
         case spellSpecial::Escape:
             if (p.lastRoom == nullptr) {
-                std::cout << Loc::str("ui.spells.escape_no_route",
+                std::cout << Loc::str("spells.escape_no_route",
                     "ssh: connect to host: No route to host. Det er ingen steder å logge inn.") << "\n";
                 return castResult::Cast;
             }
@@ -670,9 +692,9 @@ castResult castSpell(
             std::cout << " " << target->name << " | level " << target->level
                       << " | HP " << target->hp << "/" << target->maxHp
                       << " | AC " << target->monsterAC << " | "
-                      << Loc::str("ui.spells.identify_dmg", "skade") << " " << damageText(*target) << "\n";
+                      << Loc::str("spells.identify_dmg", "skade") << " " << damageText(*target) << "\n";
             if (!target->weaknesses.empty()) {
-                std::cout << " | " << Loc::str("ui.spells.identify_weaknesses", "Svakheter: ");
+                std::cout << " | " << Loc::str("spells.identify_weaknesses", "Svakheter: ");
                 for (size_t i = 0; i < target->weaknesses.size(); ++i) {
                     std::cout << target->weaknesses[i] << (i + 1 < target->weaknesses.size() ? ", " : "");
                 }
@@ -685,14 +707,14 @@ castResult castSpell(
             if (currentRoom) {
                 for (const auto& [dir, ex] : currentRoom->exits) {
                     if (ex.destination && ex.destination->occupant) {
-                        std::cout << " " << Loc::fmt("ui.spells.ping_hit",
+                        std::cout << " " << Loc::fmt("spells.ping_hit",
                             "64 bytes fra noe stort og sint mot '{dir}'.", {{"dir", dir}}) << "\n";
                         foundAny = true;
                     }
                 }
             }
             if (!foundAny) {
-                std::cout << " " << Loc::str("ui.spells.ping_none",
+                std::cout << " " << Loc::str("spells.ping_none",
                     "Request timed out. Ingen svar fra rommene rundt.") << "\n";
             }
             return castResult::Cast;
@@ -711,7 +733,7 @@ castResult castSpell(
                 }
             }
             if (!foundAny) {
-                std::cout << " " << Loc::str("ui.spells.grep_none", "Ingen treff.") << "\n";
+                std::cout << " " << Loc::str("spells.grep_none", "Ingen treff.") << "\n";
             }
             return castResult::Cast;
         }
@@ -719,9 +741,9 @@ castResult castSpell(
         case spellSpecial::KillStop: {
             p.setFlag("combat_timestop_2");
             int manaBack = rollAnimatedSpellDice(
-                Loc::str("ui.spells.mana_restore_label", "Mana-gjenvinning"), 2, 4, 0);
+                Loc::str("spells.mana_restore_label", "Mana-gjenvinning"), 2, 4, 0);
             p.playerMana = std::min(p.playerMaxMana, p.playerMana + manaBack);
-            std::cout << Loc::fmt("ui.spells.killstop_msg",
+            std::cout << Loc::fmt("spells.killstop_msg",
                 "{target} henger frosset i luften (SIGSTOP)! Du får 2 gratis runder og gjenvinner {mana} Mana.",
                 {{"target", target->name}, {"mana", std::to_string(manaBack)}}) << "\n";
             return castResult::Cast;
@@ -731,12 +753,12 @@ castResult castSpell(
             long long cloudCost = 1500;
             if (p.dataBalanceKB >= cloudCost) {
                 p.dataBalanceKB -= cloudCost;
-                std::cout << Loc::fmt("ui.spells.dropdb_bill",
+                std::cout << Loc::fmt("spells.dropdb_bill",
                     "[SKY-REGNING] AWS fakturerer deg umiddelbart {cost} kB for nød-gjenoppretting!",
                     {{"cost", std::to_string(cloudCost)}}) << "\n";
             } else {
                 p.dataBalanceKB = 0;
-                std::cout << Loc::str("ui.spells.dropdb_bankrupt",
+                std::cout << Loc::str("spells.dropdb_bankrupt",
                     "[KONKURS] Hele båndbredde-saldoen din ble slukt av skyregningen!") << "\n";
             }
             break;
@@ -747,7 +769,7 @@ castResult castSpell(
                 Loc::str("ui.status.high_prio_cpu", "Høyeste prioritet (CPU)"), 3, 3);
             p.addEffect(StatusType::focused,
                 Loc::str("ui.status.high_prio_focus", "Høyeste prioritet (Fokus)"), 3, 3);
-            std::cout << ui::CYAN << Loc::str("ui.spells.nice_msg",
+            std::cout << ui::CYAN << Loc::str("spells.nice_msg",
                 "[Status] Du har nå absolutt høyeste prioritet! (+3 angrep, +3 skade og +3 på magi i 3 runder)")
                 << "\n" << ui::RESET;
             return castResult::Cast;
@@ -755,7 +777,7 @@ castResult castSpell(
 
         case spellSpecial::SudoWish: {
             if (p.hasFlag("used_sudo_wish")) {
-                std::cout << Loc::str("ui.spells.sudowish_used",
+                std::cout << Loc::str("spells.sudowish_used",
                     "[MIMIR]: 'Kernel-kvoten for mirakler er oppbrukt for denne sesjonen. Du kan ikke bruke sudo !! to ganger.'") << "\n";
                 return castResult::Cast;
             }
@@ -770,7 +792,7 @@ castResult castSpell(
             p.addEffect(StatusType::firewalled,
                 Loc::str("ui.status.kernel_immunity", "KERNEL-IMMUNITET"), 3, 4);
 
-            std::cout << Loc::fmt("ui.spells.sudowish_msg",
+            std::cout << Loc::fmt("spells.sudowish_msg",
                 "All skade og alle feilmeldinger rulles tilbake! Du har FULL HP ({hp}/{maxHp}), +4 AC, +4 angrep og +4 skade i 3 runder!",
                 {{"hp", std::to_string(p.playerHP)}, {"maxHp", std::to_string(p.playerMaxHP)}}) << "\n";
             break;
@@ -778,14 +800,14 @@ castResult castSpell(
 
         case spellSpecial::KillNine:
             if (target->level >= 5) {
-                std::cout << Loc::str("ui.spells.killnine_zombie",
+                std::cout << Loc::str("spells.killnine_zombie",
                     "Prosessen er allerede zombie. Den bryr seg ikke.") << "\n";
             } else if (target->hp * 100 <= target->maxHp * kKillNineMaxHpPercent) {
                 target->hp = 0;
-                std::cout << Loc::fmt("ui.spells.killnine_kill",
+                std::cout << Loc::fmt("spells.killnine_kill",
                     "{target} får ikke engang tid til å rope.", {{"target", target->name}}) << "\n";
             } else {
-                std::cout << Loc::fmt("ui.spells.killnine_resist",
+                std::cout << Loc::fmt("spells.killnine_resist",
                     "{target} er altfor sprek til å drepes med ett signal. SIGKILL ignorert. (Svekk den først.)",
                     {{"target", target->name}}) << "\n";
             }
@@ -801,7 +823,7 @@ castResult castSpell(
                        + p.spellFromEffects();
 
         int dmg = std::max(1, rollAnimatedSpellDice(
-            Loc::str("ui.spells.damage_roll_label", "Formelskade"),
+            Loc::str("spells.damage_roll_label", "Formelskade"),
             s->damageDiceCount, s->damageDiceSides, spellBonus));
 
         if (!s->damageType.empty()) {
@@ -816,25 +838,25 @@ castResult castSpell(
 
             if (isWeak) {
                 dmg *= 2;
-                std::cout << Loc::fmt("ui.spells.super_effective",
+                std::cout << Loc::fmt("spells.super_effective",
                     "Det er supereffektivt! ({type})", {{"type", s->damageType}}) << "\n";
             } else if (isResistant) {
                 dmg = std::max(1, dmg / 2);
-                std::cout << Loc::fmt("ui.spells.resisted",
+                std::cout << Loc::fmt("spells.resisted",
                     "{target} motstår deler av skaden. ({type})",
                     {{"target", target->name}, {"type", s->damageType}}) << "\n";
             }
         }
 
         target->hp -= dmg;
-        std::cout << Loc::fmt("ui.spells.spell_damage",
+        std::cout << Loc::fmt("spells.spell_damage",
             "Trylleformelen gjør {damage} skade på {target}.",
             {{"damage", std::to_string(dmg)}, {"target", target->name}}) << "\n";
     }
 
     if (s->acReduction > 0 && target) {
         target->monsterAC -= s->acReduction;
-        std::cout << Loc::fmt("ui.spells.ac_reduced",
+        std::cout << Loc::fmt("spells.ac_reduced",
             "{target} mister {ac} AC. (Ny AC: {newAc})",
             {
                 {"target", target->name},
@@ -846,12 +868,12 @@ castResult castSpell(
     if (s->targetDamageBoost != 0 && target) {
         if (s->targetDamageBoost > 0) {
             target->attackDamage += s->targetDamageBoost;
-            std::cout << Loc::fmt("ui.spells.target_dmg_up",
+            std::cout << Loc::fmt("spells.target_dmg_up",
                 "{target} slår nå {boost} hardere. Det der var kanskje ikke så lurt.",
                 {{"target", target->name}, {"boost", std::to_string(s->targetDamageBoost)}}) << "\n";
         } else {
             target->attackDamage += s->targetDamageBoost;
-            std::cout << Loc::fmt("ui.spells.target_dmg_down",
+            std::cout << Loc::fmt("spells.target_dmg_down",
                 "{target} mister fatningen og slår {drop} svakere i 3 runder. Anda nikker anerkjennende.",
                 {{"target", target->name}, {"drop", std::to_string(-s->targetDamageBoost)}}) << "\n";
         }
@@ -859,17 +881,17 @@ castResult castSpell(
 
     if (s->statusTurns > 0) {
         p.addEffect(s->statusType, s->statusName, s->statusTurns, s->statusMagnitude);
-        std::cout << Loc::fmt("ui.spells.status_active",
+        std::cout << Loc::fmt("spells.status_active",
             "[Status] {status} aktiv i {turns} runder.",
             {{"status", s->statusName}, {"turns", std::to_string(s->statusTurns)}}) << "\n";
     }
 
     if (s->healDiceCount > 0) {
         int heal = rollAnimatedSpellDice(
-            Loc::str("ui.spells.heal_roll_label", "Helbredelse"),
+            Loc::str("spells.heal_roll_label", "Helbredelse"),
             s->healDiceCount, s->healDiceSides, 0);
         p.playerHP = std::min(p.playerMaxHP, p.playerHP + heal);
-        std::cout << Loc::fmt("ui.spells.healed",
+        std::cout << Loc::fmt("spells.healed",
             "Du får tilbake {heal} HP. Din HP: {hp}/{maxHp}", {
                 {"heal", std::to_string(heal)},
                 {"hp", std::to_string(p.playerHP)},
@@ -889,13 +911,13 @@ castResult castSpell(
             else ++it;
         }
         std::erase_if(inventory, isDeletable);
-        std::cout << Loc::str("ui.spells.rmrf_done",
+        std::cout << Loc::str("spells.rmrf_done",
             "Sekken din er tom. Bare det viktigste overlevde (--preserve-root).") << "\n";
     }
 
     if (s->recoilDamage > 0) {
         p.playerHP -= s->recoilDamage;
-        std::cout << Loc::fmt("ui.spells.recoil",
+        std::cout << Loc::fmt("spells.recoil",
             "Tilbakeslag! Du tar {damage} skade. Din HP: {hp}/{maxHp}", {
                 {"damage", std::to_string(s->recoilDamage)},
                 {"hp", std::to_string(p.playerHP)},

@@ -180,20 +180,44 @@ void printTerminalHeader(const player& p, int unreadCount) {
     ui::clearScreen();
     std::string userUpper = toUpperNorwegian(p.name);
 
+    auto padRow = [](const std::string& content) {
+        const size_t innerWidth = 70;
+        if (content.size() >= innerWidth) return "|" + content.substr(0, innerWidth) + "|";
+        return "|" + content + std::string(innerWidth - content.size(), ' ') + "|";
+    };
+
+    std::string titleLeft = "  MIMIR-OS v4.2 // WORKSTATION: " + userUpper + "-PC";
+    std::string titleRight = "[ONLINE]   ";
+    int titleGap = std::max(1, 70 - static_cast<int>(titleLeft.size() + titleRight.size()));
+    std::string titleRow = "|" + titleLeft + std::string(titleGap, ' ') + titleRight + "|";
+
+    auto padCol = [](const std::string& label, size_t width) {
+        if (label.size() >= width) return label + " ";
+        return label + std::string(width - label.size(), ' ');
+    };
+
+    std::string c1_1 = "[1] " + Loc::fmt("ui.pc.menu_mail", "E-post ({count} uleste)", { {"count", std::to_string(unreadCount)} });
+    std::string c1_2 = "[2] " + Loc::str("ui.pc.menu_lore", "Lore & Arkiv");
+    std::string c1_3 = "[3] " + Loc::str("ui.pc.menu_trophies", "Trofeer & Stats");
+
+    std::string c2_1 = "[4] " + Loc::str("ui.pc.menu_jira", "Jira-board");
+    std::string c2_2 = "[5] " + Loc::str("ui.pc.menu_usb", "USB-port");
+    std::string c2_3 = "[6] " + Loc::str("ui.pc.menu_time", "Timeføring");
+
+    std::string c3_1 = "[7] " + Loc::str("ui.pc.menu_game", "Offline-spill");
+    std::string c3_2 = "[0] " + Loc::str("ui.pc.menu_logout", "Logg ut");
+
+    std::string row1 = "  " + padCol(c1_1, 24) + padCol(c1_2, 21) + c1_3;
+    std::string row2 = "  " + padCol(c2_1, 24) + padCol(c2_2, 21) + c2_3;
+    std::string row3 = "  " + padCol(c3_1, 24) + c3_2;
+
     std::cout << ui::CYAN << ui::BOLD
               << "+----------------------------------------------------------------------+\n"
-              << "|  MIMIR-OS v4.2 // WORKSTATION: " << userUpper << "-PC"
-              << std::string(std::max(1, 39 - static_cast<int>(userUpper.size())), ' ')
-              << "[ONLINE]   |\n"
+              << titleRow << "\n"
               << "+----------------------------------------------------------------------+\n"
-              << "|  [1] " << Loc::fmt("ui.pc.menu_mail", "E-post ({count} uleste)", { {"count", std::to_string(unreadCount)} })
-              << "   [2] " << Loc::str("ui.pc.menu_lore", "Lore & Arkiv")
-              << "    [3] " << Loc::str("ui.pc.menu_trophies", "Trofeer & Stats") << "     |\n"
-              << "|  [4] " << Loc::str("ui.pc.menu_jira", "Jira-board")
-              << "          [5] " << Loc::str("ui.pc.menu_usb", "USB-port")
-              << "        [6] " << Loc::str("ui.pc.menu_time", "Timeføring") << "          |\n"
-              << "|  [7] " << Loc::str("ui.pc.menu_game", "Offline-spill")
-              << "       [0] " << Loc::str("ui.pc.menu_logout", "Logg ut") << "                                 |\n"
+              << padRow(row1) << "\n"
+              << padRow(row2) << "\n"
+              << padRow(row3) << "\n"
               << "+----------------------------------------------------------------------+\n"
               << ui::RESET << "\n";
 }
@@ -367,6 +391,22 @@ void handleLoreArchive(player& p, Room* currentRoom, std::vector<std::shared_ptr
 }
 
 void handleTrophiesAndStats(const player& p) {
+    auto resolveMonsterLabel = [](const std::string& raw) -> std::string {
+        std::string slug = makeSlug(raw);
+        if (const auto* n = Loc::raw("monsters." + slug + ".name")) {
+            if (n->is_string() && !n->get<std::string>().empty()) {
+                return n->get<std::string>();
+            }
+        }
+        return raw;
+    };
+
+    std::set<std::string> uniqueSeen;
+    for (const auto& m : p.seenMonsters) uniqueSeen.insert(resolveMonsterLabel(m));
+
+    std::set<std::string> uniqueDefeated;
+    for (const auto& m : p.defeatedMonsters) uniqueDefeated.insert(resolveMonsterLabel(m));
+
     std::cout << "\n" << ui::CYAN << ui::BOLD
               << Loc::str("ui.pc.stats.header", "=== KARRIEREOVERSIKT & TROFEER ===")
               << ui::RESET << "\n";
@@ -375,7 +415,7 @@ void handleTrophiesAndStats(const player& p) {
     std::cout << "  " << Loc::fmt("ui.pc.stats.bandwidth", "Båndbredde:      {bw}",
         { {"bw", formatDataCurrency(p.dataBalanceKB)} }) << "\n";
     std::cout << "  " << Loc::fmt("ui.pc.stats.anomalies", "Anomalier sett:  {seen} (Beseiret: {defeated})",
-        { {"seen", std::to_string(p.seenMonsters.size())}, {"defeated", std::to_string(p.defeatedMonsters.size())} }) << "\n";
+        { {"seen", std::to_string(uniqueSeen.size())}, {"defeated", std::to_string(uniqueDefeated.size())} }) << "\n";
     std::cout << "  " << Loc::fmt("ui.pc.stats.spells", "Kjente formler:  {count}",
         { {"count", std::to_string(p.knownSpells.size())} }) << "\n";
     long long eggCount = std::count_if(p.flags.begin(), p.flags.end(), [](const std::string& f) {
@@ -385,13 +425,13 @@ void handleTrophiesAndStats(const player& p) {
         { {"count", std::to_string(eggCount)} }) << "\n\n";
 
     std::cout << ui::YELLOW << Loc::str("ui.pc.stats.shelf_title", "[Troféhylle på skrivebordet]") << "\n" << ui::RESET;
-    if (p.defeatedMonsters.empty()) {
+    if (uniqueDefeated.empty()) {
         std::cout << ui::GRAY
                   << Loc::str("ui.pc.stats.no_trophies", "  Ingen trofeer ennå. Beseire unike bosser for å samle minner!")
                   << "\n" << ui::RESET;
     } else {
-        for (const auto& m : p.defeatedMonsters) {
-            std::cout << "  * " << Loc::fmt("ui.pc.stats.plaque", "Minneplakett: {name}", { {"name", m} }) << "\n";
+        for (const auto& name : uniqueDefeated) {
+            std::cout << "  * " << Loc::fmt("ui.pc.stats.plaque", "Minneplakett: {name}", { {"name", name} }) << "\n";
         }
     }
     waitForEnter();
@@ -544,8 +584,11 @@ char getNonBlockingKey() {
 struct RunnerEntity {
     int x;
     int y;
-    char symbol;
+    int width;      // 1 for bugs/coffee/spikes, 3..6 for platforms
+    char symbol;    // 'B' = Bug, 'C' = Coffee, '#' = Firewall Spike, '=' = Platform
     bool isEnemy;
+    bool isPlatform;
+    bool isHazard;
 };
 
 void printRunnerScoreboard(const player& p, int currentScore, int personalBest) {
@@ -587,7 +630,7 @@ void printRunnerScoreboard(const player& p, int currentScore, int personalBest) 
 
 void playDeadlineRunner(player& p) {
     const int WIDTH = 56;
-    const int HEIGHT = 7;
+    const int HEIGHT = 8;
     const int PLAYER_X = 6;
     float playerY = 0.0f;
     float velY = 0.0f;
@@ -602,8 +645,10 @@ void playDeadlineRunner(player& p) {
         }
     }
 
-    std::vector<RunnerEntity> entities;
+        std::vector<RunnerEntity> entities;
     int spawnCooldown = 10;
+    int platformCooldown = 14;
+    int jumpsRemaining = 2;
     bool gameOver = false;
     while (getNonBlockingKey() != 0) {}
     term::clear();
@@ -613,31 +658,96 @@ void playDeadlineRunner(player& p) {
     std::cout << "\033[?25l";
 #endif
 
+    auto getSupportHeight = [&](int x, float prevY, float nextY) -> float {
+        float support = 0.0f;
+        for (const auto& e : entities) {
+            if (!e.isPlatform) continue;
+            if (x >= e.x && x < e.x + e.width) {
+                float platTop = static_cast<float>(e.y);
+                if (prevY >= platTop - 0.1f && nextY <= platTop + 0.15f) {
+                    support = std::max(support, platTop);
+                }
+            }
+        }
+        return support;
+    };
+
     while (!gameOver) {
         char key = getNonBlockingKey();
         if (key == 'q' || key == 'Q' || key == 27) break;
-        if ((key == ' ' || key == 'w' || key == 'W') && playerY <= 0.01f) velY = JUMP_FORCE;
 
+        // Check if currently standing on ground or a platform
+        bool grounded = (playerY <= 0.01f);
+        if (!grounded) {
+            for (const auto& e : entities) {
+                if (e.isPlatform && PLAYER_X >= e.x && PLAYER_X < e.x + e.width &&
+                    std::abs(playerY - static_cast<float>(e.y)) <= 0.15f) {
+                    grounded = true;
+                    break;
+                }
+            }
+        }
+        if (grounded) {
+            jumpsRemaining = 2;
+        }
+
+        if ((key == ' ' || key == 'w' || key == 'W') && jumpsRemaining > 0) {
+            velY = (jumpsRemaining == 2) ? JUMP_FORCE : (JUMP_FORCE * 0.85f);
+            jumpsRemaining--;
+        }
+
+        float prevY = playerY;
         playerY += velY;
-        if (playerY > 0.0f) velY += GRAVITY;
-        else { playerY = 0.0f; velY = 0.0f; }
+        if (velY <= 0.0f) {
+            float floorY = getSupportHeight(PLAYER_X, prevY, playerY);
+            if (playerY <= floorY) {
+                playerY = floorY;
+                velY = 0.0f;
+                jumpsRemaining = 2;
+            } else {
+                velY += GRAVITY;
+            }
+        } else {
+            velY += GRAVITY;
+        }
+        if (playerY > static_cast<float>(HEIGHT - 1)) {
+            playerY = static_cast<float>(HEIGHT - 1);
+            if (velY > 0.0f) velY = 0.0f;
+        }
         int py = static_cast<int>(playerY + 0.5f);
 
-        if (--spawnCooldown <= 0) {
-            if (rollRange(1, 100) <= 65) {
-                entities.push_back({ WIDTH - 2, 0, 'B', true });
-            } else {
-                int spawnY = static_cast<int>(rollRange(0, 2));
-                entities.push_back({ WIDTH - 2, spawnY, 'C', false });
+        // Procedural platforms (y = 2 lower tier, y = 4 upper tier)
+        if (--platformCooldown <= 0) {
+            int platLen = static_cast<int>(rollRange(5, 8));
+            int platY = (rollRange(1, 100) <= 60) ? 2 : 4;
+            entities.push_back({ WIDTH - 1, platY, platLen, '=', false, true, false });
+            if (rollRange(1, 100) <= 60) {
+                entities.push_back({ WIDTH - 1 + (platLen / 2), platY + 1, 1, 'C', false, false, false });
             }
-            int minGap = std::max(8, 16 - (score / 150));
+            platformCooldown = static_cast<int>(rollRange(13, 22));
+        }
+
+        // Ground enemies, firewall obstacles, and pickups
+        if (--spawnCooldown <= 0) {
+            int roll = rollRange(1, 100);
+            if (roll <= 42) {
+                entities.push_back({ WIDTH - 2, 0, 1, 'B', true, false, false });
+            } else if (roll <= 72) {
+                entities.push_back({ WIDTH - 2, 0, 1, '#', false, false, true });
+            } else {
+                int spawnY = static_cast<int>(rollRange(0, 1));
+                entities.push_back({ WIDTH - 2, spawnY, 1, 'C', false, false, false });
+            }
+            int minGap = std::max(10, 18 - (score / 150));
             spawnCooldown = static_cast<int>(rollRange(minGap, minGap + 8));
         }
 
         for (size_t i = 0; i < entities.size(); ) {
             entities[i].x--;
-            if (entities[i].x == PLAYER_X && entities[i].y == py) {
-                if (!entities[i].isEnemy) {
+            if (!entities[i].isPlatform && entities[i].x == PLAYER_X && entities[i].y == py) {
+                if (entities[i].isHazard) {
+                    gameOver = true;
+                } else if (!entities[i].isEnemy) {
                     score += 50;
                     entities.erase(entities.begin() + i);
                     continue;
@@ -650,7 +760,7 @@ void playDeadlineRunner(player& p) {
                     gameOver = true;
                 }
             }
-            if (entities[i].x < 0) entities.erase(entities.begin() + i);
+            if (entities[i].x + entities[i].width <= 0) entities.erase(entities.begin() + i);
             else ++i;
         }
         score += 1;
@@ -659,7 +769,7 @@ void playDeadlineRunner(player& p) {
 #ifndef USE_RAYLIB_GUI
         frame += "\033[H";
 #endif
-        frame += ui::CYAN + std::string(ui::BOLD) + "=== MIMIR OFFLINE RUNNER v1.0 (NO INTERNET) ===\n" + ui::RESET;
+        frame += ui::CYAN + std::string(ui::BOLD) + "=== MIMIR OFFLINE RUNNER v2.0 (NO INTERNET) ===\n" + ui::RESET;
         frame += Loc::fmt("ui.pc.runner.hud", "Poeng: {score}   Rekord: {best}   [SPACE/W] Hopp  [Q] Avslutt",
             { {"score", std::string(ui::YELLOW) + std::to_string(score) + ui::RESET},
               {"best", std::to_string(std::max(score, highScore))} }) + "\n\n";
@@ -667,7 +777,11 @@ void playDeadlineRunner(player& p) {
         for (int row = HEIGHT - 1; row >= 0; --row) {
             std::string line(WIDTH, ' ');
             for (const auto& e : entities) {
-                if (e.y == row && e.x >= 0 && e.x < WIDTH) line[e.x] = e.symbol;
+                if (e.y != row) continue;
+                for (int dx = 0; dx < e.width; ++dx) {
+                    int gx = e.x + dx;
+                    if (gx >= 0 && gx < WIDTH) line[gx] = e.symbol;
+                }
             }
             if (row == py) line[PLAYER_X] = '@';
 
@@ -675,6 +789,8 @@ void playDeadlineRunner(player& p) {
             for (char c : line) {
                 if (c == '@') frame += std::string(ui::GREEN) + ui::BOLD + "@" + ui::RESET;
                 else if (c == 'B') frame += std::string(ui::RED) + "B" + ui::RESET;
+                else if (c == '#') frame += std::string(ui::MAGENTA) + ui::BOLD + "#" + ui::RESET;
+                else if (c == '=') frame += std::string(ui::CYAN) + "=" + ui::RESET;
                 else if (c == 'C') frame += std::string(ui::YELLOW) + "C" + ui::RESET;
                 else frame += c;
             }
@@ -682,13 +798,13 @@ void playDeadlineRunner(player& p) {
         }
         frame += " +" + std::string(WIDTH, '=') + "+\n";
         frame += std::string(ui::GRAY) + Loc::str("ui.pc.runner.legend",
-            "  @ = Deg   B = Bug (Hopp på!)   C = Kaffe (+50p)") + ui::RESET;
+            "  @ = Deg   B = Bug (Hopp på!)   # = Brannmur (Hopp over!)   = = Plattform   C = Kaffe (+50p)") + ui::RESET;
 
         if (firstFrame) {
             term::print(frame);
             firstFrame = false;
         } else {
-            term::overwriteTail(12, frame);
+            term::overwriteTail(13, frame);
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(55));
     }

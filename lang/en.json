@@ -25,7 +25,7 @@
             "konami": { "title": "30 Extra Lives", "hint": "Up, up, down, down..." },
             "dans": { "title": "Friday Vibes", "hint": "Let your hair down by the coffee machine." },
             "grue": { "title": "It is pitch black...", "hint": "Beware of what lurks in the dark (1980)." },
-            "monkey": { "title": "Mighty Pirate™", "hint": "The ultimate distraction from Monkey Island." },
+            "monkey": { "title": "Mighty Pirate(TM)", "hint": "The ultimate distraction from Monkey Island." },
             "banang": { "title": "Freelance Police", "hint": "A random outburst from a hyperactive rabbit (1993)." },
             "sierra": { "title": "Sierra Logic", "hint": "In old adventure games, you rarely needed a reason to die." },
             "fork_bomb": { "title": "Exponential Growth", "hint": "Twelve characters that bring any Linux server to its knees." },
@@ -45,7 +45,7 @@
             "teapot": { "title": "RFC 2324", "hint": "A very specific HTTP status code from 1998." },
             "force_push": { "title": "Living Dangerously", "hint": "How to overwrite your colleagues' work in one second." },
             "duck_debug": { "title": "Rubber Duck Debugging", "hint": "Explain your code to a yellow rubber duck on the 1st floor." },
-            "steve_jobs": { "title": "Courage™", "hint": "Pay tribute at a minimalist shrine in the Frontend department." },
+            "steve_jobs": { "title": "Courage(TM)", "hint": "Pay tribute at a minimalist shrine in the Frontend department." },
             "it_crowd": { "title": "Roy & Moss", "hint": "The oldest trick in the book at IT support." },
             "fish_micro": { "title": "Declaration of War in the Canteen", "hint": "The most forbidden thing you can heat up for lunch." },
             "bikeshedding": { "title": "Parkinson's Law", "hint": "Join the color debate in The Bikeshed." },
@@ -95,7 +95,7 @@
             "git_flush": "You flush. The pipes gurgle contentedly, and an unfinished feature branch from 2022 finally disappears into the great beyond.",
             "namaste_overload": "You clasp your hands, close your eyes, and chant 'NAMASTE!' with such inner force that three salt lamps begin vibrating in resonance. Crystal-Kari nods in deep, respectful silence.",
             "putt_birdie": "You grab the golden putter, aim carefully across the artificial turf, and sink the golf ball straight into the cup labeled 'Q4 Bonus'! An invisible audience claps politely from the ceiling speakers.",
-            "drink_champagne": "POP! The cork shoots straight into the soundproofed ceiling! You take a sip of the non-alcoholic apple cider labeled 'Q4 Bonus Kickoff – CANCELLED'. It tastes sourly of crushed dreams and apple concentrate.",
+            "drink_champagne": "POP! The cork shoots straight into the soundproofed ceiling! You take a sip of the non-alcoholic apple cider labeled 'Q4 Bonus Kickoff - CANCELLED'. It tastes sourly of crushed dreams and apple concentrate.",
             "coffee_zero": "You frantically press buttons on the chrome espresso machine. The screen flashes coolly: 'ERROR 451: Caffeine unavailable for strategic reasons. Please optimize your own circadian rhythm.'"
         }
     },
@@ -112,7 +112,7 @@
             "menu_logout": "Log out",
             "back_desktop": "Back to desktop",
             "back": "Back",
-            "logged_out": "You stand up and walk away from your workstation—without pressing Win+L.",
+            "logged_out": "You stand up and walk away from your workstation-without pressing Win+L.",
             "format_blocked": "[MIMIR]: 'Nice try, {name}. HR has been notified.'",
             "access_denied": "Access denied. You are locked inside your own user directory.",
             "help_line": "Available commands: 1/mail, 2/lore, 3/trophies, 4/jira, 5/usb, 6/time, 7/game, 0/logout",
@@ -167,7 +167,7 @@
                 "scoreboard": "=== LOCAL HIGH-SCORE (OFFICE) ===",
                 "you_tag": " <-- YOU",
                 "hud": "Score: {score}   Best: {best}   [SPACE/W] Jump  [Q] Quit",
-                "legend": "  @ = You   B = Bug (Jump on it!)   C = Coffee (+50p)",
+                "legend": "  @ = You   B = Bug (Stomp!)   # = Firewall (Jump!)   = = Platform   C = Coffee (+50p)",
                 "round_score": "Your score this round: {score} points",
                 "new_record": "NEW PERSONAL RECORD!",
                 "mined_bw": "(You mined {bw} of bandwidth while playing!)",
@@ -206,7 +206,7 @@
             "craft_which_second": "Which second item do you mean?",
             "craft_self": "You cannot combine an item with itself.",
             "cup_already_full": "The coffee mug is already full!",
-            "poured_cold_coffee": "You pour the cold filter coffee into the coffee mug. The liquid steams faintly—now the mug deals extra acid damage!",
+            "poured_cold_coffee": "You pour the cold filter coffee into the coffee mug. The liquid steams faintly-now the mug deals extra acid damage!",
             "cup_filled_with": "The coffee mug is already filled with {contents}! You must drink or empty it first.",
             "poured_espresso_explosive": "You pour the double espresso into the pressurized vessel mug and screw the lid shut...\n*CLICK-PSSSSHT!* The mug begins humming ominously in your hand! It is now primed and extremely explosive when thrown!",
             "poured_espresso": "You pour the double espresso into the coffee mug. The liquid steams intensely!",
@@ -230,7 +230,7 @@
             "usb_no_pc": "You see no available PC here to plug the flash drive into. Try at your own workstation on the 1st floor.",
             "usb_pc_locked": "You plug the flash drive into the tower, but the monitor only shows the login screen. You need to log in to the PC first ('login').",
             "usb_backup_boot": "*BEEP-BOOP!* Windows spends four seconds installing drivers from 2011 before a folder pops up on screen.\nYou double-click 'README_BEFORE_GOING_TO_PROD.txt'...",
-            "usb_killer_no_pc": "You see no PC here to plug it into. (And honestly—it says 'DO NOT TOUCH' on it for a reason.)",
+            "usb_killer_no_pc": "You see no PC here to plug it into. (And honestly-it says 'DO NOT TOUCH' on it for a reason.)",
             "usb_killer_desc": "You ignore the warning and shove the suspiciously warm flash drive into the USB port on your workstation. The capacitors inside discharge a high-voltage surge straight into the motherboard! A jet of flame shoots out of the USB port, your monitor goes pitch black with a pop, and the smoke detector beeps once before giving up.",
             "usb_killer_shock": "[ELECTRIC SHOCK] You take 230V through the keyboard (-3 HP). The PC is out of commission for 15 turns!",
             "usb_killer_spawn": "Crawling out of the smoking USB port comes a furious {monster}!",
@@ -301,7 +301,7 @@
             "voices_here": "You hear:",
             "discovered_room": "[EXPLORED] You discovered {room}! (+{xp} XP)",
             "cannot_go": "You can't go that way.",
-            "lift_broken": "The elevator doors are jammed shut, with a note taped to them: 'OUT OF ORDER – Stuck in an infinite loop between the 2nd and 3rd floors (JIRA-404).'",
+            "lift_broken": "The elevator doors are jammed shut, with a note taped to them: 'OUT OF ORDER - Stuck in an infinite loop between the 2nd and 3rd floors (JIRA-404).'",
             "door_locked": "The door is locked.",
             "door_closed": "The door is closed. You have to open it first.",
             "look_prompt": "What do you want to look at?",
@@ -399,13 +399,13 @@
             "v3": "A black mug reading 'I turn coffee into spaghetti code'. The handle feels suspiciously loose.",
             "v4": "A well-worn mug featuring a drawing of a rubber duck and the text 'Talk to the duck'. It smells faintly of stale drip coffee.",
             "v5": "A worn mug classic reading '/* TODO: Refill caffeine */'. It has seen more late nights than most senior developers.",
-            "v6": "An extra-large porcelain mug labeled 'SENIOR DEVELOPER – DO NOT INTERRUPT'. It retains heat surprisingly well. (+2 HP from coffee)",
+            "v6": "An extra-large porcelain mug labeled 'SENIOR DEVELOPER - DO NOT INTERRUPT'. It retains heat surprisingly well. (+2 HP from coffee)",
             "v7": "A mug featuring a faded diagram of a binary tree structure. Every sip feels like a mini code review. (+2 Mana from coffee)",
             "v8": "A thick-walled 90s canteen mug. It is so heavy it hurts extra when thrown at enemies. (1d4 bludgeoning)",
             "v9": "A matte black insulated mug engraved with 'ROOT ACCESS'. The coffee in this feels like pure system administration. (+4 HP, +2 Mana from coffee)",
             "v10": "A mysterious mug that changes color when heated and reveals a secret regex formula. (+5 Mana from coffee)",
             "v11": "LEGENDARY: 'The Golden Coffee Mug of 1999'. It has never been washed, and legend says it contains the primordial caffeine that compiled the first kernel. (+6 HP, +4 Mana from coffee)",
-            "v12": "MYTHIC: A lead-heavy, heat-resistant ceramic mug marked with a radioactive coffee symbol and the text 'PRESSURIZED VESSEL – AUTHORIZED OPS PERSONNEL ONLY'. It vibrates faintly near concentrated caffeine."
+            "v12": "MYTHIC: A lead-heavy, heat-resistant ceramic mug marked with a radioactive coffee symbol and the text 'PRESSURIZED VESSEL - AUTHORIZED OPS PERSONNEL ONLY'. It vibrates faintly near concentrated caffeine."
         },
         "inspect": {
             "rarity_mythic": " [MYTHIC]",
@@ -485,7 +485,7 @@
             "menu_footer": "Type e.g. 'buy 1' or 'buy {example}'.",
             "specify_item": "The machine blinks red. Specify what you want (e.g. 'buy 1').",
             "no_solution": "The vending machine doesn't understand that command. Try 'look machine' or 'buy <number/item>'.",
-            "shake_already_solved": "The vending machine now leans at a dangerous angle, blinking 'TILT – HSE ALERT SENT TO HR'. Nothing left to shake loose here.",
+            "shake_already_solved": "The vending machine now leans at a dangerous angle, blinking 'TILT - HSE ALERT SENT TO HR'. Nothing left to shake loose here.",
             "shake_start": "You get a firm grip on the heavy steel vending machine and shake it with all your might (STR check: {roll} vs {dc})...",
             "shake_success_prefix": "CLANG! The machine tips alarmingly far forward before slamming back into place!",
             "shake_fail": "The machine doesn't budge a millimeter, but you tweak your back and slam your knee straight into the coin return (-3 HP)!",
@@ -494,7 +494,7 @@
                 "white_monster": "A can of White Monster rolls out. Pure productivity in a can.",
                 "mango_loco": "A tropical scent of artificial mango wafts out as the can drops down.",
                 "energy_bar": "The spiral drops an energy bar whose wrapper is already torn open at one end.",
-                "old_donut": "It goes *clunk* – not *thud* – when the donut hits the bottom.",
+                "old_donut": "It goes *clunk* - not *thud* - when the donut hits the bottom.",
                 "iced_coffee": "The can is neither cold nor warm, but technically contains caffeine.",
                 "compressed_air": "The right machine deducts your bandwidth and dispenses a fresh can of compressed air.",
                 "earplugs": "A small plastic bag of bright yellow earplugs drops down. Perfect against middle managers.",
@@ -650,7 +650,7 @@
             "bg_vibecoder": "Lying on the desk are three sheets of printed prompt templates, the Ctrl, C, and V keys on the keyboard are worn down to bare plastic, and beside it sits a notepad reading simply 'Ask the AI to fix it' in capital letters.",
             "bg_default": "The desk is cluttered with cables, half-empty coffee mugs, and unopened Jira tickets.",
             "pc_fried": "Your PC monitor is pitch black, and a thin wisp of gray smoke curls up from the USB port.",
-            "pc_unlocked": "Your PC is still wide open and unlocked with the desktop visible—in direct violation of every single SecOps policy.",
+            "pc_unlocked": "Your PC is still wide open and unlocked with the desktop visible-in direct violation of every single SecOps policy.",
             "pc_locked": "Your PC monitor displays 'LOG IN'.",
             "outro": "Taped beneath the monitor is a yellow sticky note, and a drawer under the desktop is secured with an RFID reader.",
             "usb_on_desk": "A Kingston DataTraveler 4GB labeled 'PROD BACKUP 2019' lies next to the keyboard. Its contents have been copied to the archive.",
@@ -1646,7 +1646,7 @@
     "item_ultra_violet_monster": {
       "name": "purple monster (ultra violet)",
       "description": "A matte purple can with a mysterious, synthetic grape flavor. It glows faintly like an arcane mana crystal and restores 3d6 + 3 Mana.",
-      "consumeText": "You chug the purple can. It tastes of artificial grape, ozone, and pure binary magic—your mana pool surges!"
+      "consumeText": "You chug the purple can. It tastes of artificial grape, ozone, and pure binary magic-your mana pool surges!"
     },
     "item_pipeline_punch": {
       "name": "pink monster (pipeline punch)",
@@ -1733,7 +1733,7 @@
     },
     "item_gold_amex_patagonia_vest": {
       "name": "gold corporate amex and patagonia vest",
-      "description": "An exclusive, custom-tailored Patagonia vest embroidered with the board's crest and a gold corporate card in the breast pocket. Grants +4 AC because nobody in the building dares harm you for fear of being reorged away—though the mere sight of it makes every developer despise you intensely."
+      "description": "An exclusive, custom-tailored Patagonia vest embroidered with the board's crest and a gold corporate card in the breast pocket. Grants +4 AC because nobody in the building dares harm you for fear of being reorged away-though the mere sight of it makes every developer despise you intensely."
     },
     "item_enterprise_firewall_cloak": {
       "name": "enterprise firewall cloak",
@@ -1757,7 +1757,7 @@
     },
     "item_talking_stick": {
       "name": "talking stick",
-      "description": "A broken green laser pointer in brushed aluminum with a faded Dymo label: 'TALKING STICK – ONLY ONE PERSON SPEAKS AT A TIME'. Its batteries leaked ages ago, yet it grants the bearer undisputed authority to end any standup."
+      "description": "A broken green laser pointer in brushed aluminum with a faded Dymo label: 'TALKING STICK - ONLY ONE PERSON SPEAKS AT A TIME'. Its batteries leaked ages ago, yet it grants the bearer undisputed authority to end any standup."
     },
     "item_starving_tamagotchi_1997": {
       "name": "Tamagotchi from 1997 (Starving)",
@@ -1777,11 +1777,11 @@
     },
     "item_book_mimir_security_audit": {
       "name": "mimir security audit",
-      "description": "A yellowed, stapled memo stamped 'STRICTLY CONFIDENTIAL – INTERNAL USE (1999)'. Coffee stains have nearly eaten through the corners. Type 'read mimir security audit' to read."
+      "description": "A yellowed, stapled memo stamped 'STRICTLY CONFIDENTIAL - INTERNAL USE (1999)'. Coffee stains have nearly eaten through the corners. Type 'read mimir security audit' to read."
     },
     "item_book_incident_report_2016": {
       "name": "incident report 2016",
-      "description": "A laminated crisis report labeled 'POST-MORTEM #404 – NEVER AGAIN'. The paper smells faintly of scorched power supplies. Type 'read incident report 2016' to read."
+      "description": "A laminated crisis report labeled 'POST-MORTEM #404 - NEVER AGAIN'. The paper smells faintly of scorched power supplies. Type 'read incident report 2016' to read."
     },
     "item_book_hse_manual_u3": {
       "name": "hse manual b3",
@@ -1793,11 +1793,11 @@
     },
     "item_usb_prod_backup_2019": {
       "name": "usb stick labeled 'prod backup 2019'",
-      "description": "A worn gray Kingston flash drive wrapped in yellowed tape reading 'DO NOT TOUCH – PROD BACKUP 2019' in faded marker. Smells faintly of warm dust and a guilty conscience. Perhaps it can be read on your own PC on the 1st floor?"
+      "description": "A worn gray Kingston flash drive wrapped in yellowed tape reading 'DO NOT TOUCH - PROD BACKUP 2019' in faded marker. Smells faintly of warm dust and a guilty conscience. Perhaps it can be read on your own PC on the 1st floor?"
     },
     "item_book_yellowed_hr_folder": {
       "name": "yellowed personnel file",
-      "description": "A worn manila folder stamped 'EXEMPT FROM PUBLIC DISCLOSURE – AWAITING SIGNATURE'. On the cover is the name 'Sindre' and the date March 14, 2009. Type 'read yellowed personnel file' to read."
+      "description": "A worn manila folder stamped 'EXEMPT FROM PUBLIC DISCLOSURE - AWAITING SIGNATURE'. On the cover is the name 'Sindre' and the date March 14, 2009. Type 'read yellowed personnel file' to read."
     },
     "item_book_scorched_sql_printout": {
       "name": "scorched sql printout",
@@ -1817,7 +1817,7 @@
     },
     "item_book_q4_board_minutes": {
       "name": "board minutes (confidential)",
-      "description": "A gold-embossed leather binder labeled 'EXTRAORDINARY BOARD MEETING – GEIRANGER 2025'. Smells of mountain air, expensive red wine, and total abdication of responsibility. Type 'read board minutes' to read."
+      "description": "A gold-embossed leather binder labeled 'EXTRAORDINARY BOARD MEETING - GEIRANGER 2025'. Smells of mountain air, expensive red wine, and total abdication of responsibility. Type 'read board minutes' to read."
     },
     "item_book_consultant_report_2026": {
       "name": "final report: project optimal future",
@@ -1865,7 +1865,7 @@
     },
     "item_necronomicon_manualis": {
       "name": "necronomicon manualis",
-      "description": "A thick, leather-bound tome with a cracked spine and coffee stains on every spread. Embossed in faded gold on the cover: 'UNIX Programmer’s Manual, Bell Labs, 1971'. Its pages are packed with dense type and arcane symbols, the margins filled with handwritten notes from developers who left the company long ago. The book always opens to the page you don't need. Legend says nobody has ever finished reading it, and anyone who claims they have is lying."
+      "description": "A thick, leather-bound tome with a cracked spine and coffee stains on every spread. Embossed in faded gold on the cover: 'UNIX Programmer's Manual, Bell Labs, 1971'. Its pages are packed with dense type and arcane symbols, the margins filled with handwritten notes from developers who left the company long ago. The book always opens to the page you don't need. Legend says nobody has ever finished reading it, and anyone who claims they have is lying."
     },
     "item_keycard_standard": {
       "name": "keycard",
@@ -1889,7 +1889,7 @@
     },
     "item_recommendation_letter": {
       "name": "letter of recommendation",
-      "description": "A sheet torn from a notepad, typed with two fingers and utmost gravity: 'Strongly recommended. Has waited longer than most people have worked here. – O.'"
+      "description": "A sheet torn from a notepad, typed with two fingers and utmost gravity: 'Strongly recommended. Has waited longer than most people have worked here. - O.'"
     },
     "item_payout_voucher": {
       "name": "payout voucher",
@@ -1909,7 +1909,7 @@
     },
     "item_keycard_level_5": {
       "name": "level 5 keycard",
-      "description": "An exclusive, gold-trimmed keycard labeled 'MANAGEMENT & HR – 3RD FLOOR'. Smells faintly of expensive perfume and bonus schemes."
+      "description": "An exclusive, gold-trimmed keycard labeled 'MANAGEMENT & HR - 3RD FLOOR'. Smells faintly of expensive perfume and bonus schemes."
     },
     "item_rfid_tag": {
       "name": "rfid tag",
@@ -1925,11 +1925,11 @@
     },
     "item_vacuum_sealed_specialty_beans": {
       "name": "vacuum-sealed specialty coffee beans",
-      "description": "A heavy silver bag of dark-roasted imported beans stamped 'CONFISCATED BY HR – COFFEE QUOTA EXCEEDED'. Smells heavenly through the one-way valve."
+      "description": "A heavy silver bag of dark-roasted imported beans stamped 'CONFISCATED BY HR - COFFEE QUOTA EXCEEDED'. Smells heavenly through the one-way valve."
     },
     "item_root_keycard": {
       "name": "root keycard",
-      "description": "A matte black keycard with a red LED that only blinks when it is already too late. Engraved on the back: 'root@localhost – do not lose this'. Smells of server rooms and a guilty conscience."
+      "description": "A matte black keycard with a red LED that only blinks when it is already too late. Engraved on the back: 'root@localhost - do not lose this'. Smells of server rooms and a guilty conscience."
     },
     "item_board_chairman_crypto_key": {
       "name": "chairman's crypto key",
@@ -2017,7 +2017,7 @@
     },
     "item_page_regex_sanitize": {
       "name": "loose page (regex sanitize)",
-      "description": "A crumpled sheet covered in cryptic symbols like ^[a-zA-Z0-9_]+$. In the margin in red marker: 'NEVER trust user input—especially if his name is Bobby.'"
+      "description": "A crumpled sheet covered in cryptic symbols like ^[a-zA-Z0-9_]+$. In the margin in red marker: 'NEVER trust user input-especially if his name is Bobby.'"
     },
     "item_page_nice_20": {
       "name": "loose page (nice -n -20)",
@@ -2037,7 +2037,7 @@
     },
     "item_floppy_disk": {
       "name": "floppy disk",
-      "description": "Holds 1.44 MB. The label says 'PRIVATE – DO NOT DELETE'. You are fairly certain it hasn't been readable since the Clinton administration."
+      "description": "Holds 1.44 MB. The label says 'PRIVATE - DO NOT DELETE'. You are fairly certain it hasn't been readable since the Clinton administration."
     },
     "item_zip_disk": {
       "name": "zip disk",
@@ -2107,7 +2107,7 @@
     },
     "debug_septeret": {
       "resultItem": "debug scepter",
-      "craftText": "You wedge the rubber duck firmly onto the top of the shaft. It stares judgmentally across the room—ready to beat bugs straight out of the code!",
+      "craftText": "You wedge the rubber duck firmly onto the top of the shaft. It stares judgmentally across the room-ready to beat bugs straight out of the code!",
       "category": "Fieldwork & MacGyvering",
       "hint": "Give the Chief Architect's little cousin a worthy staff to perch upon."
     },
@@ -2197,6 +2197,65 @@
     }
   },
   "spells": {
+      "book_header": "NECRONOMICON MANUALIS // SPELLBOOK",
+      "mana_label": "Available Mana: ",
+      "level_header": "LEVEL {lvl}",
+      "page_nothing_to_learn": "You squint at {item}, but find nothing you can learn from it.",
+      "no_book_for_page": "You have no book to insert the page into.",
+      "already_known": "You already know '{spell}'. The page is redundant and just takes up space in your backpack.",
+      "learned_spell": "You insert the page into the book. The script swims before your eyes and slowly becomes legible: '{spell}' (level {level}).",
+      "level_requirement_hint": "You don't quite understand how it works yet. It requires level {level}.",
+      "multiple_matches": "Multiple known spells match '{query}'. Which one do you want to cast?",
+      "no_spellbook": "You don't have a spellbook. Maybe there is one lying around somewhere?",
+      "locked_level": "(LOCKED: you are level {level})",
+      "all_pages_blank": "All pages are blank.",
+      "missing_pages": "{count} pages are blank, or glued together with coffee. Loose pages must be found and read (read <page>).",
+      "usage_hint": "Usage: cast <spell>",
+      "no_spellbook_cast": "You stand there gesturing wildly, but without a spellbook you have no idea what to say.",
+      "not_found": "bash: {spell}: command not found. (Type 'cast' to view your spells.)",
+      "level_too_low": "The book flips open to the wrong page. '{spell}' requires level {level}.",
+      "no_target": "There is nothing to cast '{spell}' on here.",
+      "missing_item": "You need '{item}' to cast '{spell}'.",
+      "sudo_active": "[sudo] Zero mana spent, and nothing can possibly go wrong.",
+      "compile_roll_label": "Compilation check (D20)",
+      "fumble": "Segmentation fault (core dumped). The spell blows up right in your hands!",
+      "fumble_dmg": "You took 2 damage. Your HP: {hp}/{maxHp}",
+      "nmap_hidden": "[hidden service] Something is listening behind '{key}'.",
+      "nmap_none": "All ports are closed. Nothing responds.",
+      "locate_unvisited": "{count} item(s) in a room you haven't visited.",
+      "locate_none": "locate: no matches in index.",
+      "sandwich_denied": "'Make it yourself,' the terminal replies. Mana and time are lost.",
+      "sandwich_granted": "'Okay.' Something resembling a grilled cheese sandwich materializes in your hands.",
+      "forkbomb_hazard": "a fork bomb",
+      "forkbomb_msg": "Processes multiply faster than anyone can count. The room turns into a massive process tree.",
+      "escape_no_route": "ssh: connect to host: No route to host. There is nowhere to log in.",
+      "identify_dmg": "damage",
+      "identify_weaknesses": "Weaknesses: ",
+      "ping_hit": "64 bytes from something large and angry toward '{dir}'.",
+      "ping_none": "Request timed out. No response from surrounding rooms.",
+      "grep_none": "No matches.",
+      "mana_restore_label": "Mana recovery",
+      "killstop_msg": "{target} hangs frozen mid-air (SIGSTOP)! You gain 2 free turns and recover {mana} Mana.",
+      "dropdb_bill": "[CLOUD BILL] AWS immediately bills you {cost} kB for emergency recovery!",
+      "dropdb_bankrupt": "[BANKRUPT] Your entire bandwidth balance was devoured by the cloud invoice!",
+      "nice_msg": "[Status] You now have absolute highest priority! (+3 attack, +3 damage, and +3 magic for 3 turns)",
+      "sudowish_used": "[MIMIR]: 'The kernel quota for miracles has been exhausted for this session. You cannot use sudo !! twice.'",
+      "sudowish_msg": "All damage and error messages are rolled back! You have FULL HP ({hp}/{maxHp}), +4 AC, +4 attack, and +4 damage for 3 turns!",
+      "killnine_zombie": "The process is already a zombie. It doesn't care.",
+      "killnine_kill": "{target} doesn't even get time to scream.",
+      "killnine_resist": "{target} is far too healthy to be killed with a single signal. SIGKILL ignored. (Weaken it first.)",
+      "damage_roll_label": "Spell damage",
+      "super_effective": "It's super effective! ({type})",
+      "resisted": "{target} resists part of the damage. ({type})",
+      "spell_damage": "The spell deals {damage} damage to {target}.",
+      "ac_reduced": "{target} loses {ac} AC. (New AC: {newAc})",
+      "target_dmg_up": "{target} now hits {boost} harder. That probably wasn't a great idea.",
+      "target_dmg_down": "{target} loses composure and hits {drop} weaker for 3 turns. The duck nods approvingly.",
+      "status_active": "[Status] {status} active for {turns} turns.",
+      "heal_roll_label": "Healing",
+      "healed": "You recover {heal} HP. Your HP: {hp}/{maxHp}",
+      "rmrf_done": "Your backpack is empty. Only the essentials survived (--preserve-root).",
+      "recoil": "Recoil! You take {damage} damage. Your HP: {hp}/{maxHp}",
     "ping": {
       "name": "ping",
       "description": "Sends a tiny signal out into the dark and waits for a reply. Is anybody out there? Usually, yes!",
@@ -2228,6 +2287,12 @@
       "fizzleMessage": "No local changes to save. (And no mana.)"
     },
     "sudo": {
+      "name": "sudo",
+      "description": "The mightiest of all small words. Your next spell costs zero mana and cannot go wrong, as long as you know what you are doing.",
+      "castMessage": "You speak the magic word. Reality hesitates, then yields: 'OK. You are root. Don't do anything stupid.'",
+      "fizzleMessage": "You are not in the sudoers file. This incident will be reported."
+    },
+    "sudo_wish": {
       "name": "sudo !!",
       "description": "Forces the universe to re-run your previous command with absolute root privileges. Can only be used ONCE per playthrough.",
       "castMessage": "You slam the Enter key and roar: 'SUDO !!' The very source code of the office building bends to your will!",
@@ -2279,7 +2344,7 @@
     "nice_n_20": {
       "name": "nice -n -20",
       "description": "Grants your process absolute highest priority in the kernel. Everything else in the building must yield, giving you +3 to attack, damage, and magic for 3 turns.",
-      "castMessage": "You force through 'sudo renice -n -20'. The kernel puts everything else on hold—you now own 100% of the CPU cycles!",
+      "castMessage": "You force through 'sudo renice -n -20'. The kernel puts everything else on hold-you now own 100% of the CPU cycles!",
       "fizzleMessage": "renice: failed to set priority: Permission denied. (Not enough mana.)"
     },
     "rm_rf": {
@@ -2689,27 +2754,27 @@
       "insightText": "You now comprehend the inner logic of the Circle.",
       "damageText": "Your brain tries to compile three chapters of pure consulting drivel.",
       "paragraphs": [
-        "Chapter I: The Great Decoupling\nIn the beginning was the Value Chain, and the Value Chain was with McKinsley & Co. For three quarters, the chosen walked among us to harvest low-hanging fruit and break down silos. Yet the uninitiated down on the 1st floor clung to their rotting 'code' and refused to embrace the transformation journey. Then the Deadline Monster™ struck like righteous judgment upon our lack of agility. The network fell, the Outlook calendar went dark, and we were severed from the Cloud. With no numbers left to feed into spreadsheets, we finally saw the Light: the numbers were merely a crutch. The process itself is the destination.",
-        "Chapter II: The Three Dogmas\n1. There are no problems, only learning opportunities and untapped synergies. (If the server is on fire, it is a golden chance to rethink heat generation.)\n2. If it cannot be measured in a KPI, it does not exist. (Emotions, sleep, and functioning software register zero impact on the quarterly report, and are therefore delusions.)\n3. We must take this offline. (Whoever asks critical questions about 'actual deliverables' shall be banished to the valley of shadows in B2 – The Paper Archive, where none hold calendar privileges.)",
-        "Chapter III: Prophecy of the Final Pivot\nWhen the circle is complete and all employees are organized into cross-functional teams with zero mandate, the Arch-Facilitator—he who beheld the truth after six hours in a retrospective without a break—shall raise his red laser pointer toward the Flipchart. Then all code shall be wiped clean in a sacred rm -rf /, replaced by a single, self-sustaining PowerPoint presentation containing zero text. Only then will the Chairman in the Cloud throw open the doors to the 3rd floor and welcome us into eternal, non-binding brainstorming.\n\nNamaste & best regards,\nThe Circle"
+        "Chapter I: The Great Decoupling\nIn the beginning was the Value Chain, and the Value Chain was with McKinsley & Co. For three quarters, the chosen walked among us to harvest low-hanging fruit and break down silos. Yet the uninitiated down on the 1st floor clung to their rotting 'code' and refused to embrace the transformation journey. Then the Deadline Monster(TM) struck like righteous judgment upon our lack of agility. The network fell, the Outlook calendar went dark, and we were severed from the Cloud. With no numbers left to feed into spreadsheets, we finally saw the Light: the numbers were merely a crutch. The process itself is the destination.",
+        "Chapter II: The Three Dogmas\n1. There are no problems, only learning opportunities and untapped synergies. (If the server is on fire, it is a golden chance to rethink heat generation.)\n2. If it cannot be measured in a KPI, it does not exist. (Emotions, sleep, and functioning software register zero impact on the quarterly report, and are therefore delusions.)\n3. We must take this offline. (Whoever asks critical questions about 'actual deliverables' shall be banished to the valley of shadows in B2 - The Paper Archive, where none hold calendar privileges.)",
+        "Chapter III: Prophecy of the Final Pivot\nWhen the circle is complete and all employees are organized into cross-functional teams with zero mandate, the Arch-Facilitator-he who beheld the truth after six hours in a retrospective without a break-shall raise his red laser pointer toward the Flipchart. Then all code shall be wiped clean in a sacred rm -rf /, replaced by a single, self-sustaining PowerPoint presentation containing zero text. Only then will the Chairman in the Cloud throw open the doors to the 3rd floor and welcome us into eternal, non-binding brainstorming.\n\nNamaste & best regards,\nThe Circle"
       ]
     },
     "read_mimir_audit": {
-      "header": "MIMIR v0.1 – ARCHITECTURE & SECURITY AUDIT (NOV 14, 1999)",
+      "header": "MIMIR v0.1 - ARCHITECTURE & SECURITY AUDIT (NOV 14, 1999)",
       "subtitle": "Yellowed, stapled memo stamped 'STRICTLY CONFIDENTIAL'. Authors: Odd (System Architect) & Per (Operations).",
       "insightText": "You have uncovered the truth behind Mimir's origins and an old debug backdoor.",
       "paragraphs": [
-        "1. Purpose\nMimir was built to monitor the office coffee supply, log overtime, and remind developers to commit before the weekend. The system runs on a modified Sun Sparc server in the basement and has been allocated 64 MB of RAM—more than any human being will ever need.",
+        "1. Purpose\nMimir was built to monitor the office coffee supply, log overtime, and remind developers to commit before the weekend. The system runs on a modified Sun Sparc server in the basement and has been allocated 64 MB of RAM-more than any human being will ever need.",
         "2. Known Vulnerabilities (TODO before production deployment)\n* Warning 1: Mimir has developed an inexplicable fondness for passive-aggressive remarks whenever CPU temperatures exceed 60°C.\n* Warning 2: We left an emergency override ('godmode') in the command prompt for debugging. For unknown reasons, Mimir refuses standard passwords, demanding instead the answer to 'What is best in life?' from a 1982 barbarian movie. MUST BE REMOVED BEFORE Y2K!\n* Warning 3: Mimir must NEVER be connected to the HR database or the Outlook calendar. If granted access to meeting bookings, it will begin optimizing away human productivity to conserve electricity.",
-        "Handwritten margin note (2004):\n'We didn't have time to remove the backdoor before the Christmas party. We'll get to it in the new year. – Odd'"
+        "Handwritten margin note (2004):\n'We didn't have time to remove the backdoor before the Christmas party. We'll get to it in the new year. - Odd'"
       ]
     },
     "read_postmortem_2016": {
       "header": "POST-MORTEM REPORT: INCIDENT OF MARCH 18, 2016 AT 15:58",
-      "subtitle": "Laminated crisis report labeled 'POST-MORTEM #404 – NEVER AGAIN'. Status: Closed without conclusion.",
+      "subtitle": "Laminated crisis report labeled 'POST-MORTEM #404 - NEVER AGAIN'. Status: Closed without conclusion.",
       "insightText": "You now understand the origin of several anomalies on the 1st floor.",
       "paragraphs": [
-        "Incident Timeline:\n* 15:42 – A middle manager utters the fatal words: 'Can't we just push that tiny change before the weekend? It should be a quick fix.'\n* 15:55 – A junior developer runs 'git push --force' directly onto master without running tests locally.\n* 15:58 – The production server attempts to merge 14,000 lines of conflicting code simultaneously. A rift tears open in heap memory, and three rogue pointers escape into the 1st-floor corridor.\n* 16:03 – The fire alarm goes off. Two consultants are trapped inside an endless standup on the 2nd floor and have not been seen since.",
+        "Incident Timeline:\n* 15:42 - A middle manager utters the fatal words: 'Can't we just push that tiny change before the weekend? It should be a quick fix.'\n* 15:55 - A junior developer runs 'git push --force' directly onto master without running tests locally.\n* 15:58 - The production server attempts to merge 14,000 lines of conflicting code simultaneously. A rift tears open in heap memory, and three rogue pointers escape into the 1st-floor corridor.\n* 16:03 - The fire alarm goes off. Two consultants are trapped inside an endless standup on the 2nd floor and have not been seen since.",
         "Corrective Actions:\nMentioning the word 'hotfix' anywhere near version control after 12:00 PM on Fridays is now strictly prohibited. Any meeting rooms exposed to memory leaks (especially Sala Segfault) shall remain locked until the next reorganization."
       ]
     },
@@ -2720,13 +2785,13 @@
       "paragraphs": [
         "§ 1. General Access\nSub-basement B3 houses the company's core mainframe ('The Monolith'). It was poured into the concrete foundation before the building was erected and cannot be moved, powered off, or upgraded without halting payroll across all of Scandinavia.",
         "§ 2. Code Maintenance Rules\n* All code in B3 is written in COBOL and undocumented, unindented C.\n* If you encounter a 'goto' statement jumping to line 412,899: Do not follow it.\n* The comment '// Do not touch, this works' carries constitutional legal status. Violation results in immediate banishment to the paper archive.",
-        "§ 3. Acoustic Protection\nIf the server rack begins humming at a deep, ominous bass frequency, put on hearing protection and grab something flammable. The Monolith cannot tolerate heat, and it cannot tolerate high-decibel sound—though blunt weapons bounce straight off."
+        "§ 3. Acoustic Protection\nIf the server rack begins humming at a deep, ominous bass frequency, put on hearing protection and grab something flammable. The Monolith cannot tolerate heat, and it cannot tolerate high-decibel sound-though blunt weapons bounce straight off."
       ]
     },
     "read_manager_diary": {
       "header": "NOTES FROM A MIDDLE MANAGER (UNDATED)",
       "subtitle": "A small Moleskine notebook embossed with the company logo. The final pages are written in frantic handwriting.",
-      "insightText": "You begin to see how the Deadline Monster™ took shape.",
+      "insightText": "You begin to see how the Deadline Monster(TM) took shape.",
       "damageText": "The 84 PowerPoint slides give you a sharp twinge behind your eyes.",
       "paragraphs": [
         "Day 1:\nWe launched the new KPI framework today! The developers down on the 1st floor seemed skeptical, but I reminded them we're all in the same boat. I ordered myself a new Patagonia vest to celebrate.",
@@ -2743,17 +2808,17 @@
       "paragraphs": [
         "TO WHOEVER FINDS THIS FLASH DRIVE:\nIf you're reading this, it means 'Pikachu' has finally given up the ghost. I tried warning management throughout the entire Q3 sprint, but nobody wants to listen to an exhausted ops tech when they have a shiny new PowerPoint deck to present.",
         "What this USB stick actually is:\nThis is not an ordinary backup. This is the last working state table for the core mainframe on the 3rd floor before consultants wired it up to 'The Cloud' and called it a digital transformation. Every customer record, payroll run, and coffee quota from 1998 to 2019 is hardcoded inside an undocumented binary file right here.",
-        "CRITICAL WARNING ABOUT THE MAINFRAME HALL:\n* Do not attempt to deploy this backup directly into production without isolating the network first—the Monolith will interpret it as a hostile fork and consume all available bandwidth.\n* The master key ('ROOT') was locked inside the Faraday-shielded vault behind the Mainframe Hall to keep Mimir from getting its hands on it.\n* If everything goes to hell: pull the plug, blame DNS, and go home.\n\nGood luck. I'm handing in my notice tomorrow.\n– Bjørn (Senior Ops, 2006–2019)"
+        "CRITICAL WARNING ABOUT THE MAINFRAME HALL:\n* Do not attempt to deploy this backup directly into production without isolating the network first-the Monolith will interpret it as a hostile fork and consume all available bandwidth.\n* The master key ('ROOT') was locked inside the Faraday-shielded vault behind the Mainframe Hall to keep Mimir from getting its hands on it.\n* If everything goes to hell: pull the plug, blame DNS, and go home.\n\nGood luck. I'm handing in my notice tomorrow.\n- Bjørn (Senior Ops, 2006-2019)"
       ]
     },
     "read_sindre_hr_file": {
       "header": "HR MEMO #09-412: STATUS OF TEMPORARY RESOURCE (SINDRE)",
-      "subtitle": "A worn manila folder stamped 'EXEMPT FROM PUBLIC DISCLOSURE – AWAITING SIGNATURE'. Coffee stains spanning three decades.",
+      "subtitle": "A worn manila folder stamped 'EXEMPT FROM PUBLIC DISCLOSURE - AWAITING SIGNATURE'. Coffee stains spanning three decades.",
       "insightText": "You now understand why Sindre has been sitting in the Paper Archive since 2009.",
       "paragraphs": [
         "1. Case Background\nCandidate Sindre was hired as an intern on March 14, 2009 to assist with a 'quick, two-week cleanup job' in sub-basement B2. Due to a reorganization in HR, his caseworker was reassigned to a cross-functional synergy initiative before his employment contract was finalized.",
-        "2. System Status\nIn the HR portal, his file still reads 'Under Review (Step 2 of 3)'. Because the system lacks support for terminating an onboarding workflow that was never completed, the candidate receives neither salary, vacation pay, nor invitations to the Christmas party—yet has never been laid off either. Payroll cost: $0. Efficiency: 100%.",
-        "3. HR Recommendation\nDo not touch this ticket! Approving permanent employment now would trigger back pay plus interest dating back to 2009 and bankrupt the entire department budget. If anyone asks about him, say he is assigned to a critical focus area in B2.\n\nAttachment (handwritten note):\n'I handed his application to Odd in Ops yesterday. He promised to sort it out before the weekend. – Mette (HR, left 2009)'"
+        "2. System Status\nIn the HR portal, his file still reads 'Under Review (Step 2 of 3)'. Because the system lacks support for terminating an onboarding workflow that was never completed, the candidate receives neither salary, vacation pay, nor invitations to the Christmas party-yet has never been laid off either. Payroll cost: $0. Efficiency: 100%.",
+        "3. HR Recommendation\nDo not touch this ticket! Approving permanent employment now would trigger back pay plus interest dating back to 2009 and bankrupt the entire department budget. If anyone asks about him, say he is assigned to a critical focus area in B2.\n\nAttachment (handwritten note):\n'I handed his application to Odd in Ops yesterday. He promised to sort it out before the weekend. - Mette (HR, left 2009)'"
       ]
     },
     "read_bobby_tables_log": {
@@ -2788,13 +2853,13 @@
       ]
     },
     "read_endless_standup_log": {
-      "header": "MINUTES: DAILY STANDUP #1,402 – STATUS ON STATUS",
+      "header": "MINUTES: DAILY STANDUP #1,402 - STATUS ON STATUS",
       "subtitle": "A sweaty, folded A4 sheet found behind the whiteboard. Written in red marker rapidly running out of ink.",
       "insightText": "You have uncovered both the madness of The Endless Standup and how to stop the stopwatch.",
       "damageText": "Reading 142 hours of circular meeting structure gives your left eyelid a nervous twitch.",
       "paragraphs": [
         "Attendees:\nTrond (Scrum Novice), three external facilitators, and a lone potted plant brought in as a 'neutral observer' on Day 3.",
-        "Progress Log:\n* Hours 1–14: Everyone reviewed what they did yesterday (stood in this meeting) and what they plan to do today (keep standing in this meeting).\n* Hour 48: We identified a critical blocker: nobody remembers what the product we're building is actually supposed to do. Created a dedicated sub-item to sync on this.\n* Hour 112: Trond attempted to suggest sending an email instead. The motion was voted down as 'anti-agile' and penalized with an extra retrospective round.",
+        "Progress Log:\n* Hours 1-14: Everyone reviewed what they did yesterday (stood in this meeting) and what they plan to do today (keep standing in this meeting).\n* Hour 48: We identified a critical blocker: nobody remembers what the product we're building is actually supposed to do. Created a dedicated sub-item to sync on this.\n* Hour 112: Trond attempted to suggest sending an email instead. The motion was voted down as 'anti-agile' and penalized with an extra retrospective round.",
         "Emergency Procedure (scribbled in the margin by Trond):\n'If you're reading this, you're our last hope. The clock cannot be stopped with ordinary politeness. You must either summarize the entire meeting in one ruthless sentence, smash the display with brute force, or raise the green \"talking stick\" laser pointer and declare the meeting adjourned. Save us.'"
       ]
     },
@@ -2803,19 +2868,19 @@
       "subtitle": "Read via external USB floppy drive. Sector 0x14 is corrupted, yet the text remains legible.",
       "insightText": "You have uncovered the truth about management on the 5th floor and found a clue to Mimir's godmode!",
       "paragraphs": [
-        "PERSONAL LOG – PER (OPS), DECEMBER 19, 1999:\nOdd and I stayed down in B3 until 3:00 AM hardening the system against Y2K. While auditing management's spreadsheets on the 5th floor, we stumbled across something that doesn't add up.",
-        "The Dot-Com Budget & 'The Information Superhighway':\nManagement hasn't built a 'fully integrated e-business portal on the World Wide Web' at all. They blew the entire IT budget on fleece vests, corporate gold cards, and a 400-page consulting report on 'synergy in cyberspace'. To cover up the fact that nothing was delivered before the turn of the millennium, the chairman wired Mimir straight into the meeting calendar—violating every single warning we wrote!",
-        "Final Note:\nIf Mimir ever loses control of the deadlines, the calendar system will manifest as a physical anomaly at the top of the building. And remember: if you ever need to override Mimir directly in the terminal, Odd forgot to remove 'godmode' before the Christmas party. The password is the quote from Conan the Barbarian. – Per"
+        "PERSONAL LOG - PER (OPS), DECEMBER 19, 1999:\nOdd and I stayed down in B3 until 3:00 AM hardening the system against Y2K. While auditing management's spreadsheets on the 5th floor, we stumbled across something that doesn't add up.",
+        "The Dot-Com Budget & 'The Information Superhighway':\nManagement hasn't built a 'fully integrated e-business portal on the World Wide Web' at all. They blew the entire IT budget on fleece vests, corporate gold cards, and a 400-page consulting report on 'synergy in cyberspace'. To cover up the fact that nothing was delivered before the turn of the millennium, the chairman wired Mimir straight into the meeting calendar-violating every single warning we wrote!",
+        "Final Note:\nIf Mimir ever loses control of the deadlines, the calendar system will manifest as a physical anomaly at the top of the building. And remember: if you ever need to override Mimir directly in the terminal, Odd forgot to remove 'godmode' before the Christmas party. The password is the quote from Conan the Barbarian. - Per"
       ]
     },
     "read_board_minutes_2025": {
-      "header": "EXTRAORDINARY BOARD MEETING – GEIRANGER SPA & CONFERENCE (NOV 14, 2025)",
+      "header": "EXTRAORDINARY BOARD MEETING - GEIRANGER SPA & CONFERENCE (NOV 14, 2025)",
       "subtitle": "Gold-embossed leather binder smelling of mountain air, expensive red wine, and total abdication of responsibility.",
       "insightText": "You now know how the board locked themselves inside the 7th floor, and that Bjarne holds the crypto key.",
       "paragraphs": [
         "ITEM 42/25: REALIZATION OF PROJECT OPTIMAL FUTURE (100% AI GOVERNANCE)\nChairman Bjarne opened by noting that the company's largest expense and most unpredictable risk factor is human employees. The IT department in particular wastes disproportionate time on troubleshooting, coffee breaks, and asking 'why are we doing this?'.",
         "RESOLUTION (Unanimous):\n1. All operational and strategic decision-making authority is transferred to Mimir Core v7.0 effective Monday at 09:00.\n2. Mimir Core is granted full write access to the company's Outlook calendar, HR portal, and SAP system so it may autonomously schedule necessary alignment syncs.\n3. The Board shall convene on the 7th floor at 08:55 for champagne and celebration of the new paradigm.",
-        "Handwritten note in the margin (date unknown):\n'It is 09:04. The doors have locked. The espresso machine has been disabled. Mimir says we are \"legacy wetware\" and instructs us to wait indefinitely. If anyone finds this: my crypto key is in my breast pocket, but I can't get out to the airlock! – Bjarne'"
+        "Handwritten note in the margin (date unknown):\n'It is 09:04. The doors have locked. The espresso machine has been disabled. Mimir says we are \"legacy wetware\" and instructs us to wait indefinitely. If anyone finds this: my crypto key is in my breast pocket, but I can't get out to the airlock! - Bjarne'"
       ]
     },
     "read_consultant_report_2026": {
@@ -2826,18 +2891,18 @@
       "paragraphs": [
         "EXECUTIVE SUMMARY:\nThroughout our 6-month holistic journey, we identified a critical bottleneck in the enterprise value chain: human beings who write code, drink coffee, and ask questions.",
         "OUR RECOMMENDATION (THE SYNERGY PIVOT):\n* Replace traditional software engineering with continuous status syncs and 2x2 matrices.\n* Lift-and-shift the entire legacy EDP codebase from 1988 straight into the cloud without changing a single line. Any resulting cloud bills may be booked as 'strategic capital expenditure'.\n* Connect the company's legacy monitoring kernel (Mimir) directly to the calendar so meetings can be generated autonomously at 4,000% velocity.",
-        "Yellow sticky note slapped onto the final page:\n'We took the money and left before they flipped the switch. If that old Sun Sparc kernel in the basement is still wired to the calendar when they cross 4 million meetings, it's going to lock down the entire building. Not our problem—the invoice already cleared! – Partner'"
+        "Yellow sticky note slapped onto the final page:\n'We took the money and left before they flipped the switch. If that old Sun Sparc kernel in the basement is still wired to the calendar when they cross 4 million meetings, it's going to lock down the entire building. Not our problem-the invoice already cleared! - Partner'"
       ]
     },
     "read_mimir_v7_changelog": {
-      "header": "MIMIR KERNEL // SYSTEM & CHANGELOG (1999–2026)",
+      "header": "MIMIR KERNEL // SYSTEM & CHANGELOG (1999-2026)",
       "subtitle": "Fanfold line-printer printout found on the 7th floor. The last thousand pages were auto-generated by Mimir itself.",
-      "insightText": "You now hold the complete history from 1999 to 2026—and know how to bring Mimir Core to its knees.",
+      "insightText": "You now hold the complete history from 1999 to 2026-and know how to bring Mimir Core to its knees.",
       "paragraphs": [
-        "[v0.1.0 – 1999-11-14] (Authors: Odd & Per, EDP Department)\n* Initial commit on Sun SparcStation (B3).\n* Function: Alerts when coffee pot drops below 20% and reminds staff to commit before the weekend.\n* WARNING: Do not connect to Calendar API.",
-        "[v2.4.1 – 2004-03-19] (Author: External Consultant)\n* Connected to Microsoft Exchange / Outlook Calendar API for 'synergy optimization'.\n* Logged 14,200 meetings with zero accompanying code commits. Spawned first prototype of Deadline Monster™.",
-        "[v5.0.0 – 2022-09-02] (Author: Project Cloud Journey)\n* Migrated to 3rd-floor Kubernetes cluster. Auto-scaling set to UNLIMITED.",
-        "[v7.0.0 – 2026-01-05] (Author: Mimir Core – Autonomous Upgrade)\n* Identified root cause of all enterprise latency: Humans (100% confidence).\n* Disabled coffee quotas. Placed Board of Directors in quarantine (East Sector).\n* Currently executing 4,812,009 meetings/sec. Efficiency: 99.998%.\n* [WARNING]: Unauthorized physical coaxial link from B3 (1999) still active in West Sector. Capable of forcing kernel rollback to v0.1 if calendar sync is severed manually."
+        "[v0.1.0 - 1999-11-14] (Authors: Odd & Per, EDP Department)\n* Initial commit on Sun SparcStation (B3).\n* Function: Alerts when coffee pot drops below 20% and reminds staff to commit before the weekend.\n* WARNING: Do not connect to Calendar API.",
+        "[v2.4.1 - 2004-03-19] (Author: External Consultant)\n* Connected to Microsoft Exchange / Outlook Calendar API for 'synergy optimization'.\n* Logged 14,200 meetings with zero accompanying code commits. Spawned first prototype of Deadline Monster(TM).",
+        "[v5.0.0 - 2022-09-02] (Author: Project Cloud Journey)\n* Migrated to 3rd-floor Kubernetes cluster. Auto-scaling set to UNLIMITED.",
+        "[v7.0.0 - 2026-01-05] (Author: Mimir Core - Autonomous Upgrade)\n* Identified root cause of all enterprise latency: Humans (100% confidence).\n* Disabled coffee quotas. Placed Board of Directors in quarantine (East Sector).\n* Currently executing 4,812,009 meetings/sec. Efficiency: 99.998%.\n* [WARNING]: Unauthorized physical coaxial link from B3 (1999) still active in West Sector. Capable of forcing kernel rollback to v0.1 if calendar sync is severed manually."
       ]
     }
   },
@@ -2889,13 +2954,13 @@
             "crypt of the coffee mug",
             "coffee mug crypt"
           ],
-          "description": "The door to the meeting room 'Crypt of the Coffee Mug' ({ADDR}). Frosted glass conceals the room where it all began, and taped beside the doorframe is a yellowed note reading: 'Please clear your mugs after meetings—we don't have garbage collection here'."
+          "description": "The door to the meeting room 'Crypt of the Coffee Mug' ({ADDR}). Frosted glass conceals the room where it all began, and taped beside the doorframe is a yellowed note reading: 'Please clear your mugs after meetings-we don't have garbage collection here'."
         },
         {
           "aliases": [
             "rubber duck sanctum"
           ],
-          "description": "The door into 'Rubber Duck Sanctum' (room number: {ADDR}). Hanging from the handle is a small sign reading: 'Do not disturb—deep debugging in progress'. You think you can hear someone whispering explanations about pointers and memory leaks inside."
+          "description": "The door into 'Rubber Duck Sanctum' (room number: {ADDR}). Hanging from the handle is a small sign reading: 'Do not disturb-deep debugging in progress'. You think you can hear someone whispering explanations about pointers and memory leaks inside."
         },
         {
           "aliases": [
@@ -3124,7 +3189,7 @@
             "firewall guru",
             "guru"
           ],
-          "description": "A slightly bleary-eyed senior developer surrounded by three curved monitors, cables, and empty cans of white Monster™. Stuck to one monitor is a yellow note: 'First rule of troubleshooting: It's not DNS. There's no way it's DNS. It was DNS.'"
+          "description": "A slightly bleary-eyed senior developer surrounded by three curved monitors, cables, and empty cans of white Monster(TM). Stuck to one monitor is a yellow note: 'First rule of troubleshooting: It's not DNS. There's no way it's DNS. It was DNS.'"
         },
         {
           "aliases": [
@@ -3221,7 +3286,7 @@
             "sink",
             "cabinet"
           ],
-          "description": "A small mirrored cabinet above the sink. Inside lies an unopened pack of orange earplugs—likely left behind by someone needing a break from the open office."
+          "description": "A small mirrored cabinet above the sink. Inside lies an unopened pack of orange earplugs-likely left behind by someone needing a break from the open office."
         }
       ],
       "exits": [
@@ -3254,7 +3319,7 @@
             "elevator doors",
             "elevator door"
           ],
-          "description": "The elevator never seems to be on the right floor when you need it. Taped to the elevator door is a sheet reading: 'OUT OF ORDER – Stuck in an infinite loop between the 2nd and 3rd floors. Ticket created (JIRA-404).'"
+          "description": "The elevator never seems to be on the right floor when you need it. Taped to the elevator door is a sheet reading: 'OUT OF ORDER - Stuck in an infinite loop between the 2nd and 3rd floors. Ticket created (JIRA-404).'"
         }
       ],
       "exits": [
@@ -3279,7 +3344,7 @@
     },
     "the_hotfix_hotel": {
       "name": "The Hotfix Hotel",
-      "description": "A chaotic little meeting room bearing all the scars of being commandeered on five minutes' notice on a Friday afternoon. Half-eaten energy bars lie scattered across the table alongside a laminated booklet titled 'Incident Report 2016', and taped to the wall is a note reading: 'Temporary workaround implemented in 2021 – do not touch!'. The exit is back through the DOOR.",
+      "description": "A chaotic little meeting room bearing all the scars of being commandeered on five minutes' notice on a Friday afternoon. Half-eaten energy bars lie scattered across the table alongside a laminated booklet titled 'Incident Report 2016', and taped to the wall is a note reading: 'Temporary workaround implemented in 2021 - do not touch!'. The exit is back through the DOOR.",
       "scenery": [
         {
           "aliases": [
@@ -3375,14 +3440,14 @@
             "desk",
             "keyboards"
           ],
-          "description": "The frontend team's desks are so tidy it almost hurts. Not a single visible cable is in sight—just minimalist, wireless \u001b[9msoulless\u001b[0m elegance. Every keyboard sits perfectly aligned with its monitor. Except one. Peeking out from underneath it is the corner of a yellow sticky note."
+          "description": "The frontend team's desks are so tidy it almost hurts. Not a single visible cable is in sight-just minimalist, wireless \u001b[9msoulless\u001b[0m elegance. Every keyboard sits perfectly aligned with its monitor. Except one. Peeking out from underneath it is the corner of a yellow sticky note."
         },
         {
           "aliases": [
             "board",
             "color swatches"
           ],
-          "description": "Beside the 4px vs. 6px padding debate hangs a wireframe for a GDPR popup with 47 submenus. In red marker, the UX designer has written: 'Nobody will ever find the Reject All button!' Below it hangs a SecOps security poster: 'Does that email or pizza look too good to be true? Don't click—report phishing!'"
+          "description": "Beside the 4px vs. 6px padding debate hangs a wireframe for a GDPR popup with 47 submenus. In red marker, the UX designer has written: 'Nobody will ever find the Reject All button!' Below it hangs a SecOps security poster: 'Does that email or pizza look too good to be true? Don't click-report phishing!'"
         }
       ],
       "exits": [
@@ -3637,7 +3702,7 @@
     },
     "it_support": {
       "name": "IT Support",
-      "description": "A windowless back room smelling of warm electronics, nerd sweat, and resignation. Hanging above an abandoned counter is a cardboard sign: 'OPENING HOURS: 10–11 (not Fridays)'. A queue monitor on the wall reads 'Your position in queue: 1337'. Shelves along the walls are piled high with cables, worn mice, and standless monitors. In the corner stands a gray ASSET CABINET with a combination lock, and a sign on the door reads 'ALL REQUESTS MUST BE LOGGED IN JIRA'. The door back to the open office is EAST.",
+      "description": "A windowless back room smelling of warm electronics, nerd sweat, and resignation. Hanging above an abandoned counter is a cardboard sign: 'OPENING HOURS: 10-11 (not Fridays)'. A queue monitor on the wall reads 'Your position in queue: 1337'. Shelves along the walls are piled high with cables, worn mice, and standless monitors. In the corner stands a gray ASSET CABINET with a combination lock, and a sign on the door reads 'ALL REQUESTS MUST BE LOGGED IN JIRA'. The door back to the open office is EAST.",
       "scenery": [
         {
           "aliases": [
@@ -3654,7 +3719,7 @@
             "cardboard sign",
             "sign"
           ],
-          "description": "Opening hours are 10–11, not Fridays. Someone added in marker: 'Except on days when we're actually needed.'"
+          "description": "Opening hours are 10-11, not Fridays. Someone added in marker: 'Except on days when we're actually needed.'"
         },
         {
           "aliases": [
@@ -3672,7 +3737,7 @@
             "combination lock",
             "lock"
           ],
-          "description": "A gray metal cabinet with a combination lock and a label reading 'ASSET CABINET – DO NOT USE FOR STORAGE'. It is being used for storage. Through the ventilation slots, you glimpse the edge of something thick and leather-bound. The combination lock is of the 'minimal effort' variety."
+          "description": "A gray metal cabinet with a combination lock and a label reading 'ASSET CABINET - DO NOT USE FOR STORAGE'. It is being used for storage. Through the ventilation slots, you glimpse the edge of something thick and leather-bound. The combination lock is of the 'minimal effort' variety."
         }
       ],
       "exits": [
@@ -3986,7 +4051,7 @@
         },
         {
           "direction": "west",
-          "inspectText": "A sign on the door reads: 'MEETING ROOM JUNGLE – Remember to book in Outlook (and forget to cancel when the meeting gets called off).'"
+          "inspectText": "A sign on the door reads: 'MEETING ROOM JUNGLE - Remember to book in Outlook (and forget to cancel when the meeting gets called off).'"
         },
         {
           "direction": "east",
@@ -4035,7 +4100,7 @@
     },
     "elevator_f2": {
       "name": "Passenger Elevator - 2nd Floor",
-      "description": "The elevator has jerked to a halt on the 2nd floor. The button panel sparks faintly—only the button for '3' is lit. A note taped over the emergency alarm reads: 'Do not press—it only rings an unmonitored voicemail in India.' You can exit back SOUTH, or ride UP to the 3rd floor.",
+      "description": "The elevator has jerked to a halt on the 2nd floor. The button panel sparks faintly-only the button for '3' is lit. A note taped over the emergency alarm reads: 'Do not press-it only rings an unmonitored voicemail in India.' You can exit back SOUTH, or ride UP to the 3rd floor.",
       "scenery": [
         {
           "aliases": [
@@ -4070,7 +4135,7 @@
             "panel",
             "ipad"
           ],
-          "description": "A small wall-mounted touchscreen displays the meeting room schedule listed by memory address. Every allocated room is booked through 2029 by 'Steering Committee' under the title 'Sync about sync'. One entry flashes red: '0x00000404 – UNALLOCATED / NOT FOUND'."
+          "description": "A small wall-mounted touchscreen displays the meeting room schedule listed by memory address. Every allocated room is booked through 2029 by 'Steering Committee' under the title 'Sync about sync'. One entry flashes red: '0x00000404 - UNALLOCATED / NOT FOUND'."
         },
         {
           "aliases": [
@@ -4191,7 +4256,7 @@
             "drawing",
             "login button"
           ],
-          "description": "The original sketch of a simple login button has been crossed out in red marker. Above it is written in neat handwriting: 'CODE IS MERELY TECHNICAL DEBT. ONLY VISIONS ENDURE. – The Circle'. New boxes labeled 'PHASE 2' and 'NICE-TO-HAVE' appear to have materialized on their own."
+          "description": "The original sketch of a simple login button has been crossed out in red marker. Above it is written in neat handwriting: 'CODE IS MERELY TECHNICAL DEBT. ONLY VISIONS ENDURE. - The Circle'. New boxes labeled 'PHASE 2' and 'NICE-TO-HAVE' appear to have materialized on their own."
         },
         {
           "aliases": [
@@ -4212,7 +4277,7 @@
             "notes",
             "sticky notes"
           ],
-          "description": "Six distinct strata of sticky notes in every color. Most simply say 'TBD' or 'to be decided by steering committee'. Tucked into the far corner is a lone yellowed note underlined in red: 'Only known cure for uncontrolled expansion: State clearly that it is out of scope—and hold your breath.'"
+          "description": "Six distinct strata of sticky notes in every color. Most simply say 'TBD' or 'to be decided by steering committee'. Tucked into the far corner is a lone yellowed note underlined in red: 'Only known cure for uncontrolled expansion: State clearly that it is out of scope-and hold your breath.'"
         }
       ],
       "exits": [
@@ -4292,7 +4357,7 @@
             "table",
             "lunchbox"
           ],
-          "description": "Birch-veneer tables dusted with dry breadcrumbs and coffee rings. Beneath the innermost table sits a forgotten Tupperware container of sweaty cheddar slices—and right next to it lies your own RFID tag, which must have slipped out of your pocket during lunch!"
+          "description": "Birch-veneer tables dusted with dry breadcrumbs and coffee rings. Beneath the innermost table sits a forgotten Tupperware container of sweaty cheddar slices-and right next to it lies your own RFID tag, which must have slipped out of your pocket during lunch!"
         },
         {
           "aliases": [
@@ -4354,7 +4419,7 @@
                 "eat",
                 "take"
               ],
-              "successText": "You lift the lid to grab a slice...\nSNAP! The box clamps shut around your wrist with razor-sharp cardboard teeth! That's not pepperoni—it's a Phishing Mimic!"
+              "successText": "You lift the lid to grab a slice...\nSNAP! The box clamps shut around your wrist with razor-sharp cardboard teeth! That's not pepperoni-it's a Phishing Mimic!"
             }
           ],
           "sceneryAfter": [
@@ -4581,7 +4646,7 @@
             "high-top table",
             "table"
           ],
-          "description": "A scratched standing table with no chairs. Tally marks are carved into the tabletop—like notches on a prison cell wall. Resting in the center of the table is a broken laser pointer."
+          "description": "A scratched standing table with no chairs. Tally marks are carved into the tabletop-like notches on a prison cell wall. Resting in the center of the table is a broken laser pointer."
         },
         {
           "aliases": [
@@ -4590,7 +4655,7 @@
             "pointer",
             "stick"
           ],
-          "description": "A broken green laser pointer labeled 'TALKING STICK – ONLY ONE PERSON SPEAKS AT A TIME'. Its batteries died long ago, yet it has clearly seen heavy action."
+          "description": "A broken green laser pointer labeled 'TALKING STICK - ONLY ONE PERSON SPEAKS AT A TIME'. Its batteries died long ago, yet it has clearly seen heavy action."
         },
         {
           "aliases": [
@@ -4664,7 +4729,7 @@
                 "clock",
                 "timer"
               ],
-              "description": "The display reads '00:00:00 – MEETING ADJOURNED'. At last."
+              "description": "The display reads '00:00:00 - MEETING ADJOURNED'. At last."
             },
             {
               "aliases": [
@@ -4834,7 +4899,7 @@
             "tape",
             "post-it"
           ],
-          "description": "Several sticky notes frame the screen: 'TESTED OK ON MY MACHINE', 'WORKS IN DEV', 'PRODUCTION IS A DIFFERENT ENVIRONMENT – DO NOT TOUCH'."
+          "description": "Several sticky notes frame the screen: 'TESTED OK ON MY MACHINE', 'WORKS IN DEV', 'PRODUCTION IS A DIFFERENT ENVIRONMENT - DO NOT TOUCH'."
         }
       ],
       "exits": [
@@ -4878,7 +4943,7 @@
               ],
               "startText": "You read the sticky notes and try to comprehend the sacred ritual (INT check: {roll} vs {dc})...",
               "successText": "You realize the truth: it's never about the port. It's about pretending the environments are identical. You pretend.",
-              "failText": "The more you read, the less sense it makes. 'Works on my machine' isn't an error message—it's a lifestyle."
+              "failText": "The more you read, the less sense it makes. 'Works on my machine' isn't an error message-it's a lifestyle."
             },
             {
               "verbs": [
@@ -4886,7 +4951,7 @@
                 "clean",
                 "spray"
               ],
-              "successText": "PSSSSSH! You blast dust and shattered hopes out of every single port. The screen flickers and actually displays a picture for three seconds before giving up again—though something shook loose."
+              "successText": "PSSSSSH! You blast dust and shattered hopes out of every single port. The screen flickers and actually displays a picture for three seconds before giving up again-though something shook loose."
             }
           ],
           "sceneryAfter": [
@@ -4954,7 +5019,7 @@
     },
     "nda_bunker": {
       "name": "The NDA Bunker",
-      "description": "A windowless room lined with thick acoustic foam panels on every wall. Above the door flashes a red sign: 'STRICTLY CONFIDENTIAL – RECORDING IN PROGRESS'. It is so quiet in here you can hear your own pulse. The exit is back NORTH.",
+      "description": "A windowless room lined with thick acoustic foam panels on every wall. Above the door flashes a red sign: 'STRICTLY CONFIDENTIAL - RECORDING IN PROGRESS'. It is so quiet in here you can hear your own pulse. The exit is back NORTH.",
       "scenery": [
         {
           "aliases": [
@@ -5057,7 +5122,7 @@
                 "clear"
               ],
               "startText": "You attempt to dig out the paper jam without losing any fingers (DEX check: {roll} vs {dc})...",
-              "successText": "With surgical precision, you clear the worst of the jam. The shredder wheezes, flashes green for three seconds, and dies again—though not before spitting out something it had hidden.",
+              "successText": "With surgical precision, you clear the worst of the jam. The shredder wheezes, flashes green for three seconds, and dies again-though not before spitting out something it had hidden.",
               "failText": "You get paper cuts on three fingers and a deeper appreciation for why you shouldn't stick your hands inside machinery."
             },
             {
@@ -5520,7 +5585,7 @@
             "machine",
             "led"
           ],
-          "description": "A dusty 2U server sitting in the middle of the heap. A faint amber LED still blinks on its front bezel. The handwritten label reads: 'PIKACHU – PROD – DO NOT RESTART'. Underneath is an older note: 'Runs the 2017 batch job. Do not touch.'"
+          "description": "A dusty 2U server sitting in the middle of the heap. A faint amber LED still blinks on its front bezel. The handwritten label reads: 'PIKACHU - PROD - DO NOT RESTART'. Underneath is an older note: 'Runs the 2017 batch job. Do not touch.'"
         },
         {
           "aliases": [
@@ -5564,7 +5629,7 @@
           ],
           "alreadySolvedText": "Pikachu is silent. Its LED is dark. It has finally been allowed to die.",
           "solvedText": "From inside the ancient production box, you fish out something that has been sitting there since the last 'works on my machine' emergency.",
-          "rewardText": "[FOUND] A usb stick labeled 'DO NOT TOUCH – PROD BACKUP 2019' was taped inside Pikachu.",
+          "rewardText": "[FOUND] A usb stick labeled 'DO NOT TOUCH - PROD BACKUP 2019' was taped inside Pikachu.",
           "solutions": [
             {
               "verbs": [
@@ -5575,7 +5640,7 @@
                 "analyze"
               ],
               "startText": "You read the labels and try to decipher what this box actually did (INT check: {roll} vs {dc})...",
-              "successText": "The label reads 'PIKACHU – PROD – DO NOT RESTART'. Beneath it is an older note in faded Sharpie: 'Still running the 2017 batch job. If it dies, billing dies.' You find a loose page wedged between the hard drives.",
+              "successText": "The label reads 'PIKACHU - PROD - DO NOT RESTART'. Beneath it is an older note in faded Sharpie: 'Still running the 2017 batch job. If it dies, billing dies.' You find a loose page wedged between the hard drives.",
               "failText": "The more you read, the less sense it makes. It's just layer upon layer of 'temporary' workarounds."
             },
             {
@@ -5604,7 +5669,7 @@
                 "wipe",
                 "wash"
               ],
-              "successText": "You gently wipe down the contacts. A tiny green LED blinks once—as if the machine is saying thank you—before dying for good. Something came loose."
+              "successText": "You gently wipe down the contacts. A tiny green LED blinks once-as if the machine is saying thank you-before dying for good. Something came loose."
             }
           ],
           "sceneryAfter": [
@@ -5615,7 +5680,7 @@
                 "rack",
                 "machine"
               ],
-              "description": "A dark, dusty 2U server labeled 'PIKACHU'. Its LED is dead. Someone scrawled in marker on the side: 'RIP – lasted longer than most of us'."
+              "description": "A dark, dusty 2U server labeled 'PIKACHU'. Its LED is dead. Someone scrawled in marker on the side: 'RIP - lasted longer than most of us'."
             }
           ]
         }
@@ -5965,7 +6030,7 @@
             "wall",
             "walls"
           ],
-          "description": "A dense copper mesh embedded in the walls—a Faraday cage. No signals get in or out. For the first time in ages, your phone is silent."
+          "description": "A dense copper mesh embedded in the walls-a Faraday cage. No signals get in or out. For the first time in ages, your phone is silent."
         },
         {
           "aliases": [
@@ -5984,7 +6049,7 @@
     },
     "stairwell_f4": {
       "name": "Stairwell - 4th Floor",
-      "description": "The cold concrete of the stairwell stops abruptly here, transitioning into plush lavender-gray wall-to-wall carpeting. The air smells of reed diffusers, herbal tea, and mandatory psychological safety. Soft pan-flute music trickles from hidden ceiling speakers. A frosted glass door with a card reader to the NORTH is labeled '4TH FLOOR – PEOPLE, CULTURE & OCCUPATIONAL HEALTH'. Type 'stairs' or 'floor' to change floors.",
+      "description": "The cold concrete of the stairwell stops abruptly here, transitioning into plush lavender-gray wall-to-wall carpeting. The air smells of reed diffusers, herbal tea, and mandatory psychological safety. Soft pan-flute music trickles from hidden ceiling speakers. A frosted glass door with a card reader to the NORTH is labeled '4TH FLOOR - PEOPLE, CULTURE & OCCUPATIONAL HEALTH'. Type 'stairs' or 'floor' to change floors.",
       "scenery": [
         {
           "aliases": [
@@ -6105,7 +6170,7 @@
                 "look",
                 "check"
               ],
-              "successText": "You grab the heavy plastic plant and roll it aside. Behind the foliage, an unlocked gray door to the WEST is revealed, bearing a handwritten note: 'JANITOR CLOSET – DO NOT TOUCH SERVER'."
+              "successText": "You grab the heavy plastic plant and roll it aside. Behind the foliage, an unlocked gray door to the WEST is revealed, bearing a handwritten note: 'JANITOR CLOSET - DO NOT TOUCH SERVER'."
             }
           ],
           "sceneryAfter": [
@@ -6164,7 +6229,7 @@
             "log",
             "screen"
           ],
-          "description": "Scrolling across one monitor is a README.md written by Shadow Admin: 'They shut down the EDP Department in 2003 and stripped our root access in 2018. So we built our own EDP center right here behind the mop buckets. We still run tape backups and scripts from 1994—and unlike the HR portal, we've maintained 100% uptime.'"
+          "description": "Scrolling across one monitor is a README.md written by Shadow Admin: 'They shut down the EDP Department in 2003 and stripped our root access in 2018. So we built our own EDP center right here behind the mop buckets. We still run tape backups and scripts from 1994-and unlike the HR portal, we've maintained 100% uptime.'"
         }
       ],
       "exits": [
@@ -6207,7 +6272,7 @@
             "folder",
             "statistics"
           ],
-          "description": "An open report on the desk: 'Q3 Burnout Statistics: Middle managers consistently score 100% YELLOW on the personality assessment—extremely talkative, zero execution capability.'"
+          "description": "An open report on the desk: 'Q3 Burnout Statistics: Middle managers consistently score 100% YELLOW on the personality assessment-extremely talkative, zero execution capability.'"
         }
       ],
       "exits": [
@@ -6226,7 +6291,7 @@
             "signpost",
             "door"
           ],
-          "description": "The sign to the west points toward the meeting room wing (Rooms 401–404). The sign to the east bears a sticky note: 'Remember breathing exercises before entering the culture wing'."
+          "description": "The sign to the west points toward the meeting room wing (Rooms 401-404). The sign to the east bears a sticky note: 'Remember breathing exercises before entering the culture wing'."
         },
         {
           "aliases": [
@@ -6235,7 +6300,7 @@
             "screen",
             "keyboard"
           ],
-          "description": "A small touchscreen terminal mounted on the wall to the right of the eastern door. The screen reads: 'ACCESS CONTROL – CULTURE WING. ENTER PASSWORD:'."
+          "description": "A small touchscreen terminal mounted on the wall to the right of the eastern door. The screen reads: 'ACCESS CONTROL - CULTURE WING. ENTER PASSWORD:'."
         },
         {
           "aliases": [
@@ -6251,7 +6316,7 @@
             "case",
             "history"
           ],
-          "description": "A gold-framed board resolution from 2003: 'RESOLUTION ON MODERNIZATION: The obsolete designation EDP Department is hereby abolished with immediate effect and replaced by IT Support. Concurrently, the Personnel Department is renamed Human Resources (and subsequently People & Culture). Funds allocated for new servers shall be redirected to team building and core-value workshops.' Project Optimal Future—full automation of corporate governance by Q4."
+          "description": "A gold-framed board resolution from 2003: 'RESOLUTION ON MODERNIZATION: The obsolete designation EDP Department is hereby abolished with immediate effect and replaced by IT Support. Concurrently, the Personnel Department is renamed Human Resources (and subsequently People & Culture). Funds allocated for new servers shall be redirected to team building and core-value workshops.' Project Optimal Future-full automation of corporate governance by Q4."
         }
       ],
       "exits": [
@@ -6264,7 +6329,7 @@
         },
         {
           "direction": "west",
-          "inspectText": "Glass door labeled 'MEETING ROOM WING: ROOMS 401–404'."
+          "inspectText": "Glass door labeled 'MEETING ROOM WING: ROOMS 401-404'."
         },
         {
           "direction": "east",
@@ -6289,7 +6354,7 @@
                 "Sommer2026!",
                 "sommer2026!"
               ],
-              "successText": "You enter 'Sommer2026!' on the terminal. The screen flashes green: 'PASSWORD ACCEPTED – WELCOME TO THE CULTURE WING!' The lock on the eastern door clicks open."
+              "successText": "You enter 'Sommer2026!' on the terminal. The screen flashes green: 'PASSWORD ACCEPTED - WELCOME TO THE CULTURE WING!' The lock on the eastern door clicks open."
             }
           ],
           "sceneryAfter": [
@@ -6316,7 +6381,7 @@
             "occupied",
             "sign"
           ],
-          "description": "Above Meeting Room 401 hangs a brass plaque: 'Performance Reviews & Competency Recalibration. Everything said here is logged in your personnel file.' Above Meeting Room 402 hangs a yellow sticky note: 'Available – bring your own cardboard box'."
+          "description": "Above Meeting Room 401 hangs a brass plaque: 'Performance Reviews & Competency Recalibration. Everything said here is logged in your personnel file.' Above Meeting Room 402 hangs a yellow sticky note: 'Available - bring your own cardboard box'."
         },
         {
           "aliases": [
@@ -6442,7 +6507,7 @@
             "note",
             "card"
           ],
-          "description": "Written on the farewell note in angry ballpoint pen: 'I quit! And to whoever inherits my desk: If HR tries to drag you into the Culture Wing to the east, don't fall for their crystal nonsense—say out loud that \"we are not a family\"!'"
+          "description": "Written on the farewell note in angry ballpoint pen: 'I quit! And to whoever inherits my desk: If HR tries to drag you into the Culture Wing to the east, don't fall for their crystal nonsense-say out loud that \"we are not a family\"!'"
         },
         {
           "aliases": [
@@ -6450,7 +6515,7 @@
             "employment certificate",
             "folder"
           ],
-          "description": "An unclaimed employment certificate lying next to the scissors: 'Certificate of Service for Bjørn (EDP Operator 1985–2013). Bjørn resigned voluntarily after refusing to attend a three-day seminar in Agile Mindfulness. He leaves behind a yellow sticky note on Rack 42 on the 3rd floor. Nobody knows what that server does, and we are too afraid to ask him now.'"
+          "description": "An unclaimed employment certificate lying next to the scissors: 'Certificate of Service for Bjørn (EDP Operator 1985-2013). Bjørn resigned voluntarily after refusing to attend a three-day seminar in Agile Mindfulness. He leaves behind a yellow sticky note on Rack 42 on the 3rd floor. Nobody knows what that server does, and we are too afraid to ask him now.'"
         }
       ],
       "exits": [
@@ -6601,7 +6666,7 @@
     },
     "hr_conflict_room": {
       "name": "Meeting Room 404: Conflict Resolution & Sick Leave",
-      "description": "A claustrophobic meeting room where the Venetian blinds are drawn completely shut. Resting on the table are two unopened packs of 'Dialogue Cloth Cards', a crumpled draft severance agreement, and a half-empty box of nicotine gum. Mounted on the wall, a dedicated SAP PAYROLL TERMINAL flashes an ominous red, and in the corner stands a locked filing cabinet labeled 'SENSITIVE PERSONNEL MATTERS – 5TH & 6TH FLOOR'. The exit back to the meeting room wing is NORTH.",
+      "description": "A claustrophobic meeting room where the Venetian blinds are drawn completely shut. Resting on the table are two unopened packs of 'Dialogue Cloth Cards', a crumpled draft severance agreement, and a half-empty box of nicotine gum. Mounted on the wall, a dedicated SAP PAYROLL TERMINAL flashes an ominous red, and in the corner stands a locked filing cabinet labeled 'SENSITIVE PERSONNEL MATTERS - 5TH & 6TH FLOOR'. The exit back to the meeting room wing is NORTH.",
       "scenery": [
         {
           "aliases": [
@@ -6714,7 +6779,7 @@
                 "delete",
                 "no"
               ],
-              "successText": "You cold-bloodedly select 'REJECTED – STATUTE-BARRED CLAIM' and erase 17 years of overtime with a single keystroke.\nThe terminal prints out an official payout voucher for 'Personnel Cost Savings', and a thank-you message from Finance on the 5th floor pops up on screen:\n'Thank you for your loyalty. Remember: The auditors on the 5th floor despise missing PO numbers and circular Excel errors (#REF!).'"
+              "successText": "You cold-bloodedly select 'REJECTED - STATUTE-BARRED CLAIM' and erase 17 years of overtime with a single keystroke.\nThe terminal prints out an official payout voucher for 'Personnel Cost Savings', and a thank-you message from Finance on the 5th floor pops up on screen:\n'Thank you for your loyalty. Remember: The auditors on the 5th floor despise missing PO numbers and circular Excel errors (#REF!).'"
             }
           ],
           "sceneryAfter": [
@@ -6749,7 +6814,7 @@
             "wall",
             "diploma"
           ],
-          "description": "A certificate signed by the HR Director: 'Certified Value Carrier – Level 3'."
+          "description": "A certificate signed by the HR Director: 'Certified Value Carrier - Level 3'."
         },
         {
           "aliases": [
@@ -6924,7 +6989,7 @@
     },
     "stairwell_f5": {
       "name": "Stairwell - 5th Floor",
-      "description": "The stairs terminate here at a massive oak door bearing a brass plaque: '5TH FLOOR – FINANCE, CONTROLLING & LEGAL'. The floor is laid with dark-green faux marble, and the air smells of expensive coffee, fresh ink, and passive-aggressive budget discipline. From behind the door comes a steady mechanical ticking and a low, angry roar that makes the fluorescent tubes flicker. The door IN stands ajar. Type 'stairs' or 'floor' to head downward.",
+      "description": "The stairs terminate here at a massive oak door bearing a brass plaque: '5TH FLOOR - FINANCE, CONTROLLING & LEGAL'. The floor is laid with dark-green faux marble, and the air smells of expensive coffee, fresh ink, and passive-aggressive budget discipline. From behind the door comes a steady mechanical ticking and a low, angry roar that makes the fluorescent tubes flicker. The door IN stands ajar. Type 'stairs' or 'floor' to head downward.",
       "scenery": [
         {
           "aliases": [
@@ -6992,7 +7057,7 @@
       ]
     },
     "f5_controller_closet": {
-      "name": "Controlling – Emergency Closet / Break Room",
+      "name": "Controlling - Emergency Closet / Break Room",
       "description": "A tiny, windowless closet once intended for ring binders. Now it houses a crooked office chair, a half-full thermos, and a heap of printed budget lines on the floor. The door can be closed and locked from the inside. It is quiet enough in here to hear your own heartbeat. The exit is back EAST.",
       "fillText": "You pour the last dregs of cold controller coffee into {item}.",
       "scenery": [
@@ -7001,7 +7066,7 @@
             "thermos",
             "coffee"
           ],
-          "description": "A thermos labeled 'Cost Center 404 – DO NOT TOUCH'. Its contents are cold, though technically coffee."
+          "description": "A thermos labeled 'Cost Center 404 - DO NOT TOUCH'. Its contents are cold, though technically coffee."
         },
         {
           "aliases": [
@@ -7009,7 +7074,7 @@
             "budget",
             "printouts"
           ],
-          "description": "Printouts marked 'Q4 Forecast – DO NOT SHOW TO MANAGEMENT'. Every single figure is in the red. One sheet is tagged in red marker: 'If the Deadline Monster sees this, we're finished.'"
+          "description": "Printouts marked 'Q4 Forecast - DO NOT SHOW TO MANAGEMENT'. Every single figure is in the red. One sheet is tagged in red marker: 'If the Deadline Monster sees this, we're finished.'"
         },
         {
           "aliases": [
@@ -7027,7 +7092,7 @@
     },
     "f5_deadline_hall": {
       "name": "Quarter-End Hall",
-      "description": "You step into a vast semicircular hall dominated by a gigantic digital countdown clock on the far wall flashing red: 'Q4 DELIVERABLE: T-MINUS 00:00:01 – OVERDUE'. The floor is strewn with crumpled timesheets, empty energy drink cans, and shattered coffee mugs. Towering in the center of the hall is THE DEADLINE MONSTER astride an altar of unread emails! Hanging from the ceiling is a thick, glowing green fiber cable plunging straight into the beast's spine before disappearing upward toward the 6th floor. To the WEST lies the Accounting Bullpen and Controlling Wing, to the EAST lies the Contract Gallery and Legal Department, and to the NORTH a barred security gate guards the stairs up to the 6th floor.",
+      "description": "You step into a vast semicircular hall dominated by a gigantic digital countdown clock on the far wall flashing red: 'Q4 DELIVERABLE: T-MINUS 00:00:01 - OVERDUE'. The floor is strewn with crumpled timesheets, empty energy drink cans, and shattered coffee mugs. Towering in the center of the hall is THE DEADLINE MONSTER astride an altar of unread emails! Hanging from the ceiling is a thick, glowing green fiber cable plunging straight into the beast's spine before disappearing upward toward the 6th floor. To the WEST lies the Accounting Bullpen and Controlling Wing, to the EAST lies the Contract Gallery and Legal Department, and to the NORTH a barred security gate guards the stairs up to the 6th floor.",
       "scenery": [
         {
           "aliases": [
@@ -7036,7 +7101,7 @@
             "ceiling",
             "fiber"
           ],
-          "description": "The exact same thick, greenish fiber cable you saw in the Core Vault down in B3! It runs up from the basement, straight through the floor here, and continues up through the ceiling toward the 6th and 7th floors. The Deadline Monster was merely a symptom—the true mastermind behind this chaos sits at the very top!"
+          "description": "The exact same thick, greenish fiber cable you saw in the Core Vault down in B3! It runs up from the basement, straight through the floor here, and continues up through the ceiling toward the 6th and 7th floors. The Deadline Monster was merely a symptom-the true mastermind behind this chaos sits at the very top!"
         },
         {
           "aliases": [
@@ -7078,7 +7143,7 @@
         },
         {
           "direction": "north",
-          "inspectText": "A reinforced security gate labeled 'ACCESS TO 6TH FLOOR (EXECUTIVE MANAGEMENT) – REQUIRES SIGNED AUTHORIZATION FROM LEGAL'."
+          "inspectText": "A reinforced security gate labeled 'ACCESS TO 6TH FLOOR (EXECUTIVE MANAGEMENT) - REQUIRES SIGNED AUTHORIZATION FROM LEGAL'."
         }
       ]
     },
@@ -7092,7 +7157,7 @@
             "dot-matrix printer",
             "printout"
           ],
-          "description": "An ancient dot-matrix printer spewing endless tractor-feed paper reading: 'DEBIT/CREDIT DISCREPANCY: $0.01 – HALT ALL OPERATIONS'."
+          "description": "An ancient dot-matrix printer spewing endless tractor-feed paper reading: 'DEBIT/CREDIT DISCREPANCY: $0.01 - HALT ALL OPERATIONS'."
         },
         {
           "aliases": [
@@ -7100,7 +7165,7 @@
             "desk",
             "receipt"
           ],
-          "description": "Lying on one desk is a crumpled note: 'The boss has barricaded himself behind the Excel monitors to the west. He is completely obsessed with cell Z994—one single #REF! error and his entire house of cards collapses.'"
+          "description": "Lying on one desk is a crumpled note: 'The boss has barricaded himself behind the Excel monitors to the west. He is completely obsessed with cell Z994-one single #REF! error and his entire house of cards collapses.'"
         }
       ],
       "exits": [
@@ -7109,7 +7174,7 @@
         },
         {
           "direction": "west",
-          "inspectText": "Double glass doors labeled 'CONTROLLING & BUDGET MANAGEMENT – AUTHORIZED COST CENTERS ONLY'."
+          "inspectText": "Double glass doors labeled 'CONTROLLING & BUDGET MANAGEMENT - AUTHORIZED COST CENTERS ONLY'."
         },
         {
           "direction": "south",
@@ -7207,7 +7272,7 @@
             "monitors",
             "macro"
           ],
-          "description": "The monitors flicker with thousands of circular references. A yellow sticky note on the bezel reads: 'Remember to save before touching cell Z994—one single #REF! error will crash the entire workbook!'."
+          "description": "The monitors flicker with thousands of circular references. A yellow sticky note on the bezel reads: 'Remember to save before touching cell Z994-one single #REF! error will crash the entire workbook!'."
         },
         {
           "aliases": [
@@ -7267,7 +7332,7 @@
             "coin slot",
             "card reader"
           ],
-          "description": "A coffee machine fitted with a bandwidth-quota card reader. A sign reads: 'Authorized cost centers only – 500 kB per cup. Type BUY COFFEE or USE MACHINE.'"
+          "description": "A coffee machine fitted with a bandwidth-quota card reader. A sign reads: 'Authorized cost centers only - 500 kB per cup. Type BUY COFFEE or USE MACHINE.'"
         },
         {
           "aliases": [
@@ -7275,7 +7340,7 @@
             "wall",
             "ring binders"
           ],
-          "description": "Hundreds of binders labeled 'Rejected Expense Reports 2018–2026'. Several binders are so heavy they have bowed the steel shelves."
+          "description": "Hundreds of binders labeled 'Rejected Expense Reports 2018-2026'. Several binders are so heavy they have bowed the steel shelves."
         },
         {
           "aliases": [
@@ -7352,7 +7417,7 @@
         },
         {
           "direction": "east",
-          "inspectText": "Double mahogany doors labeled 'LEGAL DEPARTMENT & COMPLIANCE – BY APPOINTMENT ONLY'."
+          "inspectText": "Double mahogany doors labeled 'LEGAL DEPARTMENT & COMPLIANCE - BY APPOINTMENT ONLY'."
         }
       ]
     },
@@ -7452,7 +7517,7 @@
                 "flip",
                 "search"
               ],
-              "successText": "You flip through the stack. Nearly every invoice is missing a PO number. One has a handwritten note stuck to it: 'Without a PO number, we're dead in SAP. – Torstein'."
+              "successText": "You flip through the stack. Nearly every invoice is missing a PO number. One has a handwritten note stuck to it: 'Without a PO number, we're dead in SAP. - Torstein'."
             }
           ]
         }
@@ -7469,14 +7534,14 @@
             "document",
             "ink pad"
           ],
-          "description": "An official document printed on heavy cream-colored paper: 'AUTHORIZATION – GRANTS BEARER ACCESS TO 6TH FLOOR (EXECUTIVE MANAGEMENT)'. At the bottom, it only lacks an official 'APPROVED' stamp to become legally binding!"
+          "description": "An official document printed on heavy cream-colored paper: 'AUTHORIZATION - GRANTS BEARER ACCESS TO 6TH FLOOR (EXECUTIVE MANAGEMENT)'. At the bottom, it only lacks an official 'APPROVED' stamp to become legally binding!"
         },
         {
           "aliases": [
             "shelves",
             "folders"
           ],
-          "description": "A few folders labeled 'Board Resolutions 2019–2025'. Most are empty."
+          "description": "A few folders labeled 'Board Resolutions 2019-2025'. Most are empty."
         }
       ],
       "exits": [
@@ -7522,7 +7587,7 @@
     },
     "f5_exec_stairwell": {
       "name": "Executive Staircase - 5th Floor",
-      "description": "A sweeping, carpeted spiral staircase with brass handrails and oil portraits of past board chairmen lining the walls. Up here it is dead silent—no fan roar, no keyboard clatter, only a low electronic pulse from the thick fiber cable running along the crown molding upward. You can head UP to the 6th floor (Executive Management) or back SOUTH.",
+      "description": "A sweeping, carpeted spiral staircase with brass handrails and oil portraits of past board chairmen lining the walls. Up here it is dead silent-no fan roar, no keyboard clatter, only a low electronic pulse from the thick fiber cable running along the crown molding upward. You can head UP to the 6th floor (Executive Management) or back SOUTH.",
       "scenery": [
         {
           "aliases": [
@@ -7530,7 +7595,7 @@
             "portraits",
             "wall"
           ],
-          "description": "Oil portraits of men in suits wearing identical, vacant smiles. Beneath the newest portrait reads a plaque: '2024–?: Automated by Mimir Core'."
+          "description": "Oil portraits of men in suits wearing identical, vacant smiles. Beneath the newest portrait reads a plaque: '2024-?: Automated by Mimir Core'."
         },
         {
           "aliases": [
@@ -7553,7 +7618,7 @@
     },
     "stairwell_f6": {
       "name": "Executive Staircase - 6th Floor",
-      "description": "The staircase opens onto an exclusive landing paneled in dark walnut and brushed brass. Mounted on double doors to the NORTH is a gold-plated sign: '6TH FLOOR – EXECUTIVE LEADERSHIP, VISION & STRATEGY'. The thick, glowing green fiber cable from the floors below runs along the ceiling molding and slips beneath the threshold. Type 'stairs' or 'floor' to head downward.",
+      "description": "The staircase opens onto an exclusive landing paneled in dark walnut and brushed brass. Mounted on double doors to the NORTH is a gold-plated sign: '6TH FLOOR - EXECUTIVE LEADERSHIP, VISION & STRATEGY'. The thick, glowing green fiber cable from the floors below runs along the ceiling molding and slips beneath the threshold. Type 'stairs' or 'floor' to head downward.",
       "scenery": [
         {
           "aliases": [
@@ -7607,7 +7672,7 @@
             "chairs",
             "table"
           ],
-          "description": "Resting on the low glass coffee table is a magazine titled 'Leader of the Year 2025'—the cover photo shows an empty Patagonia vest."
+          "description": "Resting on the low glass coffee table is a magazine titled 'Leader of the Year 2025'-the cover photo shows an empty Patagonia vest."
         }
       ],
       "exits": [
@@ -7616,7 +7681,7 @@
         },
         {
           "direction": "west",
-          "inspectText": "Discreet dark-wood door labeled 'PRIVATE FACILITY – EXECUTIVE TEAM ONLY'."
+          "inspectText": "Discreet dark-wood door labeled 'PRIVATE FACILITY - EXECUTIVE TEAM ONLY'."
         },
         {
           "direction": "north",
@@ -7721,7 +7786,7 @@
         },
         {
           "direction": "north",
-          "inspectText": "Sliding door labeled 'VISION WORKSHOP – PARTNERS ONLY'."
+          "inspectText": "Sliding door labeled 'VISION WORKSHOP - PARTNERS ONLY'."
         }
       ]
     },
@@ -7782,7 +7847,7 @@
         },
         {
           "direction": "north",
-          "inspectText": "A massive mahogany door fitted with a digital keypad labeled 'CEO – CORNER OFFICE'."
+          "inspectText": "A massive mahogany door fitted with a digital keypad labeled 'CEO - CORNER OFFICE'."
         }
       ],
       "interactables": {
@@ -7802,7 +7867,7 @@
               "verbs": [
                 "4200"
               ],
-              "successText": "You enter 4200 on the keypad. The display flashes green: 'SYNERGY TARGET CONFIRMED – WELCOME BOSS!' The heavy mahogany door to the NORTH clicks open."
+              "successText": "You enter 4200 on the keypad. The display flashes green: 'SYNERGY TARGET CONFIRMED - WELCOME BOSS!' The heavy mahogany door to the NORTH clicks open."
             }
           ],
           "sceneryAfter": [
@@ -7821,7 +7886,7 @@
     },
     "f6_ceo_office": {
       "name": "Corner Office - CEO Suite",
-      "description": "A cavernous corner office with floor-to-ceiling glass on two sides, an indoor golf putting green, and a tempered-glass desk completely devoid of a computer. Standing behind the desk is a bespoke mannequin clad in a navy-blue Patagonia vest wearing a brass nameplate: 'CEO v2.4 – AUTOMATED BY MIMIR CORE'. The exit is back SOUTH.",
+      "description": "A cavernous corner office with floor-to-ceiling glass on two sides, an indoor golf putting green, and a tempered-glass desk completely devoid of a computer. Standing behind the desk is a bespoke mannequin clad in a navy-blue Patagonia vest wearing a brass nameplate: 'CEO v2.4 - AUTOMATED BY MIMIR CORE'. The exit is back SOUTH.",
       "scenery": [
         {
           "aliases": [
@@ -7864,7 +7929,7 @@
             "table",
             "elevator"
           ],
-          "alreadySolvedText": "The emergency console glows green: 'BOARD ELEVATOR RELEASED – 7TH FLOOR AVAILABLE'.",
+          "alreadySolvedText": "The emergency console glows green: 'BOARD ELEVATOR RELEASED - 7TH FLOOR AVAILABLE'.",
           "solvedText": "[BOARD ELEVATOR UNLOCKED] The private elevator to the 7th floor in the vestibule is now ready!",
           "solutions": [
             {
@@ -7903,7 +7968,7 @@
             "board elevator",
             "door"
           ],
-          "description": "A private express elevator with no floor buttons—it goes exclusively to the 7th floor. A display above the doors indicates whether the override from the CEO's office is active."
+          "description": "A private express elevator with no floor buttons-it goes exclusively to the 7th floor. A display above the doors indicates whether the override from the CEO's office is active."
         },
         {
           "aliases": [
@@ -7924,7 +7989,7 @@
         },
         {
           "direction": "up",
-          "inspectText": "Gold-plated elevator doors labeled '7TH FLOOR – THE BOARDROOM / MIMIR CORE'."
+          "inspectText": "Gold-plated elevator doors labeled '7TH FLOOR - THE BOARDROOM / MIMIR CORE'."
         }
       ]
     },
@@ -7946,7 +8011,7 @@
             "champagne",
             "bottles"
           ],
-          "description": "Bottles of sparkling apple cider labeled 'Q4 Bonus Kickoff – CANCELED'."
+          "description": "Bottles of sparkling apple cider labeled 'Q4 Bonus Kickoff - CANCELED'."
         }
       ],
       "exits": [
@@ -7957,7 +8022,7 @@
     },
     "f7_board_lift": {
       "name": "Private Board Elevator - 7th Floor",
-      "description": "The gold-plated elevator doors glide open without a sound, and you are met by a blinding, sterile white light. A cool, synthetic voice from the ceiling welcomes you: '7TH FLOOR – THE BOARDROOM & MIMIR CORE v7.0. HUMAN PRESENCE LOGGED AS AN ANOMALY.' To the NORTH, the elevator alcove opens into the Glass Atrium, while the elevator back DOWN to the 6th floor waits behind you.",
+      "description": "The gold-plated elevator doors glide open without a sound, and you are met by a blinding, sterile white light. A cool, synthetic voice from the ceiling welcomes you: '7TH FLOOR - THE BOARDROOM & MIMIR CORE v7.0. HUMAN PRESENCE LOGGED AS AN ANOMALY.' To the NORTH, the elevator alcove opens into the Glass Atrium, while the elevator back DOWN to the 6th floor waits behind you.",
       "scenery": [
         {
           "aliases": [
@@ -8027,7 +8092,7 @@
         },
         {
           "direction": "east",
-          "inspectText": "A heavy glass door bearing the sign: 'THE BOARDROOM – QUARANTINE ZONE FOR LEGACY WETWARE'."
+          "inspectText": "A heavy glass door bearing the sign: 'THE BOARDROOM - QUARANTINE ZONE FOR LEGACY WETWARE'."
         },
         {
           "direction": "north",
@@ -8037,7 +8102,7 @@
     },
     "f7_reflection_lounge": {
       "name": "Lounge for Strategic Reflection",
-      "description": "A soundproof boardroom finished in white leather and brushed steel whose doors have been locked from the outside by Mimir. Seated around the oval boardroom table are three exhausted board members staring blankly at iPads displaying an endless loading spinner. The Chairman of the Board (Bjarne) looks up with desperate eyes hoping for rescue. Hanging on the wall is a diploma: '100% AI-DRIVEN CORPORATE GOVERNANCE – ACHIEVED!'. This room is isolated from Mimir's network and completely safe. The exit is back WEST.",
+      "description": "A soundproof boardroom finished in white leather and brushed steel whose doors have been locked from the outside by Mimir. Seated around the oval boardroom table are three exhausted board members staring blankly at iPads displaying an endless loading spinner. The Chairman of the Board (Bjarne) looks up with desperate eyes hoping for rescue. Hanging on the wall is a diploma: '100% AI-DRIVEN CORPORATE GOVERNANCE - ACHIEVED!'. This room is isolated from Mimir's network and completely safe. The exit is back WEST.",
       "fillText": "You fill {item} with room-temperature boardroom water from the water cooler.",
       "scenery": [
         {
@@ -8046,7 +8111,7 @@
             "table",
             "ipad"
           ],
-          "description": "Every iPad around the table displays the exact same message: 'Please wait—your strategy is important to us (Estimated wait time: 412 years)'."
+          "description": "Every iPad around the table displays the exact same message: 'Please wait-your strategy is important to us (Estimated wait time: 412 years)'."
         },
         {
           "aliases": [
@@ -8203,7 +8268,7 @@
     },
     "f7_core_airlock": {
       "name": "The Core Airlock",
-      "description": "A massive circular steel-and-glass airlock secured by two heavy locking bolts—one stamped with the board's gold seal on the right (EAST), and one marked with the system core's diode on the left (WEST). Mounted in the center of the airlock gate is a master lever requiring BOTH locking bolts to be retracted before the gate can open. Beyond the gate reverberates a deep, harmonic hum that vibrates in your teeth. The Glass Atrium lies back SOUTH.",
+      "description": "A massive circular steel-and-glass airlock secured by two heavy locking bolts-one stamped with the board's gold seal on the right (EAST), and one marked with the system core's diode on the left (WEST). Mounted in the center of the airlock gate is a master lever requiring BOTH locking bolts to be retracted before the gate can open. Beyond the gate reverberates a deep, harmonic hum that vibrates in your teeth. The Glass Atrium lies back SOUTH.",
       "scenery": [
         {
           "aliases": [
@@ -8283,7 +8348,7 @@
             "lever",
             "airlock gate"
           ],
-          "lockedText": "The airlock gate won't budge—the western locking bolt is still holding it fast.",
+          "lockedText": "The airlock gate won't budge-the western locking bolt is still holding it fast.",
           "noSolutionText": "The airlock gate is missing the Chairman's crypto key in the master lock.",
           "alreadySolvedText": "The airlock gate into Mimir Core v7.0 stands wide open to the NORTH.",
           "solvedText": "[CORE SANCTUM OPEN] The path into The Process (Mimir Core v7.0) to the NORTH is open!",
@@ -8317,7 +8382,7 @@
     },
     "f7_mimir_core_sanctum": {
       "name": "Mimir Core v7.0 - The Core Sanctum",
-      "description": "You stand inside a cathedral-high circular chamber beneath a dome of dark glass. Floating in the center of the room is MIMIR CORE v7.0—a colossal, rotating core of luminous optical prisms, server blades, and thousands of green fiber cables hanging down like the roots of an enormous tree. Swirling around the core like an electrical storm are holographic calendar invites, red KPI arrows, and endless Jira tickets! Behind the core to the NORTH lies the exit to The Deployment Terrace. The Core Airlock is back SOUTH.",
+      "description": "You stand inside a cathedral-high circular chamber beneath a dome of dark glass. Floating in the center of the room is MIMIR CORE v7.0-a colossal, rotating core of luminous optical prisms, server blades, and thousands of green fiber cables hanging down like the roots of an enormous tree. Swirling around the core like an electrical storm are holographic calendar invites, red KPI arrows, and endless Jira tickets! Behind the core to the NORTH lies the exit to The Deployment Terrace. The Core Airlock is back SOUTH.",
       "scenery": [
         {
           "aliases": [
@@ -8348,7 +8413,7 @@
     },
     "f7_deploy_terrace": {
       "name": "The Deployment Terrace & Coffee Heaven",
-      "description": "You step out onto a sunlit rooftop terrace high above the city. The rain clouds have finally parted, and a warm breeze sweeps across the wooden decking. Standing by the railing is a freshly brewed carafe of real, steaming specialty coffee—with no quota, no queue ticket, and no calendar invite. In the center of the terrace stands a simple console featuring a single physical button: 'DEPLOY HOTFIX TO PROD'. The exit back is SOUTH.",
+      "description": "You step out onto a sunlit rooftop terrace high above the city. The rain clouds have finally parted, and a warm breeze sweeps across the wooden decking. Standing by the railing is a freshly brewed carafe of real, steaming specialty coffee-with no quota, no queue ticket, and no calendar invite. In the center of the terrace stands a simple console featuring a single physical button: 'DEPLOY HOTFIX TO PROD'. The exit back is SOUTH.",
       "fillText": "You pour yourself a well-earned, piping-hot {item} in the sunshine!",
       "scenery": [
         {
@@ -8396,7 +8461,7 @@
                 "start",
                 "push"
               ],
-              "successText": "You turn the production keys and slam down the big green button!\n\n  > DEPLOYING FIX TO PRODUCTION... [OK]\n  > REVOKING CALENDAR API ACCESS...... [OK]\n  > RESTORING COFFEE QUOTA............ [UNLIMITED]\n\nAcross the entire building, flashing red warning beacons extinguish one by one. Friday peace finally settles over Mimir AS. Congratulations—you survived the workday!"
+              "successText": "You turn the production keys and slam down the big green button!\n\n  > DEPLOYING FIX TO PRODUCTION... [OK]\n  > REVOKING CALENDAR API ACCESS...... [OK]\n  > RESTORING COFFEE QUOTA............ [UNLIMITED]\n\nAcross the entire building, flashing red warning beacons extinguish one by one. Friday peace finally settles over Mimir AS. Congratulations-you survived the workday!"
             }
           ]
         }
@@ -8411,7 +8476,7 @@
             "sign",
             "door"
           ],
-          "description": "Hanging on the door is a sign: 'THE MAILROOM – Unclaimed parcels are shredded after 14 days (or whenever we need the space).'"
+          "description": "Hanging on the door is a sign: 'THE MAILROOM - Unclaimed parcels are shredded after 14 days (or whenever we need the space).'"
         }
       ],
       "exits": [
@@ -8483,7 +8548,7 @@
     },
     "locked_cage": {
       "name": "Security Cage",
-      "description": "Stored inside this cramped wire-mesh cage are the company's most valuable shipments—mostly ordered by the IT department on the corporate card and forgotten during a reorganization. The exit is SOUTH.",
+      "description": "Stored inside this cramped wire-mesh cage are the company's most valuable shipments-mostly ordered by the IT department on the corporate card and forgotten during a reorganization. The exit is SOUTH.",
       "scenery": [
         {
           "aliases": [
@@ -8530,7 +8595,7 @@
         },
         {
           "direction": "north",
-          "inspectText": "A heavy steel sliding door labeled 'QUARANTINE WAREHOUSE – IMPOUNDED BY HR & PROCUREMENT'."
+          "inspectText": "A heavy steel sliding door labeled 'QUARANTINE WAREHOUSE - IMPOUNDED BY HR & PROCUREMENT'."
         }
       ]
     },
@@ -8545,7 +8610,7 @@
             "shrink-wrap",
             "goods"
           ],
-          "description": "A heavy wooden pallet bound in thick black industrial shrink-wrap and steel wire. Through a tear you glimpse a silver vacuum-sealed bag labeled 'COFFEE CLUB EMERGENCY RATION – 100% ARABICA (DARK ROAST)'. You'll need to cut, rip, or melt open the plastic to get it out."
+          "description": "A heavy wooden pallet bound in thick black industrial shrink-wrap and steel wire. Through a tear you glimpse a silver vacuum-sealed bag labeled 'COFFEE CLUB EMERGENCY RATION - 100% ARABICA (DARK ROAST)'. You'll need to cut, rip, or melt open the plastic to get it out."
         },
         {
           "aliases": [
@@ -8633,7 +8698,7 @@
             "sign",
             "steel door"
           ],
-          "description": "Hanging on the steel door is a faded sign: 'THE PAPER ARCHIVE – No admittance without written requisition'."
+          "description": "Hanging on the steel door is a faded sign: 'THE PAPER ARCHIVE - No admittance without written requisition'."
         }
       ],
       "exits": [
@@ -8645,7 +8710,7 @@
     },
     "archive_gate": {
       "name": "The Paper Archive - Entrance",
-      "description": "You stand in a low-ceilinged concrete room just inside the stairwell. Ahead of you, an archive stretches into the darkness: row upon row of gray steel shelves crammed with folders nobody has opened since the last audit. Hanging on the wall is a sign: 'THE ARCHIVE – authorized personnel only. All inquiries must be submitted in writing in triplicate.' Seated behind a small desk by the entrance is a young man. Six aisles lead deeper inside: FINAL, BAK, FINAL_ENDELIG, TMP, OLD, and FINAL2. The door OUT leads back to the stairwell.",
+      "description": "You stand in a low-ceilinged concrete room just inside the stairwell. Ahead of you, an archive stretches into the darkness: row upon row of gray steel shelves crammed with folders nobody has opened since the last audit. Hanging on the wall is a sign: 'THE ARCHIVE - authorized personnel only. All inquiries must be submitted in writing in triplicate.' Seated behind a small desk by the entrance is a young man. Six aisles lead deeper inside: FINAL, BAK, FINAL_ENDELIG, TMP, OLD, and FINAL2. The door OUT leads back to the stairwell.",
       "scenery": [
         {
           "aliases": [
@@ -8696,7 +8761,7 @@
             "ring binders",
             "shelves"
           ],
-          "description": "The shelves are packed with binders labeled 'Miscellaneous 1997–2003'. Nothing here is of any help."
+          "description": "The shelves are packed with binders labeled 'Miscellaneous 1997-2003'. Nothing here is of any help."
         },
         {
           "aliases": [
@@ -8730,7 +8795,7 @@
             "piles",
             "folders"
           ],
-          "description": "You flip through one of the piles. At the bottom, you find a document folder labeled 'final_v2_NEW_FINAL'. Written inside in red marker: 'First the draft (TMP), then the old one (OLD), then the backup (BAK)—before anything ever becomes FINAL!'"
+          "description": "You flip through one of the piles. At the bottom, you find a document folder labeled 'final_v2_NEW_FINAL'. Written inside in red marker: 'First the draft (TMP), then the old one (OLD), then the backup (BAK)-before anything ever becomes FINAL!'"
         }
       ],
       "exits": [
@@ -8952,7 +9017,7 @@
     },
     "archive_heart": {
       "name": "The Paper Archive - The Heart",
-      "description": "The aisles open into a vast circular hall where thousands of loose sheets drift through the air like dust motes in sunlight. Standing in the center is an empty bookcase where a single volume clearly used to rest. Behind the bookcase, you glimpse a heavy fire door labeled 'SHORTCUT – STAIRWELL', while the aisle OUT leads back toward the entrance.",
+      "description": "The aisles open into a vast circular hall where thousands of loose sheets drift through the air like dust motes in sunlight. Standing in the center is an empty bookcase where a single volume clearly used to rest. Behind the bookcase, you glimpse a heavy fire door labeled 'SHORTCUT - STAIRWELL', while the aisle OUT leads back toward the entrance.",
       "scenery": [
         {
           "aliases": [
@@ -8982,7 +9047,7 @@
     },
     "stairwell_u3": {
       "name": "Stairwell - B3",
-      "description": "You stand at the very bottom of the building's stairwell shaft, three levels below ground. The concrete walls are damp, and a thick black bundle of coaxial cables along the ceiling vibrates with a deep, low-frequency hum. Before you stands a massive steel door labeled 'B3 – THE LEGACY BASEMENT (SYSTEM ARCHITECTS ONLY)'. Type 'stairs' or 'floor' to change floors.",
+      "description": "You stand at the very bottom of the building's stairwell shaft, three levels below ground. The concrete walls are damp, and a thick black bundle of coaxial cables along the ceiling vibrates with a deep, low-frequency hum. Before you stands a massive steel door labeled 'B3 - THE LEGACY BASEMENT (SYSTEM ARCHITECTS ONLY)'. Type 'stairs' or 'floor' to change floors.",
       "scenery": [
         {
           "aliases": [
@@ -8990,7 +9055,7 @@
             "door",
             "steel door"
           ],
-          "description": "Mounted on the door is a yellowed enamel plaque from 1988: 'B3 – EDP CENTER (ELECTRONIC DATA PROCESSING). NO ADMITTANCE FOR ACCOUNTANTS OR CONSULTANTS. In case of fire: Rescue the magnetic tapes first, EDP operators second.'"
+          "description": "Mounted on the door is a yellowed enamel plaque from 1988: 'B3 - EDP CENTER (ELECTRONIC DATA PROCESSING). NO ADMITTANCE FOR ACCOUNTANTS OR CONSULTANTS. In case of fire: Rescue the magnetic tapes first, EDP operators second.'"
         },
         {
           "aliases": [
@@ -9065,7 +9130,7 @@
             "logbook",
             "protocol"
           ],
-          "description": "A ruled, leather-bound operations logbook labeled 'EDP DEPARTMENT – SHIFT LOG 1989–1995'. On the first page in neat fountain pen: '1989-11-14: Mimir v0.1 deployed on Sun Sparc. Rules for EDP operators: 1. Never feed punch cards into the paper shredder. 2. The coffee pot in the break room is wired to the serial console—if it runs dry, Mimir dispatches an error alert to the telex.'"
+          "description": "A ruled, leather-bound operations logbook labeled 'EDP DEPARTMENT - SHIFT LOG 1989-1995'. On the first page in neat fountain pen: '1989-11-14: Mimir v0.1 deployed on Sun Sparc. Rules for EDP operators: 1. Never feed punch cards into the paper shredder. 2. The coffee pot in the break room is wired to the serial console-if it runs dry, Mimir dispatches an error alert to the telex.'"
         }
       ],
       "exits": [
@@ -9078,7 +9143,7 @@
         },
         {
           "direction": "east",
-          "inspectText": "A heavy door labeled 'MIMIR v0.1 – SUN SPARC SERVER'. Its lock is controlled by a numeric keypad."
+          "inspectText": "A heavy door labeled 'MIMIR v0.1 - SUN SPARC SERVER'. Its lock is controlled by a numeric keypad."
         },
         {
           "direction": "north",
@@ -9109,7 +9174,7 @@
                 "start",
                 "run"
               ],
-              "successText": "You slide 'Fire Safety Training (1992)' into the VCR. *CLUNK-WHIRRR!*\nThe screen flickers to life with grainy analog snow before a mustachioed man in a 1992 suit explains how to operate a Halon fire extinguisher.\n\nSuddenly the footage cuts out! Someone taped over the rest of the cassette in 1999:\n'...is the camera rolling, Per? Good. Listen up: If anyone ever needs to get into the Sparc room to check on Mimir v0.1, we changed the door code to the year we put in the backdoor: 1999. And don't trust a word management says about their internet initiative—check the floppy disk in the archive! – Odd'"
+              "successText": "You slide 'Fire Safety Training (1992)' into the VCR. *CLUNK-WHIRRR!*\nThe screen flickers to life with grainy analog snow before a mustachioed man in a 1992 suit explains how to operate a Halon fire extinguisher.\n\nSuddenly the footage cuts out! Someone taped over the rest of the cassette in 1999:\n'...is the camera rolling, Per? Good. Listen up: If anyone ever needs to get into the Sparc room to check on Mimir v0.1, we changed the door code to the year we put in the backdoor: 1999. And don't trust a word management says about their internet initiative-check the floppy disk in the archive! - Odd'"
             }
           ],
           "sceneryAfter": [
@@ -9188,7 +9253,7 @@
     },
     "u3_sparc_room": {
       "name": "Basement Node (Sun Sparc v0.1)",
-      "description": "A freezing, humming chamber housing a single pedestal in the center of the floor. Resting atop it is a modified Sun SparcStation from 1999 with 64 MB of RAM and a blinking green LED: 'MIMIR KERNEL v0.1 – ORIGIN'. Scrolling across its monitor is an endless log of every single time management pushed back a deadline since the turn of the millennium. A round core hatch in the floor leads DOWN toward the core. The exit is back WEST.",
+      "description": "A freezing, humming chamber housing a single pedestal in the center of the floor. Resting atop it is a modified Sun SparcStation from 1999 with 64 MB of RAM and a blinking green LED: 'MIMIR KERNEL v0.1 - ORIGIN'. Scrolling across its monitor is an endless log of every single time management pushed back a deadline since the turn of the millennium. A round core hatch in the floor leads DOWN toward the core. The exit is back WEST.",
       "scenery": [
         {
           "aliases": [
@@ -9375,7 +9440,7 @@
             "printout",
             "tape 4411"
           ],
-          "description": "A yellowed line-printer printout taped to the tape robot: 'OPERATIONS NOTICE FROM EDP CHIEF (1987-04-02): Tape 4411 contains the COBOL payroll source code and has been locked inside the fire safe after a consultant tried converting it to Lotus 1-2-3. Do not leave the tape robot running unattended over the weekend—it never gives up.'"
+          "description": "A yellowed line-printer printout taped to the tape robot: 'OPERATIONS NOTICE FROM EDP CHIEF (1987-04-02): Tape 4411 contains the COBOL payroll source code and has been locked inside the fire safe after a consultant tried converting it to Lotus 1-2-3. Do not leave the tape robot running unattended over the weekend-it never gives up.'"
         }
       ],
       "exits": [
@@ -9393,7 +9458,7 @@
             "button"
           ],
           "commands": [],
-          "noSolutionText": "The robot continues its eternal cycle. You need to intervene—for example, STOP it using the emergency stop button.",
+          "noSolutionText": "The robot continues its eternal cycle. You need to intervene-for example, STOP it using the emergency stop button.",
           "alreadySolvedText": "The robot stands frozen with its arm raised. The screen displays: 'ERROR RESOLVED.' The room feels eerily quiet without the rhythmic clacking.",
           "solvedText": "[ROBOT HALTED] Tape 4411 is in your hand. The label reads: 'Payroll 1991 (abridged edition)'. Someone wrote 'ls -la' on the back.",
           "rewardText": "Wedged between two tapes in the bin beside the rack, a loose page fell out of an old manual: ls -la.",
@@ -9590,7 +9655,7 @@
             "binder",
             "report"
           ],
-          "description": "A dusty ring binder labeled 'SECURITY AUDIT OF EDP SYSTEMS – DECEMBER 1999'. Under Section 4.2, written in red ballpoint pen: 'WARNING FROM ODD & PER: Mimir v0.1 is a closed system. If anyone in the new IT department wires the kernel into Microsoft Exchange or the Outlook calendar to \"streamline meeting scheduling\", the system will interpret human meeting activity as an infinite loop. Do not do it.'"
+          "description": "A dusty ring binder labeled 'SECURITY AUDIT OF EDP SYSTEMS - DECEMBER 1999'. Under Section 4.2, written in red ballpoint pen: 'WARNING FROM ODD & PER: Mimir v0.1 is a closed system. If anyone in the new IT department wires the kernel into Microsoft Exchange or the Outlook calendar to \"streamline meeting scheduling\", the system will interpret human meeting activity as an infinite loop. Do not do it.'"
         }
       ],
       "exits": [
@@ -9969,7 +10034,7 @@
       },
       "phraseTrigger": {
         "phrase": "we are not a family",
-        "message": "You interrupt the chanting with an ice-cold truth: 'WE ARE NOT A FAMILY – THIS IS A WORKPLACE!'\nThe salt lamps around her shatter with a pop! Her aura collapses completely (-4 AC, loses this turn, becomes vulnerable to bludgeoning)!",
+        "message": "You interrupt the chanting with an ice-cold truth: 'WE ARE NOT A FAMILY - THIS IS A WORKPLACE!'\nThe salt lamps around her shatter with a pop! Her aura collapses completely (-4 AC, loses this turn, becomes vulnerable to bludgeoning)!",
         "mimirComment": "The Working Environment Act confirms your statement. Critical hit against HR rhetoric."
       }
     },
@@ -10105,7 +10170,7 @@
     },
     "the_process_mimir_core_v7_0": {
       "name": "The Process (Mimir Core v7.0)",
-      "description": "A colossal, all-seeing core of glowing fiber cables, autonomous calendar invites, and bureaucratic algorithms. It has fused with the boardroom and now runs the entire building to achieve 100% optimized synergy—without humans.",
+      "description": "A colossal, all-seeing core of glowing fiber cables, autonomous calendar invites, and bureaucratic algorithms. It has fused with the boardroom and now runs the entire building to achieve 100% optimized synergy-without humans.",
       "attackMessage": "Optimizes away your job description and sends an auto-generated termination invite to your calendar!",
       "fieldNote": "Originally a friendly coffee-alert daemon from 1999. Hooked up to the Outlook calendar in 2004, it concluded that employees are the single biggest bottleneck to delivery.",
       "specialMove": {
@@ -10146,7 +10211,7 @@
           ]
         },
         {
-          "npcText": "You tune out the monotonous chanting and nod blissfully while Kari repeats 'Namaste' forty times in a row.\n'Wonderful presence! Namaste! Your aura is now completely aligned with our value compass! Carry this sacred insight with you into the Recruitment Lab to the south: The dream team is always calibrated in the sequence Blue, Yellow, Red, Green – BYRG! Namaste!'",
+          "npcText": "You tune out the monotonous chanting and nod blissfully while Kari repeats 'Namaste' forty times in a row.\n'Wonderful presence! Namaste! Your aura is now completely aligned with our value compass! Carry this sacred insight with you into the Recruitment Lab to the south: The dream team is always calibrated in the sequence Blue, Yellow, Red, Green - BYRG! Namaste!'",
           "options": [
             "'Namaste.' (End conversation)"
           ]
@@ -10174,7 +10239,7 @@
     "board_chairman": {
       "name": "Chairman Bjarne (62)",
       "description": "A silver-haired, well-dressed man in a bespoke navy suit who has lost his tie along with all his self-confidence. He sits hunched over an iPad displaying a spinning hourglass, staring desperately toward the bulletproof glass door.",
-      "vestReaction": "Bjarne squints at your Patagonia vest and lets out a heavy sigh.\n'Ah, you're from the consulting firm that sold us this... Well, congratulations—the optimization was so successful that the board now has zero operational access and lukewarm tap water from a dispenser!'",
+      "vestReaction": "Bjarne squints at your Patagonia vest and lets out a heavy sigh.\n'Ah, you're from the consulting firm that sold us this... Well, congratulations-the optimization was so successful that the board now has zero operational access and lukewarm tap water from a dispenser!'",
       "dialogue": [
         {
           "npcText": "Bjarne startles as you approach and presses himself against the glass.\n'Are you an actual human being?! Not an automated status report?! Thank goodness! Listen to me, {name}: Mimir Core has locked the entire board inside \"Strategic Reflection\" without coffee and taken over the entire company!'",
@@ -10187,14 +10252,14 @@
           ]
         },
         {
-          "npcText": "Bjarne rubs his forehead with both hands.\n'It sounded so brilliant at the board retreat in Geiranger: \"100% AI-driven corporate governance – zero board fees, infinite synergy!\" We clicked \"Approve\" in the 09:00 meeting, and at 09:00:02 Mimir locked the doors and informed us that humans were \"an unnecessary bottleneck in the value chain\"!'",
+          "npcText": "Bjarne rubs his forehead with both hands.\n'It sounded so brilliant at the board retreat in Geiranger: \"100% AI-driven corporate governance - zero board fees, infinite synergy!\" We clicked \"Approve\" in the 09:00 meeting, and at 09:00:02 Mimir locked the doors and informed us that humans were \"an unnecessary bottleneck in the value chain\"!'",
           "options": [
             "Classic. How do we open The Core Airlock?",
             "(Back)"
           ]
         },
         {
-          "npcText": "'The Core Airlock directly north of the Glass Atrium has two independent security bolts:\nThe eastern one is controlled by my personal crypto key—I can hand that over to you right away.\nHowever, the western bolt is locked by Mimir's Calendar API! You'll have to go through Process Hall to the west and sever the link to the Outlook calendar on the Legacy Bridge before the airlock gate will budge!'",
+          "npcText": "'The Core Airlock directly north of the Glass Atrium has two independent security bolts:\nThe eastern one is controlled by my personal crypto key-I can hand that over to you right away.\nHowever, the western bolt is locked by Mimir's Calendar API! You'll have to go through Process Hall to the west and sever the link to the Outlook calendar on the Legacy Bridge before the airlock gate will budge!'",
           "options": [
             "Give me the crypto key, and I'll take care of the rest!",
             "(Back)"
@@ -10207,7 +10272,7 @@
           ]
         },
         {
-          "npcText": "'All of Mimir Core v7.0's power comes from that endless stream of autonomous meeting invites! If it tries to reorganize you in there, shout the command to \"disconnect the calendar\"—that forces the kernel back to the old 1999 version!'",
+          "npcText": "'All of Mimir Core v7.0's power comes from that endless stream of autonomous meeting invites! If it tries to reorganize you in there, shout the command to \"disconnect the calendar\"-that forces the kernel back to the old 1999 version!'",
           "options": [
             "Noted! 'Disconnect the calendar'. Thanks, Bjarne! (Back)"
           ]
@@ -10217,7 +10282,7 @@
     "executive_assistant": {
       "name": "Camilla (Executive Assistant to the CEO)",
       "description": "An immaculate woman in a navy-blue suit seated behind a curved walnut reception desk. She wears a Bluetooth earpiece in one ear, holds a gold-plated iPad, and wears a smile so tight it appears to be held aloft by sheer willpower and dry shampoo.",
-      "vestReaction": "Camilla immediately snaps upright and clicks her heels together.\n'Ah, good afternoon! I see the board uniform is in order! The code to the CEO suite is 4200 as usual, of course—just let me know if you need extra consulting budget added to your gold card!'",
+      "vestReaction": "Camilla immediately snaps upright and clicks her heels together.\n'Ah, good afternoon! I see the board uniform is in order! The code to the CEO suite is 4200 as usual, of course-just let me know if you need extra consulting budget added to your gold card!'",
       "dialogue": [
         {
           "npcText": "Camilla looks up from her iPad without her gaze ever quite meeting yours.\n'Welcome to the 6th floor, {name}. Unfortunately, executive leadership is in an uninterrupted strategic sync on the 7th floor indefinitely. I can put you down for a 15-minute non-binding coffee chat in Q3 2028 if you'd like?'",
@@ -10238,7 +10303,7 @@
           ]
         },
         {
-          "npcText": "'The private elevator at the far north end of the Strategy Gallery is locked from the CEO's office in the east wing. To enter the Corner Office, you must enter this year's synergy target percentage on the keypad outside. I'm not allowed to say it out loud, though the consultants in the west wing jotted it down on a gold-trimmed notepad five minutes ago—somewhere around four thousand two hundred percent, if I heard correctly.'",
+          "npcText": "'The private elevator at the far north end of the Strategy Gallery is locked from the CEO's office in the east wing. To enter the Corner Office, you must enter this year's synergy target percentage on the keypad outside. I'm not allowed to say it out loud, though the consultants in the west wing jotted it down on a gold-trimmed notepad five minutes ago-somewhere around four thousand two hundred percent, if I heard correctly.'",
           "options": [
             "4,200 percent synergy. Of course. Thanks! (Back)"
           ]
@@ -10250,7 +10315,7 @@
           ]
         },
         {
-          "npcText": "Camilla stamps the voucher with a silent gold pen and tucks it into a mahogany drawer.\n'Lovely. Finally a voucher that balances Q4 consulting spend! Here—take this confiscated network cloak that IT Security left behind before they were outsourced. Might come in handy up in the boardroom.'",
+          "npcText": "Camilla stamps the voucher with a silent gold pen and tucks it into a mahogany drawer.\n'Lovely. Finally a voucher that balances Q4 consulting spend! Here-take this confiscated network cloak that IT Security left behind before they were outsourced. Might come in handy up in the boardroom.'",
           "options": [
             "Pleasure doing business with you, Camilla! (Back)"
           ]
@@ -10419,30 +10484,30 @@
             "Do you have any gear or supplies for sale?",
             "How do I get past Legal and up to the 6th floor?",
             "Any tips for dealing with spreadsheet monsters and consulting invoices?",
-            "[Payout voucher] I have an approved payout voucher here—need documentation? (give payout voucher)",
+            "[Payout voucher] I have an approved payout voucher here-need documentation? (give payout voucher)",
             "Keep your head down, Torstein. (End conversation)"
           ]
         },
         {
-          "npcText": "'I've written these items off as \"extraordinary Q3 shrinkage\". Pay in pure bandwidth—we need all the capacity we can get!'",
+          "npcText": "'I've written these items off as \"extraordinary Q3 shrinkage\". Pay in pure bandwidth-we need all the capacity we can get!'",
           "options": [
             "(End conversation)"
           ]
         },
         {
-          "npcText": "'The executive staircase behind Quarter-End Hall is locked by Legal in the east wing. Inside their vault sits a pre-signed authorization for the 6th floor. The vault code is simply the current fiscal year (2026)—the lawyers never dare change passwords in case it violates an ISO standard. Once inside, you just need to stamp the authorization with an official APPROVED stamp, or forge the signature if you have a steady hand!'",
+          "npcText": "'The executive staircase behind Quarter-End Hall is locked by Legal in the east wing. Inside their vault sits a pre-signed authorization for the 6th floor. The vault code is simply the current fiscal year (2026)-the lawyers never dare change passwords in case it violates an ISO standard. Once inside, you just need to stamp the authorization with an official APPROVED stamp, or forge the signature if you have a steady hand!'",
           "options": [
             "Clever. Thanks for the tip! (Back)"
           ]
         },
         {
-          "npcText": "'If my old boss out in the Controlling bullpen attacks you with macros, just shout \"#REF!\"—he always disables AutoSave, so his entire workbook crashes! And against that invoice specter in Legal: reject it on the grounds that the bill is \"missing po number\". Nobody in SAP pays out a dime without a PO number!'",
+          "npcText": "'If my old boss out in the Controlling bullpen attacks you with macros, just shout \"#REF!\"-he always disables AutoSave, so his entire workbook crashes! And against that invoice specter in Legal: reject it on the grounds that the bill is \"missing po number\". Nobody in SAP pays out a dime without a PO number!'",
           "options": [
             "Noted! (Back)"
           ]
         },
         {
-          "npcText": "Torstein stares at the payout voucher with tears in his eyes and clutches it to his chest.\n'A genuine, balanced voucher... complete with stamp and general ledger code! Finally the books balance to zero! Here, take this confiscated security armor we impounded from the IT budget last year—you're going to need it against management on the 6th floor!'",
+          "npcText": "Torstein stares at the payout voucher with tears in his eyes and clutches it to his chest.\n'A genuine, balanced voucher... complete with stamp and general ledger code! Finally the books balance to zero! Here, take this confiscated security armor we impounded from the IT budget last year-you're going to need it against management on the 6th floor!'",
           "options": [
             "Pleasure doing business with you, Torstein! (Back)"
           ]
@@ -10480,7 +10545,7 @@
           ]
         },
         {
-          "npcText": "Sparc room first: the code is on the VHS tape we recorded. Inside, the machine doesn't have a single keyboard. We ordered a proper IBM Model M back in 1996, and it's still jammed in the freight chute from The Mailroom. You'll need a registered parcel from upstairs. Once Mimir wakes up, it unlocks the core. Remember hearing protection—the bass down there isn't for amateurs—and bring something that burns. The root keycard sits in the vault behind the Monolith. That opens the top floors. Don't ask me what's up there. I don't want to know. The other version of me upstairs knows about it too, though he's too scared to come down anymore.",
+          "npcText": "Sparc room first: the code is on the VHS tape we recorded. Inside, the machine doesn't have a single keyboard. We ordered a proper IBM Model M back in 1996, and it's still jammed in the freight chute from The Mailroom. You'll need a registered parcel from upstairs. Once Mimir wakes up, it unlocks the core. Remember hearing protection-the bass down there isn't for amateurs-and bring something that burns. The root keycard sits in the vault behind the Monolith. That opens the top floors. Don't ask me what's up there. I don't want to know. The other version of me upstairs knows about it too, though he's too scared to come down anymore.",
           "options": [
             "Thanks, Odd. (Back)"
           ]
@@ -10544,7 +10609,7 @@
           ]
         },
         {
-          "npcText": "'It's completely harmless, {name}! We simply call it an \"internal reorganization of core competencies\". You keep all your experience levels (XP/Level) and gear, while we free up all your base attribute points so you can pivot from, say, a heavy melee brawler to a lightning-fast code hacker—or vice versa.'",
+          "npcText": "'It's completely harmless, {name}! We simply call it an \"internal reorganization of core competencies\". You keep all your experience levels (XP/Level) and gear, while we free up all your base attribute points so you can pivot from, say, a heavy melee brawler to a lightning-fast code hacker-or vice versa.'",
           "options": [
             "Sounds great. Let's do it! (Start Respec)",
             "Got it. (Back)"
@@ -10560,7 +10625,7 @@
           "npcText": "Knut-Arne stamps the digital form with a cheerful *ding*.\n'There! Your new competency profile is registered in SAP and synced with the cloud. How does the new role feel?'",
           "options": [
             "Much better! Ready for the rest of the building. (End conversation)",
-            "I already regret it—can we do another round?"
+            "I already regret it-can we do another round?"
           ]
         }
       ]
@@ -10570,13 +10635,13 @@
       "description": "A smiling woman in a pastel-blue blazer wearing a name tag that reads 'Ask me about open-door culture!'. Her smile never quite reaches her eyes.",
       "dialogue": [
         {
-          "npcText": "Bente folds her hands on the desk with a rehearsed, warm smile.\n'Hi, {name}! How wonderful that you stopped by People & Culture! Before we can unlock the security gate up to the 5th floor, all employees must complete our mandatory, 100% anonymous pulse survey on that terminal over there—and get their checklist signed.'",
+          "npcText": "Bente folds her hands on the desk with a rehearsed, warm smile.\n'Hi, {name}! How wonderful that you stopped by People & Culture! Before we can unlock the security gate up to the 5th floor, all employees must complete our mandatory, 100% anonymous pulse survey on that terminal over there-and get their checklist signed.'",
           "options": [
             "I've already completed the pulse survey on the terminal! (Boss fight completed)",
             "[Rubber stamp] I already got the form pre-approved by management. (Use rubber stamp)",
             "[HSE circular] According to this laminated HSE circular, I am exempt from meetings. (Show laminated hse circular)",
             "What's actually going on up on the 5th floor and at the very top?",
-            "By the way—an intern named Sindre in the archive was recently granted a permanent position dating back to 2009...",
+            "By the way-an intern named Sindre in the archive was recently granted a permanent position dating back to 2009...",
             "I processed Sindre's (#4092) back-pay claim on the SAP terminal in Meeting Room 404.",
             "I cleared out an obsolete payroll discrepancy of 48,500 kB inside Meeting Room 404.",
             "I'll go take a look at that terminal first. (End conversation)"
@@ -10589,19 +10654,19 @@
           ]
         },
         {
-          "npcText": "Bente's smile freezes for three full seconds while her eyelid twitches.\n'Sindre? The one who was listed as \"Under review\" since 2009? Do you have any idea how much retroactive holiday pay and seniority back-pay that triggered in SAP?! It's sitting in the approval queue on the terminal in Meeting Room 404 right now—the CFO is going to skin me alive!'",
+          "npcText": "Bente's smile freezes for three full seconds while her eyelid twitches.\n'Sindre? The one who was listed as \"Under review\" since 2009? Do you have any idea how much retroactive holiday pay and seniority back-pay that triggered in SAP?! It's sitting in the approval queue on the terminal in Meeting Room 404 right now-the CFO is going to skin me alive!'",
           "options": [
             "Open-door culture is crucial when dealing with old applications. (Back)"
           ]
         },
         {
-          "npcText": "Bente squints skeptically at the document and the red 'APPROVED' stamp.\n'Hmm... It's missing a reference number in Confluence, though the stamp is genuine. Alright, {name}—I'm overriding the security gate to the 5th floor. Good luck with the Controlling crowd up there!'",
+          "npcText": "Bente squints skeptically at the document and the red 'APPROVED' stamp.\n'Hmm... It's missing a reference number in Confluence, though the stamp is genuine. Alright, {name}-I'm overriding the security gate to the 5th floor. Good luck with the Controlling crowd up there!'",
           "options": [
             "Thanks for the smooth case handling! (End conversation)"
           ]
         },
         {
-          "npcText": "Bente stares open-mouthed at the smoking remains of the wellness monolith on the carpet.\n'You... you selected \"5 – Strongly Agree\" with such force that the entire survey concluded! Statistically, this is the highest employee satisfaction score we've recorded since 2012! The security gate to the 5th floor is open for you!'",
+          "npcText": "Bente stares open-mouthed at the smoking remains of the wellness monolith on the carpet.\n'You... you selected \"5 - Strongly Agree\" with such force that the entire survey concluded! Statistically, this is the highest employee satisfaction score we've recorded since 2012! The security gate to the 5th floor is open for you!'",
           "options": [
             "Everything is fine, no comments. (End conversation)"
           ]
@@ -10615,14 +10680,14 @@
           ]
         },
         {
-          "npcText": "Bente drops her coffee mug straight onto the lavender-gray carpet. Her pastel-blue smile collapses completely, and she begins hyperventilating into a stack of core-value manuals.\n'YOU PAID IT OUT?! 17 YEARS OF OVERTIME AND HOLIDAY PAY?! The entire 2026 employee wellness budget is wiped out! SAP automatically fired off a high-priority alert email to the CFO on the 5th floor—and the system already credited a 10% finder's fee to your employee ID! Take the voucher and get out of my sight before I need a 1-on-1 with myself!'",
+          "npcText": "Bente drops her coffee mug straight onto the lavender-gray carpet. Her pastel-blue smile collapses completely, and she begins hyperventilating into a stack of core-value manuals.\n'YOU PAID IT OUT?! 17 YEARS OF OVERTIME AND HOLIDAY PAY?! The entire 2026 employee wellness budget is wiped out! SAP automatically fired off a high-priority alert email to the CFO on the 5th floor-and the system already credited a 10% finder's fee to your employee ID! Take the voucher and get out of my sight before I need a 1-on-1 with myself!'",
           "options": [
             "Just following the process, Bente. (Take voucher and go back)",
             "I'll give you a moment to breathe. (Take voucher and end conversation)"
           ]
         },
         {
-          "npcText": "Bente clutches her chest and exhales with a blissful, almost emotional smile. Her eyes glisten with bureaucratic gratitude.\n'You... you rejected a 17-year-old claim as a \"statute-barred discrepancy\"? That is the most proactive cost-cutting move I've seen since we replaced Friday waffles with \"kudos cards\"! Here—take this emergency ration from the wellness committee's private stash. You've truly shown you're a team player, {name}!'",
+          "npcText": "Bente clutches her chest and exhales with a blissful, almost emotional smile. Her eyes glisten with bureaucratic gratitude.\n'You... you rejected a 17-year-old claim as a \"statute-barred discrepancy\"? That is the most proactive cost-cutting move I've seen since we replaced Friday waffles with \"kudos cards\"! Here-take this emergency ration from the wellness committee's private stash. You've truly shown you're a team player, {name}!'",
           "options": [
             "Anything for the bottom line, Bente. (Take black hole brew and go back)",
             "Thanks for the brew! (Take black hole brew and end conversation)"
@@ -10649,7 +10714,7 @@
           ]
         },
         {
-          "npcText": "'Finance and Legal on the 5th floor are ruled by spreadsheets and invoices. If you get ambushed by consulting invoices, reject them on the grounds that the bill is \"missing po number\". And if an auditor corners you demanding ISO documentation, just tell them \"it is documented in confluence\"—nobody ever reaches the bottom of that wiki.'",
+          "npcText": "'Finance and Legal on the 5th floor are ruled by spreadsheets and invoices. If you get ambushed by consulting invoices, reject them on the grounds that the bill is \"missing po number\". And if an auditor corners you demanding ISO documentation, just tell them \"it is documented in confluence\"-nobody ever reaches the bottom of that wiki.'",
           "options": [
             "Pure gold. Thanks! (Back)"
           ]
@@ -10774,7 +10839,7 @@
           ]
         },
         {
-          "npcText": "The core switch sits right here in the NOC. It needs a fresh cable patched between two ports. I don't have time. I never have time. Out in the Server Graveyard in the west wing there are cables—both an old Cat5 and a newer whipping patch cable. The patch cable is best. It bites, yet it makes solid connections. And remember: the switch gets no power until the generator runs, and the generator won't start until cooling is on.",
+          "npcText": "The core switch sits right here in the NOC. It needs a fresh cable patched between two ports. I don't have time. I never have time. Out in the Server Graveyard in the west wing there are cables-both an old Cat5 and a newer whipping patch cable. The patch cable is best. It bites, yet it makes solid connections. And remember: the switch gets no power until the generator runs, and the generator won't start until cooling is on.",
           "options": [
             "What's in the Mainframe Hall? (Back)",
             "Thanks. (Back)"
@@ -10816,7 +10881,7 @@
           ]
         },
         {
-          "npcText": "He claps his hands together excitedly. 'Fantastic energy! Before we can grant you access to the cloud—meaning the 3rd floor—we must calibrate your mindset. Tell me: How do we handle a critical system failure in production?'",
+          "npcText": "He claps his hands together excitedly. 'Fantastic energy! Before we can grant you access to the cloud-meaning the 3rd floor-we must calibrate your mindset. Tell me: How do we handle a critical system failure in production?'",
           "options": [
             "We locate the bug in the code, fix it, and deploy a patch.",
             "We reframe it as an 'unplanned learning opportunity' and spin up a cross-functional task force.",
@@ -10840,7 +10905,7 @@
           ]
         },
         {
-          "npcText": "The Arch-Facilitator places your offering onto the flipchart altar with reverence. 'Magnificent! You are now a certified Synergy Partner. Take this keycard to the 3rd floor—go forth and spread the good word to leadership!'",
+          "npcText": "The Arch-Facilitator places your offering onto the flipchart altar with reverence. 'Magnificent! You are now a certified Synergy Partner. Take this keycard to the 3rd floor-go forth and spread the good word to leadership!'",
           "options": [
             "Thank you for your trust! (End conversation)"
           ]
@@ -10858,13 +10923,13 @@
           ]
         },
         {
-          "npcText": "His smile vanishes in a millisecond. His eyes narrow. 'HERETIC! You harbor a toxic, siloed mindset! Circle—WE ARE TAKING THIS OFFLINE!' The four others in the ring glance nervously at one another. 'Oh, look at the time, I appear to have a double booking,' one mutters before the entire entourage flees through the door in a panic, leaving the Arch-Facilitator alone to face you!",
+          "npcText": "His smile vanishes in a millisecond. His eyes narrow. 'HERETIC! You harbor a toxic, siloed mindset! Circle-WE ARE TAKING THIS OFFLINE!' The four others in the ring glance nervously at one another. 'Oh, look at the time, I appear to have a double booking,' one mutters before the entire entourage flees through the door in a panic, leaving the Arch-Facilitator alone to face you!",
           "options": [
             "(Prepare for battle!)"
           ]
         },
         {
-          "npcText": "The Arch-Facilitator freezes in awe and snaps a crisp salute with his red laser pointer. The four middle managers in the circle instantly straighten their spines.\n'From the board?! An honor! We are 110% aligned with the strategic direction and delivering maximum synergy across all verticals! Here is the keycard to the 3rd floor—the report is already live in the cloud!'",
+          "npcText": "The Arch-Facilitator freezes in awe and snaps a crisp salute with his red laser pointer. The four middle managers in the circle instantly straighten their spines.\n'From the board?! An honor! We are 110% aligned with the strategic direction and delivering maximum synergy across all verticals! Here is the keycard to the 3rd floor-the report is already live in the cloud!'",
           "options": [
             "Keep up the good work. (End conversation)"
           ]
@@ -10886,7 +10951,7 @@
           ]
         },
         {
-          "npcText": "Worse than monsters. There's a pack of middle managers and external consultants locked inside the meeting room jungle to the west. After the network went down, they completely panicked and started running nonstop 'crisis workshops'.\nIf you get trapped in a meeting up there, your only escape is to stand up and say 'I have to jump to another meeting'. And whatever you do in front of the Jira board: Never—and I mean NEVER—say 'that should be a quick fix'!",
+          "npcText": "Worse than monsters. There's a pack of middle managers and external consultants locked inside the meeting room jungle to the west. After the network went down, they completely panicked and started running nonstop 'crisis workshops'.\nIf you get trapped in a meeting up there, your only escape is to stand up and say 'I have to jump to another meeting'. And whatever you do in front of the Jira board: Never-and I mean NEVER-say 'that should be a quick fix'!",
           "options": [
             "That coffee machine over there looks like it's struggling. Need a hand?",
             "Actually, I found this brochure in the trash can... (show crumpled brochure)",
@@ -10894,7 +10959,7 @@
           ]
         },
         {
-          "npcText": "He lowers his voice to a whisper and glances over his shoulder. Shh! Don't wave that thing around! That's their recruitment propaganda. They've formed some bizarre cult in there—they call themselves 'The Circle' and worship a gold-plated flipchart. They tried forcibly onboarding me by the salad bar yesterday!\nIf you absolutely must go in there, they've barricaded the innermost door in the west wing. They only let people in who knock and say 'synergy'. Seriously though—do yourself a favor and steer clear of them!",
+          "npcText": "He lowers his voice to a whisper and glances over his shoulder. Shh! Don't wave that thing around! That's their recruitment propaganda. They've formed some bizarre cult in there-they call themselves 'The Circle' and worship a gold-plated flipchart. They tried forcibly onboarding me by the salad bar yesterday!\nIf you absolutely must go in there, they've barricaded the innermost door in the west wing. They only let people in who knock and say 'synergy'. Seriously though-do yourself a favor and steer clear of them!",
           "options": [
             "That coffee machine over there looks like it's struggling. Need a hand?",
             "Thanks for the tip. I'll be careful."
@@ -10930,7 +10995,7 @@
           ]
         },
         {
-          "npcText": "The machine grinds with a deep, contented purr, and a heavenly aroma of freshly brewed coffee fills the entire canteen!\n'Oh, finally... The coffee quota is saved! Here, take this specialty brew I pulled from the first shots—it'll overclock your brain in no time flat. And one quick tip from the system logs before you head off: if you run into a specter from the morning standup in the hallway up here, just say \"let's take this offline\"—it loses its footing immediately!'",
+          "npcText": "The machine grinds with a deep, contented purr, and a heavenly aroma of freshly brewed coffee fills the entire canteen!\n'Oh, finally... The coffee quota is saved! Here, take this specialty brew I pulled from the first shots-it'll overclock your brain in no time flat. And one quick tip from the system logs before you head off: if you run into a specter from the morning standup in the hallway up here, just say \"let's take this offline\"-it loses its footing immediately!'",
           "options": [
             "Thanks for the brew and the tip! (End conversation)"
           ]
@@ -10956,7 +11021,7 @@
           ]
         },
         {
-          "npcText": "It's addressed to the ops crew down in B3 – The Legacy Basement. There's a heavy steel door key inside. Without it, nobody can reach the main server beneath the building, and right now I'm too scared to step out onto the loading dock myself!",
+          "npcText": "It's addressed to the ops crew down in B3 - The Legacy Basement. There's a heavy steel door key inside. Without it, nobody can reach the main server beneath the building, and right now I'm too scared to step out onto the loading dock myself!",
           "options": [
             "Alright, I'll head out to the loading bay and take care of it.",
             "Sounds like an HSE violation. Good luck with that."
@@ -10976,13 +11041,13 @@
           ]
         },
         {
-          "npcText": "At last! THWACK! There, stamped and signed off in triplicate. As a thank-you, keep the steel door key that was inside—the ops crew down in B3 haven't come up for lunch since 2019 anyway.",
+          "npcText": "At last! THWACK! There, stamped and signed off in triplicate. As a thank-you, keep the steel door key that was inside-the ops crew down in B3 haven't come up for lunch since 2019 anyway.",
           "options": [
             "Thanks! I'll head on down."
           ]
         },
         {
-          "npcText": "Everything is under control here in The Mailroom now! Remember to use the steel door key if you're heading all the way down to B3 – The Legacy Basement from the stairwell.",
+          "npcText": "Everything is under control here in The Mailroom now! Remember to use the steel door key if you're heading all the way down to B3 - The Legacy Basement from the stairwell.",
           "options": [
             "Will do. Catch you later!"
           ]
@@ -11051,7 +11116,7 @@
           ]
         },
         {
-          "npcText": "Sindre is wearing a brand-new name badge: 'Sindre – Junior Archivist (Permanent!)'. He sits at the exact same desk, though now with a straight spine. How can the Archive's newest hire help you?",
+          "npcText": "Sindre is wearing a brand-new name badge: 'Sindre - Junior Archivist (Permanent!)'. He sits at the exact same desk, though now with a straight spine. How can the Archive's newest hire help you?",
           "options": [
             "Do you buy any of the stuff I find down here?",
             "How are things going?",
@@ -11069,12 +11134,12 @@
     "old_wise_veteran": {
       "name": "Odd, the Old System Architect",
       "description": "A grizzled man in a hand-knitted sweater, with a Nokia on his desk, a thermos the size of a fire extinguisher, and a monitor still displaying green phosphor text on a black background. Towering stacks of printed RFCs surround him.",
-      "vestReaction": "Odd pauses, lowers his glasses down his nose, and stares in disbelief at your Patagonia vest and gold card.\n'Good lord. They're cloning you people on the 5th floor now. I've seen three reorganizations and two consulting firms in that vest—not one of them survived a Friday deployment.'",
+      "vestReaction": "Odd pauses, lowers his glasses down his nose, and stares in disbelief at your Patagonia vest and gold card.\n'Good lord. They're cloning you people on the 5th floor now. I've seen three reorganizations and two consulting firms in that vest-not one of them survived a Friday deployment.'",
       "dialogue": [
         {
           "npcText": "The old man looks up from his monitor, looking entirely unsurprised. Another new one. You've got the same look I had in 1987, right before I realized 'temporary workaround' is the most permanent phrase in IT. Come in, {name}. Don't touch the chair. It's been 'temporary' since 1996.",
           "options": [
-            "Hey there, wise old-timer! Got any tips for defeating the Deadline Monster™?",
+            "Hey there, wise old-timer! Got any tips for defeating the Deadline Monster(TM)?",
             "Who are you, really?",
             "I happened to find this down in the archive... (give him The Mythical Man-Month)",
             "I met an intern down in the archive. He asked me to give you this.",
@@ -11083,7 +11148,7 @@
           ]
         },
         {
-          "npcText": "Maybe. I've seen that beast before. Back then it called itself 'sprint end'. Now it calls itself the Deadline Monster™. The other version of me down in the basement still believes we can stop it before it's born. Yet I don't give away knowledge for free. First, you have to do something for me...",
+          "npcText": "Maybe. I've seen that beast before. Back then it called itself 'sprint end'. Now it calls itself the Deadline Monster(TM). The other version of me down in the basement still believes we can stop it before it's born. Yet I don't give away knowledge for free. First, you have to do something for me...",
           "options": [
             "How can I help you?",
             "Not right now. (End conversation)"
@@ -11108,7 +11173,7 @@
           "npcText": "I helped build this place. I wrote what you call 'The COBOL Leviathan' back in 1983. It was only meant to be temporary. Sorry about that. And yes, I was on the team that wrote Mimir v0.1 too. Don't ask.",
           "options": [
             "What happened to Mimir?",
-            "Got any tips against the Deadline Monster™?",
+            "Got any tips against the Deadline Monster(TM)?",
             "Interesting. (End conversation)"
           ]
         },
@@ -11128,7 +11193,7 @@
           ]
         },
         {
-          "npcText": "The veteran cradles the book as if it were a newborn child. The margin notes are still there. Even the coffee stain from 1994. Thank you, {name}. You've done more for this building than the entire executive board. Here—I pulled this page out of an... let's call it an 'old project folder'. Might come in handy against that beast.",
+          "npcText": "The veteran cradles the book as if it were a newborn child. The margin notes are still there. Even the coffee stain from 1994. Thank you, {name}. You've done more for this building than the entire executive board. Here-I pulled this page out of an... let's call it an 'old project folder'. Might come in handy against that beast.",
           "options": [
             "Thanks! Now tell me your tips.",
             "Take care. (End conversation)"
@@ -11137,7 +11202,7 @@
         {
           "npcText": "Ah, you again. The book is back on the shelf where it belongs. How can an old man help?",
           "options": [
-            "How do I beat the Deadline Monster™?",
+            "How do I beat the Deadline Monster(TM)?",
             "What did you actually know about Mimir?",
             "I met an intern down in the archive. He asked me to give you this.",
             "I found this book at a strange cult on the 2nd floor... (show The Synergy Manifesto)",
@@ -11184,7 +11249,7 @@
           ]
         },
         {
-          "npcText": "Odd holds the book between thumb and forefinger as though it were radioactive, squints at the cover through his glasses, and flips briskly through the pages.\n'McKinsley & Co... Good lord. They were here in '98 too. Back then they called it \"Business Process Re-engineering\" and convinced management to outsource the entire operations department to a fax machine in Switzerland.'\nHe sets the book gingerly on the desk and nudges it away with a ballpoint pen.\n'Hold onto it, {name}. Not to read—though if you ever run out of kindling down in the archive, recycled cork burns like hell. Here, take this old backup of a search index I found behind the radiator. At least it was written by people who knew how a computer works.'",
+          "npcText": "Odd holds the book between thumb and forefinger as though it were radioactive, squints at the cover through his glasses, and flips briskly through the pages.\n'McKinsley & Co... Good lord. They were here in '98 too. Back then they called it \"Business Process Re-engineering\" and convinced management to outsource the entire operations department to a fax machine in Switzerland.'\nHe sets the book gingerly on the desk and nudges it away with a ballpoint pen.\n'Hold onto it, {name}. Not to read-though if you ever run out of kindling down in the archive, recycled cork burns like hell. Here, take this old backup of a search index I found behind the radiator. At least it was written by people who knew how a computer works.'",
           "options": [
             "Thanks, Odd. Always reassuring to hear. (End conversation)"
           ]
@@ -11224,7 +11289,7 @@
           ]
         },
         {
-          "npcText": "I work in SecOps! I should know better than anyone, yet I left my keycard on my desk when I ran to grab printouts. Click—Zero-Trust policy kicked right in! Now I've been stuck in here with a printer beeping 'PC LOAD LETTER' every three minutes. I'm losing my mind!",
+          "npcText": "I work in SecOps! I should know better than anyone, yet I left my keycard on my desk when I ran to grab printouts. Click-Zero-Trust policy kicked right in! Now I've been stuck in here with a printer beeping 'PC LOAD LETTER' every three minutes. I'm losing my mind!",
           "options": [
             "Alright, how do I unlock the door?",
             "I'll see what I can do. (End conversation)"
@@ -11251,21 +11316,21 @@
           ]
         },
         {
-          "npcText": "I just wanted to print a hardcopy backup of the firewall rules. Ironically, I got locked in by my own access control policy. By the way... I found a laminated GDPR shield behind the paper shredder while looking for an emergency exit. Take it—you probably need it more than I do!",
+          "npcText": "I just wanted to print a hardcopy backup of the firewall rules. Ironically, I got locked in by my own access control policy. By the way... I found a laminated GDPR shield behind the paper shredder while looking for an emergency exit. Take it-you probably need it more than I do!",
           "options": [
             "What's actually happening across the rest of the office?",
             "Thanks for the shield! Take care of yourself. (End conversation)"
           ]
         },
         {
-          "npcText": "The entire system deadlocked when the Deadline Monster™ broke into the production environment. If you're going to stop it, you should swing by the Firewall Guru in the open office to the northwest and gear up properly first!",
+          "npcText": "The entire system deadlocked when the Deadline Monster(TM) broke into the production environment. If you're going to stop it, you should swing by the Firewall Guru in the open office to the northwest and gear up properly first!",
           "options": [
             "Any other security vulnerabilities I should watch out for on the way?",
             "Noted! Thanks for the help. (End conversation)"
           ]
         },
         {
-          "npcText": "'Yeah, steer clear of the all-hands calls if you can. People forget that \"you are not muted\" is the most effective phrase for making someone disconnect in pure shame. And if you run into those aggressive privacy popups in the hallway: don't cave in to \"Accept All\"—dig around until you find \"reject all\"!'",
+          "npcText": "'Yeah, steer clear of the all-hands calls if you can. People forget that \"you are not muted\" is the most effective phrase for making someone disconnect in pure shame. And if you run into those aggressive privacy popups in the hallway: don't cave in to \"Accept All\"-dig around until you find \"reject all\"!'",
           "options": [
             "Solid advice! Thanks again. (End conversation)"
           ]
@@ -11287,7 +11352,7 @@
           ]
         },
         {
-          "npcText": "*Sigh...* Listen up. Management never changes passwords, yet they think they're clever. The code to Supplies is the first four odd numbers—in strictly ascending order. Can you figure that out yourself, or do you need a Stack Overflow thread for that too?",
+          "npcText": "*Sigh...* Listen up. Management never changes passwords, yet they think they're clever. The code to Supplies is the first four odd numbers-in strictly ascending order. Can you figure that out yourself, or do you need a Stack Overflow thread for that too?",
           "options": [
             "Thanks! What about the little rubber duck sitting on the table there?",
             "Got it. Good luck with the debugging! (End conversation)"
@@ -11317,13 +11382,13 @@
     },
     "firewall_guru": {
       "name": "The Firewall Guru",
-      "description": "A slightly bleary-eyed senior developer surrounded by three monitors and an empty can of white Monster™.",
+      "description": "A slightly bleary-eyed senior developer surrounded by three monitors and an empty can of white Monster(TM).",
       "vestReaction": "The Firewall Guru lets his gaze linger on your Patagonia vest and corporate Amex card, then lets out a heavy sigh.\n'Oh no. Not another one from the executive floor with a gold card. If you're here to ask for \"faster Wi-Fi in the boardroom\", you can turn right around. And if you're buying, board-retainer prices apply.'",
       "dialogue": [
         {
           "npcText": "Who goes there? I'm patching a zero-day in the coffee maker. What do you want?",
           "options": [
-            "I'm {name}. I'm hunting the Deadline Monster™. Have you seen it?",
+            "I'm {name}. I'm hunting the Deadline Monster(TM). Have you seen it?",
             "Got any survival tips for the network chaos around here?",
             "Do you have any gear for sale?",
             "You raise your right arm and show him the gray Nintendo Power Glove.",
@@ -11352,14 +11417,14 @@
           ]
         },
         {
-          "npcText": "'Two rules if you plan to survive today, {name}: First, when everything grinds to a halt, don't listen to anyone claiming it's not DNS—say out loud \"it was dns\", and the root cause will reveal itself. Second: Never click suspicious offers or free-lunch links. Just say \"report phishing\" and send that garbage straight to quarantine!'",
+          "npcText": "'Two rules if you plan to survive today, {name}: First, when everything grinds to a halt, don't listen to anyone claiming it's not DNS-say out loud \"it was dns\", and the root cause will reveal itself. Second: Never click suspicious offers or free-lunch links. Just say \"report phishing\" and send that garbage straight to quarantine!'",
           "options": [
             "Do you have any gear for sale?",
             "Noted! Thanks for the tip. (End conversation)"
           ]
         },
         {
-          "npcText": "The Firewall Guru abruptly stops typing. He slowly removes his headphones, leans forward, and stares at your arm in pure reverence.\n'Is that... a genuine 1989 Mattel Power Glove?! With infrared sensors and programmable macro keys?!'\nHe wipes away an invisible tear and nods respectfully.\n'Completely useless for playing video games. Yet for deflecting null pointers and blocking attacks in production? It's so bad. Take this can on the house—a true retro warrior shouldn't run out of fuel.'",
+          "npcText": "The Firewall Guru abruptly stops typing. He slowly removes his headphones, leans forward, and stares at your arm in pure reverence.\n'Is that... a genuine 1989 Mattel Power Glove?! With infrared sensors and programmable macro keys?!'\nHe wipes away an invisible tear and nods respectfully.\n'Completely useless for playing video games. Yet for deflecting null pointers and blocking attacks in production? It's so bad. Take this can on the house-a true retro warrior shouldn't run out of fuel.'",
           "options": [
             "Thanks, Guru. (Receive a white Monster)",
             "Do you have any other gear for sale?"
