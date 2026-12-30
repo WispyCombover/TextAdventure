@@ -3,7 +3,7 @@
     "language": "no",
     "note": "Auto-extracted baseline. Copy to lang/en.json to translate."
   },
-      "easter_eggs": {
+  "easter_eggs": {
         "ui": {
             "header": "HEMMELIGHETER & EASTER EGGS",
             "discovered_banner": "[EASTER EGG OPPDAGET: {title}] ",
@@ -100,6 +100,78 @@
         }
     },
   "ui": {
+        "slots": {
+            "unknown": "Ukjent"
+        },
+        "world": {
+            "in_inventory_suffix": " (i sekken)",
+            "in_room_suffix": " (i rommet)",
+            "multiple_matches": "Flere ting matcher '{query}'. {context}",
+            "examine_what": "Hva vil du undersøke nærmere?",
+            "examine_prompt": "Hva vil du undersøke?",
+            "examine_nothing": "Du finner ingenting uvanlig ved '{target}'.",
+            "found_hidden_item": "Du roter litt rundt og finner: [{item}]! (Lagt til i sekken)",
+            "no_keypad": "Det er ikke noe kodepanel her.",
+            "enter_code_prompt": "Hvilken kode vil du taste inn? (F.eks. '1234')",
+            "keypad_unconnected": "Kodepanelet ser ikke ut til å være koblet til noen låst dør her.",
+            "keypad_already_unlocked": "Panelet lyser allerede grønt. Døren er ulåst!",
+            "keypad_success": "*BIIIP!* Kodepanelet blinker grønt, og låsen inn til {room} klikker opp!",
+            "keypad_fail": "*BRRRZT!* Rødt lys. Feil kode.",
+            "items_here": "Du ser følgende gjenstander her:",
+            "hazards_here": "På gulvet ligger det strødd: ",
+            "npcs_here": "Du ser følgende skikkelser her:",
+            "voices_here": "Du hører:",
+            "discovered_room": "[UTFORSKET] Du oppdaget {room}! (+{xp} XP)",
+            "cannot_go": "Du kan ikke gå den veien.",
+            "lift_broken": "Heisdørene står bom fast, og det henger en lapp på dem: 'UTE AV DRIFT – Går i uendelig løkke mellom 2. og 3. etasje (JIRA-404).'",
+            "door_locked": "Døren er låst.",
+            "door_closed": "Døren er lukket. Du må åpne den først.",
+            "look_prompt": "Hva vil du se på?",
+            "look_nothing_special": "Du ser ingenting spesielt ved '{target}'.",
+            "hidden_item_hint": "(Det ser ut til å ligge noe her som krever at du 'undersøker' nærmere...)",
+            "nothing_to_open": "Det er ingen '{target}' å åpne her.",
+            "no_door_already_open": "Det er ingen dør der, veien er allerede åpen.",
+            "door_locked_unlock_first": "Døren er låst. Du må låse den opp først.",
+            "door_already_open": "Døren er allerede åpen.",
+            "door_opened": "Du åpner døren mot {room}.",
+            "nothing_to_unlock": "Det er ingen '{target}' å låse opp her.",
+            "not_locked": "Den er ikke låst.",
+            "missing_key": "Du mangler riktig nøkkel eller adgangskort for å låse opp denne.",
+            "estimated_value": "(Estimert verdi: {value})",
+            "unknown_currency": "(Ukjent valutaenhet: '{currency}')",
+            "listen_closer": "Du lytter nærmere mot {name}.",
+            "look_at_npc": "Du ser nærmere på {name}. Hen ser opptatt ut.",
+            "door_is_locked": "Døren er låst.",
+            "door_is_open": "Døren er åpen.",
+            "door_is_closed": "Døren er lukket.",
+            "path_open_to": "Veien ligger åpen mot {room}."
+        },
+        "doors": {
+            "unlocked_with": "Du bruker {item} og låser opp døren!"
+        },
+        "floors": {
+            "header": "HOVEDTRAPPEN",
+            "prompt": "Hvilken etasje vil du gå til?",
+            "here": "[Du er her]",
+            "wip": "[Under ombygging]",
+            "select_prompt": "Velg etasje (tall): > ",
+            "stay": "Du blir stående i trappegangen.",
+            "invalid": "Ugyldig etasjevalg.",
+            "closed_wip": "Etasjen er stengt av med sperrebånd ('Under utvikling').",
+            "already_here": "Du er allerede i denne etasjen!",
+            "locked_msg": "Døren inn til {floor} er låst ({reason}).",
+            "f5": "5. etasje - Ledelse",
+            "f4": "4. etasje - HR og bedriftshelse",
+            "f3": "3. etasje - Datasenter",
+            "f2": "2. etasje - Kantina & Møterom",
+            "f1": "1. etasje - IT-avdelingen",
+            "u1": "U1 - Postmottaket",
+            "u2": "U2 - Papirarkivet",
+            "u3": "U3 - The Legacy Basement",
+            "lock_f5": "LÅST: Krever Root-adgangskort",
+            "lock_f3": "LÅST: Krever Adgangskort nivå 5",
+            "lock_u3": "LÅST: Krever Ståldørnøkkel"
+        },
         "social": {
             "you": "du",
             "talk_who": "Hvem vil du snakke med?",
@@ -312,6 +384,17 @@
             "received_item": "[MOTTATT] Du fikk: {item}"
         },
         "desk": {
+            "intro": "Din egen arbeidsstasjon. Den bærer tydelig preg av lange dager og altfor mange hastesaker.",
+            "bg_selftaught": "På pulten ligger en hjemmelaget ... ett eller annet ... drevet av en Raspberry Pi og en skog av kabler og blinkende lysdioder, et mekanisk tastatur uten bokstaver på tastene, og en kaffekopp dekket av klistremerker fra obskure Linux-distroer.",
+            "bg_support": "Arbeidsstasjonen din er utstyrt med en Dymo label-maker, buntbånd i tre størrelser, et krus med teksten 'Har du prøvd å skru den av og på?' og en pent stablet haug med patchekabler.",
+            "bg_student": "Halve pulten er dekket av tunge pensumbøker i algoritmer og datastrukturer, en kopp med hurtignudler og en utskrift av en øving med rød tusj i margen.",
+            "bg_nepotism": "Pulten er mistenkelig strøken. Tastaturet ser ut til å være helt ubrukt, ved siden av ligger et innrammet bilde av styrelederen på golftur, og en gullforgylt kaffekopp med teksten 'Verdens beste nevø' står midt på skriveunderlaget.",
+            "bg_vibecoder": "På skrivebordet ligger tre ark med utskrevne prompt-maler, på tastaturet er Ctrl-, C- og V-tastene slitt helt ned til plastikken, og ved siden av ligger en notatblokk der det bare står 'Be KI-en fikse det' med store bokstaver.",
+            "bg_default": "Pulten er dekket av kabler, halvtomme kaffekopper og uåpnede Jira-tickets.",
+            "pc_fried": "Skjermen til PC-en din er kullsvart, og det stiger en tynn stripe grå røyk opp fra USB-porten.",
+            "pc_unlocked": "PC-en din står fremdeles vidåpen og ulåst med skrivebordet fremme – stikk i strid med samtlige instrukser fra SecOps.",
+            "pc_locked": "Skjermen til PC-en din viser 'LOGG INN'.",
+            "outro": "Under skjermen henger en gul post-it-lapp, og en skuff under bordplaten er låst med en RFID-leser.",
             "usb_on_desk": "En Kingston DataTraveler 4GB merket 'PROD BACKUP 2019' ligger ved siden av tastaturet. Innholdet er kopiert til arkivet.",
             "floppy_on_desk": "En slitt 3.5\" diskett med håndskrevet etikett 'PRIVAT - IKKE SLETT' ligger oppå kabinettet.",
             "bookshelf_header": "En liten stålhylle over arbeidsstasjonen din. Her har du arkivert:"
@@ -380,7 +463,8 @@
       "no_save_found": "[MIMIR]: 'Fant ingen gyldig lagringsfil.' Trykk ENTER for å gå tilbake...",
       "autosaved": "[SYSTEM] Autolagret i trygg sone.",
       "goodbye": "Takk for spillet!",
-      "auth_start": "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'"
+      "auth_start": "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'",
+      "action": "Hva vil du gjøre? > "
     },
     "commands": {
       "unknown": "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.",

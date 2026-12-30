@@ -569,12 +569,14 @@ void drawStatusAndInventoryPanel(
     float y = box.y + 12.0f;
     float innerW = box.width - 28.0f;
 
-        std::string defaultName = Loc::str("ui.hud.employee_default", "ANSATT");
+    std::string defaultName = Loc::str("ui.hud.employee_default", "ANSATT");
     std::string title = normalizeToUtf8(hud.playerName.empty() ? defaultName : hud.playerName)
                         + "  [LVL " + std::to_string(hud.level) + "]";
     DrawTextEx(font, title.c_str(), { x, y }, 17.0f, 1.0f, bright);
+    y += 24.0f;
 
     float hpRatio = (hud.maxHp > 0) ? std::clamp(static_cast<float>(hud.hp) / hud.maxHp, 0.0f, 1.0f) : 0.0f;
+
     DrawRectangleRec({ x, y, innerW, 22.0f }, { 38, 16, 20, 255 });
     DrawRectangleRec({ x, y, innerW * hpRatio, 22.0f }, { 145, 36, 44, 255 });
     DrawRectangleLinesEx({ x, y, innerW, 22.0f }, 1.0f, { 205, 75, 85, 255 });
@@ -598,6 +600,7 @@ void drawStatusAndInventoryPanel(
 
     std::string wpnLine = normalizeToUtf8(Loc::str("ui.hud.weapon_prefix", "Våpen: ") + hud.equippedWeapon);
     DrawTextEx(font, wpnLine.c_str(), { x, y }, 15.0f, 1.0f, { 110, 240, 140, 255 });
+    y += 22.0f;
 
     DrawLineEx({ x, y }, { x + innerW, y }, 1.0f, edge);
     y += 10.0f;
