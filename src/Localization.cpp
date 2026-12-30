@@ -254,26 +254,43 @@ void Loc::applyToRoom(Room& room) {
         }
     }
 
-    // Overlay translated exit descriptions
+        // Overlay translated exit directions & descriptions by matching Norwegian key (not alphabetical map index!)
     if (obj.contains("exits") && obj["exits"].is_array()) {
+        static const std::unordered_map<std::string, std::string> kNoToEnDir = {
+            { "nord", "north" }, { "sør", "south" }, { "øst", "east" }, { "vest", "west" },
+            { "opp", "up" }, { "ned", "down" }, { "inn", "in" }, { "ut", "out" },
+            { "dør", "door" }, { "snarvei", "shortcut" },
+            { "kaffekoppens krypt", "crypt of the coffee mug" },
+            { "rekvisita", "supplies" },
+            { "kopirom", "copy room" },
+            { "synergi", "synergy" }
+        };
+
         const auto& exArr = obj["exits"];
-        std::vector<std::pair<std::string, Room::Exit>> orderedExits(room.exits.begin(), room.exits.end());
-        if (exArr.size() == orderedExits.size()) {
-            std::map<std::string, Room::Exit> translatedExits;
-            for (size_t i = 0; i < orderedExits.size(); ++i) {
-                std::string dir = orderedExits[i].first;
-                Room::Exit ex = orderedExits[i].second;
-                if (exArr[i].is_object()) {
-                    if (exArr[i].contains("direction") && exArr[i]["direction"].is_string()) {
-                        std::string newDir = toLowerNorwegian(exArr[i]["direction"].get<std::string>());
-                        if (!newDir.empty()) dir = newDir;
-                    }
-                    copyIfString(exArr[i], "inspectText", ex.description);
+        std::map<std::string, Room::Exit> translatedExits;
+
+        for (auto& [origDir, ex] : room.exits) {
+            std::string newDir = origDir;
+            if (g_currentLang == Language::English) {
+                auto mapIt = kNoToEnDir.find(toLowerNorwegian(origDir));
+                if (mapIt != kNoToEnDir.end()) {
+                    newDir = mapIt->second;
                 }
-                translatedExits[dir] = std::move(ex);
             }
-            room.exits = std::move(translatedExits);
+
+            // Find matching exit entry in JSON by direction name
+            for (const auto& entry : exArr) {
+                if (!entry.is_object() || !entry.contains("direction") || !entry["direction"].is_string()) continue;
+                std::string jsonDir = toLowerNorwegian(entry["direction"].get<std::string>());
+                if (jsonDir == newDir || jsonDir == toLowerNorwegian(origDir)) {
+                    copyIfString(entry, "inspectText", ex.description);
+                    break;
+                }
+            }
+
+            translatedExits[newDir] = std::move(ex);
         }
+        room.exits = std::move(translatedExits);
     }
 
     // Overlay interactables by their stable .id

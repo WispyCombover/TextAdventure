@@ -405,8 +405,11 @@ void syncHud(const player& p,
             { "overview",         "se oversikt",    "look overview" }
         };
 
+        std::set<std::string> seenFixtureDescs;
         for (const auto& fix : kKeyFixtures) {
-            if (currentRoom->scenery.count(fix.keyword) == 0) continue;
+            auto scIt = currentRoom->scenery.find(fix.keyword);
+            if (scIt == currentRoom->scenery.end()) continue;
+            if (!seenFixtureDescs.insert(scIt->second).second) continue;
             if (!listedTargets.insert(fix.keyword).second) continue;
 
             std::string label = fix.keyword;

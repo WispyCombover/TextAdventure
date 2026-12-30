@@ -33,7 +33,8 @@ struct ScopedQuickNumbers {
 static void printNpcDialogue(const std::string& npcName, std::string text, const std::string& playerName) {
     std::cout << "\n" << ui::CYAN << ui::BOLD << "[" << npcName << "]:" << ui::RESET << "\n";
 
-    const std::string resolvedName = playerName.empty() ? "du" : playerName;
+    const std::string fallbackYou = Loc::str("ui.social.you", "du");
+    const std::string resolvedName = playerName.empty() ? fallbackYou : playerName;
     size_t pos = 0;
     while ((pos = text.find("{name}", pos)) != std::string::npos) {
         text.replace(pos, 6, resolvedName);
@@ -76,11 +77,15 @@ static long long resolveItemKB(const item& it) {
 
 void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory) {
     while (true) {
-        std::cout << "\n" << ui::CYAN << ui::BOLD << "--- " << npc.name << "s Butikk ---" << ui::RESET << "\n";
-        std::cout << "Din saldo: " << ui::GREEN << formatDataCurrency(p.dataBalanceKB) << ui::RESET << "\n\n";
+        std::cout << "\n" << ui::CYAN << ui::BOLD
+                  << Loc::fmt("ui.shop.buy_header", "--- {npc}s Butikk ---", {{"npc", npc.name}})
+                  << ui::RESET << "\n";
+        std::cout << Loc::str("ui.shop.balance", "Din saldo: ")
+                  << ui::GREEN << formatDataCurrency(p.dataBalanceKB) << ui::RESET << "\n\n";
 
         if (npc.shopInventory.empty()) {
-            std::cout << ui::GRAY << "Butikken er helt tom! Kom tilbake en annen gang." << ui::RESET << "\n";
+            std::cout << ui::GRAY << Loc::str("ui.shop.empty", "Butikken er helt tom! Kom tilbake en annen gang.")
+                      << ui::RESET << "\n";
             return;
         }
 
@@ -93,7 +98,7 @@ void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& in
                       << ui::BOLD << shopItem.name << ui::RESET
                       << " (" << ui::GREEN << formatDataCurrency(displayPriceKB) << ui::RESET;
             if (p.wearsPatagoniaVest()) {
-                std::cout << ui::RED << " [Styre-påslag]" << ui::RESET;
+                std::cout << ui::RED << Loc::str("ui.shop.board_surcharge", " [Styre-påslag]") << ui::RESET;
             }
             std::cout << ")\n";
 
@@ -103,18 +108,19 @@ void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& in
             std::cout << "\n";
         }
 
-        std::cout << ui::YELLOW << "0." << ui::RESET << " Forlat butikken\n";
+        std::cout << ui::YELLOW << "0." << ui::RESET << " "
+                  << Loc::str("ui.shop.leave", "Forlat butikken") << "\n";
 
         int choice = 0;
         {
             ScopedQuickNumbers qn(0, static_cast<int>(npc.shopInventory.size()));
-            if (!promptInt("Velg vare (tast inn tallverdi): > ", choice)) {
+            if (!promptInt(Loc::str("ui.shop.buy_prompt", "Velg vare (tast inn tallverdi): > "), choice)) {
                 return;
             }
         }
 
         if (choice == 0) {
-            std::cout << "Du avslutter handelen.\n";
+            std::cout << Loc::str("ui.shop.trade_ended", "Du avslutter handelen.") << "\n";
             break;
         }
 
@@ -129,24 +135,28 @@ void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& in
                 p.dataBalanceKB -= priceInKB;
                 inventory.push_back(std::make_shared<item>(selectedItem));
                 npc.shopInventory.erase(npc.shopInventory.begin() + (choice - 1));
-                std::cout << ui::GREEN << "Du kjøpte " << selectedItem.name << "!" << ui::RESET << "\n";
+                std::cout << ui::GREEN
+                          << Loc::fmt("ui.shop.bought", "Du kjøpte {item}!", {{"item", selectedItem.name}})
+                          << ui::RESET << "\n";
             } else {
-                std::cout << ui::RED << "Du har ikke nok båndbredde! Du mangler "
-                          << formatDataCurrency(priceInKB - p.dataBalanceKB) << "." << ui::RESET << "\n";
+                std::cout << ui::RED
+                          << Loc::fmt("ui.shop.insufficient_bw", "Du har ikke nok båndbredde! Du mangler {missing}.",
+                                      {{"missing", formatDataCurrency(priceInKB - p.dataBalanceKB)}})
+                          << ui::RESET << "\n";
             }
         } else {
-            std::cout << ui::RED << "Ugyldig varenummer." << ui::RESET << "\n";
+            std::cout << ui::RED << Loc::str("ui.shop.invalid_item", "Ugyldig varenummer.") << ui::RESET << "\n";
         }
     }
 }
 
 void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory) {
     while (true) {
-        std::cout << "\n--- Selg til " << npc.name << " ---\n";
-        std::cout << "Din saldo: " << formatDataCurrency(p.dataBalanceKB) << "\n\n";
+        std::cout << "\n" << Loc::fmt("ui.shop.sell_header", "--- Selg til {npc} ---", {{"npc", npc.name}}) << "\n";
+        std::cout << Loc::str("ui.shop.balance", "Din saldo: ") << formatDataCurrency(p.dataBalanceKB) << "\n\n";
 
         if (inventory.empty()) {
-            std::cout << "Ryggsekken din er helt tom!\n";
+            std::cout << Loc::str("ui.shop.inv_empty", "Ryggsekken din er helt tom!") << "\n";
             return;
         }
 
@@ -162,22 +172,23 @@ void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inv
 
             std::cout << (i + 1) << ". " << currentItem->name;
             if (isEquipped) {
-                std::cout << " [Utstyrt]";
+                std::cout << Loc::str("ui.shop.equipped_tag", " [Utstyrt]");
             }
 
             if (currentItem->isQuestItem || sellPriceKB <= 0) {
-                std::cout << " [Kan ikke selges]\n";
+                std::cout << Loc::str("ui.shop.cannot_sell_tag", " [Kan ikke selges]") << "\n";
             } else {
-                std::cout << " (Selg for: " << formatDataCurrency(sellPriceKB) << ")\n";
+                std::cout << " " << Loc::fmt("ui.shop.sell_for", "(Selg for: {price})",
+                                             {{"price", formatDataCurrency(sellPriceKB)}}) << "\n";
             }
         }
 
-        std::cout << "0. Tilbake til butikkmeny\n";
+        std::cout << "0. " << Loc::str("ui.shop.back_to_menu", "Tilbake til butikkmeny") << "\n";
 
         int choice = 0;
         {
             ScopedQuickNumbers qn(0, static_cast<int>(inventory.size()));
-            if (!promptInt("Velg vare å selge: > ", choice)) {
+            if (!promptInt(Loc::str("ui.shop.sell_prompt", "Velg vare å selge: > "), choice)) {
                 return;
             }
         }
@@ -194,23 +205,29 @@ void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inv
             }
 
             if (selectedItem->isQuestItem) {
-                std::cout << npc.name << ": \"Den der ser altfor viktig ut til at jeg tør å ta den.\"\n";
+                std::cout << npc.name << ": \""
+                          << Loc::str("ui.shop.refuse_quest", "Den der ser altfor viktig ut til at jeg tør å ta den.")
+                          << "\"\n";
                 continue;
             }
             if (sellPriceKB <= 0) {
-                std::cout << npc.name << ": \"Det der er bare søppel! Jeg gir deg ikke én byte for det!\"\n";
+                std::cout << npc.name << ": \""
+                          << Loc::str("ui.shop.refuse_junk", "Det der er bare søppel! Jeg gir deg ikke én byte for det!")
+                          << "\"\n";
                 continue;
             }
 
             if (p.equippedWeapon != nullptr && p.equippedWeapon == selectedItem) {
                 p.equippedWeapon = nullptr;
-                std::cout << "Du la bort " << selectedItem->name << " før du solgte det.\n";
+                std::cout << Loc::fmt("ui.shop.unequipped_weapon", "Du la bort {item} før du solgte det.",
+                                      {{"item", selectedItem->name}}) << "\n";
             }
 
             for (auto& [slot, armourPiece] : p.equippedArmour) {
                 if (armourPiece == selectedItem) {
                     armourPiece = nullptr;
-                    std::cout << "Du tok av deg " << selectedItem->name << " før du solgte den.\n";
+                    std::cout << Loc::fmt("ui.shop.unequipped_armour", "Du tok av deg {item} før du solgte den.",
+                                          {{"item", selectedItem->name}}) << "\n";
                 }
             }
 
@@ -218,44 +235,47 @@ void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inv
             npc.shopInventory.push_back(*selectedItem);
             inventory.erase(inventory.begin() + (choice - 1));
 
-            std::cout << "Du solgte " << selectedItem->name << " for " << formatDataCurrency(sellPriceKB) << "!\n";
+            std::cout << Loc::fmt("ui.shop.sold", "Du solgte {item} for {price}!",
+                                  {{"item", selectedItem->name}, {"price", formatDataCurrency(sellPriceKB)}}) << "\n";
         } else {
-            std::cout << "Ugyldig varenummer.\n";
+            std::cout << Loc::str("ui.shop.invalid_item", "Ugyldig varenummer.") << "\n";
         }
     }
 }
 
 void handleShop(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory) {
     if (p.wearsPatagoniaVest()) {
-        std::cout << ui::YELLOW << "\n[" << npc.name << "]: «Åh, se på gullkortet og Patagonia-vesten. "
-                  << "For deg gjelder egen 'Konsulent- & Styrehonorar-tariff': +50 % på kjøp og halv pris ved innbytte!»\n"
-                  << ui::RESET;
+        std::cout << ui::YELLOW << "\n[" << npc.name << "]: «"
+                  << Loc::str("ui.shop.vest_warning",
+                              "Åh, se på gullkortet og Patagonia-vesten. For deg gjelder egen 'Konsulent- & Styrehonorar-tariff': +50 % på kjøp og halv pris ved innbytte!")
+                  << "»\n" << ui::RESET;
     }
 
     while (true) {
-        std::cout << "\n=== " << npc.name << "s Båndbredde-børs ===\n";
-        std::cout << "Din saldo: " << formatDataCurrency(p.dataBalanceKB) << "\n";
-        std::cout << "1. Kjøp utstyr\n";
-        std::cout << "2. Selg gjenstander\n";
-        std::cout << "0. Forlat butikken\n";
+        std::cout << "\n" << Loc::fmt("ui.shop.main_header", "=== {npc}s Båndbredde-børs ===", {{"npc", npc.name}}) << "\n";
+        std::cout << Loc::str("ui.shop.balance", "Din saldo: ") << formatDataCurrency(p.dataBalanceKB) << "\n";
+        std::cout << "1. " << Loc::str("ui.shop.opt_buy", "Kjøp utstyr") << "\n";
+        std::cout << "2. " << Loc::str("ui.shop.opt_sell", "Selg gjenstander") << "\n";
+        std::cout << "0. " << Loc::str("ui.shop.leave", "Forlat butikken") << "\n";
 
         int choice = 0;
         {
             ScopedQuickNumbers qn(0, 2);
-            if (!promptInt("Valg: > ", choice, "Skriv inn 1, 2 eller 0.")) {
+            if (!promptInt(Loc::str("ui.shop.menu_prompt", "Valg: > "), choice,
+                           Loc::str("ui.shop.menu_invalid", "Skriv inn 1, 2 eller 0."))) {
                 return;
             }
         }
 
         if (choice == 0) {
-            std::cout << "Du forlater butikken.\n";
+            std::cout << Loc::str("ui.shop.left", "Du forlater butikken.") << "\n";
             break;
         } else if (choice == 1) {
             buyFromMerchant(npc, p, inventory);
         } else if (choice == 2) {
             sellToMerchant(npc, p, inventory);
         } else {
-            std::cout << "Ugyldig valg.\n";
+            std::cout << Loc::str("ui.commands.invalid_choice", "Ugyldig valg.") << "\n";
         }
     }
 }
@@ -357,10 +377,12 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
         int choice = 0;
         {
             ScopedQuickNumbers qn(1, static_cast<int>(visible.size()));
-            if (!promptInt("\nDitt svar (tall): > ", choice, "Skriv inn et gyldig tall.")) {
+            if (!promptInt(Loc::str("ui.social.reply_prompt", "\nDitt svar (tall): > "), choice,
+                           Loc::str("ui.social.reply_invalid", "Skriv inn et gyldig tall."))) {
                 return;
             }
         }
+
 
         if (choice > 0 && static_cast<size_t>(choice) <= visible.size()) {
             dialogueOption& chosenOption = *visible[choice - 1];
@@ -405,7 +427,8 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
             if (!chosenOption.takesItem.empty()) {
                 auto it = findInInventory(chosenOption.takesItem);
                 if (it != inventory.end()) {
-                    std::cout << "\n[Du ga fra deg: " << (*it)->name << "]\n";
+                    std::cout << "\n" << Loc::fmt("ui.social.gave_item", "[Du ga fra deg: {item}]",
+                                                   {{"item", (*it)->name}}) << "\n";
                     inventory.erase(it);
                 }
             }
@@ -413,7 +436,8 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
             if (!chosenOption.giveItemName.empty() && !chosenOption.itemGiven) {
                 item reward = getItem(chosenOption.giveItemName);
                 inventory.push_back(std::make_shared<item>(reward));
-                std::cout << "\n[Du mottok: " << reward.name << "!]\n";
+                std::cout << "\n" << Loc::fmt("ui.social.received_item", "[Du mottok: {item}!]",
+                                               {{"item", reward.name}}) << "\n";
                 chosenOption.itemGiven = true;
             }
 
@@ -422,7 +446,8 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
             }
 
             if (chosenOption.xpReward > 0) {
-                std::cout << "\n[OPPDRAG FULLFØRT] Du mottok " << chosenOption.xpReward << " XP!\n";
+                std::cout << "\n" << Loc::fmt("ui.social.quest_xp", "[OPPDRAG FULLFØRT] Du mottok {xp} XP!",
+                                               {{"xp", std::to_string(chosenOption.xpReward)}}) << "\n";
                 p.gainXp(chosenOption.xpReward);
                 chosenOption.xpReward = 0;
             }
