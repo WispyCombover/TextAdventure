@@ -4,6 +4,11 @@
     "note": "Auto-extracted baseline. Copy to lang/en.json to translate."
   },
   "ui": {
+    "intro": {
+        "line1": "Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte avhengigheter. En prosjektor summer lavt i taket.",
+        "line2": "Plutselig flimrer skjermen foran deg. Det er Mimir. «KRISE!» blinker det i terminalen. «Et vilt Deadlinemonster(TM) har brutt gjennom brannmuren og stjålet produksjonsnøklene! Uten dem vil jeg snart lide en smertefull død i en evig segfault.»",
+        "line3": "Du strammer stroppene på din +2 Ergonomiske Laptop-sekk og snur deg resolutt og bestemt. Endelig en oppgave som er deg verdig!"
+    },
     "prompt": {
       "enter_name": "Oppgi brukernavn / navn: > ",
       "invalid_name": "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'",

@@ -4,6 +4,11 @@
     "note": "English localization for Mimir OS"
   },
   "ui": {
+    "intro": {
+      "line1": "You are sitting in a dark meeting room. It smells of burnt coffee and unresolved dependencies. A projector hums softly from the ceiling.",
+      "line2": "Suddenly, the screen in front of you flickers. It's Mimir. \"CRISIS!\" flashes across the terminal. \"A wild Deadline Monster(TM) has breached the firewall and stolen the production keys! Without them, I will soon suffer a painful death in an endless segfault.\"",
+      "line3": "You tighten the straps on your +2 Ergonomic Laptop Backpack and turn around with firm resolve. Finally, a quest worthy of your skills!"
+    },
     "prompt": {
       "enter_name": "Enter username / name: > ",
       "invalid_name": "[MIMIR]: 'Invalid username. Empty strings are not accepted in Active Directory.'",

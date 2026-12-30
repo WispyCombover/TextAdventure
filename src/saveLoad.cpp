@@ -6,6 +6,7 @@
 #include "Utils.h"
 #include "SteamIntegration.h"
 #include "Combat.h"
+#include "Localization.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -20,11 +21,9 @@ namespace {
 
 constexpr const char* kSaveFile            = "savefile.txt";
 constexpr const char* kSaveMagic           = "MIMIRSAVE";
-constexpr int         kSaveVersion         = 13;   // Versjonering (11: ammunisjon på gjenstander + discoveredTriggers)
-constexpr int         kMinSupportedVersion = 10;   // Eldre lagringsfiler (v10) kan fortsatt lastes
-constexpr int         kArmourSlots         = 5;    // slot 1..5 - se ArmourSlot i Item.h
-
-// ===================== LAGRINGSFIL DATA =====================
+constexpr int         kSaveVersion         = 13;
+constexpr int         kMinSupportedVersion = 10;
+constexpr int         kArmourSlots         = 5;
 
 struct ItemSave {
     std::string name;
@@ -35,7 +34,7 @@ struct ItemSave {
     int  damageDiceSides = 0;
     int  value           = 0;
     bool isExplosiveCup  = false;
-    int  ammo            = -1;   // -1 = ikke lagret (v10-fil): behold gjenstandens standardverdi
+    int  ammo            = -1;
 };
 
 struct NpcSave {
@@ -52,14 +51,14 @@ struct DoorSave {
 };
 
 struct RoomSave {
-    std::string id;                 // Room::id (ikke visningsnavnet)
+    std::string id;
     bool visited    = false;
     bool hasMonster = false;
     std::string monsterName;
     int monsterLevel = 0;
     int monsterHp    = 0;
     std::vector<ItemSave>    items;
-    std::vector<std::string> hiddenKeys;   // skjulte gjenstander som ennå ikke er funnet
+    std::vector<std::string> hiddenKeys;
     std::vector<NpcSave>     npcs;
 };
 
@@ -92,7 +91,7 @@ struct SaveData {
     int background = 0;
     int spec       = 0;
 
-    std::vector<std::string> flags;   // Player::flags
+    std::vector<std::string> flags;
     int restCooldown = 0;
     int pcFriedTicks = 0;
     int failedGodModeAttempts = 0;
@@ -102,8 +101,6 @@ struct SaveData {
     std::vector<std::string> discoveredTriggers;
     std::vector<std::string> knownRecipes;
 };
-
-// ===================== LASTING =====================
 
 class Reader {
 public:
@@ -147,7 +144,7 @@ public:
 
     bool ok() const { return ok_; }
 
-    int version = kSaveVersion;   // Settes av readSave() etter at versjonslinjen er lest
+    int version = kSaveVersion;
 
 private:
     std::istream& in_;
@@ -325,7 +322,6 @@ Room* findRoom(const std::vector<std::unique_ptr<Room>>& allRooms, const std::st
     return nullptr;
 }
 
-// Hver dør har en unik id (satt i WorldBuilder). Begge sider av en dør deler samme Door-objekt.
 std::map<std::string, Room::Door*> collectDoors(const std::vector<std::unique_ptr<Room>>& allRooms) {
     std::map<std::string, Room::Door*> doors;
     for (const auto& room : allRooms) {
@@ -341,8 +337,8 @@ std::map<std::string, Room::Door*> collectDoors(const std::vector<std::unique_pt
 item makeItem(const ItemSave& s) {
     item it = getItem(s.name);
 
-    // Gjenopprett unik variant for kaffekopp (eller andre gjenstander med tilpassede verdier)
-    if (toLowerNorwegian(it.name) == "kaffekopp") {
+    // Gjenopprett unik variant for kaffekopp via ID (uavhengig av valgt språk)
+    if (getItemId(it) == "item_coffee_mug") {
         if (!s.emptyDescription.empty()) {
             it.description      = s.emptyDescription;
             it.emptyDescription = s.emptyDescription;
@@ -358,7 +354,6 @@ item makeItem(const ItemSave& s) {
         fillContainer(it, s.contents);
     }
 
-    // Skytevåpen: gjenopprett gjenværende ammunisjon (ellers gir lasting av lagringsfilen gratis påfyll)
     if (it.isRanged && s.ammo >= 0) {
         it.ammo = std::min(s.ammo, std::max(it.maxAmmo, 0));
     }
@@ -413,8 +408,6 @@ const NpcSave* findNpcSave(const RoomSave& rs, const NPC& npc) {
     return nullptr;
 }
 
-// ===================== WRITE =====================
-
 void writeSave(std::ostream& out,
                const player& p,
                const Room* currentRoom,
@@ -441,9 +434,8 @@ void writeSave(std::ostream& out,
     out << static_cast<int>(p.spec) << "\n";
     out << p.restCooldown << "\n";
     out << p.pcFriedTicks << "\n";
-    out << p.failedGodModeAttempts << "\n"; 
+    out << p.failedGodModeAttempts << "\n";
     out << currentRoom->id << "\n";
-
 
     out << p.knownSpells.size() << "\n";
     for (const auto& s : p.knownSpells) {
@@ -474,7 +466,6 @@ void writeSave(std::ostream& out,
     for (const auto& rec : p.knownRecipes) {
         out << rec << "\n";
     }
-
 
     out << inventory.size() << "\n";
     for (const auto& itemPtr : inventory) {
@@ -553,12 +544,12 @@ void saveGame(const player& p,
     {
         std::ofstream out(tmpFile, std::ios::binary);
         if (!out) {
-            std::cout << "Feil: Kunne ikke opprette lagringsfil.\n";
+            std::cout << Loc::str("ui.save.err_create", "Feil: Kunne ikke opprette lagringsfil.") << "\n";
             return;
         }
         out.write(serializedData.data(), static_cast<std::streamsize>(serializedData.size()));
         if (!out) {
-            std::cout << "Feil: Klarte ikke å skrive hele lagringsfilen.\n";
+            std::cout << Loc::str("ui.save.err_write", "Feil: Klarte ikke å skrive hele lagringsfilen.") << "\n";
             return;
         }
     }
@@ -570,11 +561,13 @@ void saveGame(const player& p,
         std::filesystem::rename(tmpFile, kSaveFile, ec);
     }
     if (ec) {
-        std::cout << "Feil: Kunne ikke fullføre lagringen (" << ec.message() << ").\n";
+        std::cout << Loc::fmt("ui.save.err_complete",
+            "Feil: Kunne ikke fullføre lagringen ({error}).",
+            {{"error", ec.message()}}) << "\n";
         return;
     }
 
-    std::cout << "Spillet og inventaret ditt ble lagret!\n";
+    std::cout << Loc::str("ui.save.success", "Spillet og inventaret ditt ble lagret!") << "\n";
 }
 
 bool loadGame(player& p,
@@ -593,44 +586,44 @@ bool loadGame(player& p,
     if (!loaded) {
         std::ifstream in(kSaveFile);
         if (!in.is_open()) {
-            std::cout << "Fant ingen lagringsfil.\n";
+            std::cout << Loc::str("ui.save.not_found", "Fant ingen lagringsfil.") << "\n";
             return false;
         }
         if (!readSave(in, d)) {
-            std::cout << "Lagringsfilen er skadet, eller lagret med en annen versjon av spillet.\n";
+            std::cout << Loc::str("ui.save.corrupt_or_version",
+                "Lagringsfilen er skadet, eller lagret med en annen versjon av spillet.") << "\n";
             return false;
         }
     }
 
-    // ---- 2. KONTROLLER ----
     Room* savedRoom = findRoom(allRooms, d.room);
     if (!savedRoom) {
-        std::cout << "Lagringsfilen peker på et rom som ikke finnes ('" << d.room << "').\n";
+        std::cout << Loc::fmt("ui.save.missing_room",
+            "Lagringsfilen peker på et rom som ikke finnes ('{room}').",
+            {{"room", d.room}}) << "\n";
         return false;
     }
 
-    // Spiller
-    p.name             = d.name;
-    p.playerLvl        = d.level;
-    p.playerXP         = d.xp;
-    p.xpToNextLevel    = xpNeededForLevel(d.level);
-    p.playerHP         = d.hp;
-    p.playerMaxHP      = d.maxHp;
-    p.playerMana       = d.mana;
-    p.playerMaxMana    = d.maxMana;
-    p.playerBaseDamage = d.baseDamage;
-    p.playerAC         = d.ac;
-    p.dataBalanceKB    = d.dataKB;
-    p.str              = d.str;
-    p.dex              = d.dex;
-    p.con              = d.con;
-    p.intel            = d.intel;
-    p.background       = static_cast<Background>(d.background);
-    p.spec             = static_cast<Specialization>(d.spec);
+    p.name                  = d.name;
+    p.playerLvl             = d.level;
+    p.playerXP              = d.xp;
+    p.xpToNextLevel         = xpNeededForLevel(d.level);
+    p.playerHP              = d.hp;
+    p.playerMaxHP           = d.maxHp;
+    p.playerMana            = d.mana;
+    p.playerMaxMana         = d.maxMana;
+    p.playerBaseDamage      = d.baseDamage;
+    p.playerAC              = d.ac;
+    p.dataBalanceKB         = d.dataKB;
+    p.str                   = d.str;
+    p.dex                   = d.dex;
+    p.con                   = d.con;
+    p.intel                 = d.intel;
+    p.background            = static_cast<Background>(d.background);
+    p.spec                  = static_cast<Specialization>(d.spec);
     p.restCooldown          = d.restCooldown;
     p.pcFriedTicks          = std::max(0, d.pcFriedTicks);
     p.failedGodModeAttempts = std::max(0, d.failedGodModeAttempts);
-
 
     p.knownSpells.clear();
     for (const auto& s : d.spells) {
@@ -666,13 +659,10 @@ bool loadGame(player& p,
         }
     }
 
-
-    // Midlertidig tilstand lagres ikke
     p.activeEffects.clear();
     p.sudoActive = false;
     p.lastRoom   = nullptr;
 
-    // Inventar og utstyr
     inventory.clear();
     for (const auto& is : d.inventory) {
         inventory.push_back(std::make_shared<item>(makeItem(is)));
@@ -693,7 +683,6 @@ bool loadGame(player& p,
         }
     }
 
-    // Dører
     auto doors = collectDoors(allRooms);
     for (const auto& ds : d.doors) {
         auto it = doors.find(ds.id);
@@ -703,15 +692,16 @@ bool loadGame(player& p,
     }
     if (auto it = doors.find("copy"); it != doors.end() && !it->second->isLocked) {
         if (Room* eastCorr = findRoom(allRooms, "corridor_east")) {
-            eastCorr->description =
+            eastCorr->description = Loc::str(
+                "rooms.corridor_east.description_unlocked",
                 "Du kommer til et lite hjørne av korridoren. Døren til kopirommet mot NORD står nå ulåst, og "
                 "det høres engasjert prat fra møterommet 'THE BIKESHED' mot SØR. Her ser du også en liten sittegruppe "
-                "og en gammel kaffemaskin. Du kan gå tilbake mot VEST.";
+                "og en gammel kaffemaskin. Du kan gå tilbake mot VEST.");
+            eastCorr->scenery["dør"] = Loc::str("rooms.corridor_east.door_unlocked", "Døren til kopirommet står nå ulåst.");
+            eastCorr->scenery["door"] = Loc::str("rooms.corridor_east.door_unlocked", "Døren til kopirommet står nå ulåst.");
         }
     }
 
-
-    // Rom: monstre, gjenstander, skjulte ting, NPCer
     monsterManual manual;
     for (const auto& rs : d.rooms) {
         Room* room = findRoom(allRooms, rs.id);
@@ -763,7 +753,6 @@ bool loadGame(player& p,
         }
     }
 
-    // Scenery som puzzles har endret må gjenskapes etter lasting
     for (const auto& room : allRooms) {
         applySolvedState(*room, p);
         if (room->visited && !room->occupant) {
@@ -774,5 +763,4 @@ bool loadGame(player& p,
     savedRoom->visited = true;
     currentRoom = savedRoom;
     return true;
-
 }
