@@ -754,6 +754,7 @@ void playDeadlineRunner(player& p) {
                 } else if (velY < 0.0f) {
                     score += 100;
                     velY = JUMP_FORCE * 0.8f;
+                    jumpsRemaining = 1;
                     entities.erase(entities.begin() + i);
                     continue;
                 } else {
@@ -762,6 +763,8 @@ void playDeadlineRunner(player& p) {
             }
             if (entities[i].x + entities[i].width <= 0) entities.erase(entities.begin() + i);
             else ++i;
+        }
+
         }
         score += 1;
 
