@@ -136,6 +136,12 @@ std::atomic<float> g_powerOffDuration{0.0f};
 
 std::atomic<bool> g_splashMusicPlaying{false};
 
+std::atomic<bool> g_imageSplashActive{false};
+std::string g_splashImagePath;
+std::string g_splashCaption;
+std::string g_splashPrompt;
+
+
 term::Color g_currentColor = term::Color::Default;
 bool g_currentBold = false;
 bool g_currentStrike = false;
@@ -1293,6 +1299,61 @@ namespace term {
                 }
             }
 
+                        static Texture2D splashTex = { 0 };
+            static std::string loadedSplashPath;
+
+            if (g_imageSplashActive.load()) {
+                std::string imgPath, capTxt, promptTxt;
+                {
+                    std::lock_guard<std::mutex> lock(g_ioMutex);
+                    imgPath   = g_splashImagePath;
+                    capTxt    = g_splashCaption;
+                    promptTxt = g_splashPrompt;
+                }
+
+                if (loadedSplashPath != imgPath) {
+                    if (splashTex.id > 0) {
+                        UnloadTexture(splashTex);
+                        splashTex = { 0 };
+                    }
+                    if (!imgPath.empty() && FileExists(imgPath.c_str())) {
+                        splashTex = LoadTexture(imgPath.c_str());
+                        SetTextureFilter(splashTex, TEXTURE_FILTER_POINT);
+                    }
+                    loadedSplashPath = imgPath;
+                }
+
+                DrawRectangle(static_cast<int>(screenX), static_cast<int>(screenY),
+                              static_cast<int>(screenW), static_cast<int>(screenH), bg);
+
+                if (splashTex.id > 0) {
+                    float maxW = screenW * 0.78f;
+                    float maxH = screenH * 0.72f;
+                    float imgScale = std::min(maxW / splashTex.width, maxH / splashTex.height);
+                    float drawW = splashTex.width * imgScale;
+                    float drawH = splashTex.height * imgScale;
+                    float drawX = screenX + (screenW - drawW) * 0.5f;
+                    float drawY = screenY + (screenH - drawH) * 0.38f;
+
+                    DrawRectangleLinesEx({ drawX - 4.0f, drawY - 4.0f, drawW + 8.0f, drawH + 8.0f }, 2.0f, accent);
+                    DrawTextureEx(splashTex, { drawX, drawY }, 0.0f, imgScale, ::Color{ 255, 255, 255, 255 });
+
+                    Vector2 capSz = MeasureTextEx(monoFont, capTxt.c_str(), 20.0f, 1.0f);
+                    DrawTextEx(monoFont, capTxt.c_str(),
+                               { screenX + (screenW - capSz.x) * 0.5f, drawY + drawH + 22.0f },
+                               20.0f, 1.0f, ::Color{ 245, 210, 85, 255 });
+
+                    Vector2 prmSz = MeasureTextEx(monoFont, promptTxt.c_str(), 16.0f, 1.0f);
+                    DrawTextEx(monoFont, promptTxt.c_str(),
+                               { screenX + (screenW - prmSz.x) * 0.5f, drawY + drawH + 54.0f },
+                               16.0f, 1.0f, muted);
+                }
+            } else if (splashTex.id > 0) {
+                UnloadTexture(splashTex);
+                splashTex = { 0 };
+                loadedSplashPath.clear();
+            }
+
             EndTextureMode();
 
             // Poll pending audio cues
@@ -1558,6 +1619,37 @@ namespace term {
         CloseWindow();
         steam::shutdown();
         return 0;
+    #endif
+    }
+
+        void showImageSplash(const std::string& imagePath, const std::string& caption, const std::string& promptText) {
+    #ifdef USE_RAYLIB_GUI
+        if (!FileExists(imagePath.c_str())) {
+            return;
+        }
+        {
+            std::lock_guard<std::mutex> lock(g_ioMutex);
+            g_splashImagePath = imagePath;
+            g_splashCaption   = normalizeToUtf8(caption);
+            g_splashPrompt    = normalizeToUtf8(promptText);
+            while (!g_rawKeyQueue.empty()) g_rawKeyQueue.pop();
+        }
+        g_imageSplashActive.store(true);
+
+        while (g_appRunning.load() && g_imageSplashActive.load()) {
+            char k = pollKey();
+            if (k == '\n' || k == '\r' || k == ' ' || k == 27) {
+                break;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        }
+
+        g_imageSplashActive.store(false);
+        term::clear();
+    #else
+        (void)imagePath;
+        (void)caption;
+        (void)promptText;
     #endif
     }
 

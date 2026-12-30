@@ -4,6 +4,9 @@
 
 namespace term {
 
+    void showImageSplash(const std::string& imagePath, const std::string& caption, const std::string& promptText);
+
+
     enum class FlashColor {
         None,
         CritGold,   // Nat 20 / Big Crit

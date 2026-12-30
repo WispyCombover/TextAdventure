@@ -305,6 +305,16 @@ void playEndCredits(const player& p) {
         std::this_thread::sleep_for(std::chrono::milliseconds(75));
     }
 
-    setCursorVisible(true);
+        setCursorVisible(true);
     term::clear();
+
+    // Post-credits teaser-scene (U4)
+    std::string teaserCaption = en
+        ? "SUB-BASEMENT U4 // ACCESS DENIED... FOR NOW."
+        : "UNDERETASJE U4 // ADGANG NEKTET... ENN SÅ LENGE.";
+    std::string continuePrompt = en
+        ? "[Press ENTER to return to the main menu]"
+        : "[Trykk ENTER for å gå tilbake til hovedmenyen]";
+
+    term::showImageSplash("assets/u4_teaser.png", teaserCaption, continuePrompt);
 }
