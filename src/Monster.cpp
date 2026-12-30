@@ -2096,15 +2096,14 @@ std::unique_ptr<monster> monsterManual::getRandomMonster(int level)
 }
 
 void printBestiary(const player& p) {
-    ui::printSectionHeader("FELTHÅNDBOK // ANOMALI-LOGG");
+    ui::printSectionHeader(Loc::str("ui.bestiary.header", "FELTHÅNDBOK // ANOMALI-LOGG"));
 
     const auto& db = getMonsterDatabase();
 
     auto isRecorded = [](const auto& set, const monster& m) {
-        return (!m.id.empty() && set.count(m.id) > 0) || set.count(m.name) > 0;
+        return (!m.id.empty() && set.count(m.id) > 0) || set.count(m.name) > 0 || set.count(makeSlug(m.name)) > 0;
     };
 
-    // Tell opp totalt antall monstre og hvor mange spilleren har sett
     size_t totalMonsters = 0;
     size_t seenCount = 0;
     for (const auto& [lvl, list] : db) {
@@ -2116,82 +2115,88 @@ void printBestiary(const player& p) {
         }
     }
 
-    std::cout << ui::GRAY << "Dokumenterte anomalier: " << ui::YELLOW << seenCount
-              << "/" << totalMonsters << ui::RESET << "\n";
-    printWrapped("Feltnotater fra IT-avdelingens bestiarium. Møt anomalier i kamp for å tegne dem inn, "
-                 "og beseire dem for å låse opp svakheter og feltanalyse.");
+    std::cout << ui::GRAY << Loc::str("ui.bestiary.documented", "Dokumenterte anomalier: ")
+              << ui::YELLOW << seenCount << "/" << totalMonsters << ui::RESET << "\n";
+    printWrapped(Loc::str("ui.bestiary.intro",
+        "Feltnotater fra IT-avdelingens bestiarium. Møt anomalier i kamp for å tegne dem inn, "
+        "og beseire dem for å låse opp svakheter og feltanalyse."));
     std::cout << "\n";
 
     if (seenCount == 0) {
-        std::cout << ui::GRAY << "Logboken er foreløpig helt blank. Gå ut i kontorlandskapet og finn noen anomalier!\n" << ui::RESET;
+        std::cout << ui::GRAY << Loc::str("ui.bestiary.empty",
+            "Logboken er foreløpig helt blank. Gå ut i kontorlandskapet og finn noen anomalier!") << "\n" << ui::RESET;
         return;
     }
 
     for (const auto& [lvl, list] : db) {
-        std::cout << ui::CYAN << ui::BOLD << "=== NIVÅ " << lvl << " ===" << ui::RESET << "\n";
+        std::cout << ui::CYAN << ui::BOLD << "=== "
+                  << Loc::fmt("ui.bestiary.level_header", "NIVÅ {lvl}", {{"lvl", std::to_string(lvl)}})
+                  << " ===" << ui::RESET << "\n";
 
-        for (const auto& m : list) {
-            bool seen = isRecorded(p.seenMonsters, m);
-            bool defeated = isRecorded(p.defeatedMonsters, m);
-            bool triggerFound = isRecorded(p.discoveredTriggers, m);
+        for (const auto& rawM : list) {
+            monster m = rawM;
+            Loc::applyToMonster(m);
+
+            bool seen = isRecorded(p.seenMonsters, rawM) || isRecorded(p.seenMonsters, m);
+            bool defeated = isRecorded(p.defeatedMonsters, rawM) || isRecorded(p.defeatedMonsters, m);
+            bool triggerFound = isRecorded(p.discoveredTriggers, rawM) || isRecorded(p.discoveredTriggers, m);
 
             if (!seen) {
-                std::cout << "  " << ui::GRAY << "[ ??? - Uoppdaget anomali ]" << ui::RESET << "\n\n";
+                std::cout << "  " << ui::GRAY << Loc::str("ui.bestiary.undiscovered", "[ ??? - Uoppdaget anomali ]") << ui::RESET << "\n\n";
                 continue;
             }
 
             ui::printDivider('-', 76);
             std::cout << "  " << ui::RED << ui::BOLD << m.name << ui::RESET << "  "
-                      << (defeated ? std::string(ui::GREEN) + "[ANALYSERT]" : std::string(ui::YELLOW) + "[OBSERVERT]")
+                      << (defeated
+                          ? std::string(ui::GREEN) + Loc::str("ui.bestiary.analyzed", "[ANALYSERT]")
+                          : std::string(ui::YELLOW) + Loc::str("ui.bestiary.observed", "[OBSERVERT]"))
                       << ui::RESET;
 
             if (triggerFound) {
-                std::cout << "  " << ui::YELLOW << ui::BOLD << "★ [HEMMELIGHET OPPDAGET]" << ui::RESET;
+                std::cout << "  " << ui::YELLOW << ui::BOLD
+                          << Loc::str("ui.bestiary.secret_found", "★ [HEMMELIGHET OPPDAGET]") << ui::RESET;
             }
             std::cout << "\n";
 
-            // ASCII-skisse (hvis den finnes)
             if (!m.asciiArt.empty()) {
                 std::cout << ui::CYAN << m.asciiArt << ui::RESET << "\n";
             }
 
-            // Stats på én kompakt linje
-            std::cout << "  " << ui::YELLOW << "Stats: " << ui::RESET
+            std::cout << "  " << ui::YELLOW << Loc::str("ui.bestiary.stats_label", "Stats: ") << ui::RESET
                       << "HP " << m.maxHp << " | AC " << m.monsterAC
-                      << " | Skade " << damageText(m)
+                      << " | " << Loc::str("ui.bestiary.damage_label", "Skade ") << damageText(m)
                       << " | XP " << m.xpReward << "\n";
 
-            // Flavourtext / beskrivelse
             std::cout << "\n";
             printWrapped(m.description, 76, "  ");
 
-            // Svakheter, motstand og feltnotat (låses opp når monsteret er beseiret)
             if (defeated) {
                 if (!m.weaknesses.empty() || !m.resistances.empty()) {
                     std::cout << "\n";
                     if (!m.weaknesses.empty()) {
-                        std::cout << "  " << ui::GREEN << "Svakheter: " << ui::RESET;
+                        std::cout << "  " << ui::GREEN << Loc::str("ui.bestiary.weaknesses_label", "Svakheter: ") << ui::RESET;
                         for (size_t i = 0; i < m.weaknesses.size(); ++i)
                             std::cout << m.weaknesses[i] << (i + 1 < m.weaknesses.size() ? ", " : "\n");
                     }
                     if (!m.resistances.empty()) {
-                        std::cout << "  " << ui::RED << "Motstand:  " << ui::RESET;
+                        std::cout << "  " << ui::RED << Loc::str("ui.bestiary.resistances_label", "Motstand:  ") << ui::RESET;
                         for (size_t i = 0; i < m.resistances.size(); ++i)
                             std::cout << m.resistances[i] << (i + 1 < m.resistances.size() ? ", " : "\n");
                     }
                 }
 
                 if (!m.fieldNote.empty()) {
-                    std::cout << "\n  " << ui::MAGENTA << "Feltnotat:" << ui::RESET << "\n";
+                    std::cout << "\n  " << ui::MAGENTA << Loc::str("ui.bestiary.field_note_label", "Feltnotat:") << ui::RESET << "\n";
                     printWrapped(m.fieldNote, 76, "    ");
                 }
             } else {
-                std::cout << "\n  " << ui::GRAY << "[Beseire denne anomalien for å låse opp svakheter og feltnotat]" << ui::RESET << "\n";
+                std::cout << "\n  " << ui::GRAY << Loc::str("ui.bestiary.defeat_to_unlock",
+                    "[Beseire denne anomalien for å låse opp svakheter og feltnotat]") << ui::RESET << "\n";
             }
 
-            // === VIS OPPDAGET TRIGGER-FRASE (selv om monsteret ikke skulle være beseiret ennå) ===
             if (triggerFound && m.phraseTrigger.has_value()) {
-                std::cout << "\n  " << ui::YELLOW << "★ Oppdaget svakhetsfrase: " << ui::RESET
+                std::cout << "\n  " << ui::YELLOW << Loc::str("ui.bestiary.trigger_phrase_label", "★ Oppdaget svakhetsfrase: ") << ui::RESET
                           << "\"" << m.phraseTrigger->phrase << "\"\n";
             }
 

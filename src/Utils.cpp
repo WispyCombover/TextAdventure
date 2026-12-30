@@ -418,7 +418,9 @@ bool promptInt(const std::string& promptText, int minVal, int maxVal, int& outVa
             }
         } catch (...) {}
 
-        std::cout << "Ugyldig valg. Skriv et tall mellom " << minVal << " og " << maxVal << ".\n";
+                std::cout << Loc::fmt("ui.commands.invalid_range",
+            "Ugyldig valg. Skriv et tall mellom {min} og {max}.",
+            {{"min", std::to_string(minVal)}, {"max", std::to_string(maxVal)}}) << "\n";
     }
 }
 
@@ -496,7 +498,7 @@ namespace ui {
     void printPrompt(const player& p, const Room* room) {
         std::cout << "\n";
         printDivider('-');
-        std::cout << GRAY << "[" << CYAN << ( room ? room->name : "Ukjent") << GRAY << "] "
+        std::cout << GRAY << "[" << CYAN << (room ? room->name : Loc::str("ui.slots.unknown", "Ukjent")) << GRAY << "] "
                   << GREEN << "HP: " << p.playerHP << "/" << p.playerMaxHP << GRAY << " | "
                   << MAGENTA << "MP: " << p.playerMana << "/" << p.playerMaxMana << GRAY << " | "
                   << YELLOW << "BW: " << formatDataCurrency(p.dataBalanceKB) << RESET << "\n";
@@ -555,7 +557,7 @@ namespace ui {
                 return GameOverChoice::Quit;
             }
 
-            std::cout << RED << "Ugyldig valg. Tast 1, 2 eller 3." << RESET << "\n";
+                        std::cout << RED << Loc::str("ui.player.invalid_1_3", "Ugyldig valg. Tast 1, 2 eller 3.") << RESET << "\n";
         }
     }
 

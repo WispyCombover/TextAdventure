@@ -45,11 +45,13 @@ namespace {
         int roll = rollRange(1, totalWeight);
         int cumulative = 0;
 
-        for (const auto& v : variants) {
+        for (size_t i = 0; i < variants.size(); ++i) {
+            const auto& v = variants[i];
             cumulative += v.weight;
             if (roll <= cumulative) {
-                cup.description = v.description;
-                cup.emptyDescription = v.description;
+                std::string locDesc = Loc::str("ui.coffee_variants.v" + std::to_string(i), v.description);
+                cup.description = locDesc;
+                cup.emptyDescription = locDesc;
                 cup.bonusHeal = v.bonusHeal;
                 cup.bonusMana = v.bonusMana;
                 cup.isExplosiveCup = v.isExplosiveCup;
@@ -1874,19 +1876,19 @@ void inspectItem(const item& it) {
     if (isCoffeeMug) {
         if (it.isExplosiveCup || it.value >= 10000) {
             titleColor = ui::RED;
-            rarityLabel = " [MYTISK]";
+            rarityLabel = Loc::str("ui.inspect.rarity_mythic", " [MYTISK]");
         } else if (it.value >= 5000) {
             titleColor = ui::YELLOW;
-            rarityLabel = " [LEGENDARISK]";
+            rarityLabel = Loc::str("ui.inspect.rarity_legendary", " [LEGENDARISK]");
         } else if (it.value >= 1500) {
             titleColor = ui::MAGENTA;
-            rarityLabel = " [SJELDEN]";
+            rarityLabel = Loc::str("ui.inspect.rarity_rare", " [SJELDEN]");
         } else if (it.value > 500) {
             titleColor = ui::GREEN;
-            rarityLabel = " [UVANLIG]";
+            rarityLabel = Loc::str("ui.inspect.rarity_uncommon", " [UVANLIG]");
         } else {
             titleColor = ui::GRAY;
-            rarityLabel = " [VANLIG]";
+            rarityLabel = Loc::str("ui.inspect.rarity_common", " [VANLIG]");
         }
     }
 
@@ -1894,7 +1896,7 @@ void inspectItem(const item& it) {
     std::cout << it.description << "\n";
 
     if (it.type == "consumable") {
-        std::cout << "\n[Næringsinnhold & Bivirkninger]\n";
+        std::cout << "\n" << Loc::str("ui.inspect.nutrition_header", "[Næringsinnhold & Bivirkninger]") << "\n";
 
         std::string formula = std::to_string(it.effectDiceCount) + "d" + std::to_string(it.effectDiceSides);
         if (it.effectFlatBonus > 0) {
@@ -1903,80 +1905,90 @@ void inspectItem(const item& it) {
 
         switch (it.effect) {
             case itemEffect::healHp:
-                std::cout << "  * Helse-boost:    +" << formula << " HP\n";
-                std::cout << "  * Koffein:        160mg (Godkjent av arbeidsmiljøloven)\n";
+                std::cout << "  * " << Loc::fmt("ui.inspect.heal_hp", "Helse-boost:    +{formula} HP", {{"formula", formula}}) << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.heal_caffeine", "Koffein:        160mg (Godkjent av arbeidsmiljøloven)") << "\n";
                 break;
 
             case itemEffect::restoreMana:
-                std::cout << "  * Fokus-boost:    +" << formula << " Mana\n";
-                std::cout << "  * Sukker:         0 g (Ren utvikler-magi)\n";
+                std::cout << "  * " << Loc::fmt("ui.inspect.mana_boost", "Fokus-boost:    +{formula} Mana", {{"formula", formula}}) << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.mana_sugar", "Sukker:         0 g (Ren utvikler-magi)") << "\n";
                 break;
 
             case itemEffect::caffeineRush:
-                std::cout << "  * Energi-sjokk:   +" << formula << " HP + [Koffeinsjokk] (3 runder)\n";
-                std::cout << "  * Advarsel:       Kan føre til ukontrollert refaktorering av produksjonskode.\n";
+                std::cout << "  * " << Loc::fmt("ui.inspect.caffeine_rush", "Energi-sjokk:   +{formula} HP + [Koffeinsjokk] (3 runder)", {{"formula", formula}}) << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.caffeine_warn", "Advarsel:       Kan føre til ukontrollert refaktorering av produksjonskode.") << "\n";
                 break;
 
             case itemEffect::sugarCrash:
-                std::cout << "  * Risiko:         -" << formula << " HP (Matforgiftning)\n";
-                std::cout << "  * Utløpsdato:     Uleselig (trolig fra forrige kvartal)\n";
+                std::cout << "  * " << Loc::fmt("ui.inspect.sugar_crash", "Risiko:         -{formula} HP (Matforgiftning)", {{"formula", formula}}) << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.sugar_exp", "Utløpsdato:     Uleselig (trolig fra forrige kvartal)") << "\n";
                 break;
 
             case itemEffect::focusBoost:
-                std::cout << "  * Fokus-boost:    +" << formula << " Mana + [Hyperfokus] (+2 på magi i 3 runder)\n";
-                std::cout << "  * Bivirkning:     Tunnel-syn og plutselig trang til å refaktorere hele kodebasen.\n";
+                std::cout << "  * " << Loc::fmt("ui.inspect.focus_boost", "Fokus-boost:    +{formula} Mana + [Hyperfokus] (+2 på magi i 3 runder)", {{"formula", formula}}) << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.focus_side", "Bivirkning:     Tunnel-syn og plutselig trang til å refaktorere hele kodebasen.") << "\n";
                 break;
 
             case itemEffect::firewallBoost:
-                std::cout << "  * Sikkerhet:      Aktiverer [Brannmur-skjold] (+2 AC i 3 runder)\n";
-                std::cout << "  * Kryptering:     256-bit AES (Godkjent av SecOps)\n";
+                std::cout << "  * " << Loc::str("ui.inspect.firewall_sec", "Sikkerhet:      Aktiverer [Brannmur-skjold] (+2 AC i 3 runder)") << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.firewall_enc", "Kryptering:     256-bit AES (Godkjent av SecOps)") << "\n";
                 break;
 
             default:
-                std::cout << "  * Effekt:         Ukjent kjemisk sammensetning\n";
+                std::cout << "  * " << Loc::str("ui.inspect.unknown_effect", "Effekt:         Ukjent kjemisk sammensetning") << "\n";
                 break;
         }
     }
     else if (it.type == "weapon") {
-        std::cout << "\n[Spesifikasjoner]\n";
-        std::cout << "  * Skade:         " << it.damageDiceCount << "d" << it.damageDiceSides << " (" << it.damageType << ")\n";
+        std::cout << "\n" << Loc::str("ui.inspect.specs_header", "[Spesifikasjoner]") << "\n";
+        std::cout << "  * " << Loc::fmt("ui.inspect.damage", "Skade:         {count}d{sides} ({type})",
+            {{"count", std::to_string(it.damageDiceCount)}, {"sides", std::to_string(it.damageDiceSides)}, {"type", it.damageType}}) << "\n";
 
         if (it.extraDiceCount > 0) {
-            std::cout << "  * Bonusskade:    " << it.extraDiceCount << "d" << it.extraDiceSides << " (" << it.extraDamageType << ")";
+            std::cout << "  * " << Loc::fmt("ui.inspect.bonus_damage", "Bonusskade:    {count}d{sides} ({type})",
+                {{"count", std::to_string(it.extraDiceCount)}, {"sides", std::to_string(it.extraDiceSides)}, {"type", it.extraDamageType}});
             if (isCoffeeMug && !it.isFilled) {
-                std::cout << " [Krever varm kaffe]";
+                std::cout << Loc::str("ui.inspect.requires_hot_coffee", " [Krever varm kaffe]");
             }
             std::cout << "\n";
         }
         if (it.throwable) {
-            std::cout << "  * Egenskap:     Kastbar (engangs i kamp)\n";
+            std::cout << "  * " << Loc::str("ui.inspect.throwable", "Egenskap:     Kastbar (engangs i kamp)") << "\n";
         }
         if (it.maxAmmo > 0) {
-            std::cout << "  * Ammunisjon:    " << it.ammo << "/" << it.maxAmmo << " skudd (bruk 'lad' for å fylle på)\n";
+            std::cout << "  * " << Loc::fmt("ui.inspect.ammo", "Ammunisjon:    {ammo}/{max} skudd (bruk 'lad' for å fylle på)",
+                {{"ammo", std::to_string(it.ammo)}, {"max", std::to_string(it.maxAmmo)}}) << "\n";
         }
         if (isCoffeeMug) {
-            std::cout << "\n" << ui::CYAN << "[Kopp-egenskaper]" << ui::RESET << "\n";
-            std::cout << "  * Status:        "
-                      << (it.isFilled ? (std::string(ui::YELLOW) + "Fylt med " + it.contents + ui::RESET)
-                                      : (std::string(ui::GRAY) + std::string("Tom") + ui::RESET))
+            std::string filledText = Loc::fmt("ui.inspect.cup_filled_with", "Fylt med {contents}", {{"contents", it.contents}});
+            std::string emptyText  = Loc::str("ui.inspect.cup_empty", "Tom");
+            std::cout << "\n" << ui::CYAN << Loc::str("ui.inspect.cup_header", "[Kopp-egenskaper]") << ui::RESET << "\n";
+            std::cout << "  * " << Loc::str("ui.inspect.cup_status", "Status:        ")
+                      << (it.isFilled ? (std::string(ui::YELLOW) + filledText + ui::RESET)
+                                      : (std::string(ui::GRAY) + emptyText + ui::RESET))
                       << "\n";
-            std::cout << "  * Base-effekt:   7 HP + CON-bonus (når fylt med kaffe)\n";
+            std::cout << "  * " << Loc::str("ui.inspect.cup_base", "Base-effekt:   7 HP + CON-bonus (når fylt med kaffe)") << "\n";
             if (it.bonusHeal > 0) {
-                std::cout << "  * Kopp-bonus:    " << ui::GREEN << "+" << it.bonusHeal << " HP ekstra ved kaffe" << ui::RESET << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.cup_bonus_label", "Kopp-bonus:    ")
+                          << ui::GREEN << Loc::fmt("ui.inspect.cup_bonus_hp", "+{hp} HP ekstra ved kaffe", {{"hp", std::to_string(it.bonusHeal)}}) << ui::RESET << "\n";
             }
             if (it.bonusMana > 0) {
-                std::cout << "  * Kopp-bonus:    " << ui::MAGENTA << "+" << it.bonusMana << " Mana ved kaffe" << ui::RESET << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.cup_bonus_label", "Kopp-bonus:    ")
+                          << ui::MAGENTA << Loc::fmt("ui.inspect.cup_bonus_mana", "+{mana} Mana ved kaffe", {{"mana", std::to_string(it.bonusMana)}}) << ui::RESET << "\n";
             }
             if (it.isExplosiveCup) {
-                std::cout << "  * Spesial:       " << ui::RED << ui::BOLD << "Trykkbeholder! Ekstremt eksplosiv dersom den fylles med dobbel espresso." << ui::RESET << "\n";
+                std::cout << "  * " << Loc::str("ui.inspect.cup_special_label", "Spesial:       ")
+                          << ui::RED << ui::BOLD << Loc::str("ui.inspect.cup_explosive",
+                              "Trykkbeholder! Ekstremt eksplosiv dersom den fylles med dobbel espresso.") << ui::RESET << "\n";
             }
         }
     }
 
     if (it.isQuestItem) {
-        std::cout << "  * Status:    Viktig gjenstand (kan ikke kastes/selges)\n";
+        std::cout << "  * " << Loc::str("ui.inspect.quest_status", "Status:    Viktig gjenstand (kan ikke kastes/selges)") << "\n";
     } else if (it.value > 0) {
-        std::cout << "  * Markedsverdi:  " << it.value << " " << it.currency << "\n";
+        std::cout << "  * " << Loc::fmt("ui.inspect.market_value", "Markedsverdi:  {val} {curr}",
+            {{"val", std::to_string(it.value)}, {"curr", it.currency}}) << "\n";
     }
     std::cout << "=========================\n";
 }
@@ -2025,18 +2037,23 @@ bool fillContainer(item& it, const std::string& liquid) {
         it.emptyDescription = it.description;
     }
 
-    if (liquid == "dobbel espresso") {
+    const std::string lowLiq = toLowerNorwegian(trimCopy(liquid));
+
+    if (lowLiq == "dobbel espresso" || lowLiq == "double espresso") {
         it.isFilled = true;
-        it.contents = "dobbel espresso";
+        it.contents = Loc::str("ui.fill.contents_espresso", "dobbel espresso");
 
         if (it.isExplosiveCup) {
-            it.description = it.emptyDescription + "\n[ADVARSEL] Den er breddfull av overtrykksatt dobbel espresso! Væsken koker uten varme og utgjør en akutt eksplosjonsfare (1d2 bludgeoning + 3d8 Fire/Force-skade ved kast).";
+            it.description = it.emptyDescription + "\n" + Loc::str("ui.fill.explosive_desc",
+                "[ADVARSEL] Den er breddfull av overtrykksatt dobbel espresso! Væsken koker uten varme og utgjør en akutt eksplosjonsfare (1d2 bludgeoning + 3d8 Fire/Force-skade ved kast).");
             it.extraDiceCount = 3;
             it.extraDiceSides = 8;
             it.extraDamageType = "Force";
-            it.throwFilledText = "KABOOM!! Den trykksatte doble espressoen detonerer i en sky av glovarm kaffedamp og porselenssplinter!";
+            it.throwFilledText = Loc::str("ui.fill.explosive_throw",
+                "KABOOM!! Den trykksatte doble espressoen detonerer i en sky av glovarm kaffedamp og porselenssplinter!");
             it.throwAcReduction = 3;
-            it.throwAcReductionText = "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!";
+            it.throwAcReductionText = Loc::str("ui.fill.explosive_ac",
+                "Fienden er fullstendig desorientert og dekket av kokende kaffegrut!");
             it.destroyOnThrow = true;
             it.breakChancePercent = 100;
             it.dotName = "Burning";
@@ -2045,32 +2062,40 @@ bool fillContainer(item& it, const std::string& liquid) {
             it.dotDiceSides = 6;
             it.dotDamageType = "fire";
         } else {
-            it.description = it.emptyDescription + "\nDen er fylt med kruttsterk dobbel espresso! (1d" + std::to_string(it.damageDiceSides) + " bludgeoning + 1d6 acid).";
+            it.description = it.emptyDescription + "\n" + Loc::fmt("ui.fill.espresso_desc",
+                "Den er fylt med kruttsterk dobbel espresso! (1d{sides} bludgeoning + 1d6 acid).",
+                {{"sides", std::to_string(it.damageDiceSides)}});
             it.extraDiceCount = 1;
             it.extraDiceSides = 6;
             it.extraDamageType = "Acid";
-            it.throwFilledText = "SPLÆSJ! Glovarm dobbel espresso treffer rett i fjeset!";
+            it.throwFilledText = Loc::str("ui.fill.espresso_throw",
+                "SPLÆSJ! Glovarm dobbel espresso treffer rett i fjeset!");
         }
         return true;
     }
 
-    if (liquid == "kaffe") {
+    if (lowLiq == "kaffe" || lowLiq == "coffee") {
         it.isFilled = true;
-        it.contents = "kaffe";
-        it.description = it.emptyDescription + "\nDen er fylt med lett svidd, glovarm, beksvart og etsende trakterkaffe! (1d" + std::to_string(it.damageDiceSides) + " bludgeoning + 1d4 acid).";
+        it.contents = Loc::str("ui.fill.contents_coffee", "kaffe");
+        it.description = it.emptyDescription + "\n" + Loc::fmt("ui.fill.coffee_desc",
+            "Den er fylt med lett svidd, glovarm, beksvart og etsende trakterkaffe! (1d{sides} bludgeoning + 1d4 acid).",
+            {{"sides", std::to_string(it.damageDiceSides)}});
         it.extraDiceSides = 4;
         it.extraDiceCount = 1;
         it.extraDamageType = "Acid";
-        it.throwFilledText = "PLASK! Koppen var full av glovarm kontorkaffe!";
+        it.throwFilledText = Loc::str("ui.fill.coffee_throw",
+            "PLASK! Koppen var full av glovarm kontorkaffe!");
         it.throwAcReduction = 2;
-        it.throwAcReductionText = "Gulvet blir såpeglatt av kaffesølet!";
+        it.throwAcReductionText = Loc::str("ui.fill.coffee_ac",
+            "Gulvet blir såpeglatt av kaffesølet!");
         return true;
     }
 
-    if (liquid == "vann") {
+    if (lowLiq == "vann" || lowLiq == "water") {
         it.isFilled = true;
-        it.contents = "vann";
-        it.description = it.emptyDescription + "\nDen er fylt med lunkent springvann.";
+        it.contents = Loc::str("ui.fill.contents_water", "vann");
+        it.description = it.emptyDescription + "\n" + Loc::str("ui.fill.water_desc",
+            "Den er fylt med lunkent springvann.");
         it.extraDiceSides = 0;
         it.extraDiceCount = 0;
         it.extraDamageType = "";
