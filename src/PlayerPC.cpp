@@ -16,6 +16,7 @@
 #include <iomanip>
 #include <thread>
 #include <chrono>
+#include <set>
 
 #ifdef _WIN32
 #include <conio.h>
@@ -763,8 +764,6 @@ void playDeadlineRunner(player& p) {
             }
             if (entities[i].x + entities[i].width <= 0) entities.erase(entities.begin() + i);
             else ++i;
-        }
-
         }
         score += 1;
 
