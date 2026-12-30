@@ -4,6 +4,7 @@
 #include "Item.h"
 #include "Utils.h"
 #include "Monster.h"
+#include "Localization.h"
 #include <algorithm>
 #include <iostream>
 
@@ -12,7 +13,6 @@ namespace {
         const std::string prefix = "unlock_door:";
         for (const auto& f : flags) {
             if (f == "unlock_door") {
-                // Fallback for eventuell gammel syntaks
                 for (auto& [dir, ex] : room.exits) {
                     ex.hidden = false;
                     if (ex.door && ex.door->isLocked) {
@@ -75,20 +75,28 @@ namespace {
         return text;
     }
 
-    std::vector<std::shared_ptr<item>>::iterator findInInventory(std::vector<std::shared_ptr<item>>& inventory, const std::string& name) {
-        const std::string wanted = toLowerNorwegian(name);
-        return std::find_if(inventory.begin(), inventory.end(), [&wanted](const std::shared_ptr<item>& i) {
-            return toLowerNorwegian(i->name) == wanted;
+    std::string resolveTargetItemId(const std::string& keyOrName) {
+        item ref = getItem(keyOrName);
+        return !ref.id.empty() ? toLowerNorwegian(ref.id) : toLowerNorwegian(keyOrName);
+    }
+
+    std::vector<std::shared_ptr<item>>::iterator findInInventory(
+        std::vector<std::shared_ptr<item>>& inventory, const std::string& name) {
+        const std::string wantedId = resolveTargetItemId(name);
+        const std::string wantedRaw = toLowerNorwegian(name);
+        return std::find_if(inventory.begin(), inventory.end(), [&](const std::shared_ptr<item>& i) {
+            return i && (getItemId(*i) == wantedId || toLowerNorwegian(i->name) == wantedRaw);
         });
     }
 
     const InteractSolution* pickSolution(const Interactable& it, const std::string& lowerInput, std::vector<std::shared_ptr<item>>& inventory) {
         for (const auto& s : it.solutions) {
             if (s.maxItemCount > 0 && !s.giveItem.empty()) {
-                const std::string wanted = toLowerNorwegian(s.giveItem);
-                int count = std::count_if(inventory.begin(), inventory.end(), [&wanted](const std::shared_ptr<item>& i) {
-                    return toLowerNorwegian(i->name) == wanted;
-                });
+                const std::string wantedId = resolveTargetItemId(s.giveItem);
+                const std::string wantedRaw = toLowerNorwegian(s.giveItem);
+                int count = static_cast<int>(std::count_if(inventory.begin(), inventory.end(), [&](const std::shared_ptr<item>& i) {
+                    return i && (getItemId(*i) == wantedId || toLowerNorwegian(i->name) == wantedRaw);
+                }));
                 if (count >= s.maxItemCount) continue;
             }
             if (!s.verbs.empty() && !containsAny(lowerInput, s.verbs)) continue;
@@ -137,20 +145,25 @@ namespace {
         applyDoorUnlocks(room, it.setsFlags);
     }
 
-
     void runInteractable(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput) {
         if (!it.requiresFlag.empty() && !p.hasFlag(it.requiresFlag)) {
-            std::cout << (it.lockedText.empty() ? "Du kan ikke bruke denne enda.\n" : it.lockedText + "\n");
+            std::cout << (it.lockedText.empty()
+                ? Loc::str("ui.interact.locked_default", "Du kan ikke bruke denne enda.")
+                : it.lockedText) << "\n";
             return;
         }
         if (p.hasFlag(it.solvedFlagName())) {
-            std::cout << (it.alreadySolvedText.empty() ? "Det er ikke mer å gjøre her.\n" : it.alreadySolvedText + "\n");
+            std::cout << (it.alreadySolvedText.empty()
+                ? Loc::str("ui.interact.already_solved_default", "Det er ikke mer å gjøre her.")
+                : it.alreadySolvedText) << "\n";
             return;
         }
 
         const InteractSolution* sol = pickSolution(it, lowerInput, inventory);
         if (!sol) {
-            std::cout << (it.noSolutionText.empty() ? "Du vet ikke helt hvordan du skal gripe dette an.\n" : it.noSolutionText + "\n");
+            std::cout << (it.noSolutionText.empty()
+                ? Loc::str("ui.interact.no_solution_default", "Du vet ikke helt hvordan du skal gripe dette an.")
+                : it.noSolutionText) << "\n";
             return;
         }
 
@@ -169,7 +182,9 @@ namespace {
         if (hasCheck) {
             std::string statUpper = sol->stat;
             std::transform(statUpper.begin(), statUpper.end(), statUpper.begin(), ::toupper);
-            animateDiceRoll("Ferdighetssjekk (" + statUpper + ")", 20, d20, mod, sol->dc);
+            std::string rollLabel = Loc::fmt("ui.interact.skill_check",
+                "Ferdighetssjekk ({stat})", {{"stat", statUpper}});
+            animateDiceRoll(rollLabel, 20, d20, mod, sol->dc);
         }
 
         if (hasCheck && roll < sol->dc) {
@@ -181,9 +196,10 @@ namespace {
                     monsterManual manual;
                     room.occupant = manual.getMonsterBlueprint(sol->failSpawnMonsterLevel, sol->failSpawnMonsterName);
                 } else {
-                    std::cout << "(" << room.occupant->name << " sperrer fortsatt veien!)\n";
+                    std::cout << Loc::fmt("ui.interact.monster_blocks",
+                        "({monster} sperrer fortsatt veien!)",
+                        {{"monster", room.occupant->name}}) << "\n";
                 }
-
             }
             return;
         }
@@ -193,29 +209,31 @@ namespace {
             if (itemIt != inventory.end()) inventory.erase(itemIt);
         }
         if (!sol->successText.empty()) std::cout << sol->successText << "\n";
-        
-                if (sol->costKB > 0) {
+
+        if (sol->costKB > 0) {
             if (p.dataBalanceKB < sol->costKB) {
-                std::cout << ui::RED << "Du har ikke nok båndbredde. Du mangler "
-                          << formatDataCurrency(sol->costKB - p.dataBalanceKB)
-                          << ".\n" << ui::RESET;
-                return;          // Abort – do not give the item
+                std::cout << ui::RED << Loc::fmt("ui.interact.insufficient_bandwidth",
+                    "Du har ikke nok båndbredde. Du mangler {missing}.",
+                    {{"missing", formatDataCurrency(sol->costKB - p.dataBalanceKB)}})
+                    << "\n" << ui::RESET;
+                return;
             }
             p.dataBalanceKB -= sol->costKB;
             std::cout << ui::GRAY << "(-" << formatDataCurrency(sol->costKB) << ")" << ui::RESET << "\n";
         } else if (sol->costKB < 0) {
             long long gain = -sol->costKB;
             p.dataBalanceKB += gain;
-            std::cout << ui::GREEN << "(+" << formatDataCurrency(gain) << " båndbredde mottatt!)" << ui::RESET << "\n";
+            std::cout << ui::GREEN << Loc::fmt("ui.interact.bandwidth_gained",
+                "(+{amount} båndbredde mottatt!)",
+                {{"amount", formatDataCurrency(gain)}}) << "\n" << ui::RESET;
         }
 
         if (!sol->giveItem.empty()) {
-            inventory.push_back(std::make_shared<item>(getItem(sol->giveItem)));
-            if (sol->costKB > 0) {
-                std::cout << "[AUTOMAT] Du fikk: " << sol->giveItem << "\n";
-            } else {
-                std::cout << "[MOTTATT] Du fikk: " << sol->giveItem << "\n";
-            }
+            item spawned = getItem(sol->giveItem);
+            inventory.push_back(std::make_shared<item>(spawned));
+            std::cout << Loc::fmt(sol->costKB > 0 ? "ui.interact.vending_got" : "ui.interact.received_item",
+                sol->costKB > 0 ? "[AUTOMAT] Du fikk: {item}" : "[MOTTATT] Du fikk: {item}",
+                {{"item", spawned.name}}) << "\n";
         }
 
         for (const auto& f : sol->setsFlags) {
@@ -231,61 +249,73 @@ void applySolvedState(Room& room, const player& p) {
     for (const auto& it : room.interactables) {
         if (!p.hasFlag(it.solvedFlagName())) continue;
         for (const auto& change : it.sceneryAfter) {
-            for (const auto& alias : change.aliases) room.scenery[alias] = change.text;
+            for (const auto& alias : change.aliases) {
+                room.scenery[toLowerNorwegian(alias)] = change.text;
+            }
         }
-        applyDoorUnlocks(room, it.setsFlags);       
+        applyDoorUnlocks(room, it.setsFlags);
     }
+
     if (room.id == "open_office_four") {
         // 1. Lagringsmedier (.type = "lore") på skrivebordet
         if (p.hasFlag("read_prod_backup_2019")) {
-            room.scenery["minnepinne"] = 
-                "En Kingston DataTraveler 4GB merket 'PROD BACKUP 2019' ligger ved siden av tastaturet. Innholdet er kopiert til arkivet.";
-            room.scenery["usb"] = room.scenery["minnepinne"];
+            std::string usbDesc = Loc::str("ui.desk.usb_on_desk",
+                "En Kingston DataTraveler 4GB merket 'PROD BACKUP 2019' ligger ved siden av tastaturet. Innholdet er kopiert til arkivet.");
+            room.scenery["minnepinne"] = usbDesc;
+            room.scenery["usb"] = usbDesc;
+            room.scenery["usb stick"] = usbDesc;
         }
         if (p.hasFlag("read_floppy_1999")) {
-            room.scenery["diskett"] = 
-                "En slitt 3.5\" diskett med håndskrevet etikett 'PRIVAT - IKKE SLETT' ligger oppå kabinettet.";
+            std::string floppyDesc = Loc::str("ui.desk.floppy_on_desk",
+                "En slitt 3.5\" diskett med håndskrevet etikett 'PRIVAT - IKKE SLETT' ligger oppå kabinettet.");
+            room.scenery["diskett"] = floppyDesc;
+            room.scenery["floppy"] = floppyDesc;
+            room.scenery["floppy disk"] = floppyDesc;
         }
 
         // 2. Bokhyllen over pulten (.type = "book")
         static const std::vector<std::pair<std::string, std::string>> shelfBooks = {
-            { "read_synergy_manifest",    "Synergiens Manifest (v4.2)" },
-            { "read_mimir_audit",         "Mimir Sikkerhetsrevisjon (1999)" },
-            { "read_postmortem_2016",     "Post-Mortem Rapport #404 (2016)" },
-            { "read_hms_u3",              "HMS-instruks for U3 (1988)" },
-            { "read_manager_diary",       "Notater fra en mellomleder" },
-            { "read_sindre_hr_file",      "HR-notat #09-412: Sindre (2009)" },
-            { "read_bobby_tables_log",    "DB-Incident #2007-11 (Bobby Tables)" },
-            { "read_hms_circular",        "HMS-rundskriv #14: Kaffe og automater" },
-            { "read_vending_servicelog",  "Vedlikeholdslogg: Vareautomat #2" },
-            { "read_endless_standup_log", "Protokoll: Daglig Standup #1 402" }
+            { "read_synergy_manifest",       "Synergiens Manifest (v4.2)" },
+            { "read_mimir_audit",            "Mimir Sikkerhetsrevisjon (1999)" },
+            { "read_postmortem_2016",        "Post-Mortem Rapport #404 (2016)" },
+            { "read_hms_u3",                 "HMS-instruks for U3 (1988)" },
+            { "read_manager_diary",          "Notater fra en mellomleder" },
+            { "read_sindre_hr_file",         "HR-notat #09-412: Sindre (2009)" },
+            { "read_bobby_tables_log",       "DB-Incident #2007-11 (Bobby Tables)" },
+            { "read_hms_circular",           "HMS-rundskriv #14: Kaffe og automater" },
+            { "read_vending_servicelog",     "Vedlikeholdslogg: Vareautomat #2" },
+            { "read_endless_standup_log",    "Protokoll: Daglig Standup #1 402" },
+            { "read_board_minutes_2025",     "Styreprotokoll: Geiranger (2025)" },
+            { "read_consultant_report_2026", "McKinsley: Prosjekt Optimal Fremtid" },
+            { "read_mimir_v7_changelog",     "Mimir Kernel Endringslogg (1999–2026)" }
         };
 
         std::vector<std::string> storedTitles;
-        for (const auto& [flag, title] : shelfBooks) {
+        for (const auto& [flag, fallbackTitle] : shelfBooks) {
             if (p.hasFlag(flag)) {
-                storedTitles.push_back(title);
+                storedTitles.push_back(Loc::str("lore_books." + flag + ".header", fallbackTitle));
             }
         }
 
         if (!storedTitles.empty()) {
-            std::string desc = "En liten stålhylle over arbeidsstasjonen din. Her har du arkivert:\n";
+            std::string desc = Loc::str("ui.desk.bookshelf_header",
+                "En liten stålhylle over arbeidsstasjonen din. Her har du arkivert:") + "\n";
             for (const auto& title : storedTitles) {
                 desc += "  * " + title + "\n";
             }
-            // Fjern siste linjeskift for pen utskrift i inspect-kommandoen
-            desc.pop_back(); 
+            desc.pop_back();
 
             room.scenery["bokhylle"] = desc;
             room.scenery["hylle"] = desc;
+            room.scenery["bookshelf"] = desc;
+            room.scenery["shelf"] = desc;
         }
-    }    
+    }
 }
 
 bool tryInteract(player& p, Room& room, std::vector<std::shared_ptr<item>>& inventory, const std::string& lowerInput, InteractMode mode) {
     if (room.interactables.empty()) return false;
 
-    // "undersøk skriver" og "se skriver" skal vise vanlig scenery-tekst
     const std::string firstWord = lowerInput.substr(0, lowerInput.find(' '));
     if (isLookVerb(firstWord)) return false;
 
