@@ -11,7 +11,7 @@ namespace {
 
 const std::vector<DoorBlueprint>& getFloorU3Doors() {
     static const std::vector<DoorBlueprint> doors = {
-        { .id = "u3_entrance", .locked = true, .keyName = "ståldørnøkkel" },
+        { .id = "u3_entrance", .locked = true, .keyName = "item_steel_door_key" },
         { .id = "u3_sparc_door", .locked = true, .keyName = "1999" }, // Låses opp med koden fra VHS-kassetten!
         // Kjerneluken i Sparc-rommet: åpnes av Sparc-terminalen når den får et tastatur (setsFlags "unlock_door")
         { .id = "u3_core_bulkhead", .locked = true, .keyName = "kun-mimir-kan-åpne-denne" },

@@ -1,5 +1,6 @@
 #include "CombatRules.h"
 #include "Utils.h"
+#include "Localization.h"
 #include <algorithm>
 #include <iostream>
 
@@ -34,11 +35,15 @@ int applyDamageModifiers(int baseDamage, const std::string& damageType, const mo
     if (damageType.empty() || baseDamage <= 0) return baseDamage;
 
     if (hasType(m.weaknesses, damageType)) {
-        std::cout << "  -> SVAKHET! " << m.name << " tåler " << damageType << " dårlig! (Dobbel skade)\n";
+        std::cout << "  -> " << Loc::fmt("ui.combat.weakness_hit",
+            "SVAKHET! {monster} tåler {type} dårlig! (Dobbel skade)",
+            {{"monster", m.name}, {"type", damageType}}) << "\n";
         return baseDamage * 2;
     }
     if (hasType(m.resistances, damageType)) {
-        std::cout << "  -> RESISTANS! " << m.name << " motstår " << damageType << "! (Halv skade)\n";
+        std::cout << "  -> " << Loc::fmt("ui.combat.resistance_hit",
+            "RESISTANS! {monster} motstår {type}! (Halv skade)",
+            {{"monster", m.name}, {"type", damageType}}) << "\n";
         return std::max(1, baseDamage / 2);
     }
     return baseDamage;
@@ -124,8 +129,10 @@ int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster
     int totalDamage = applyDamageModifiers(std::max(1, baseDmg), dmgType, m);
 
     if (thrownItem.extraDiceCount > 0) {
-        if (toLowerNorwegian(thrownItem.name) != "kaffekopp" || thrownItem.isFilled) {
-            int extraDmg = rollAnimatedSum("Ekstraskade (" + thrownItem.extraDamageType + ")", thrownItem.extraDiceCount, thrownItem.extraDiceSides, crit, 0);
+        if (getItemId(thrownItem) != "item_coffee_mug" || thrownItem.isFilled) {
+            int extraDmg = rollAnimatedSum(
+                Loc::fmt("ui.combat.extra_damage_label", "Ekstraskade ({type})", {{"type", thrownItem.extraDamageType}}),
+                thrownItem.extraDiceCount, thrownItem.extraDiceSides, crit, 0);
             totalDamage += applyDamageModifiers(extraDmg, thrownItem.extraDamageType, m);
         }
     }

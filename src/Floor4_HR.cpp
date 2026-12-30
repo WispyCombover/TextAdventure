@@ -14,7 +14,7 @@
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor4Doors() {
     static const std::vector<DoorBlueprint> doors = {
-        { .id = "hr_main_door",               .locked = true, .keyName = "root-adgangskort" },
+        { .id = "hr_main_door",               .locked = true, .keyName = "item_root_keycard" },
         { .id = "shadow_it_door",             .locked = true, .keyName = "kun-skyggen-vet" },
         { .id = "hms_clinic_door" },
         { .id = "hr_meeting_rooms_wing_door" },

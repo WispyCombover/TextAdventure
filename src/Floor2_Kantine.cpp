@@ -1,5 +1,7 @@
 #include "RoomBlueprint.h"
 #include "NPC.h"
+#include "Item.h"
+#include "Localization.h"
 #include <random>
 #include <algorithm>
 
@@ -8,49 +10,48 @@
 // Innredning, items, monsters, flavour...
 
 
-struct VendingProduct  {
-    std::string displayName;
+struct VendingProduct {
+    std::string locKey;
     std::string itemId;
-    std::vector<std::string> aliases;
+    std::vector<std::string> extraAliases;
     long long costKB;
-    std::string buyText;
+    std::string defaultBuyText;
 };
 
 void restockVendingMachines(Room* room) {
     if (!room || room->id != "midtre_korridor_f2") return;
 
     static const std::vector<VendingProduct> leftPool = {
-        { "Rød Monster",         "rød monster",         {"rød monster", "rød"},       75,  "Venstre automat brummer, og en iskald boks Rød Monster dunker ned i luken." },
-        { "Hvit Monster",        "hvit monster",        {"hvit monster", "hvit"},     50,  "En boks Hvit Monster ruller ut. Ren produktivitet på boks." },
-        { "Mango Loco",          "mango loco",          {"mango loco", "mango"},      75,  "Tropisk duft av kunstig mango siver ut idet boksen faller ned." },
-        { "Halvspist energibar", "halvspist energibar", {"energibar", "bar"},         30,  "Spiralen slipper ned en energibar der emballasjen allerede er åpnet i den ene enden." },
-        { "Gammel smultring",    "gammel smultring",    {"smultring"},                5,   "Det sier *klunk* – ikke *dump* – når smultringen treffer bunnen." },
-        { "Lunken iskaffe",      "iskaffe",             {"iskaffe", "kaffe"},         45,  "Boksen er verken kald eller varm, men inneholder teknisk sett koffein." }
+        { "red_monster",   "rød monster",         {"rød", "red", "red monster"},             75,  "Venstre automat brummer, og en iskald boks Rød Monster dunker ned i luken." },
+        { "white_monster", "hvit monster",        {"hvit", "white", "white monster"},        50,  "En boks Hvit Monster ruller ut. Ren produktivitet på boks." },
+        { "mango_loco",    "mango loco",          {"mango"},                                 75,  "Tropisk duft av kunstig mango siver ut idet boksen faller ned." },
+        { "energy_bar",    "halvspist energibar", {"energibar", "bar", "energy bar"},        30,  "Spiralen slipper ned en energibar der emballasjen allerede er åpnet i den ene enden." },
+        { "old_donut",     "gammel smultring",    {"smultring", "donut"},                    5,   "Det sier *klunk* – ikke *dump* – når smultringen treffer bunnen." },
+        { "iced_coffee",   "iskaffe",             {"iskaffe", "kaffe", "iced coffee"},       45,  "Boksen er verken kald eller varm, men inneholder teknisk sett koffein." }
     };
 
     static const std::vector<VendingProduct> rightPool = {
-        { "Boks med trykkluft",  "boks med trykkluft",  {"trykkluft", "luft"},        120, "Høyre automat trekker båndbredde og leverer en fersk boks med komprimert luft." },
-        { "Ørepropper i skum",   "ørepropper i skum",   {"ørepropper", "propper"},    40,  "En liten plastpose med knallgule ørepropper faller ned. Perfekt mot mellomledere." },
-        { "Tilfeldig post-it",   "post-it",             {"post-it", "lapp"},          10,  "Automaten spytter ut en gul lapp. På den står det: 'Husk å logge timer'." },
-        { "Kabelstrips (5-pk)",  "kabelstrips",         {"kabelstrips", "strips"},    60,  "En pakke svarte strips. Nyttig for å binde fast løse ender." },
-        { "Antistatisk armbånd", "antistatisk armbånd", {"armbånd", "antistatisk"},   95,  "Et lyseblått armbånd med krokodilleklemme ruller ut i luken." }
+        { "compressed_air", "boks med trykkluft",  {"trykkluft", "luft", "compressed air", "air"}, 120, "Høyre automat trekker båndbredde og leverer en fersk boks med komprimert luft." },
+        { "earplugs",       "ørepropper i skum",   {"ørepropper", "propper", "earplugs"},          40,  "En liten plastpose med knallgule ørepropper faller ned. Perfekt mot mellomledere." },
+        { "random_postit",  "post-it",             {"post-it", "lapp", "sticky note"},             10,  "Automaten spytter ut en gul lapp. På den står det: 'Husk å logge timer'." },
+        { "zip_ties",       "kabelstrips",         {"kabelstrips", "strips", "zip ties"},          60,  "En pakke svarte strips. Nyttig for å binde fast løse ender." },
+        { "antistatic",     "antistatisk armbånd", {"armbånd", "antistatisk", "wrist strap"},      95,  "Et lyseblått armbånd med krokodilleklemme ruller ut i luken." }
     };
 
-    // Eksklusive premier som kun kan fås ved å riste/slå automaten
     struct JackpotReward {
+        std::string locKey;
         std::string itemId;
-        std::string dropText;
+        std::string defaultDropText;
     };
     static const std::vector<JackpotReward> jackpotPool = {
-        { "nintendo power glove",   "Noe tungt og grått fra 1989 dunker ned i luken: en ekte Nintendo Power Glove! It's so bad." },
-        { "gullbelagt rgb usb-c kabel", "En flettet kabel faller ut av luken og lyser opp hele korridoren i 16,8 millioner blendende RGB-farger! Den summer svakt av 240W uhemmet gamer-kraft." },
-        { "løs side (nice -n -20)", "Et gulnet, krøllete ark som har sittet kilt fast bak en pose potetgull siden 1998 daler ned i luken!" },
-        { "krøllete servicelogg", "En oljete kvitteringsrull ruller ut av myntreturen med et fornøyd *pling*!" }
+        { "power_glove", "nintendo power glove",        "Noe tungt og grått fra 1989 dunker ned i luken: en ekte Nintendo Power Glove! It's so bad." },
+        { "rgb_cable",   "gullbelagt rgb usb-c kabel",  "En flettet kabel faller ut av luken og lyser opp hele korridoren i 16,8 millioner blendende RGB-farger! Den summer svakt av 240W uhemmet gamer-kraft." },
+        { "nice_page",   "løs side (nice -n -20)",      "Et gulnet, krøllete ark som har sittet kilt fast bak en pose potetgull siden 1998 daler ned i luken!" },
+        { "service_log", "krøllete servicelogg",        "En oljete kvitteringsrull ruller ut av myntreturen med et fornøyd *pling*!" }
     };
 
     static std::mt19937 rng(std::random_device{}());
 
-    // 1. Trekk varer til automatene
     std::vector<VendingProduct> leftSel = leftPool;
     std::shuffle(leftSel.begin(), leftSel.end(), rng);
     leftSel.resize(3);
@@ -59,25 +60,33 @@ void restockVendingMachines(Room* room) {
     std::shuffle(rightSel.begin(), rightSel.end(), rng);
     rightSel.resize(2);
 
-    // 2. Trekk én tilfeldig jackpot-premie for risting
     std::uniform_int_distribution<size_t> jpDist(0, jackpotPool.size() - 1);
     const JackpotReward& chosenJackpot = jackpotPool[jpDist(rng)];
+
+    const std::vector<std::string> machineNouns = {
+        "vending", "maskin", "automat", "automaten", "vending maskin", "vending machine", "machine"
+    };
 
     // --- INTERACTABLE 1: Rist / slå på automaten ---
     Interactable shakeMachine;
     shakeMachine.id = "vending_shake";
-    shakeMachine.repeatable = false; // Kan kun tømmes én gang (eller fjern flagget i arriveInRoom for 1x per besøk)
-    shakeMachine.nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" };
-    shakeMachine.alreadySolvedText = "Automaten står nå skjevt og blinker 'TILT – HMS-VARSEL SENDT TIL HR'. Det er ingenting mer å riste løs her.";
+    shakeMachine.repeatable = false;
+    shakeMachine.nouns = machineNouns;
+    shakeMachine.alreadySolvedText = Loc::str("ui.vending.shake_already_solved",
+        "Automaten står nå skjevt og blinker 'TILT – HMS-VARSEL SENDT TIL HR'. Det er ingenting mer å riste løs her.");
 
     InteractSolution shakeSol;
-    shakeSol.verbs = { "rist", "spark", "slå", "deng", "dytt", "velt", "bank" };
+    shakeSol.verbs = { "rist", "spark", "slå", "deng", "dytt", "velt", "bank", "shake", "kick", "hit", "bash", "push" };
     shakeSol.stat = "str";
     shakeSol.dc = 15;
     shakeSol.failDamage = 3;
-    shakeSol.startText = "Du tar et godt tak rundt den tunge stålautomaten og rister av all kraft (STR-sjekk: {roll} vs {dc})...";
-    shakeSol.successText = "KLANK! Automaten tipper farlig langt fremover før den smeller tilbake på plass!\n" + chosenJackpot.dropText;
-    shakeSol.failText = "Automaten rikker seg ikke en millimeter, men du vrir ryggen og slår kneet rett i myntinnkastet (-3 HP)!";
+    shakeSol.startText = Loc::str("ui.vending.shake_start",
+        "Du tar et godt tak rundt den tunge stålautomaten og rister av all kraft (STR-sjekk: {roll} vs {dc})...");
+    std::string dropText = Loc::str("ui.vending.jackpot." + chosenJackpot.locKey, chosenJackpot.defaultDropText);
+    shakeSol.successText = Loc::str("ui.vending.shake_success_prefix",
+        "KLANK! Automaten tipper farlig langt fremover før den smeller tilbake på plass!") + "\n" + dropText;
+    shakeSol.failText = Loc::str("ui.vending.shake_fail",
+        "Automaten rikker seg ikke en millimeter, men du vrir ryggen og slår kneet rett i myntinnkastet (-3 HP)!");
     shakeSol.giveItem = chosenJackpot.itemId;
     shakeMachine.solutions.push_back(shakeSol);
 
@@ -85,46 +94,65 @@ void restockVendingMachines(Room* room) {
     Interactable buyMachine;
     buyMachine.id = "vending_machines";
     buyMachine.repeatable = true;
-    buyMachine.nouns = { "vending", "maskin", "automat", "automaten", "vending maskin" };
-    buyMachine.noSolutionText = "Automaten forstår ikke den kommandoen. Prøv 'se på automat' eller 'kjøp <nummer/vare>'.";
+    buyMachine.nouns = machineNouns;
+    buyMachine.noSolutionText = Loc::str("ui.vending.no_solution",
+        "Automaten forstår ikke den kommandoen. Prøv 'se på automat' eller 'kjøp <nummer/vare>'.");
 
-    std::string menuText = "To slitte automater står mot hverandre. Begge tar betalt i kB.\n\nVenstre automat (Energi & Snacks):\n";
+    std::string menuText = Loc::str("ui.vending.menu_intro",
+        "To slitte automater står mot hverandre. Begge tar betalt i kB.") + "\n\n" +
+        Loc::str("ui.vending.left_header", "Venstre automat (Energi & Snacks):") + "\n";
     int index = 1;
+    std::string firstExampleAlias;
 
     auto addProduct = [&](const VendingProduct& prod) {
         std::string num = std::to_string(index++);
-        menuText += "  " + num + ". " + prod.displayName + " - " + std::to_string(prod.costKB) + " kB\n";
+        item resolved = getItem(prod.itemId);
+        menuText += "  " + num + ". " + resolved.name + " - " + std::to_string(prod.costKB) + " kB\n";
 
         InteractSolution sol;
-        sol.verbs = { "kjøp " + num };
-        for (const auto& alias : prod.aliases) {
-            sol.verbs.push_back("kjøp " + alias);
-            buyMachine.nouns.push_back(alias);
-        }
+        sol.verbs = { "kjøp " + num, "buy " + num };
         buyMachine.nouns.push_back(num);
+
+        std::vector<std::string> allTerms = prod.extraAliases;
+        allTerms.push_back(toLowerNorwegian(resolved.name));
+        for (const auto& a : resolved.aliases) {
+            allTerms.push_back(toLowerNorwegian(a));
+        }
+
+        for (const auto& term : allTerms) {
+            if (term.empty()) continue;
+            if (firstExampleAlias.empty()) firstExampleAlias = term;
+            sol.verbs.push_back("kjøp " + term);
+            sol.verbs.push_back("buy " + term);
+            buyMachine.nouns.push_back(term);
+        }
 
         sol.costKB = prod.costKB;
         sol.giveItem = prod.itemId;
-        sol.successText = prod.buyText;
+        sol.successText = Loc::str("ui.vending.buy." + prod.locKey, prod.defaultBuyText);
         buyMachine.solutions.push_back(sol);
     };
 
     for (const auto& p : leftSel) addProduct(p);
-    menuText += "\nHøyre automat (Kontor & Rekvisita):\n";
+    menuText += "\n" + Loc::str("ui.vending.right_header", "Høyre automat (Kontor & Rekvisita):") + "\n";
     for (const auto& p : rightSel) addProduct(p);
-    menuText += "\nSkriv f.eks. 'kjøp 1' eller 'kjøp " + leftSel[0].aliases[0] + "'.";
+    menuText += "\n" + Loc::fmt("ui.vending.menu_footer",
+        "Skriv f.eks. 'kjøp 1' eller 'kjøp {example}'.",
+        {{"example", firstExampleAlias.empty() ? "1" : firstExampleAlias}});
 
     InteractSolution fallback;
-    fallback.verbs = { "kjøp", "kjøpe", "bestill" };
-    fallback.successText = "Automaten blinker rødt. Spesifiser hva du vil ha (f.eks. 'kjøp 1').";
+    fallback.verbs = { "kjøp", "kjøpe", "bestill", "buy", "purchase", "order" };
+    fallback.successText = Loc::str("ui.vending.specify_item",
+        "Automaten blinker rødt. Spesifiser hva du vil ha (f.eks. 'kjøp 1').");
     buyMachine.solutions.push_back(fallback);
 
     room->interactables = { shakeMachine, buyMachine };
 
-    for (const auto& key : { "vending maskin", "vending", "maskin", "automat", "automaten" }) {
+    for (const auto& key : machineNouns) {
         room->scenery[key] = menuText;
     }
 }
+
 
 
 

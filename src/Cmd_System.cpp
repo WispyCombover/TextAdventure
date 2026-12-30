@@ -2,6 +2,7 @@
 #include "CommandHandlers.h"
 #include "CommandRegistry.h"
 #include "Terminal.h"
+#include "Localization.h"
 #include "Mimir.h"
 #include "Spells.h"
 #include "Utils.h"
@@ -117,16 +118,20 @@ CmdResult cmdLogin(CommandContext& c) {
 }
 
 CmdResult cmdHelp(CommandContext&) {
-    static const char* const kCategories[] = {
-        "Bevegelse & Utforskning", "Gjenstander & Utstyr", "Sosialt & Magi", "Karakter & System"
+    const std::string categories[] = {
+        Loc::str("ui.commands.categories.move",   "Bevegelse & Utforskning"),
+        Loc::str("ui.commands.categories.items",  "Gjenstander & Utstyr"),
+        Loc::str("ui.commands.categories.social", "Sosialt & Magi"),
+        Loc::str("ui.commands.categories.system", "Karakter & System")
     };
 
-    ui::printSectionHeader("HJELP & KOMMANDOER");
-    printWrapped("Et humoristisk teksteventyr bygget på klassisk fantasy og lette D&D-regler. "
-                 "Utforsk bygget, løs gåter og overlev arbeidsdagen med tekstkommandoer.");
+    ui::printSectionHeader(Loc::str("ui.commands.help_header", "HJELP & KOMMANDOER"));
+    printWrapped(Loc::str("ui.commands.help_intro",
+        "Et humoristisk teksteventyr bygget på klassisk fantasy og lette D&D-regler. "
+        "Utforsk bygget, løs gåter og overlev arbeidsdagen med tekstkommandoer."));
     std::cout << "\n";
 
-    for (const char* category : kCategories) {
+    for (const auto& category : categories) {
         std::cout << ui::CYAN << ui::BOLD << category << ":" << ui::RESET << "\n";
         for (const auto& cmd : commandTable()) {
             if (cmd.category && std::string(cmd.category) == category) {

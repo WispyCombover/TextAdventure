@@ -6,7 +6,7 @@
 //  DØRER
 const std::vector<DoorBlueprint>& getFloor3Doors() {
     static const std::vector<DoorBlueprint> doors = {
-        { .id = "elevator_f3_door", .locked = true, .keyName = "adgangskort nivå 5" },
+        { .id = "elevator_f3_door", .locked = true, .keyName = "item_keycard_level_5" },
         { .id = "dc_sluice_door",   .locked = true, .keyName = "4812" },
         { .id = "mainframe_door",   .locked = true, .keyName = "kun-root-kan-åpne-denne" }
     };

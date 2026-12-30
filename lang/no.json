@@ -100,7 +100,45 @@
         }
     },
   "ui": {
-            "interact": {
+        "status": {
+            "caffeine_rush": "Koffeinsjokk",
+            "hyperfocus": "Hyperfokus",
+            "firewall_shield": "Brannmur-skjold",
+            "overclocked_pulse": "OVERKLOKKET PULS",
+            "godlike_focus": "GUDDOMMELIG FOKUS",
+            "high_prio_cpu": "Høyeste prioritet (CPU)",
+            "high_prio_focus": "Høyeste prioritet (Fokus)",
+            "root_override": "ROOT-OVERSTYRING",
+            "kernel_immunity": "KERNEL-IMMUNITET"
+        },
+        "consumables": {
+            "drink_prompt": "Hvilken vil du drikke?",
+            "cup_empty": "Koppen er dessverre tom. Du må finne en kaffemaskin for å fylle den.",
+            "explosive_espresso_1": "DU DRIKKER DET?! Trykkbeholderen slipper ut et øredøvende *PSSSSHT!* rett ned i halsen din!",
+            "explosive_espresso_2": "Hjertet ditt slår i 300 BPM! Du tar {dmg} skade av rent sjokk (HP: {hp}/{maxHp}), men får FULL MANA og +4 på både angrep, skade og magi i 4 runder!",
+            "double_espresso": "Du styrter den doble espressoen fra koppen! (+{heal} HP og [Koffeinsjokk] i 3 runder)",
+            "coffee_sip": "Du tar en slurk rykende varm kaffe. Du får tilbake {heal} HP! (HP: {hp}/{maxHp})",
+            "coffee_mana": "Koffeinet setter fart på spørringene dine (+{mana} Mana)!",
+            "cannot_drink": "Du kan ikke drikke {item}."
+        },
+        "combat": {
+            "encounter": "Du møter på en fiendtlig {monster} (Level {level})!",
+            "player_turn": "--- DIN TUR ({hp}/{maxHp} HP | {mana}/{maxMana} MP | AC {ac}) ---",
+            "enemy_turn": "--- {monster} SIN TUR ({hp}/{maxHp} HP | AC {ac}) ---",
+            "actions_prompt": "Handlinger: angrip | cast <formel> | kast <ting> | drikk [ting] | lad | bruk <ting> | flykt",
+            "hesitate": "Du nøler, og det koster deg dyrt...",
+            "attack_roll": "Angrepskast (D20)",
+            "crit_hit": "CRITICAL HIT! Dobbel skade!",
+            "fumble_self": "CRITICAL FUMBLE! Du snubler i en løs kabel og skader deg selv for {dmg} skade!",
+            "hit_enemy": "Du treffer {monster} for {dmg} skade!",
+            "miss_enemy": "Du slår etter {monster}, men bommer!",
+            "enemy_defeated": "Du beseiret {monster}! (+{xp} XP)",
+            "flee_roll": "Fluktforsøk (DEX)",
+            "flee_success": "Du utfører en taktisk retrett tilbake til forrige rom!",
+            "flee_fail": "Du prøver å flykte, men {monster} sperrer utgangen!",
+            "tactical_summary": "[TAKTISK OPPSUMMERING]"
+        },
+        "interact": {
             "locked_default": "Du kan ikke bruke denne enda.",
             "already_solved_default": "Det er ikke mer å gjøre her.",
             "no_solution_default": "Du vet ikke helt hvordan du skal gripe dette an.",
@@ -1677,6 +1715,11 @@
     }
   },
   "mimir": {
+    "ui": {
+        "not_enough_bandwidth": "Du har ikke nok båndbredde. Jeg tar ikke betalt i god vilje, selv om jeg gjerne skulle ha gjort det.",
+        "no_hints": "Jeg har ingen hint. Enten gjør du det riktig, eller så vet ikke jeg bedre. Statistisk sett er det det siste.",
+        "ask_again_hint": "  Spør igjen for et tydeligere hint."
+    },
     "lines": [
       {
         "event": "FirstVisit",
@@ -2766,7 +2809,7 @@
             "pult",
             "tastaturer"
           ],
-          "description": "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs u001b[9msjelløsu001b[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp."
+          "description": "Frontend-gjengens pulter er så ryddige at det nesten gjør vondt. Det finnes ikke en eneste synlig kabel i sikte - kun minimalistisk, trådløs \u001b[9msjelløs\u001b[0m eleganse. Hvert tastatur ligger perfekt på linje med skjermen. Unntatt ett. Under det stikker det frem hjørnet av en gul lapp."
         },
         {
           "aliases": [

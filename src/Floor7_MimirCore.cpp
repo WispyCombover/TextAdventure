@@ -14,7 +14,7 @@ const std::vector<DoorBlueprint>& getFloor7Doors() {
         { .id = "f7_core_west_lock",  .locked = true, .keyName = "kun-kalender-frakoblet" },
         { .id = "f7_core_east_lock",  .locked = true, .keyName = "kun-styreleder-token" },
         { .id = "f7_core_master_door",.locked = true, .keyName = "kun-begge-sluselaaser" },
-        { .id = "f7_terrace_door",    .locked = true, .keyName = "produksjonsnøklene" }
+        { .id = "f7_terrace_door",    .locked = true, .keyName = "item_production_keys" }
     };
     return doors;
 }

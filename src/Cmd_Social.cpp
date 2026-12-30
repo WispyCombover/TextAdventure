@@ -4,6 +4,7 @@
 #include "Utils.h"
 #include "Monster.h"
 #include "Terminal.h"
+#include "Localization.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -264,18 +265,20 @@ void handleShop(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& invento
 void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
                 std::vector<std::shared_ptr<item>>& inventory) {
     if (targetName.empty()) {
-        std::cout << "Hvem vil du snakke med?\n";
+        std::cout << Loc::str("ui.social.talk_who", "Hvem vil du snakke med?") << "\n";
         return;
     }
 
-    std::string cleanTarget = toLowerNorwegian(targetName);
+    std::string cleanTarget = toLowerNorwegian(trimCopy(targetName));
     stripPrefix(cleanTarget, "med");
+    stripPrefix(cleanTarget, "to");
+    stripPrefix(cleanTarget, "with");
+    cleanTarget = trimCopy(cleanTarget);
 
-    if (cleanTarget.rfind("med ", 0) == 0) {
-        cleanTarget = cleanTarget.substr(4);
-    }
-    if ((cleanTarget == "dør" || cleanTarget == "kopirom") && currentRoom->id == "corridor_east") {
-        cleanTarget = "stemme";
+    if (currentRoom->id == "corridor_east" &&
+        (cleanTarget == "dør" || cleanTarget == "kopirom" || cleanTarget == "kopirommet" ||
+         cleanTarget == "door" || cleanTarget == "copy room")) {
+        cleanTarget = (Loc::currentLanguage() == Language::English) ? "voice" : "stemme";
     }
 
     NPC* foundNPC = nullptr;
@@ -287,12 +290,14 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
     }
 
     if (!foundNPC) {
-        std::cout << "Finner ingen her som heter '" << targetName << "'.\n";
+        std::cout << Loc::fmt("ui.social.npc_not_found", "Finner ingen her som heter '{target}'.",
+            {{"target", targetName}}) << "\n";
         return;
     }
 
     if (foundNPC->dialogueTree.empty()) {
-        std::cout << foundNPC->name << " har ingenting å si.\n";
+        std::cout << Loc::fmt("ui.social.nothing_to_say", "{npc} har ingenting å si.",
+            {{"npc", foundNPC->name}}) << "\n";
         return;
     }
 
@@ -306,12 +311,16 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
         printNpcDialogue(foundNPC->name, foundNPC->vestReaction, p.name);
     }
 
-    auto findInInventory = [&inventory](const std::string& name) {
-        const std::string wanted = toLowerNorwegian(name);
+    auto findInInventory = [&inventory](const std::string& wantedKeyOrName) {
+        const std::string wanted = toLowerNorwegian(trimCopy(wantedKeyOrName));
+        const std::string canonicalId = getItemId(getItem(wantedKeyOrName));
         return std::find_if(inventory.begin(), inventory.end(),
-                            [&wanted](const std::shared_ptr<item>& i) {
-                                return toLowerNorwegian(i->name) == wanted;
-                            });
+            [&wanted, &canonicalId](const std::shared_ptr<item>& i) {
+                if (!i) return false;
+                return getItemId(*i) == wanted ||
+                       getItemId(*i) == canonicalId ||
+                       toLowerNorwegian(i->name) == wanted;
+            });
     };
 
     const std::string resolvedName = p.name.empty() ? "du" : p.name;

@@ -7,7 +7,7 @@ const std::vector<DoorBlueprint>& getFloor1Doors() {
         { .id = "duck" },
         { .id = "sala" },
         { .id = "supply",   .locked = true, .keyName = "1357" },
-        { .id = "copy",     .locked = true, .keyName = "adgangskort" },
+        { .id = "copy",     .locked = true, .keyName = "item_keycard_standard" },
         { .id = "bikeshed" },
         { .id = "restroom" },
         { .id = "hotfix" },
