@@ -100,14 +100,187 @@
         }
     },
   "ui": {
+      "pc": {
+            "press_enter": "\nPress ENTER to go back...",
+            "menu_mail": "Email ({count} unread)",
+            "menu_lore": "Lore & Archive",
+            "menu_trophies": "Trophies & Stats",
+            "menu_jira": "Jira Board",
+            "menu_usb": "USB Port",
+            "menu_time": "Time Tracking",
+            "menu_game": "Offline Game",
+            "menu_logout": "Log out",
+            "back_desktop": "Back to desktop",
+            "back": "Back",
+            "logged_out": "You stand up and walk away from your workstation—without pressing Win+L.",
+            "format_blocked": "[MIMIR]: 'Nice try, {name}. HR has been notified.'",
+            "access_denied": "Access denied. You are locked inside your own user directory.",
+            "help_line": "Available commands: 1/mail, 2/lore, 3/trophies, 4/jira, 5/usb, 6/time, 7/game, 0/logout",
+            "unknown_cmd": "'{cmd}' is not recognized as an internal or external command. ",
+            "mail": {
+                "header": "=== INBOX ({name}@company.com) ===",
+                "tag_read": "[READ]   ",
+                "tag_unread": "[UNREAD] ",
+                "from": "From:    ",
+                "subj": "Subject: "
+            },
+            "lore": {
+                "header": "=== DIGITAL LORE ARCHIVE & BOOKSHELF ===",
+                "subtitle": "Documents you have read or archived at your desk can be read here without taking up backpack space.",
+                "archived_book": "[ARCHIVED] You placed '{item}' on the bookshelf by your PC.",
+                "copied_lore": "[COPIED] The contents of '{item}' have been saved locally. You set it down on your desk.",
+                "shelf_header": "The steel shelf above your workstation is starting to fill up! Amidst the dust and dried-out ballpoint pen, there are now {count} archived documents and reference manuals:\n",
+                "empty": "  (The archive is empty. Find books and documents in the building to store them here.)"
+            },
+            "stats": {
+                "header": "=== CAREER OVERVIEW & TROPHIES ===",
+                "employee": "Employee:        {name} (Level {lvl})",
+                "bandwidth": "Bandwidth:       {bw}",
+                "anomalies": "Anomalies seen:  {seen} (Defeated: {defeated})",
+                "spells": "Known spells:    {count}",
+                "eggs": "Easter Eggs:     {count} discovered",
+                "shelf_title": "[Trophy Shelf on Desk]",
+                "no_trophies": "  No trophies yet. Defeat unique bosses to collect mementos!",
+                "plaque": "Commemorative plaque: {name}"
+            },
+            "usb": {
+                "header": "=== USB PORT (FRONT) ===",
+                "none": "You have no USB flash drives in your backpack to plug in.",
+                "plug_in": "Plug in: {item}",
+                "read_disk": " - Read '{item}'",
+                "no_disk": " - [No floppy disk in backpack]",
+                "drive_a": "Drive A:\\ (USB Floppy Drive)",
+                "opening_backup": "BEEP-BOOP! Opening 'README_BEFORE_GOING_TO_PROD.txt'...",
+                "killer_desc": "You ignore the warning and shove the suspiciously warm flash drive into the USB port! The capacitors discharge a high-voltage surge straight into the motherboard. Your monitor goes pitch black with a pop!",
+                "killer_shock": "[ELECTRIC SHOCK] You take 3 damage (-3 HP). The PC is out of commission for 15 turns!",
+                "killer_spawn": "Oozing out of the smoking USB port comes a crackling {monster}!",
+                "drive_not_ready": "\nDrive A: is not ready. Insert a 3.5\" floppy disk first! Press ENTER...",
+                "reading_floppy": "KRRRR-TICK-TICK-TICK! The floppy drive reads sectors from 1999..."
+            },
+            "runner": {
+                "c_per": "While he was supposed to be patching PROD",
+                "c_guru": "Played one-handed while holding a White Monster",
+                "c_trond": "During 'The Endless Standup'",
+                "c_sindre": "Found on a floppy disk from 1999",
+                "c_arch": "Interrupted by a mandatory synergy meeting",
+                "c_you": "Your personal best",
+                "scoreboard": "=== LOCAL HIGH-SCORE (OFFICE) ===",
+                "you_tag": " <-- YOU",
+                "hud": "Score: {score}   Best: {best}   [SPACE/W] Jump  [Q] Quit",
+                "legend": "  @ = You   B = Bug (Jump on it!)   C = Coffee (+50p)",
+                "round_score": "Your score this round: {score} points",
+                "new_record": "NEW PERSONAL RECORD!",
+                "mined_bw": "(You mined {bw} of bandwidth while playing!)",
+                "back_desktop": "\nPress ENTER to return to the desktop..."
+            },
+            "time": {
+                "header": "=== VISMA / SAP TIME TRACKING v9.1 ===",
+                "employee": "Employee:          {name}",
+                "balance": "Balance:           {bw}",
+                "unbilled": "Unbilled units:    {units} hours",
+                "unbilled_hint": " (Defeated anomalies + closed Jira tickets)",
+                "opt1": "Log billable hours (Code: PRJ-1337 - Critical Bugfixing)",
+                "opt2": "Log internal time / coffee break (Code: INT-000 - Unproductive Time)",
+                "opt3": "Enter manual project code",
+                "no_units": "[SAP ERROR] You have no newly completed tasks to log hours against! Defeat more anomalies or close Jira tickets first.",
+                "approved": "[APPROVED] You logged {units} hours under PRJ-1337! Paid out: +{payout}.",
+                "internal_warn": "[WARNING] Internal time yields 0 kB in payout, and Controlling has sent you an email.",
+                "code_prompt": "Enter project code (e.g. PRJ-XXX): > ",
+                "prj404_empty": "[SAP] The budget on PRJ-404 has already been drained.",
+                "prj404_jackpot": "[JACKPOT] Hidden leftover budget from 2018 found on PRJ-404! You receive +1,500 kB and +25 XP!",
+                "code_rejected": "[REJECTED] Project code '{code}' does not exist in SAP. Discrepancy reported to Controlling."
+            },
+            "jira": {
+                "header": "=== JIRA BOARD // SPRINT 42 (YOUR QUEUE) ===",
+                "subtitle": "Select a ticket to view details or mark as DONE.",
+                "already_closed": "Status: Already closed and approved by Product Owner!",
+                "ready_prompt": "[READY FOR DELIVERY] You have met the acceptance criteria!\nMove ticket to DONE now? (y/n): > ",
+                "closed_msg": "DING! {key} has been moved to DONE! (+{xp} XP, +{bw})",
+                "blocked": "[BLOCKED] Acceptance criteria have not been met yet."
+            }
+        },
+        "items": {
+            "craft_what": "What do you want to combine? (Use e.g. 'craft lefse with donut')",
+            "craft_syntax": "Specify what you want to combine using: 'craft <item 1> with <item 2>'.",
+            "craft_which_first": "Which first item do you mean?",
+            "craft_which_second": "Which second item do you mean?",
+            "craft_self": "You cannot combine an item with itself.",
+            "cup_already_full": "The coffee mug is already full!",
+            "poured_cold_coffee": "You pour the cold filter coffee into the coffee mug. The liquid steams faintly—now the mug deals extra acid damage!",
+            "cup_filled_with": "The coffee mug is already filled with {contents}! You must drink or empty it first.",
+            "poured_espresso_explosive": "You pour the double espresso into the pressurized vessel mug and screw the lid shut...\n*CLICK-PSSSSHT!* The mug begins humming ominously in your hand! It is now primed and extremely explosive when thrown!",
+            "poured_espresso": "You pour the double espresso into the coffee mug. The liquid steams intensely!",
+            "craft_invalid": "You try combining {a} and {b}, but it makes no sense. This isn't Minecraft!",
+            "craft_missing_station": "You know how to craft {item}, but you lack the right workstation here! (Requires: {station})",
+            "added_to_inv": "[Added to backpack: {item}]",
+            "recipe_logged": "[RECIPE LOGGED] '{item}' has been added to your recipe book!",
+            "max_one_cup": "[MIMIR]: 'HSE regulations permit a maximum of one coffee mug per employee.'",
+            "rare_cup": "[RARE MUG] This coffee mug appears to be of unusually high quality! Type 'inspect coffee mug' for details.",
+            "picked_up": "You picked up: {item}",
+            "take_multiple": "There are multiple items matching '{query}' here. Which one do you want to pick up?",
+            "take_all": "All ({count} pcs)",
+            "leave_them": "You leave them be.",
+            "cannot_take_scenery": "You cannot put {item} in your backpack!",
+            "not_found_here": "That item is not here.",
+            "use_which": "Which one do you want to use?",
+            "equipped_weapon": "You equipped: {item}!",
+            "invalid_slot": "{item} is missing a valid equipSlot (1-5).",
+            "unequipped_armour": "You unequipped {item} ({slot}).",
+            "equipped_armour": "You put on {item} [{slot}] (+{bonus} AC). Total AC is now {ac}.",
+            "usb_no_pc": "You see no available PC here to plug the flash drive into. Try at your own workstation on the 1st floor.",
+            "usb_pc_locked": "You plug the flash drive into the tower, but the monitor only shows the login screen. You need to log in to the PC first ('login').",
+            "usb_backup_boot": "*BEEP-BOOP!* Windows spends four seconds installing drivers from 2011 before a folder pops up on screen.\nYou double-click 'README_BEFORE_GOING_TO_PROD.txt'...",
+            "usb_killer_no_pc": "You see no PC here to plug it into. (And honestly—it says 'DO NOT TOUCH' on it for a reason.)",
+            "usb_killer_desc": "You ignore the warning and shove the suspiciously warm flash drive into the USB port on your workstation. The capacitors inside discharge a high-voltage surge straight into the motherboard! A jet of flame shoots out of the USB port, your monitor goes pitch black with a pop, and the smoke detector beeps once before giving up.",
+            "usb_killer_shock": "[ELECTRIC SHOCK] You take 230V through the keyboard (-3 HP). The PC is out of commission for 15 turns!",
+            "usb_killer_spawn": "Crawling out of the smoking USB port comes a furious {monster}!",
+            "cannot_use_here": "You aren't quite sure how to use {item} here.",
+            "fill_what": "What do you want to fill?",
+            "fill_which": "Which container do you want to fill?",
+            "cannot_fill": "You cannot fill {item}.",
+            "already_full": "{item} is already full!",
+            "nothing_to_fill_with": "There is nothing to fill {item} with here.",
+            "filled_default": "You fill {item}.",
+            "book_headache": "[HEADACHE] {damage_text} You take {dmg} psychic damage! (HP: {hp}/{max_hp})",
+            "book_insight": "[INSIGHT] {insight} (+{xp} XP)",
+            "book_already_read": "(You have already read this document and absorbed its key takeaways.)",
+            "read_which": "Which one do you want to read?",
+            "read_usb_fail": "You squint intensely at the tiny metal plug, but unfortunately you lack a built-in USB port in your eyeball. You must plug it into your PC.",
+            "cannot_reload": "You cannot reload '{item}'.",
+            "no_staple_gun": "You don't have a staple gun in your backpack to reload.",
+            "no_staples": "You are missing a box of staples!",
+            "mag_full": "The magazine is already completely full ({ammo}/{max})!",
+            "reloaded": "*CLACK-SWISH!* You feed a fresh strip of staples into the staple gun ({ammo}/{max} staples).",
+            "recipes_header": "FIELD MANUAL OF CREATIVE RESOURCE USAGE (RECIPES)",
+            "recipes_discovered": "Discovered recipes: {discovered}/{total}",
+            "recipe_label": "Recipe:",
+            "station_label": "Station:",
+            "hint_label": "Hint:",
+            "craft_usage_hint": "Usage: ",
+            "craft_usage_cmd": "craft <item 1> with <item 2>"
+        },
+      "save": {
+            "err_create": "Error: Could not create save file.",
+            "err_write": "Error: Could not write the entire save file.",
+            "err_complete": "Error: Could not complete save ({error}).",
+            "success": "Your game and inventory have been saved!",
+            "not_found": "No save file found.",
+            "corrupt_or_version": "The save file is corrupted, or saved with a different version of the game.",
+            "missing_room": "The save file points to a room that does not exist ('{room}')."
+        },
       "dice": {
           "vs_dc": "vs DC",
           "hit": "HIT / PASSED",
           "miss": "MISS / FAILED"
       },
-        "slots": {
-            "unknown": "Unknown"
-        },
+      "slots": {
+          "unknown": "Unknown",
+          "head": "Head",
+          "body": "Body",
+          "arms": "Arms",
+          "legs": "Legs",
+          "shield": "Shield"
+      },
         "world": {
             "in_inventory_suffix": " (in bag)",
             "in_room_suffix": " (in room)",
@@ -507,6 +680,20 @@
           }
     },
     "player": {
+      "slot_head": "Head",
+      "slot_body": "Body",
+      "slot_arms": "Arms",
+      "slot_legs": "Legs",
+      "slot_shield": "Shield",
+      "slot_unknown": "Unknown",
+      "effect_none": "no direct effect",
+      "effect_negligible": "no noticeable effect",
+      "stat_attack": "attack",
+      "stat_throw": "throw attack",
+      "stat_damage": "damage",
+      "stat_spell": "magic",
+      "stat_ac": "AC",
+      "stat_damage_taken": "damage taken",
       "bg1_title": "[1] SELF-TAUGHT CODER",
       "bg1_desc": "Quick-witted, sharp on the keyboard.",
       "bg2_title": "[2] OPS & SUPPORT",
@@ -534,8 +721,37 @@
       "spec_sysadmin_msg": "[MIMIR]: 'Access upgraded: Sysadmin / DevOps!'",
       "spec_agile_msg": "[MIMIR]: 'Indecisiveness logged after 3 attempts. HR has appointed you Certified Agile Coach (+1 CON, zero technical influence)!'",
       "press_enter_start": "Press ENTER to start the session...",
+      "press_enter_continue": "Press ENTER to continue...",
       "gained_xp": "[XP] You gained {xp} XP!",
-      "level_up": "LEVEL UP! You are now level {level}!"
+      "level_up": "LEVEL UP! You are now level {lvl}!",
+      "level_up_stats": "HP increased to {hp}, and your base damage is now {dmg}.",
+      "rest_cooldown": "[MIMIR]: 'Labor laws do not permit another coffee break yet. Wait {turns} more turns (or find a safe rest zone).'",
+      "cured_sugar_crash": "[Status] Resting cured your [Sugar Crash]!",
+      "rest_intro": "You lean back and take a well-deserved breather...",
+      "rest_recovered": "You recover {hp_gain} HP ({hp}/{max_hp}) and {mp_gain} Mana ({mp}/{max_mp}).",
+      "bg_name_selftaught": "Self-taught Coder",
+      "bg_name_support": "Ops & Support",
+      "bg_name_student": "CS Student",
+      "bg_name_nepotism": "The Boss's Nephew",
+      "bg_name_vibecoder": "Vibe Coder",
+      "bg_name_none": "None",
+      "spec_name_backend": "Backend Developer",
+      "spec_name_frontend": "Frontend Developer",
+      "spec_name_sysadmin": "Sysadmin / DevOps",
+      "spec_name_agile": "Agile Coach (HR Penalty)",
+      "spec_name_pr": "PR Advisor (Forcibly Transferred)",
+      "spec_name_none": "None (Unlocks at lvl 3)",
+      "stats_bg": "Background:     ",
+      "stats_spec": "Specialization: ",
+      "stats_weapon": "Weapon: ",
+      "stats_fists": "None (fists)",
+      "stats_empty_slot": "Empty",
+      "stats_effects": "Active effects: ",
+      "stats_turns": "turns",
+      "stats_hr_note": "HR note: {count} failed attempts at unauthorized godmode access",
+      "stats_godmode": "Status: [GOD-MODE ACTIVE]",
+      "respec_header": "HR PORTAL: RECALIBRATION OF JOB DESCRIPTION (RESPEC)",
+      "respec_done": "[HR SYSTEM]: Competency profile updated! HP and Mana are fully restored ({hp}/{max_hp} HP, {mp}/{max_mp} Mana)."
     },
     "intro": {
       "line1": "You are sitting in a dark meeting room. It smells of burnt coffee and unresolved dependencies. A projector hums softly from the ceiling.",
@@ -573,21 +789,6 @@
         "social": "Social & Magic",
         "system": "Character & System"
       }
-    },
-    "spells": {
-      "no_spellbook": "You don't have a spellbook. Maybe there is one lying around somewhere?",
-      "no_spellbook_cast": "You stand there gesturing wildly, but without a spellbook you have no idea what to say.",
-      "not_found": "bash: {spell}: command not found. (Type 'cast' to view your spells.)",
-      "level_too_low": "The book flips open to the wrong page. '{spell}' requires level {level}.",
-      "no_target": "There is nothing to cast '{spell}' on here.",
-      "missing_item": "You need '{item}' to cast '{spell}'.",
-      "sudo_active": "[sudo] Zero mana spent, and nothing can possibly go wrong.",
-      "fumble": "Segmentation fault (core dumped). The spell blows up right in your hands!",
-      "super_effective": "It's super effective! ({type})",
-      "resisted": "{target} resists part of the damage. ({type})",
-      "spell_damage": "The spell deals {damage} damage to {target}.",
-      "healed": "You recover {heal} HP. Your HP: {hp}/{maxHp}",
-      "recoil": "Recoil! You take {damage} damage. Your HP: {hp}/{maxHp}"
     },
     "death": {
       "default": "Your health reached 0. IT Support has logged you out of life indefinitely.",
@@ -1214,6 +1415,48 @@
       "description": "Disconnect Mimir's Calendar API, defeat Mimir Core v7.0, and deploy the fix from the Deployment Terrace."
     }
   },
+  "pc_emails": {
+    "mail_welcome": {
+      "sender": "SecOps <secops@company.com>",
+      "subject": "IMPORTANT: Password hygiene and yellow sticky notes",
+      "body": "Hi!\n\nWe remind you that it is STRICTLY FORBIDDEN to write your password on a yellow sticky note and stick it under your monitor. We found 14 of them during our last sweep on the 1st floor.\n\nAlso remember: Do not plug unknown USB flash drives into your workstation!\n\nRegards,\nIT Security"
+    },
+    "mail_hr_synergy": {
+      "sender": "The Arch-Facilitator <synergy@company.com>",
+      "subject": "Invitation: Mandatory Workshop in Change Readiness",
+      "body": "Dear resource!\n\nWe are experiencing a slight friction around the ongoing network outage, yet we view this as a golden learning opportunity! Meet up on the 2nd floor for a 6-hour brainstorming session without coffee.\n\nNamaste & best regards,\nThe Circle"
+    },
+    "mail_mimic_incident": {
+      "sender": "Canteen Committee <canteen@company.com>",
+      "subject": "RE: RE: Who destroyed the pizza box in the canteen?",
+      "body": "We would simply like to remind you that unattended pizza boxes in the canteen belong to the company's official security testing program. Please stop hitting them with mechanical keyboards.\n\nRegards,\nOperations"
+    },
+    "mail_pikachu_alert": {
+      "sender": "Mimir Monitoring <mimir@localhost>",
+      "subject": "[CRITICAL] Backup device connected to local workstation",
+      "body": "WARNING: An unauthorized 2019 backup device has been detected on your workstation.\nAll access to The Cloud Migration Hall on the 3rd floor is under strict surveillance.\nDo not try to play the hero."
+    },
+    "mail_secops_unlocked": {
+      "sender": "SecOps <secops@company.com>",
+      "subject": "INCIDENT #8841: Unlocked workstation on 1st floor",
+      "body": "Hi,\n\nOur sensors logged that you left your desk without locking your screen (Win+L).\nPursuant to Security Policy §4.2, this constitutes a serious breach of information security.\n\nAs a penalty, we have reduced your coffee quota by 12% and assigned you a mandatory e-learning course in data privacy.\n\nRegards,\nSecOps"
+    },
+    "mail_controlling_audit": {
+      "sender": "Controlling & Finance <controlling@company.com>",
+      "subject": "DISCREPANCY: Unauthorized time entry on cost center",
+      "body": "Hi,\n\nOur automated SAP filter detected that you attempted to log overtime without an approved project code, or exceeded 100% billable utilization.\n\nWe remind you that only approved project codes (e.g. PRJ-1337 or internally anchored codes) pay out in bandwidth.\n\nRegards,\nFinance Department"
+    },
+    "mail_hr_sindre_alert": {
+      "sender": "Bente <people@company.com>",
+      "subject": "URGENT: Unauthorized modification to personnel file #4092",
+      "body": "Hi,\n\nWe see that an intern application from 2009 was suddenly moved out of 'Under review'. Please report to the 4th floor for an immediate 1-on-1 alignment chat regarding messaging and openness.\n\nWarm regards,\nPeople & Culture"
+    },
+    "mail_mimir_top_floor": {
+      "sender": "MIMIR CORE v7.0 <root@mimir.local>",
+      "subject": "ALERT: BOARD ELEVATOR RELEASED (SECTOR 6)",
+      "body": "ANOMALY LOGGED: A human user has overridden the elevator lock from the CEO Suite.\nPlease abort your ascent to the 7th floor. Your presence is not required for further value creation.\n\n// Mimir Core v7.0"
+    }
+  },
   "items": {
     "one_cup_limit": "[MIMIR]: 'HSE regulations permit a maximum of one coffee mug per employee.'",
     "item_coffee_mug": {
@@ -1229,7 +1472,7 @@
     },
     "item_mech_keyboard": {
       "name": "mechanical keyboard",
-      "description": "A lead-heavy keyboard with Cherry MX Blue switches. The damage is both physical and psychological."
+      "description": "A heavy keyboard with Cherry MX Blue switches. The damage is both physical and psychological."
     },
     "item_old_cat5_cable": {
       "name": "old cat5 cable",
@@ -3019,10 +3262,12 @@
           "direction": "south"
         },
         {
-          "direction": "hotfixhotel"
+          "direction": "hotfixhotel",
+          "inspectText": "From this side you can see the door plaque displaying the meeting room's name and room number. This room is called 'The Hotfix Hotel' and its number is: "
         },
         {
-          "direction": "serviceunavailable"
+          "direction": "serviceunavailable",
+          "inspectText": "From this side you can see the door plaque displaying the meeting room's name and room number. This room is called '503: Service Unavailable' and its number is: "
         },
         {
           "direction": "west"
@@ -3508,7 +3753,9 @@
     },
     "corridor_east": {
       "name": "East Corridor",
-      "description": "You reach a small corner of the corridor. You can hear frantic banging coming from the copy room door, and the sound of animated debate from the meeting room to the SOUTH. That room is called: 'THE BIKESHED'. Here you also see a small seating area with a few chairs and a table, and on a side table in the corner sits an old coffee maker.\nYou can head back WEST, or through a door to the NORTH labeled 'COPY ROOM'. Mounted beside the copy room door is a card reader.",
+      "description": "You reach a small corner of the corridor. You can hear frantic banging coming from the copy room door, and the sound of animated debate from the meeting room to the SOUTH. That room is called: 'THE BIKESHED'. Here you also see a small seating area with a few chairs, a couch and a table, and on a side table in the corner sits an old coffee maker.\nYou can head back WEST, or through a door to the NORTH labeled 'COPY ROOM'. Mounted beside the copy room door is a card reader.",
+      "description_unlocked": "You reach a small corner of the corridor. The copy room door to the NORTH now stands unlocked, and you hear animated chatter coming from the meeting room 'THE BIKESHED' to the SOUTH. You also spot a small seating area with a couch, a couple of armchairs and a table. There is also and an old coffee maker. You can head back WEST.",
+      "door_unlocked": "The copy room door now stands unlocked.",
       "fillText": "BRRrrrzzzzt You fill {item} with pitch-black, piping-hot office coffee! It smells corrosive, yet strangely invigorating.",
       "scenery": [
         {

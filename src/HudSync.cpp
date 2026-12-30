@@ -220,8 +220,9 @@ void syncHud(const player& p,
         if (it->isFilled) label += Loc::str("ui.hud.full_tag", " (full)");
         if (isItemEquipped(p, it)) label += Loc::str("ui.hud.equipped_tag", " [E]");
 
+        bool isReadable = (it->type == "spellpage" || it->id.rfind("item_book_", 0) == 0 || it->id == "item_floppy_disk");
         std::string lookCmd = (isEn ? "look " : "se ") + it->name;
-        std::string useCmd  = (isEn ? "use "  : "bruk ") + it->name;
+        std::string useCmd  = (isReadable ? (isEn ? "read " : "les ") : (isEn ? "use " : "bruk ")) + it->name;
 
         hud.inventoryEntries.push_back({ std::move(label), std::move(lookCmd), std::move(useCmd), col });
     }

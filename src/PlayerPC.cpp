@@ -255,20 +255,20 @@ void handleLoreArchive(player& p, Room* currentRoom, std::vector<std::shared_ptr
     };
     static const std::vector<ArchiveEntry> entries = {
         { "item_book_synergy_manifesto",   "Synergiens Manifest (v4.2)",            "read_synergy_manifest" },
-        { "item_mimir_security_audit",     "Mimir Sikkerhetsrevisjon (1999)",       "read_mimir_audit" },
-        { "item_incident_report_2016",     "Post-Mortem Rapport #404 (2016)",     "read_postmortem_2016" },
-        { "item_hse_manual_u3",            "HMS-instruks for U3 (1988)",            "read_hms_u3" },
-        { "item_crumpled_diary",           "Notater fra en mellomleder",            "read_manager_diary" },
+        { "item_book_mimir_security_audit",     "Mimir Sikkerhetsrevisjon (1999)",       "read_mimir_audit" },
+        { "item_book_incident_report_2016",     "Post-Mortem Rapport #404 (2016)",     "read_postmortem_2016" },
+        { "item_book_hse_manual_u3",            "HMS-instruks for U3 (1988)",            "read_hms_u3" },
+        { "item_book_crumpled_diary",           "Notater fra en mellomleder",            "read_manager_diary" },
         { "item_usb_prod_backup_2019",     "README_FØR_DU_GÅR_I_PROD.txt (2019)",   "read_prod_backup_2019" },
-        { "item_yellowed_personnel_file",  "HR-notat #09-412: Sindre (2009)",       "read_sindre_hr_file" },
-        { "item_scorched_sql_printout",    "DB-Incident #2007-11 (Bobby Tables)",   "read_bobby_tables_log" },
-        { "item_laminated_hse_circular",   "HMS-rundskriv #14: Kaffe og automater", "read_hms_circular" },
-        { "item_crumpled_service_log",     "Vedlikeholdslogg: Vareautomat #2",      "read_vending_servicelog" },
-        { "item_crumpled_meeting_minutes", "Protokoll: Daglig Standup #1 402",      "read_endless_standup_log" },
+        { "item_book_yellowed_hr_folder",  "HR-notat #09-412: Sindre (2009)",       "read_sindre_hr_file" },
+        { "item_book_scorched_sql_printout",    "DB-Incident #2007-11 (Bobby Tables)",   "read_bobby_tables_log" },
+        { "item_book_laminated_hse_circular",   "HMS-rundskriv #14: Kaffe og automater", "read_hms_circular" },
+        { "item_book_crumpled_service_log",     "Vedlikeholdslogg: Vareautomat #2",      "read_vending_servicelog" },
+        { "item_book_crumpled_meeting_minutes", "Protokoll: Daglig Standup #1 402",      "read_endless_standup_log" },
         { "item_floppy_disk",              "A:\\HEMMELIG_LOGG_1999.TXT (Diskett)",  "read_floppy_1999" },
-        { "item_board_minutes",            "Styreprotokoll: Geiranger (2025)",      "read_board_minutes_2025" },
-        { "item_final_report_optimal",     "McKinsley: Prosjekt Optimal Fremtid",  "read_consultant_report_2026" },
-        { "item_mimir_v7_changelog",       "Mimir Kernel Endringslogg (1999–2026)", "read_mimir_v7_changelog" }
+        { "item_book_q4_board_minutes",            "Styreprotokoll: Geiranger (2025)",      "read_board_minutes_2025" },
+        { "item_book_consultant_report_2026",     "McKinsley: Prosjekt Optimal Fremtid",  "read_consultant_report_2026" },
+        { "item_book_mimir_v7_patchnotes",       "Mimir Kernel Endringslogg (1999–2026)", "read_mimir_v7_changelog" }
     };
 
     while (true) {
@@ -834,7 +834,7 @@ void handleJiraApp(player& p, const std::vector<std::shared_ptr<item>>& inventor
         for (size_t i = 0; i < tickets.size(); ++i) {
             const auto& t = tickets[i];
             bool closed = p.hasFlag("closed_" + t.key);
-            std::string title = Loc::str("pc_jira." + t.key + ".title", t.title);
+            std::string title = Loc::str("jira_tickets." + t.key + ".title", t.title);
             std::cout << "  [" << (i + 1) << "] "
                       << (closed ? ui::GREEN : ui::YELLOW)
                       << (closed ? "[DONE]        " : "[IN PROGRESS] ")
@@ -852,8 +852,8 @@ void handleJiraApp(player& p, const std::vector<std::shared_ptr<item>>& inventor
             size_t idx = std::stoul(input);
             if (idx >= 1 && idx <= tickets.size()) {
                 const auto& t = tickets[idx - 1];
-                std::string title = Loc::str("pc_jira." + t.key + ".title", t.title);
-                std::string desc  = Loc::str("pc_jira." + t.key + ".description", t.description);
+                std::string title = Loc::str("jira_tickets." + t.key + ".title", t.title);
+                std::string desc  = Loc::str("jira_tickets." + t.key + ".description", t.description);
 
                 std::cout << "\n" << ui::YELLOW << ui::BOLD << t.key << ": " << title << ui::RESET << "\n";
                 printWrapped(desc);

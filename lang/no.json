@@ -100,14 +100,187 @@
         }
     },
   "ui": {
+        "pc": {
+            "press_enter": "\nTrykk ENTER for å gå tilbake...",
+            "menu_mail": "E-post ({count} uleste)",
+            "menu_lore": "Lore & Arkiv",
+            "menu_trophies": "Trofeer & Stats",
+            "menu_jira": "Jira-board",
+            "menu_usb": "USB-port",
+            "menu_time": "Timeføring",
+            "menu_game": "Offline-spill",
+            "menu_logout": "Logg ut",
+            "back_desktop": "Tilbake til skrivebord",
+            "back": "Tilbake",
+            "logged_out": "Du reiser deg og går fra arbeidsstasjonen – uten å trykke Win+L.",
+            "format_blocked": "[MIMIR]: 'Godt forsøk, {name}. HR er varslet.'",
+            "access_denied": "Tilgang nektet. Du er låst fast i din egen brukermappe.",
+            "help_line": "Tilgjengelige kommandoer: 1/mail, 2/lore, 3/trofeer, 4/jira, 5/usb, 6/timer, 7/spill, 0/logg ut",
+            "unknown_cmd": "'{cmd}' gjenkjennes ikke som en intern eller ekstern kommando. ",
+            "mail": {
+                "header": "=== INNBOKS ({name}@bedriften.no) ===",
+                "tag_read": "[LEST]  ",
+                "tag_unread": "[ULEST] ",
+                "from": "Fra:  ",
+                "subj": "Emne: "
+            },
+            "lore": {
+                "header": "=== DIGITALT LORE-ARKIV & BOKHYLLE ===",
+                "subtitle": "Dokumenter du har lest eller arkivert på pulten kan leses her uten å ta plass i sekken.",
+                "archived_book": "[ARKIVERT] Du la '{item}' i bokhylla ved PC-en.",
+                "copied_lore": "[KOPIERT] Innholdet fra '{item}' er lagret lokalt. Du legger den fra deg på skrivebordet.",
+                "shelf_header": "Stålhyllen over arbeidsstasjonen din begynner å fylles opp! Blant støvet og den uttørkede kulepennen står nå {count} arkiverte dokumenter og oppslagsverk:\n",
+                "empty": "  (Arkivet er tomt. Finn bøker og dokumenter i bygget for å lagre dem her.)"
+            },
+            "stats": {
+                "header": "=== KARRIEREOVERSIKT & TROFEER ===",
+                "employee": "Ansatt:          {name} (Nivå {lvl})",
+                "bandwidth": "Båndbredde:      {bw}",
+                "anomalies": "Anomalier sett:  {seen} (Beseiret: {defeated})",
+                "spells": "Kjente formler:  {count}",
+                "eggs": "Easter Eggs:     {count} oppdaget",
+                "shelf_title": "[Troféhylle på skrivebordet]",
+                "no_trophies": "  Ingen trofeer ennå. Beseire unike bosser for å samle minner!",
+                "plaque": "Minneplakett: {name}"
+            },
+            "usb": {
+                "header": "=== USB-PORT (FRONT) ===",
+                "none": "Du har ingen USB-minnepinner i sekken å koble til.",
+                "plug_in": "Plugg inn: {item}",
+                "read_disk": " - Les '{item}'",
+                "no_disk": " - [Ingen diskett i sekken]",
+                "drive_a": "Stasjon A:\\ (USB-diskettstasjon)",
+                "opening_backup": "BIIP-BOOP! Åpner 'README_FØR_DU_GÅR_I_PROD.txt'...",
+                "killer_desc": "Du ignorerer advarselen og dytter den mistenkelig varme minnepinnen inn i USB-porten! Kondensatorene utløser en høyspent puls rett inn i hovedkortet. Skjermen din går i svart med et smell!",
+                "killer_shock": "[ELEKTRISK STØT] Du tar 3 skade (-3 HP). PC-en er ute av drift i 15 runder!",
+                "killer_spawn": "Ut av den rykende USB-porten siver en knitrende {monster}!",
+                "drive_not_ready": "\nDrive A: is not ready. Sett inn en 3.5\" diskett først! Trykk ENTER...",
+                "reading_floppy": "KRRRR-TIKK-TIKK-TIKK! Diskettstasjonen leser sektorer fra 1999..."
+            },
+            "runner": {
+                "c_per": "Mens han egentlig skulle patche PROD",
+                "c_guru": "Spilt med én hånd og hvit Monster",
+                "c_trond": "Under 'The Endless Standup'",
+                "c_sindre": "Funnet på en diskett fra 1999",
+                "c_arch": "Avbrutt av obligatorisk synergi-møte",
+                "c_you": "Din personlige rekord",
+                "scoreboard": "=== LOKAL HIGH-SCORE (KONTORET) ===",
+                "you_tag": " <-- DEG",
+                "hud": "Poeng: {score}   Rekord: {best}   [SPACE/W] Hopp  [Q] Avslutt",
+                "legend": "  @ = Deg   B = Bug (Hopp på!)   C = Kaffe (+50p)",
+                "round_score": "Din poengsum denne runden: {score} poeng",
+                "new_record": "NY PERSONLIG REKORD!",
+                "mined_bw": "(Du minet {bw} båndbredde mens du spilte!)",
+                "back_desktop": "\nTrykk ENTER for å gå tilbake til skrivebordet..."
+            },
+            "time": {
+                "header": "=== VISMA / SAP TIMEFØRING v9.1 ===",
+                "employee": "Ansatt:              {name}",
+                "balance": "Saldo:               {bw}",
+                "unbilled": "Ufakturerte enheter: {units} timer",
+                "unbilled_hint": " (Beseirede anomalier + lukkede Jira-tickets)",
+                "opt1": "Før fakturerbare timer (Kode: PRJ-1337 - Kritisk Feilretting)",
+                "opt2": "Før interntid / kaffepause (Kode: INT-000 - Uproduktiv Tid)",
+                "opt3": "Skriv inn manuell prosjektkode",
+                "no_units": "[SAP-FEIL] Du har ingen nye utførte oppgaver å føre timer på! Beseire flere anomalier eller lukk Jira-tickets først.",
+                "approved": "[GODKJENT] Du førte {units} timer på PRJ-1337! Utbetalt: +{payout}.",
+                "internal_warn": "[ADVARSEL] Interntid gir 0 kB i utbetaling, og Controlling har sendt deg en e-post.",
+                "code_prompt": "Skriv inn prosjektkode (f.eks. PRJ-XXX): > ",
+                "prj404_empty": "[SAP] Budsjettet på PRJ-404 er allerede tømt.",
+                "prj404_jackpot": "[JACKPOT] Skjult restbudsjett fra 2018 funnet på PRJ-404! Du får overført +1 500 kB og +25 XP!",
+                "code_rejected": "[AVVIST] Prosjektkode '{code}' finnes ikke i SAP. Avvik er rapportert til Controlling."
+            },
+            "jira": {
+                "header": "=== JIRA BOARD // SPRINT 42 (DIN KØ) ===",
+                "subtitle": "Velg en ticket for å se detaljer eller markere som DONE.",
+                "already_closed": "Status: Allerede lukket og godkjent av produkteier!",
+                "ready_prompt": "[KLAR FOR LEVERING] Du har oppfylt akseptansekriteriene!\nVil du flytte ticketen til DONE nå? (j/n): > ",
+                "closed_msg": "DING! {key} er flyttet til DONE! (+{xp} XP, +{bw})",
+                "blocked": "[BLOKKERT] Akseptansekriteriene er ikke oppfylt ennå."
+            }
+        },
+        "items": {
+            "craft_what": "Hva vil du kombinere? (Bruk f.eks. 'kombiner lefse med smultring')",
+            "craft_syntax": "Skriv hva du vil kombinere med formen: 'kombiner <ting 1> med <ting 2>'.",
+            "craft_which_first": "Hvilken første gjenstand mener du?",
+            "craft_which_second": "Hvilken andre gjenstand mener du?",
+            "craft_self": "Du kan ikke kombinere en gjenstand med seg selv.",
+            "cup_already_full": "Kaffekoppen er allerede full!",
+            "poured_cold_coffee": "Du heller den kalde filterkaffen oppi kaffekoppen. Væsken ryker svakt – nå gjør koppen ekstra syreskade!",
+            "cup_filled_with": "Kaffekoppen er allerede fylt med {contents}! Du må drikke eller tømme den først.",
+            "poured_espresso_explosive": "Du heller den doble espressoen ned i trykkbeholder-koppen og skrur igjen lokket...\n*KLIKK-PSSSSHT!* Koppen begynner å dure illevarslende i hånden din! Den er nå ladet og ekstremt eksplosiv ved kast!",
+            "poured_espresso": "Du heller den doble espressoen oppi kaffekoppen. Væsken damper intenst!",
+            "craft_invalid": "Du prøver å sette sammen {a} og {b}, men det gir ingen mening. Dette er ikke Minecraft!",
+            "craft_missing_station": "Du vet hvordan du skal lage {item}, men du mangler riktig arbeidsstasjon her! (Krever: {station})",
+            "added_to_inv": "[Lagt til i sekken: {item}]",
+            "recipe_logged": "[OPPSKRIFT LOGGFØRT] '{item}' er lagt til i oppskriftsboken!",
+            "max_one_cup": "[MIMIR]: 'HMS-reglementet tillater maks én kaffekopp per ansatt.'",
+            "rare_cup": "[SJELDEN KOPP] Denne kaffekoppen virker å være av uvanlig god kvalitet! Skriv 'inspiser kaffekopp' for detaljer.",
+            "picked_up": "Du plukket opp: {item}",
+            "take_multiple": "Det ligger flere gjenstander som matcher '{query}' her. Hvilken vil du plukke opp?",
+            "take_all": "Alle ({count} stk)",
+            "leave_them": "Du lar dem ligge.",
+            "cannot_take_scenery": "Du kan ikke ta med deg {item} i sekken!",
+            "not_found_here": "Den gjenstanden finnes ikke her.",
+            "use_which": "Hvilken vil du bruke?",
+            "equipped_weapon": "Du utstyrte deg med: {item}!",
+            "invalid_slot": "{item} mangler en gyldig equipSlot (1-5).",
+            "unequipped_armour": "Du tok av deg {item} ({slot}).",
+            "equipped_armour": "Du tok på deg {item} [{slot}] (+{bonus} AC). Total AC er nå {ac}.",
+            "usb_no_pc": "Du ser ingen ledig PC her å koble minnepinnen til. Prøv ved din egen arbeidsstasjon i 1. etasje.",
+            "usb_pc_locked": "Du plugger minnepinnen inn i kabinettet, men skjermen viser bare innloggingsbildet. Du må logge inn på PC-en først ('logg inn').",
+            "usb_backup_boot": "*BIIP-BOOP!* Windows bruker fire sekunder på å installere drivere fra 2011 før en mappe spretter opp på skjermen.\nDu dobbeltklikker på 'README_FØR_DU_GÅR_I_PROD.txt'...",
+            "usb_killer_no_pc": "Du ser ingen PC her å plugge den inn i. (Og ærlig talt – det står 'IKKE RØR' på den av en grunn.)",
+            "usb_killer_desc": "Du ignorerer advarselen og dytter den mistenkelig varme minnepinnen inn i USB-porten på arbeidsstasjonen din. Kondensatorene på innsiden utløser en høyspent puls rett inn i hovedkortet! En stikkflamme skyter ut av USB-porten, skjermen din går i svart med et smell, og brannalarmen piper én gang før den gir opp.",
+            "usb_killer_shock": "[ELEKTRISK STØT] Du får 230V gjennom tastaturet (-3 HP). PC-en er ute av drift i 15 runder!",
+            "usb_killer_spawn": "Ut av den rykende USB-porten kryper en rasende {monster}!",
+            "cannot_use_here": "Du vet ikke helt hvordan du skal bruke {item} her.",
+            "fill_what": "Hva vil du fylle?",
+            "fill_which": "Hvilken beholder vil du fylle?",
+            "cannot_fill": "Du kan ikke fylle {item}.",
+            "already_full": "{item} er allerede full!",
+            "nothing_to_fill_with": "Det er ingenting å fylle {item} med her.",
+            "filled_default": "Du fyller {item}.",
+            "book_headache": "[HODEPINE] {damage_text} Du tar {dmg} psychic-skade! (HP: {hp}/{max_hp})",
+            "book_insight": "[INNSIKT] {insight} (+{xp} XP)",
+            "book_already_read": "(Du har allerede lest dette dokumentet og fått med deg det viktigste.)",
+            "read_which": "Hvilken vil du lese?",
+            "read_usb_fail": "Du myser intenst på den lille metallpluggen, men dessverre mangler du innebygd USB-port i øyeeplet. Du må koble den til PC-en din.",
+            "cannot_reload": "Du kan ikke lade '{item}'.",
+            "no_staple_gun": "Du har ingen stiftepistol i sekken å lade.",
+            "no_staples": "Du mangler en eske med stifter!",
+            "mag_full": "Magasinet er allerede smekkfullt ({ammo}/{max})!",
+            "reloaded": "*KLAKK-SVISJ!* Du mater en ny remse med stifter inn i stiftepistolen ({ammo}/{max} stifter).",
+            "recipes_header": "FELTHÅNDBOK I KREATIV RESSURSBRUK (OPPSKRIFTER)",
+            "recipes_discovered": "Oppdagede oppskrifter: {discovered}/{total}",
+            "recipe_label": "Oppskrift:",
+            "station_label": "Stasjon:",
+            "hint_label": "Hint:",
+            "craft_usage_hint": "Bruk: ",
+            "craft_usage_cmd": "kombiner <ting 1> med <ting 2>"
+        },
+        "save": {
+            "err_create": "Feil: Kunne ikke opprette lagringsfil.",
+            "err_write": "Feil: Klarte ikke å skrive hele lagringsfilen.",
+            "err_complete": "Feil: Kunne ikke fullføre lagringen ({error}).",
+            "success": "Spillet og inventaret ditt ble lagret!",
+            "not_found": "Fant ingen lagringsfil.",
+            "corrupt_or_version": "Lagringsfilen er skadet, eller lagret med en annen versjon av spillet.",
+            "missing_room": "Lagringsfilen peker på et rom som ikke finnes ('{room}')."
+        },
       "dice": {
           "vs_dc": "mot DC",
           "hit": "TREFF / BESTÅTT",
           "miss": "BOM / FEILET"
       },
-        "slots": {
-            "unknown": "Ukjent"
-        },
+      "slots": {
+          "unknown": "Ukjent",
+          "head": "Hode",
+          "body": "Kropp",
+          "arms": "Armer",
+          "legs": "Ben",
+          "shield": "Skjold"
+      },
         "world": {
             "in_inventory_suffix": " (i sekken)",
             "in_room_suffix": " (i rommet)",
@@ -507,6 +680,20 @@
             }
         },
     "player": {
+      "slot_head": "Hode",
+      "slot_body": "Kropp",
+      "slot_arms": "Armer",
+      "slot_legs": "Ben",
+      "slot_shield": "Skjold",
+      "slot_unknown": "Ukjent",
+      "effect_none": "ingen direkte effekt",
+      "effect_negligible": "ingen merkbar effekt",
+      "stat_attack": "angrep",
+      "stat_throw": "kastangrep",
+      "stat_damage": "skade",
+      "stat_spell": "magi",
+      "stat_ac": "AC",
+      "stat_damage_taken": "skade du tar",
       "bg1_title": "[1] SELVLÆRT KODER",
       "bg1_desc": "Kjapp i hodet, skarp på tastaturet.",
       "bg2_title": "[2] DRIFT OG SUPPORT",
@@ -534,8 +721,37 @@
       "spec_sysadmin_msg": "[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'",
       "spec_agile_msg": "[MIMIR]: 'Beslutningsvegring registrert etter 3 forsøk. HR har utnevnt deg til Sertifisert Agile Coach (+1 CON, null teknisk innflytelse)!'",
       "press_enter_start": "Trykk ENTER for å starte sesjonen...",
+      "press_enter_continue": "Trykk ENTER for å fortsette...",
       "gained_xp": "[XP] Du fikk {xp} XP!",
-      "level_up": "LEVEL UP! Du er nå level {level}!"
+      "level_up": "LEVEL UP! Du er nå på level {lvl}!",
+      "level_up_stats": "HP økte til {hp}, og din base damage er nå {dmg}.",
+      "rest_cooldown": "[MIMIR]: 'Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent {turns} trekk til (eller finn en trygg hvilesone).'",
+      "cured_sugar_crash": "[Status] Hvilen kurerte ditt [Sukkerkrasj]!",
+      "rest_intro": "Du lener deg tilbake og tar en velfortjent pust i bakken...",
+      "rest_recovered": "Du gjenvinner {hp_gain} HP ({hp}/{max_hp}) og {mp_gain} Mana ({mp}/{max_mp}).",
+      "bg_name_selftaught": "Selvlært koder",
+      "bg_name_support": "Drift og support",
+      "bg_name_student": "Informatikkstudent",
+      "bg_name_nepotism": "Sjefens nevø",
+      "bg_name_vibecoder": "Vibe-koder",
+      "bg_name_none": "Ingen",
+      "spec_name_backend": "Backend-utvikler",
+      "spec_name_frontend": "Frontend-utvikler",
+      "spec_name_sysadmin": "Sysadmin / DevOps",
+      "spec_name_agile": "Agile Coach (HR-straff)",
+      "spec_name_pr": "PR-rådgiver (Tvangsoverført)",
+      "spec_name_none": "Ingen (Låses opp på lvl 3)",
+      "stats_bg": "Bakgrunn:       ",
+      "stats_spec": "Spesialisering: ",
+      "stats_weapon": "Våpen: ",
+      "stats_fists": "Ingen (knyttnever)",
+      "stats_empty_slot": "Tom",
+      "stats_effects": "Aktive effekter: ",
+      "stats_turns": "runder",
+      "stats_hr_note": "HR-anmerkning: {count} mislykkede forsøk på uautorisert godmode-tilgang",
+      "stats_godmode": "Status: [GOD-MODE AKTIV]",
+      "respec_header": "HR-PORTALEN: REKALIBRERING AV STILLINGSINSTRUKS (RESPEC)",
+      "respec_done": "[HR-SYSTEM]: Kompetanseprofil oppdatert! HP og Mana er fullt gjenopprettet ({hp}/{max_hp} HP, {mp}/{max_mp} Mana)."
     },
     "intro": {
         "line1": "Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte avhengigheter. En prosjektor summer lavt i taket.",
@@ -573,21 +789,6 @@
         "social": "Sosialt & Magi",
         "system": "Karakter & System"
       }
-    },
-    "spells": {
-      "no_spellbook": "Du har ingen trylleformelbok. Kanskje det finnes en et sted?",
-      "no_spellbook_cast": "Du står og gestikulerer, men uten trylleformelbok vet du ikke hva du skal si.",
-      "not_found": "bash: {spell}: command not found. (Skriv 'cast' for å se formlene dine.)",
-      "level_too_low": "Boken åpner seg på feil side. '{spell}' krever level {level}.",
-      "no_target": "Det er ingenting å bruke '{spell}' på her.",
-      "missing_item": "Du trenger '{item}' for å bruke '{spell}'.",
-      "sudo_active": "[sudo] Ingen mana brukt, og ingenting kan gå galt.",
-      "fumble": "Segmentation fault (core dumped). Trylleformelen går av i hendene på deg!",
-      "super_effective": "Det er supereffektivt! ({type})",
-      "resisted": "{target} motstår deler av skaden. ({type})",
-      "spell_damage": "Trylleformelen gjør {damage} skade på {target}.",
-      "healed": "Du får tilbake {heal} HP. Din HP: {hp}/{maxHp}",
-      "recoil": "Tilbakeslag! Du tar {damage} skade. Din HP: {hp}/{maxHp}"
     },
     "death": {
       "default": "Din helse nådde 0. IT-support har logget deg ut av livet på ubestemt tid.",
@@ -1840,6 +2041,7 @@
       "craftText": "Du legger bobleplast og en tung arkivperm i det glovarme industrivaffeljernet og presser lokket ned. *SSSSSS!* Resultatet er et rutete, skuddsikkert skjold av smeltet polymer!",
       "category": "Feltarbeid & MacGyver",
       "stationName": "Industrivaffeljernet (Kantinekjøkkenet)",
+      "requiredScenery": "vaffeljern",
       "hint": "Smelt sammen plast og papp i et varmt kjøkkenapparat i 2. etasje."
     },
     "overklokket_monster_brygg": {
@@ -1871,6 +2073,7 @@
       "craftText": "Du kjører en boks Grønn Monster og lunken iskaffe gjennom steamdysen på kaffemaskinen. Væsken skummer neongrønt og lukter overtid.",
       "category": "Koffein & Kjemi",
       "stationName": "Kaffemaskinen",
+      "requiredScenery": "kaffemaskin",
       "hint": "Damp sammen energidrikk og melkekaffe ved en kaffemaskin."
     },
     "koffein_singularitet_ultra_nitro": {
@@ -1902,6 +2105,7 @@
       "craftText": "Ved hjelp av verktøyet ved skrivebordet og en håndfull kabelstrips bygger du om armlenken til et komplett Faraday-bur rundt underarmen.",
       "category": "Hjemmeloddet Elektronikk",
       "stationName": "Din arbeidsstasjon (skrivebord)",
+      "requiredScenery": "skrivebord",
       "hint": "Forsterk jordingsarmbåndet med strips ved din egen arbeidsstasjon."
     }
   },
@@ -2628,6 +2832,48 @@
       "description": "Koble fra Mimirs kalender-API, beseire Mimir Core v7.0 og rull ut fiksen fra Utrullingsterrassen."
     }
   },
+  "pc_emails": {
+    "mail_welcome": {
+      "sender": "SecOps <secops@bedriften.no>",
+      "subject": "VIKTIG: Passordhygiene og gule lapper",
+      "body": "Hei!\n\nVi minner om at det er STRENGT FORBUDT å skrive passordet sitt på en gul post-it-lapp og klistre den under skjermen. Vi fant 14 slike under forrige runde i 1. etasje.\n\nHusk også: Ikke plugg ukjente USB-minnepinner inn i arbeidsstasjonen din!\n\nMvh,\nIT-Sikkerhet"
+    },
+    "mail_hr_synergy": {
+      "sender": "Erke-Fasilitatoren <synergi@bedriften.no>",
+      "subject": "Invitasjon: Obligatorisk Workshop i Endringsvilje",
+      "body": "Kjære ressurs!\n\nVi opplever litt friksjon rundt den pågående nettverksstansen, men ser på dette som en gyllen læringsmulighet! Møt opp i 2. etasje for en 6-timers idémyldring uten kaffe.\n\nNamaste & best regards,\nSirkelen"
+    },
+    "mail_mimic_incident": {
+      "sender": "Kantinekomiteen <kantine@bedriften.no>",
+      "subject": "SV: SV: Hvem ødela pizzaesken i kantina?",
+      "body": "Vi vil bare minne om at pizzaesker som står ubevoktet i kantina tilhører bedriftens offisielle sikkerhetstest-program. Slutt å slå dem med mekaniske tastaturer.\n\nMvh,\nDriftsavdelingen"
+    },
+    "mail_pikachu_alert": {
+      "sender": "Mimir Overvåkning <mimir@localhost>",
+      "subject": "[KRITISK] Backup-enhet koblet til lokal stasjon",
+      "body": "ADVARSEL: Det er oppdaget en uautorisert sikkerhetskopi fra 2019 på din arbeidsstasjon.\nAll tilgang til Stormaskinhallen i 3. etasje er underlagt streng overvåkning.\nIkke prøv å leke helt."
+    },
+    "mail_secops_unlocked": {
+      "sender": "SecOps <secops@bedriften.no>",
+      "subject": "AVVIK #8841: Ulåst arbeidsstasjon i 1. etasje",
+      "body": "Hei,\n\nVåre sensorer registrerte at du forlot pulten din uten å låse skjermen (Win+L).\nI henhold til sikkerhetspolicy §4.2 er dette et alvorlig brudd på informasjonssikkerheten.\n\nSom straff har vi senket kaffekvoten din med 12 % og tildelt deg et obligatorisk e-læringskurs i personvern.\n\nMvh,\nSecOps"
+    },
+    "mail_controlling_audit": {
+      "sender": "Controlling & Økonomi <controlling@bedriften.no>",
+      "subject": "AVVIK: Uautorisert timeføring på kostnadssted",
+      "body": "Hei,\n\nVårt automatiske SAP-filter har fanget opp at du forsøkte å føre overtid uten godkjent prosjektkode, eller at du overskred 100 % faktureringsgrad.\n\nVi minner om at kun godkjente prosjektkoder (f.eks. PRJ-1337 eller internt forankrede koder) gir utbetaling i båndbredde.\n\nMvh,\nØkonomiavdelingen"
+    },
+    "mail_hr_sindre_alert": {
+      "sender": "Bente <people@bedriften.no>",
+      "subject": "HASTER: Uautorisert endring i personalmappe #4092",
+      "body": "Hei,\n\nVi registrerer at en praktikantsøknad fra 2009 plutselig er flyttet ut av 'Under behandling'. Vennligst møt opp i 4. etasje for en umiddelbar 1-til-1-samtale om budskap og takhøyde.\n\nVarm hilsen,\nPeople & Culture"
+    },
+    "mail_mimir_top_floor": {
+      "sender": "MIMIR CORE v7.0 <root@mimir.local>",
+      "subject": "VARSEL: STYREHEIS FRIGJORT (SEKTOR 6)",
+      "body": "AVVIK REGISTRERT: En menneskelig bruker har overstyrt heislåsen fra CEO-suiten.\nVennligst avbryt oppstigningen til 7. etasje. Ditt nærvær er ikke nødvendig for videre verdiskaping.\n\n// Mimir Core v7.0"
+    }
+  },
   "rooms": {
     "spawn": {
       "name": "Møterommet",
@@ -3038,10 +3284,12 @@
           "direction": "sør"
         },
         {
-          "direction": "hotfixhotel"
+          "direction": "hotfixhotel",
+          "inspectText": "Fra denne siden kan du se dørskiltet som viser navnet på møterommet samt romnummeret. Dette rommet heter 'The Hotfix Hotel' og har nummer: "
         },
         {
-          "direction": "serviceunavailable"
+          "direction": "serviceunavailable",
+          "inspectText": "Fra denne siden kan du se dørskiltet som viser navnet på møterommet samt romnummeret. Dette rommet heter '503: Service Unavailable' og har nummer: "
         },
         {
           "direction": "vest"
@@ -3530,7 +3778,9 @@
     },
     "corridor_east": {
       "name": "Korridoren mot øst",
-      "description": "Du kommer til et lite hjørne av korridoren. Du kan høre banking fra døren til kopirommet, og lyden av engasjert prat fra møterommet mot SØR. Møterommet heter: 'THE BIKESHED'. Her ser du også en liten sittegruppe med noen stoler og et bord, og på et lite bord i hjørnet står en gammel kaffemaskin. \nDu kan gå tilbake mot VEST, eller gjennom en dør mot NORD som har et skilt med 'KOPIROM'. Ved siden av døren til kopirommet henger en kortleser.",
+      "description": "Du kommer til et lite hjørne av korridoren. Du kan høre banking fra døren til kopirommet, og lyden av engasjert prat fra møterommet mot SØR. Møterommet heter: 'THE BIKESHED'. Her ser du også en liten sittegruppe med noen stoler, en sofa og et bord, og på et lite bord i hjørnet står en gammel kaffemaskin. \nDu kan gå tilbake mot VEST, eller gjennom en dør mot NORD som har et skilt med 'KOPIROM'. Ved siden av døren til kopirommet henger en kortleser.",
+      "description_unlocked": "Du kommer til et lite hjørne av korridoren. Døren til kopirommet mot NORD står nå ulåst, og det høres engasjert prat fra møterommet 'THE BIKESHED' mot SØR. Her ser du også en liten sittegruppe med en sofa, noen stoler og et bord. Her er der også en gammel kaffemaskin. Du kan gå tilbake mot VEST.",
+      "door_unlocked": "Døren til kopirommet står nå ulåst.",
       "fillText": "BRRrrrzzzzt Du fyller {item} med beksvart, rykende varm kontorkaffe! Den lukter etsende, men også oppfriskende.",
       "scenery": [
         {

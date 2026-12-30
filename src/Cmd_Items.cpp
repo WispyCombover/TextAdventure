@@ -63,7 +63,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .damageText = "Hjernen din prøver å kompilere tre kapitler med ren konsulentsvada."
         },
         {
-            .itemId = "item_mimir_security_audit",
+            .itemId = "item_book_mimir_security_audit",
             .flagName = "read_mimir_audit",
             .header = "MIMIR v0.1 – ARKITEKTUR- OG SIKKERHETSREVISJON (14. NOV 1999)",
             .subtitle = "Gulnet, stiftet notat stemplet 'STRENGT KONFIDENSIELT'. Forfattere: Odd (Systemarkitekt) & Per (Drift).",
@@ -81,7 +81,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 20
         },
         {
-            .itemId = "item_incident_report_2016",
+            .itemId = "item_book_incident_report_2016",
             .flagName = "read_postmortem_2016",
             .header = "POST-MORTEM RAPPORT: HENDELSEN 18. MARS 2016 KL. 15:58",
             .subtitle = "Laminert krise-rapport merket 'POST-MORTEM #404 – ALDRI IGJEN'. Status: Lukket uten konklusjon.",
@@ -98,7 +98,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 15
         },
         {
-            .itemId = "item_hse_manual_u3",
+            .itemId = "item_book_hse_manual_u3",
             .flagName = "read_hms_u3",
             .header = "HMS-INSTRUKS FOR ARBEID I UNDERETASJE U3 (REVIDERT 1988)",
             .subtitle = "Slitt ringperm med gulnet plastomslag og et radioaktivt kaffesymbol på forsiden.",
@@ -116,7 +116,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 20
         },
         {
-            .itemId = "item_crumpled_diary",
+            .itemId = "item_book_crumpled_diary",
             .flagName = "read_manager_diary",
             .header = "NOTATER FRA EN MELLOMLEDER (UDATERT)",
             .subtitle = "En liten Moleskine-notatbok med preget firmalogo. De siste sidene er skrevet med febrilsk håndskrift.",
@@ -158,7 +158,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .damageText = "Synet av Bjørns rå, ufiltrerte tekniske gjeld gir deg frysninger nedover ryggen."
         },
         {
-            .itemId = "item_yellowed_personnel_file",
+            .itemId = "item_book_yellowed_hr_folder",
             .flagName = "read_sindre_hr_file",
             .header = "HR-NOTAT #09-412: STATUS FOR MIDLERTIDIG RESSURS (SINDRE)",
             .subtitle = "En slitt pappmappe merket 'UNNTATT OFFENTLIGHET – VENTER PÅ SIGNATUR'. Kaffeflekker fra tre ulike tiår.",
@@ -176,7 +176,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 15
         },
         {
-            .itemId = "item_scorched_sql_printout",
+            .itemId = "item_book_scorched_sql_printout",
             .flagName = "read_bobby_tables_log",
             .header = "DB-INCIDENT #2007-11: TAP AV PRODUKSJONSTABELLER",
             .subtitle = "Tre sammenstiftede matrikseskriver-ark med røde varselstrekanter og en lukt av varm toner.",
@@ -194,7 +194,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 20
         },
         {
-            .itemId = "item_laminated_hse_circular",
+            .itemId = "item_book_laminated_hse_circular",
             .flagName = "read_hms_circular",
             .header = "HMS-RUNDSKRIV #14: RETNINGSLINJER FOR KOFFEIN, FISK OG AUTOMATER",
             .subtitle = "Hentet fra en knust plastramme. Underskrevet av Verneombudet i 4. etasje (på ubestemt sykemelding).",
@@ -212,7 +212,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .damageText = "Byråkratiet i paragraf 1 gir deg en mild, byråkratisk hodepine."
         },
         {
-            .itemId = "item_crumpled_service_log",
+            .itemId = "item_book_crumpled_service_log",
             .flagName = "read_vending_servicelog",
             .header = "VEDLIKEHOLDSLOGG: AUTOMAT-ID #VEND-F2-B (INTERN REVISJON)",
             .subtitle = "En oljete, sammenbrettet kvitteringsrull fra innsiden av kjøleribben. Datoer fra 2012 til i går.",
@@ -230,7 +230,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 20
         },
         {
-            .itemId = "item_crumpled_meeting_minutes",
+            .itemId = "item_book_crumpled_meeting_minutes",
             .flagName = "read_endless_standup_log",
             .header = "PROTOKOLL: DAGLIG STANDUP #1 402 – STATUS PÅ STATUS",
             .subtitle = "Et svett, sammenbrettet A4-ark funnet bak whiteboarden. Skrevet med rød tusj som begynner å gå tom for blekk.",
@@ -273,7 +273,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 35
         },
         {
-            .itemId = "item_board_minutes",
+            .itemId = "item_book_q4_board_minutes",
             .flagName = "read_board_minutes_2025",
             .header = "EKSTRAORDINÆRT STYREMØTE – GEIRANGER SPA & KONFERANSE (14. NOV 2025)",
             .subtitle = "Gullpreget skinnperm som lukter av fjelluft, dyr rødvin og total ansvarsfraskrivelse.",
@@ -291,7 +291,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .xpReward = 25
         },
         {
-            .itemId = "item_final_report_optimal",
+            .itemId = "item_book_consultant_report_2026",
             .flagName = "read_consultant_report_2026",
             .header = "McKINSLEY & CO // SLUTTRAPPORT: PROSJEKT OPTIMAL FREMTID",
             .subtitle = "300 sider glanset papir med 94 % luft og 6 % kakediagrammer. Honorar: 14 800 000 kr eks. mva.",
@@ -311,7 +311,7 @@ const std::vector<LoreBook>& getLoreBooks() {
             .damageText = "Prislappen på 14,8 millioner kroner for 300 sider med kakediagrammer svir i sjelen."
         },
         {
-            .itemId = "item_mimir_v7_changelog",
+            .itemId = "item_book_mimir_v7_patchnotes",
             .flagName = "read_mimir_v7_changelog",
             .header = "MIMIR KERNEL // SYSTEM- OG ENDRINGSLOGG (1999–2026)",
             .subtitle = "Perforert linjeskriverpapir funnet i 7. etasje. De siste tusen sidene er auto-generert av Mimir selv.",
