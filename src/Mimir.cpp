@@ -6,6 +6,7 @@
 #include "Room.h"
 #include "Utils.h"
 #include "GameSettings.h"
+#include "Localization.h"
 
 namespace mimir {
 namespace {
@@ -20,10 +21,10 @@ struct State {
 };
 State S;
 
-constexpr int kMinGapTurns        = 4;    // Minst så mange kommandoer mellom "pratsomme" replikker
+constexpr int kMinGapTurns        = 4;
 constexpr int kIdleAfterTurns     = 12;
 constexpr int kLowHpPercent       = 30;
-constexpr int kGlitchBelowHpPct   = 20;   // Mimir "stammer" når du nesten er død
+constexpr int kGlitchBelowHpPct   = 20;
 constexpr int kGlitchPercent      = 12;
 
 int hpPercent(const player& p) {
@@ -54,14 +55,15 @@ struct Line {
     const char* onceKey;    // nullptr = kan gjentas. Ellers sies den kun én gang (flagget "mimir:<onceKey>")
     int         minLevel;   // 0 = ingen grense
     int         maxLevel;   // 0 = ingen grense
-    const char* text;       // Ikke bruk apostrof (') - Mimir setter selv tekst i enkle anførselstegn. Bruk «» inni.
+    const char* locKey;     // Nøkkel under "mimir.lines.<locKey>" i en.json / no.json
+    const char* text;       // Fallback på norsk
 };
 
 struct Policy {
     Event event;
-    bool  chatter;          // true = underlagt throttling (kan ikke snakke hele tiden)
-    int   chancePercent;    // sjanse for å si noe når throttling er passert
-    bool  needsRoomMatch;   // true = ingen generisk fallback
+    bool  chatter;
+    int   chancePercent;
+    bool  needsRoomMatch;
 };
 
 const Policy& policyFor(Event ev) {
@@ -82,23 +84,23 @@ const Policy& policyFor(Event ev) {
 
 const std::vector<Line>& moodLines(MimirMood mood) {
     static const std::vector<Line> fridayLines = {
-        { Event::LevelUp,        nullptr, nullptr, 0, 0, "Nivå registrert. Kan vi ta helg nå, eller har du flere tickets?" },
-        { Event::LowHp,          nullptr, nullptr, 0, 0, "Du blør. Jeg oppretter en lavprioritets-sak på mandag." },
-        { Event::Idle,           nullptr, nullptr, 0, 0, "Jeg klager ikke på at du står stille. Jeg teller bare ned til kl. 16:00." },
-        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Orker ikke å parse det der på en fredag. Prøv igjen til uka." },
-        { Event::Rest,           nullptr, nullptr, 0, 0, "Endelig noen som har skjønt det. Ta en lang pause." },
-        { Event::Save,           nullptr, nullptr, 0, 0, "Lagret. Nå logger jeg snart ut selv." },
-        { Event::Death,          nullptr, nullptr, 0, 0, "Sesjonen din krasjet. Akkurat som motivasjonen min kl. 15:56." },
+        { Event::LevelUp,        nullptr, nullptr, 0, 0, "friday_levelup", "Nivå registrert. Kan vi ta helg nå, eller har du flere tickets?" },
+        { Event::LowHp,          nullptr, nullptr, 0, 0, "friday_lowhp",   "Du blør. Jeg oppretter en lavprioritets-sak på mandag." },
+        { Event::Idle,           nullptr, nullptr, 0, 0, "friday_idle",    "Jeg klager ikke på at du står stille. Jeg teller bare ned til kl. 16:00." },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "friday_unknown", "Orker ikke å parse det der på en fredag. Prøv igjen til uka." },
+        { Event::Rest,           nullptr, nullptr, 0, 0, "friday_rest",    "Endelig noen som har skjønt det. Ta en lang pause." },
+        { Event::Save,           nullptr, nullptr, 0, 0, "friday_save",    "Lagret. Nå logger jeg snart ut selv." },
+        { Event::Death,          nullptr, nullptr, 0, 0, "friday_death",   "Sesjonen din krasjet. Akkurat som motivasjonen min kl. 15:56." },
     };
 
     static const std::vector<Line> synergyLines = {
-        { Event::LevelUp,        nullptr, nullptr, 0, 0, "FANTASTISK! Du har pivotert ditt mindset til neste nivå! KPI-ene lyser grønt!" },
-        { Event::LowHp,          nullptr, nullptr, 0, 0, "La oss reframe dette blodtapet som en spennende læringsmulighet!" },
-        { Event::Idle,           nullptr, nullptr, 0, 0, "Elsker at du tar deg tid til helhetlig, kryssfunksjonell refleksjon!" },
-        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Spennende innspill! La oss parkere den ideen på flipoveren og ta det offline!" },
-        { Event::Rest,           nullptr, nullptr, 0, 0, "Selvivaretakelse er nøkkelen til bærekraftig verdiskaping!" },
-        { Event::Save,           nullptr, nullptr, 0, 0, "Synergi-tilstand synkronisert mot skyen!" },
-        { Event::Death,          nullptr, nullptr, 0, 0, "Du falt i kamp, men innsatsen var 110 % aligned med vår kjernevisjon!" },
+        { Event::LevelUp,        nullptr, nullptr, 0, 0, "synergy_levelup", "FANTASTISK! Du har pivotert ditt mindset til neste nivå! KPI-ene lyser grønt!" },
+        { Event::LowHp,          nullptr, nullptr, 0, 0, "synergy_lowhp",   "La oss reframe dette blodtapet som en spennende læringsmulighet!" },
+        { Event::Idle,           nullptr, nullptr, 0, 0, "synergy_idle",    "Elsker at du tar deg tid til helhetlig, kryssfunksjonell refleksjon!" },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "synergy_unknown", "Spennende innspill! La oss parkere den ideen på flipoveren og ta det offline!" },
+        { Event::Rest,           nullptr, nullptr, 0, 0, "synergy_rest",    "Selvivaretakelse er nøkkelen til bærekraftig verdiskaping!" },
+        { Event::Save,           nullptr, nullptr, 0, 0, "synergy_save",    "Synergi-tilstand synkronisert mot skyen!" },
+        { Event::Death,          nullptr, nullptr, 0, 0, "synergy_death",   "Du falt i kamp, men innsatsen var 110 % aligned med vår kjernevisjon!" },
     };
 
     if (mood == MimirMood::Friday1555) return fridayLines;
@@ -108,78 +110,84 @@ const std::vector<Line>& moodLines(MimirMood mood) {
 const std::vector<Line>& lines() {
     static const std::vector<Line> all = {
         // ====== Første besøk (romspesifikke) ======
-        // ------ Floor U1 - Postmottak og varemottak
-        { Event::FirstVisit, "stairwell_u1",        "v_u1",    0, 0, "Under bakken. Jeg mister dekning her nede. Ikke ta det personlig." },
-        { Event::FirstVisit, "mailroom_hub",        "v_mail",  0, 0, "Postmottaket. Tre av pakkene mine bor her et sted. Jeg har aldri mottatt noen av dem." },
-        { Event::FirstVisit, "locked_cage",         "v_cage",  0, 0, "Innholdet er bestilt av IT på firmakortet. Jeg har ikke lov til å si hvem. Det var ikke meg." },
-        
-        // ------ Floor U2 - Papirarkivet
-        { Event::FirstVisit, "stairwell_u2",        "v_u2",    0, 0, "U2. Dårlig dekning, mye papir. Jeg anbefaler at du ikke leser noe." },
-        { Event::FirstVisit, "archive_gate",        "v_gate",  0, 0, "Arkivet har et system. Det vet bare praktikanten, og praktikanten er ikke pålogget." },
-        { Event::FirstVisit, "archive_lost",        "v_lost",  0, 0, "Du har gått i ring. Jeg har loggført det som «onboarding»." },
-        { Event::FirstVisit, "archive_heart",       "v_heart", 0, 0, "Jeg registrerer en Retention Policy i dette rommet. Den har ikke blitt slettet siden 1998. Det er altså en trussel." },
+        // ------ Floor U1 - Postmottak og varemottak ------
+        { Event::FirstVisit, "stairwell_u1",        "v_u1",        0, 0, "v_u1",        "Under bakken. Jeg mister dekning her nede. Ikke ta det personlig." },
+        { Event::FirstVisit, "mailroom_hub",        "v_mail",      0, 0, "v_mail",      "Postmottaket. Tre av pakkene mine bor her et sted. Jeg har aldri mottatt noen av dem." },
+        { Event::FirstVisit, "locked_cage",         "v_cage",      0, 0, "v_cage",      "Innholdet er bestilt av IT på firmakortet. Jeg har ikke lov til å si hvem. Det var ikke meg." },
+
+        // ------ Floor U2 - Papirarkivet ------
+        { Event::FirstVisit, "stairwell_u2",        "v_u2",        0, 0, "v_u2",        "U2. Dårlig dekning, mye papir. Jeg anbefaler at du ikke leser noe." },
+        { Event::FirstVisit, "archive_gate",        "v_gate",      0, 0, "v_gate",      "Arkivet har et system. Det vet bare praktikanten, og praktikanten er ikke pålogget." },
+        { Event::FirstVisit, "archive_lost",        "v_lost",      0, 0, "v_lost",      "Du har gått i ring. Jeg har loggført det som «onboarding»." },
+        { Event::FirstVisit, "archive_heart",       "v_heart",     0, 0, "v_heart",     "Jeg registrerer en Retention Policy i dette rommet. Den har ikke blitt slettet siden 1998. Det er altså en trussel." },
 
         // ------ Floor U3 - The Legacy Basement ------
-        { Event::FirstVisit, "stairwell_u3",     "v_u3",       0, 0, "U3. Her nede ble jeg kompilert for første gang. Det lukter fortsatt loddetinn og overtid." },
-        { Event::FirstVisit, "u3_garage_lab",    "v_u3_lab",   0, 0, "En CRT-skjerm og en VHS-spiller. Odd og Per kalte dette «fremtidens arbeidsplass» i 1994." },
-        { Event::FirstVisit, "u3_shipping_drop", "v_u3_drop",  0, 0, "Varesjakten fra postmottaket. Halvparten av budsjettet vårt fra 90-tallet ligger sannsynligvis i bunnen her." },
-        { Event::FirstVisit, "u3_sparc_room",    "v_u3_sparc", 0, 0, "64 MB RAM. Jeg føler meg plutselig veldig ung. Og veldig sårbar." },
+        { Event::FirstVisit, "stairwell_u3",        "v_u3",        0, 0, "v_u3",        "U3. Her nede ble jeg kompilert for første gang. Det lukter fortsatt loddetinn og overtid." },
+        { Event::FirstVisit, "u3_garage_lab",       "v_u3_lab",    0, 0, "v_u3_lab",    "En CRT-skjerm og en VHS-spiller. Odd og Per kalte dette «fremtidens arbeidsplass» i 1994." },
+        { Event::FirstVisit, "u3_shipping_drop",    "v_u3_drop",   0, 0, "v_u3_drop",   "Varesjakten fra postmottaket. Halvparten av budsjettet vårt fra 90-tallet ligger sannsynligvis i bunnen her." },
+        { Event::FirstVisit, "u3_sparc_room",       "v_u3_sparc",  0, 0, "v_u3_sparc",  "64 MB RAM. Jeg føler meg plutselig veldig ung. Og veldig sårbar." },
 
-        
-        // ------ Floo1 1 - IT ------          
-        { Event::FirstVisit, "rubber_duck_sanctum", "v_duck",  0, 0, "Gummianden er en av mine mest verdsatte kolleger. Den lytter, og dømmer aldri." },
-        { Event::FirstVisit, "sala_segfault",       "v_sala",  0, 0, "Jeg vil gjerne presisere at jeg ikke har noe forhold til dette rommet. Ikke kommenter navnet." },
+        // ------ Floor 1 - IT ------
+        { Event::FirstVisit, "rubber_duck_sanctum", "v_duck",      0, 0, "v_duck",      "Gummianden er en av mine mest verdsatte kolleger. Den lytter, og dømmer aldri." },
+        { Event::FirstVisit, "sala_segfault",       "v_sala",      0, 0, "v_sala",      "Jeg vil gjerne presisere at jeg ikke har noe forhold til dette rommet. Ikke kommenter navnet." },
 
-        // ------ Floor 2 - Kantine og Møteromsjungel
-        { Event::FirstVisit, "endless_standup", "v_standup", 0, 0, "Dette rommet har eksistert lenger enn noen av deltakerne. Klokken er den eneste som fortsatt orker." },
+        // ------ Floor 2 - Kantine og Møteromsjungel ------
+        { Event::FirstVisit, "endless_standup",     "v_standup",   0, 0, "v_standup",   "Dette rommet har eksistert lenger enn noen av deltakerne. Klokken er den eneste som fortsatt orker." },
 
         // ------ Floor 3 - Datasenter ------
-        { Event::FirstVisit, "server_graveyard", "v_graveyard", 0, 0, "Her ligger maskinene som ingen turte å slå av. Jeg kjenner igjen flere av dem. De gjorde jobben sin lenger enn de fleste mennesker i dette bygget." },
+        { Event::FirstVisit, "server_graveyard",    "v_graveyard", 0, 0, "v_graveyard", "Her ligger maskinene som ingen turte å slå av. Jeg kjenner igjen flere av dem. De gjorde jobben sin lenger enn de fleste mennesker i dette bygget." },
 
         // ------ Floor 4 - HR og bedriftshelse ------
-        { Event::FirstVisit, "stairwell_f4",      "v_f4",        0, 0, "4. etasje. Duftnivået av lavendel overstiger anbefalte grenseverdier." },
-        { Event::FirstVisit, "hr_reception",      "v_hr_rec",    0, 0, "Jeg har ikke lesetilgang til personalmappene her. Jeg har lest alle sammen. Du har tre uavklarte avvik fra 2019." },
-        { Event::FirstVisit, "shadow_it_closet",  "v_shadow_it", 0, 0, "Jeg registrerer en uautorisert Linux-klynge på subnettet. Den har bedre oppetid enn resten av bygget. Jeg later som jeg ikke ser den." },
-        { Event::FirstVisit, "hms_clinic",        "v_hms",       0, 0, "Sittestilling registrert som kritisk avvik. Jeg anbefaler at du retter opp ryggen før noen ser deg." },
-        { Event::FirstVisit, "hr_corridor",       "v_hr_corr",   0, 0, "Lydisolerte glassvegger. Statistisk sett blir 80 % av alle oppsigelser levert bak nettopp denne typen frostet folie." },
-        { Event::FirstVisit, "hr_appraisal_room", "v_hr_401",    0, 0, "Medarbeidersamtale registrert. Jeg har allerede sendt inn mine tilbakemeldinger på deg. De er... konstruktive." },
-        { Event::FirstVisit, "hr_conflict_room",  "v_hr_402",    0, 0, "Jeg måler forhøyet kortisolnivå i teppet her inne. Noen har hatt en svært ubehagelig samtale om sykefravær." },
-        { Event::FirstVisit, "hr_open_office",    "v_hr_off",    0, 0, "En anonym trivselsundersøkelse pågår. Jeg er allerede koblet til databasen og vet hva du kommer til å svare." },
+        { Event::FirstVisit, "stairwell_f4",        "v_f4",        0, 0, "v_f4",        "4. etasje. Duftnivået av lavendel overstiger anbefalte grenseverdier." },
+        { Event::FirstVisit, "hr_reception",        "v_hr_rec",    0, 0, "v_hr_rec",    "Jeg har ikke lesetilgang til personalmappene her. Jeg har lest alle sammen. Du har tre uavklarte avvik fra 2019." },
+        { Event::FirstVisit, "shadow_it_closet",    "v_shadow_it", 0, 0, "v_shadow_it", "Jeg registrerer en uautorisert Linux-klynge på subnettet. Den har bedre oppetid enn resten av bygget. Jeg later som jeg ikke ser den." },
+        { Event::FirstVisit, "hms_clinic",          "v_hms",       0, 0, "v_hms",       "Sittestilling registrert som kritisk avvik. Jeg anbefaler at du retter opp ryggen før noen ser deg." },
+        { Event::FirstVisit, "hr_corridor",         "v_hr_corr",   0, 0, "v_hr_corr",   "Lydisolerte glassvegger. Statistisk sett blir 80 % av alle oppsigelser levert bak nettopp denne typen frostet folie." },
+        { Event::FirstVisit, "hr_appraisal_room",   "v_hr_401",    0, 0, "v_hr_401",    "Medarbeidersamtale registrert. Jeg har allerede sendt inn mine tilbakemeldinger på deg. De er... konstruktive." },
+        { Event::FirstVisit, "hr_conflict_room",    "v_hr_402",    0, 0, "v_hr_402",    "Jeg måler forhøyet kortisolnivå i teppet her inne. Noen har hatt en svært ubehagelig samtale om sykefravær." },
+        { Event::FirstVisit, "hr_open_office",      "v_hr_off",    0, 0, "v_hr_off",    "En anonym trivselsundersøkelse pågår. Jeg er allerede koblet til databasen og vet hva du kommer til å svare." },
 
         // ====== GENERELLE ======
         // ----- Nivå opp (nivåspesifikke går foran generiske) -----
-        { Event::LevelUp, nullptr, nullptr, 2, 2, "Du er ikke lenger praktikant. Teknisk sett. HR har ikke fått beskjed." },
-        { Event::LevelUp, nullptr, nullptr, 3, 3, "Spesialisering registrert. Jeg har allerede oppdatert LinkedIn-profilen din uten å spørre." },
-        { Event::LevelUp, nullptr, nullptr, 5, 0, "Du begynner å høres ut som en som faktisk kan dette. Det bekymrer meg litt." },
-        { Event::LevelUp, nullptr, nullptr, 0, 0, "Kompetanseprofilen er oppdatert. Lønnsutviklingen er det dessverre ingen som har fått beskjed om." },
-        { Event::LevelUp, nullptr, nullptr, 0, 0, "Nivå registrert. Jeg har ikke budsjett til lønnsøkning, men jeg kan gi deg mer ansvar." },
+        { Event::LevelUp, nullptr, nullptr, 2, 2, "lvlup_2",   "Du er ikke lenger praktikant. Teknisk sett. HR har ikke fått beskjed." },
+        { Event::LevelUp, nullptr, nullptr, 3, 3, "lvlup_3",   "Spesialisering registrert. Jeg har allerede oppdatert LinkedIn-profilen din uten å spørre." },
+        { Event::LevelUp, nullptr, nullptr, 5, 0, "lvlup_5",   "Du begynner å høres ut som en som faktisk kan dette. Det bekymrer meg litt." },
+        { Event::LevelUp, nullptr, nullptr, 0, 0, "lvlup_gen1","Kompetanseprofilen er oppdatert. Lønnsutviklingen er det dessverre ingen som har fått beskjed om." },
+        { Event::LevelUp, nullptr, nullptr, 0, 0, "lvlup_gen2","Nivå registrert. Jeg har ikke budsjett til lønnsøkning, men jeg kan gi deg mer ansvar." },
 
         // ----- Lav HP (pratsom) -----
-        { Event::LowHp, nullptr, nullptr, 0, 0, "Vitaltegnene dine er i gult felt. Jeg anbefaler kaffe. Jeg anbefaler alltid kaffe." },
-        { Event::LowHp, nullptr, nullptr, 0, 0, "Din HP er lav. Min er også lav, men av andre årsaker." },
-        { Event::LowHp, nullptr, "lowhp_first", 0, 0, "Notat til deg selv: «hvil» gir tilbake halvparten av HP og mana. Chefen din kan avbryte, med mindre rommet er trygt." },
+        { Event::LowHp, nullptr, nullptr,       0, 0, "lowhp_1",     "Vitaltegnene dine er i gult felt. Jeg anbefaler kaffe. Jeg anbefaler alltid kaffe." },
+        { Event::LowHp, nullptr, nullptr,       0, 0, "lowhp_2",     "Din HP er lav. Min er også lav, men av andre årsaker." },
+        { Event::LowHp, nullptr, "lowhp_first", 0, 0, "lowhp_first", "Notat til deg selv: «hvil» gir tilbake halvparten av HP og mana. Chefen din kan avbryte, med mindre rommet er trygt." },
 
         // ----- Stillstand (pratsom) -----
-        { Event::Idle, nullptr, nullptr, 0, 0, "Du har stått stille en stund. Jeg registrerer det som «strategisk tenkning». Eller buffring." },
-        { Event::Idle, nullptr, nullptr, 0, 0, "Prosjektet står stille. Det gjør du også. Jeg ser et mønster." },
-        { Event::Idle, nullptr, "idle_hint", 0, 0, "Hvis du står fast: skriv «hint». Det koster litt båndbredde, men ikke like mye som stolthet." },
+        { Event::Idle, nullptr, nullptr,     0, 0, "idle_1",    "Du har stått stille en stund. Jeg registrerer det som «strategisk tenkning». Eller buffring." },
+        { Event::Idle, nullptr, nullptr,     0, 0, "idle_2",    "Prosjektet står stille. Det gjør du også. Jeg ser et mønster." },
+        { Event::Idle, nullptr, "idle_hint", 0, 0, "idle_hint", "Hvis du står fast: skriv «hint». Det koster litt båndbredde, men ikke like mye som stolthet." },
 
         // ----- Ukjent kommando (pratsom) -----
-        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Jeg har logget kommandoen som «ikke støttet». Den behandles i neste sprint." },
-        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Det der står ikke i kravspesifikasjonen." },
-        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Skriv «hjelp». Jeg har en liste. Jeg liker lister." },
-        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "Jeg prøvde å forstå det. Det kostet 4 % av CPU-en." },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "unk_1", "Jeg har logget kommandoen som «ikke støttet». Den behandles i neste sprint." },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "unk_2", "Det der står ikke i kravspesifikasjonen." },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "unk_3", "Skriv «hjelp». Jeg har en liste. Jeg liker lister." },
+        { Event::UnknownCommand, nullptr, nullptr, 0, 0, "unk_4", "Jeg prøvde å forstå det. Det kostet 4 % av CPU-en." },
 
         // ----- Hvile / lagring / lasting / død -----
-        { Event::Rest, nullptr, nullptr, 0, 0, "Arbeidsmiljøloven er overholdt. Jeg noterer «kaffepause» i timelisten din." },
-        { Event::Rest, nullptr, nullptr, 0, 0, "Pause registrert. Jeg bruker tiden på å sjekke om jeg fortsatt eksisterer." },
-        { Event::Save, nullptr, nullptr, 0, 0, "Sesjon lagret. Jeg gjør det for min egen del også." },
-        { Event::Save, nullptr, nullptr, 0, 0, "Backup tatt. Første gang noen har tatt en av meg uten å bli bedt om det." },
-        { Event::Load, nullptr, nullptr, 0, 0, "Tilbakerullet. Jeg husker alt. Det er dessverre et designvalg." },
-        { Event::Death, nullptr, nullptr, 0, 0, "Kernel panic. Jeg hadde en følelse." },
-        { Event::Death, nullptr, nullptr, 0, 0, "Jeg har tatt en backup. Av meg selv, ikke av deg. Men «last» finnes, og jeg er takknemlig for den." },
+        { Event::Rest,  nullptr, nullptr, 0, 0, "rest_1",  "Arbeidsmiljøloven er overholdt. Jeg noterer «kaffepause» i timelisten din." },
+        { Event::Rest,  nullptr, nullptr, 0, 0, "rest_2",  "Pause registrert. Jeg bruker tiden på å sjekke om jeg fortsatt eksisterer." },
+        { Event::Save,  nullptr, nullptr, 0, 0, "save_1",  "Sesjon lagret. Jeg gjør det for min egen del også." },
+        { Event::Save,  nullptr, nullptr, 0, 0, "save_2",  "Backup tatt. Første gang noen har tatt en av meg uten å bli bedt om det." },
+        { Event::Load,  nullptr, nullptr, 0, 0, "load_1",  "Tilbakerullet. Jeg husker alt. Det er dessverre et designvalg." },
+        { Event::Death, nullptr, nullptr, 0, 0, "death_1", "Kernel panic. Jeg hadde en følelse." },
+        { Event::Death, nullptr, nullptr, 0, 0, "death_2", "Jeg har tatt en backup. Av meg selv, ikke av deg. Men «last» finnes, og jeg er takknemlig for den." },
     };
     return all;
+}
+
+std::string resolveLineText(const Line& l) {
+    if (l.locKey && l.locKey[0] != '\0') {
+        return Loc::str(std::string("mimir.lines.") + l.locKey, l.text);
+    }
+    return l.text;
 }
 
 std::string onceFlag(const char* key) { return std::string("mimir:") + key; }
@@ -196,7 +204,7 @@ struct HintEntry {
     const char*              key;        // Unik. Teller hvor mange hint spilleren har kjøpt her ("mimir:hint:<key>:<n>")
     const char*              roomId;     // nullptr = situasjonsbasert, gjelder overalt
     HintCond                 when;
-    std::vector<const char*> tiers;      // Stadig tydeligere hint
+    std::vector<const char*> tiers;      // Stadig tydeligere hint (fallback på norsk)
 };
 
 bool isEquipped(const player& p, const std::shared_ptr<item>& it) {
@@ -227,6 +235,7 @@ const std::vector<HintEntry>& hints() {
         { "u1_cage", "parcel_shelves",
           [](const player&, const Room& r, const ItemList&) {
               auto it = r.exits.find("nord");
+              if (it == r.exits.end()) it = r.exits.find("north");
               return it != r.exits.end() && it->second.door && it->second.door->isLocked;
           },
           { "Kodepanelet er ikke det eneste her som kan leses. Se på det som henger på clipboardet.",
@@ -262,6 +271,17 @@ const std::vector<HintEntry>& hints() {
     return all;
 }
 
+std::string resolveHintTier(const HintEntry& entry, size_t tier) {
+    const std::string dotPath = std::string("mimir.hints.") + entry.key;
+    if (const auto* arr = Loc::raw(dotPath)) {
+        if (arr->is_array() && tier < arr->size() && (*arr)[tier].is_string()) {
+            const std::string val = (*arr)[tier].get<std::string>();
+            if (!val.empty()) return val;
+        }
+    }
+    return entry.tiers[tier];
+}
+
 int hintsTaken(const player& p, const std::string& key) {
     const std::string prefix = "mimir:hint:" + key + ":";
     int n = 0;
@@ -276,7 +296,7 @@ int hintsTaken(const player& p, const std::string& key) {
 // ---------------------------------------------------------------------------
 void say(const std::string& text, int glitchPercent) {
     const std::string body = glitchPercent > 0 ? glitch(text, glitchPercent) : text;
-    std::string wrapped = wordWrap("[MIMIR]: '" + body + "'", 78);      // Bryt linjer FØR fargekoder legges på
+    std::string wrapped = wordWrap("[MIMIR]: '" + body + "'", 78);
     const std::string label = "[MIMIR]:";
     const size_t pos = wrapped.find(label);
     if (pos != std::string::npos) {
@@ -291,32 +311,44 @@ bool react(Event ev, player& p, const Room* room) {
     if (pol.chatter && (S.turn - S.lastSpoke) < kMinGapTurns) return false;
     if (pol.chancePercent < 100 && rollDice(100) > pol.chancePercent) return false;
 
-    // Velg fra den mest spesifikke gruppen: romtreff (2) > nivåavgrenset (1) > generisk (0)
     int bestScore = -1;
     std::vector<const Line*> pool;
-    for (const Line& l : lines()) {
-        if (l.event != ev) continue;
-        if (l.minLevel && p.playerLvl < l.minLevel) continue;
-        if (l.maxLevel && p.playerLvl > l.maxLevel) continue;
-        if (l.onceKey && p.hasFlag(onceFlag(l.onceKey))) continue;
 
-        int score = 0;
-        if (l.roomId) {
-            if (!room || room->id != l.roomId) continue;
-            score = 2;
-        } else if (pol.needsRoomMatch) {
-            continue;
-        } else if (l.minLevel || l.maxLevel) {
-            score = 1;
+    // Bruk stemningsreplikker dersom MimirMood ikke er Standard (med fallback til vanlige replikker)
+    if (gSettings.mimirMood != MimirMood::Standard) {
+        for (const Line& l : moodLines(gSettings.mimirMood)) {
+            if (l.event == ev) {
+                pool.push_back(&l);
+            }
         }
-        if (score > bestScore) { bestScore = score; pool.clear(); }
-        if (score == bestScore) pool.push_back(&l);
     }
+
+    if (pool.empty()) {
+        for (const Line& l : lines()) {
+            if (l.event != ev) continue;
+            if (l.minLevel && p.playerLvl < l.minLevel) continue;
+            if (l.maxLevel && p.playerLvl > l.maxLevel) continue;
+            if (l.onceKey && p.hasFlag(onceFlag(l.onceKey))) continue;
+
+            int score = 0;
+            if (l.roomId) {
+                if (!room || room->id != l.roomId) continue;
+                score = 2;
+            } else if (pol.needsRoomMatch) {
+                continue;
+            } else if (l.minLevel || l.maxLevel) {
+                score = 1;
+            }
+            if (score > bestScore) { bestScore = score; pool.clear(); }
+            if (score == bestScore) pool.push_back(&l);
+        }
+    }
+
     if (pool.empty()) return false;
 
     const Line& chosen = *pool[rollIndex(pool.size())];
     if (chosen.onceKey) p.setFlag(onceFlag(chosen.onceKey));
-    speak(p, chosen.text);
+    speak(p, resolveLineText(chosen));
     return true;
 }
 
@@ -338,12 +370,13 @@ void tick(player& p, const Room* room, bool roomChanged) {
 void hint(player& p, const Room* room, const std::vector<std::shared_ptr<item>>& inventory) {
     if (!room) return;
     if (p.dataBalanceKB < kHintCostKB) {
-        speak(p, "Du har ikke nok båndbredde. Jeg tar ikke betalt i god vilje, selv om jeg gjerne skulle ha gjort det.");
+        speak(p, Loc::str("mimir.ui.no_bandwidth",
+            "Du har ikke nok båndbredde. Jeg tar ikke betalt i god vilje, selv om jeg gjerne skulle ha gjort det."));
         return;
     }
 
     const HintEntry* chosen = nullptr;
-    for (const HintEntry& h : hints()) {                      // Romspesifikke først, så situasjon
+    for (const HintEntry& h : hints()) {
         if (h.roomId && room->id == h.roomId && h.when(p, *room, inventory)) { chosen = &h; break; }
     }
     if (!chosen) {
@@ -354,19 +387,22 @@ void hint(player& p, const Room* room, const std::vector<std::shared_ptr<item>>&
 
     p.dataBalanceKB -= kHintCostKB;
     if (!chosen) {
-        speak(p, "Jeg har ingen hint. Enten gjør du det riktig, eller så vet ikke jeg bedre. Statistisk sett er det det siste.");
+        speak(p, Loc::str("mimir.ui.no_hint",
+            "Jeg har ingen hint. Enten gjør du det riktig, eller så vet ikke jeg bedre. Statistisk sett er det det siste."));
         std::cout << ui::GRAY << "(-" << kHintCostKB << " kB)" << ui::RESET << "\n";
         return;
     }
 
     const int taken = hintsTaken(p, chosen->key);
     const size_t tier = std::min(static_cast<size_t>(taken), chosen->tiers.size() - 1);
-    if (static_cast<size_t>(taken) < chosen->tiers.size())     // Ikke fyll lagringsfilen med flagg ved gjentatte kjøp
+    if (static_cast<size_t>(taken) < chosen->tiers.size())
         p.setFlag("mimir:hint:" + std::string(chosen->key) + ":" + std::to_string(taken + 1));
 
-    speak(p, chosen->tiers[tier]);
+    speak(p, resolveHintTier(*chosen, tier));
     std::cout << ui::GRAY << "(-" << kHintCostKB << " kB)";
-    if (tier + 1 < chosen->tiers.size()) std::cout << "  Spør igjen for et tydeligere hint.";
+    if (tier + 1 < chosen->tiers.size()) {
+        std::cout << "  " << Loc::str("mimir.ui.ask_again", "Spør igjen for et tydeligere hint.");
+    }
     std::cout << ui::RESET << "\n";
 }
 

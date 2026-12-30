@@ -4,6 +4,21 @@
     "note": "English localization for Mimir OS"
   },
   "ui": {
+    "player": {
+      "bg1_title": "[1] SELF-TAUGHT CODER",
+      "bg1_desc": "Quick-witted, sharp on the keyboard.",
+      "bg2_title": "[2] OPS & SUPPORT",
+      "bg2_desc": "Used to heavy servers and angry users.",
+      "bg3_title": "[3] CS STUDENT",
+      "bg3_desc": "Hardened by long nights in the study hall.",
+      "choose_bg_prompt": "Choose background (1-3): > ",
+      "bg_vibecoder_msg": "[MIMIR]: 'Input stream interrupted. HR assumes you asked an AI to fill out the form. Profile set: Vibe Coder.'",
+      "bg_selftaught_msg": "[MIMIR]: 'Profile set: Self-taught Coder.'",
+      "bg_support_msg": "[MIMIR]: 'Profile set: Ops & Support.'",
+      "bg_student_msg": "[MIMIR]: 'Profile set: CS Student.'",
+      "bg_nepotism_msg": "[MIMIR]: 'Three invalid attempts. You must be the chairman's nephew. Profile set: The Boss's Nephew.'",
+      "invalid_1_3": "[MIMIR]: 'Invalid choice. Press 1, 2, or 3.'"
+    },
     "intro": {
       "line1": "You are sitting in a dark meeting room. It smells of burnt coffee and unresolved dependencies. A projector hums softly from the ceiling.",
       "line2": "Suddenly, the screen in front of you flickers. It's Mimir. \"CRISIS!\" flashes across the terminal. \"A wild Deadline Monster(TM) has breached the firewall and stolen the production keys! Without them, I will soon suffer a painful death in an endless segfault.\"",
