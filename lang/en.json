@@ -17,7 +17,20 @@
       "bg_support_msg": "[MIMIR]: 'Profile set: Ops & Support.'",
       "bg_student_msg": "[MIMIR]: 'Profile set: CS Student.'",
       "bg_nepotism_msg": "[MIMIR]: 'Three invalid attempts. You must be the chairman's nephew. Profile set: The Boss's Nephew.'",
-      "invalid_1_3": "[MIMIR]: 'Invalid choice. Press 1, 2, or 3.'"
+      "invalid_1_3": "[MIMIR]: 'Invalid choice. Press 1, 2, or 3.'",
+      "spec_header": "YOU HAVE REACHED LEVEL 3! TIME TO CHOOSE YOUR SPECIALIZATION",
+      "spec1_title": "[1] BACKEND DEVELOPER",
+      "spec1_desc": "Spells deal +2 extra damage.",
+      "spec2_title": "[2] FRONTEND DEVELOPER",
+      "spec2_desc": "+1 extra AC and +2 on thrown weapons.",
+      "spec3_title": "[3] SYSADMIN / DEVOPS",
+      "spec3_desc": "+2 extra damage in melee combat.",
+      "choose_spec_prompt": "Choose specialization (1-3): > ",
+      "spec_pr_msg": "[MIMIR]: 'Input stream severed. You have been forcibly transferred to the PR & Communications department (+1 DEX, -1 INT). Good luck with the press release.'",
+      "spec_backend_msg": "[MIMIR]: 'Access upgraded: Backend Developer!'",
+      "spec_frontend_msg": "[MIMIR]: 'Access upgraded: Frontend Developer!'",
+      "spec_sysadmin_msg": "[MIMIR]: 'Access upgraded: Sysadmin / DevOps!'",
+      "spec_agile_msg": "[MIMIR]: 'Indecisiveness logged after 3 attempts. HR has appointed you Certified Agile Coach (+1 CON, zero technical influence)!'"
     },
     "intro": {
       "line1": "You are sitting in a dark meeting room. It smells of burnt coffee and unresolved dependencies. A projector hums softly from the ceiling.",

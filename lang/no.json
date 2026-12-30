@@ -17,7 +17,20 @@
       "bg_support_msg": "[MIMIR]: 'Profil satt: Drift og support.'",
       "bg_student_msg": "[MIMIR]: 'Profil satt: Informatikkstudent.'",
       "bg_nepotism_msg": "[MIMIR]: 'Tre ugyldige forsøk. Du må være nevøen til styrelederen. Profil satt: Sjefens nevø.'",
-      "invalid_1_3": "[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'"
+      "invalid_1_3": "[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'",
+      "spec_header": "DU HAR NÅDD LEVEL 3! TID FOR Å VELGE FAGRETNING",
+      "spec1_title": "[1] BACKEND-UTVIKLER",
+      "spec1_desc": "Spells gjør +2 ekstra skade.",
+      "spec2_title": "[2] FRONTEND-UTVIKLER",
+      "spec2_desc": "+1 ekstra AC og +2 på kastevåpen.",
+      "spec3_title": "[3] SYSADMIN / DEVOPS",
+      "spec3_desc": "+2 ekstra skade i nærkamp.",
+      "choose_spec_prompt": "Velg spesialisering (1-3): > ",
+      "spec_pr_msg": "[MIMIR]: 'Input-strøm brutt. Du er tvangsoverført til PR- og kommunikasjonsavdelingen (+1 DEX, -1 INT). Lykke til med pressemeldingen.'",
+      "spec_backend_msg": "[MIMIR]: 'Tilgang oppgradert: Backend-utvikler!'",
+      "spec_frontend_msg": "[MIMIR]: 'Tilgang oppgradert: Frontend-utvikler!'",
+      "spec_sysadmin_msg": "[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'",
+      "spec_agile_msg": "[MIMIR]: 'Beslutningsvegring registrert etter 3 forsøk. HR har utnevnt deg til Sertifisert Agile Coach (+1 CON, null teknisk innflytelse)!'"
     },
     "intro": {
         "line1": "Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte avhengigheter. En prosjektor summer lavt i taket.",
