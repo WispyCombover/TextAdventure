@@ -9358,85 +9358,166 @@
       "name": "Merge Conflict Wizard",
       "description": "A figure clad in a service desk hoodie, muttering incomprehensible git commands.",
       "attackMessage": "Casts 'Git Push Force', corrupting your files!",
-      "fieldNote": "First observed during a Friday deployment at 15:58. Reacts aggressively to the phrase 'Just a tiny hotfix'."
+      "fieldNote": "First observed during a Friday deployment at 15:58. Reacts aggressively to the phrase 'Just a tiny hotfix'.",
+      "phraseTrigger": {
+        "phrase": "just a tiny hotfix",
+        "message": "Merge Conflict Wizard shrieks: 'THERE IS NO SUCH THING AS A TINY HOTFIX ON A FRIDAY!'\nIts eyes glow red as the entire repository explodes into merge conflicts (+2 damage, -2 AC)!",
+        "mimirComment": "Congratulations. You provoked a git anomaly right before the weekend. I take zero responsibility for this."
+      }
     },
     "the_cookie_banner": {
       "name": "The Cookie Banner",
       "description": "A wall of unreadable legalese blocking your view. It refuses to go away.",
       "attackMessage": "Spams you with 'Accept All' buttons until you lose track of everything!",
-      "fieldNote": "Blocks 85% of your field of vision. The 'Reject All' button is buried inside a 47-page submenu."
+      "fieldNote": "Blocks 85% of your field of vision. The 'Reject All' button is buried inside a 47-page submenu.",
+      "phraseTrigger": {
+        "phrase": "reject all",
+        "message": "You navigate blindly through 47 legally deceptive submenus and click 'Reject All'!\nThe banner shrinks into a tiny, harmless footnote (-3 AC, loses this turn)!",
+        "mimirComment": "GDPR would shed a tear. Impressive navigation."
+      }
     },
     "the_missing_semicolon": {
       "name": "The Missing Semicolon",
       "description": "A microscopic creature lurking in the shadows. Invisible to the naked eye.",
       "attackMessage": "Strikes from the dark, trips you up, and hurls a 'Compilation Error' straight into your face!",
-      "fieldNote": "A microscopic parasite that tricks the compiler into blaming 94 completely innocent lines further down."
+      "fieldNote": "A microscopic parasite that tricks the compiler into blaming 94 completely innocent lines further down.",
+      "phraseTrigger": {
+        "phrase": "line 402",
+        "message": "You point straight at line 402! The parasite is exposed under harsh compiler light and loses its hiding spot (-3 AC, becomes vulnerable to bludgeoning)!",
+        "mimirComment": "94 false error messages vanished in a split second. Deeply satisfying."
+      }
     },
     "kernel_panic": {
       "name": "Kernel Panic",
       "description": "A crackling cloud of blue smoke signals, sparking capacitors, and raw machine code oozing from your fried motherboard.",
       "attackMessage": "Dumps the entire kernel memory right in your face and freezes the system!",
-      "fieldNote": "Once the magic smoke escapes from the electronics, it is physically impossible to put it back in."
+      "fieldNote": "Once the magic smoke escapes from the electronics, it is physically impossible to put it back in.",
+      "phraseTrigger": {
+        "phrase": "have you tried turning it off and on again",
+        "message": "You reach down and hold the power button for five seconds!\nThe cloud abruptly collapses as power is cut (-3 AC, loses this turn)!",
+        "mimirComment": "The oldest and most effective troubleshooting method in human history."
+      }
     },
     "the_daily_standup_spectre": {
       "name": "The Daily Standup Spectre",
       "description": "A wraith that forces you to remain standing while asking: 'What did you do yesterday?'.",
       "attackMessage": "Delivers an endless monologue, inflicting 'Feature Creep' damage over time!",
-      "fieldNote": "Originally scheduled for just 15 minutes. Has held select developers hostage since Tuesday."
+      "fieldNote": "Originally scheduled for just 15 minutes. Has held select developers hostage since Tuesday.",
+      "phraseTrigger": {
+        "phrase": "let's take this offline",
+        "message": "You interrupt: 'Let's take this offline!'\nThe spectre completely loses its train of thought and drifts aimlessly without an agenda (-3 AC, loses next turn)!",
+        "mimirComment": "You just saved 45 minutes of the department's collective lifespan."
+      }
     },
     "the_unmuted_microphone": {
       "name": "The Unmuted Microphone",
       "description": "A floating headset completely oblivious to the fact that the entire department can hear everything it does. Broadcasts deafening background noise and passive-aggressive sighs.",
       "attackMessage": "Crunches loudly on an apple straight into the mic during the all-hands call!",
-      "fieldNote": "Genuinely believes it is muted. Has ruptured the eardrums of three project managers and ruined an entire client demo."
+      "fieldNote": "Genuinely believes it is muted. Has ruptured the eardrums of three project managers and ruined an entire client demo.",
+      "phraseTrigger": {
+        "phrase": "you are not muted",
+        "message": "'YOU ARE NOT MUTED!'\nThe headset lets out a horrified gasp, loses contact with the floor, and disconnects from the call in sheer shame!",
+        "mimirComment": "Silence. Finally silence. The apple crunching is over."
+      }
     },
     "the_jira_ticket_overlord": {
       "name": "The Jira Ticket Overlord",
       "description": "A monster cobbled together from sticky notes and unread notifications. Constantly drags you between 'In Progress' and 'To Do'.",
       "attackMessage": "Spawns three new sub-tasks that you MUST resolve immediately!",
-      "fieldNote": "For every head you sever, it spawns three new sub-tasks and tags the entire leadership team."
+      "fieldNote": "For every head you sever, it spawns three new sub-tasks and tags the entire leadership team.",
+      "phraseTrigger": {
+        "phrase": "won't fix",
+        "message": "You stamp the ticket as 'Won't Fix'!\nThe Jira monster flies into an uncontrollable bureaucratic rage and opens ten new sub-tasks (+2 damage, -2 AC)!",
+        "mimirComment": "Project management is going to send you a calendar invite for this."
+      }
     },
     "rogue_pointer": {
       "name": "Rogue Pointer",
       "description": "A shimmering, unstable anomaly of raw memory data and dangling pointers pointing straight into the void. Flickers in and out of existence with a sharp static crackle.",
       "attackMessage": "Jumps to an unallocated memory address and blasts a 'Segmentation Fault (core dumped)' straight into your chest!",
-      "fieldNote": "Points straight into nothingness. Brush against it without proper grounding and reality itself crashes."
+      "fieldNote": "Points straight into nothingness. Brush against it without proper grounding and reality itself crashes.",
+      "specialMove": {
+        "name": "Null-Pointer Dereference",
+        "message": "Rogue Pointer flickers violently and points straight at address 0x00000000! The room warps as a shockwave of unallocated memory shoots toward you!",
+        "saveSuccessText": "You dive aside in the final nanosecond and avoid being dereferenced!",
+        "saveFailText": "You are struck by raw memory data! Your defenses temporarily crash.",
+        "statusName": "Memory Leak"
+      }
     },
     "the_paper_jam": {
       "name": "The Paper Jam",
       "description": "A tangled wad of crumpled A4 sheets hovering in the hallway, crushing anything that gets too close.",
       "attackMessage": "Pins you between two rollers and drags you through a 200-degree fuser!",
-      "fieldNote": "Feeds on urgency and critical contracts that needed to be signed five minutes ago."
+      "fieldNote": "Feeds on urgency and critical contracts that needed to be signed five minutes ago.",
+      "specialMove": {
+        "name": "Fuser Crush",
+        "message": "The Paper Jam fires a long ribbon of scalding A4 sheets that wraps around your arms and drags you toward the 200-degree drum!",
+        "saveSuccessText": "You rip the sheets to shreds with sheer muscle before getting pulled in!",
+        "saveFailText": "You burn yourself on the fuser and suffer razor-sharp paper cuts across your hands!",
+        "statusName": "Paper Cuts"
+      }
     },
     "packet_loss_gremlin": {
       "name": "Packet Loss Gremlin",
       "description": "A tiny, hyperactive gremlin that steals data packets and cardboard boxes.",
       "attackMessage": "Hurls half a TCP packet at you and refuses to respond to your ACK request!",
-      "fieldNote": "Steals every other syllable during critical Teams calls and hides parcels in The Mailroom."
+      "fieldNote": "Steals every other syllable during critical Teams calls and hides parcels in The Mailroom.",
+      "phraseTrigger": {
+        "phrase": "can you repeat that",
+        "message": "The gremlin is completely thrown off by your retransmission request and loses its grip on the data packets (-2 AC, loses next turn)!",
+        "mimirComment": "A classic TCP handshake. Simple, yet effective."
+      }
     },
     "phishing_mimic": {
       "name": "Phishing Mimic",
       "description": "A seemingly untouched, piping-hot pizza box with the lid ajar. Beneath the cheese lurks a maw of razor-sharp links, fake login fields, and paper-thin pepperoni.",
       "attackMessage": "Snaps its lid shut around your arm and attempts to steal your login credentials!",
-      "fieldNote": "Lures hungry developers with fake Slack messages about free lunch. Always check the sender address before taking the first bite."
+      "fieldNote": "Lures hungry developers with fake Slack messages about free lunch. Always check the sender address before taking the first bite.",
+      "specialMove": {
+        "name": "Urgent: Verify Your Password",
+        "message": "Phishing Mimic spits out a glossy red envelope labeled 'CRITICAL SECURITY ALERT: Your account will be deleted in 5 minutes!'",
+        "saveSuccessText": "You immediately spot that the sender is 'it-support@gmai1-security.ru' and reject the attack!",
+        "saveFailText": "You panic and type your password into a fake form! Your confidence (and defense) takes a hit.",
+        "statusName": "Compromised"
+      },
+      "phraseTrigger": {
+        "phrase": "report phishing",
+        "message": "You send the box straight to SecOps quarantine!\nThe mimic hisses angrily as the security filter strips away its bait (-3 AC, loses this turn)!",
+        "mimirComment": "Sharp eyes. The sender address had three typos and a sketchy domain."
+      }
     },
     "the_dns_daemon": {
       "name": "The DNS Daemon",
       "description": "Nobody knows what it is or where it comes from, yet everything stops working the moment it wakes up.",
       "attackMessage": "Secretly alters your IP address so your own attacks hit you instead!",
-      "fieldNote": "It's never DNS. Except for all the times it actually is DNS."
+      "fieldNote": "It's never DNS. Except for all the times it actually is DNS.",
+      "phraseTrigger": {
+        "phrase": "it was dns",
+        "message": "'IT WAS DNS!' The daemon recoils with a deafening hiss!\nName resolution collapses, its shield shatters, and its true IP address is exposed (-4 AC, becomes vulnerable to lightning)!",
+        "mimirComment": "Statistically improbable. Yet the logs confirm it. It really was DNS."
+      }
     },
     "the_dark_mode_purist": {
       "name": "The Dark Mode Purist",
       "description": "A hooded shadow figure hunched over three pitch-black monitors. Hisses like a vampire at the sight of a white background and uses #000000 for absolutely everything.",
       "attackMessage": "Pushes a CSS update that turns all text dark gray on a black background so you can't see a single thing!",
-      "fieldNote": "Hasn't seen daylight since 2018. Extremely vulnerable to bright light sources and RGB illumination."
+      "fieldNote": "Hasn't seen daylight since 2018. Extremely vulnerable to bright light sources and RGB illumination.",
+      "phraseTrigger": {
+        "phrase": "light mode",
+        "message": "You switch on 'Light Mode' at 100% screen brightness!\nA blinding wall of #FFFFFF slams straight into the purist's face! He shrieks in agony and drops his sunglasses (-4 AC, loses this turn)!",
+        "mimirComment": "Contrast ratio is now 21:1. WCAG-compliant, yet lethal to frontend purists."
+      }
     },
     "the_unread_jira_backlog": {
       "name": "The Unread Jira Backlog",
       "description": "A teetering pillar of thousands of yellowed tickets from 2018 that nobody dares to close just in case someone actually needs them.",
       "attackMessage": "Topples a stack of 'Nice-to-have' tickets from 2019 straight onto your head!",
-      "fieldNote": "Grows by 14 new items every time someone says 'That should be a quick fix'."
+      "fieldNote": "Grows by 14 new items every time someone says 'That should be a quick fix'.",
+      "phraseTrigger": {
+        "phrase": "that should be a quick fix",
+        "message": "YOU SAID IT! Fourteen new tickets slam onto the top of the pillar!\nIt grows larger and far more aggressive (+2 damage, -2 AC)!",
+        "mimirComment": "It is never a quick fix. Never."
+      }
     },
     "the_cobol_leviathan": {
       "name": "The COBOL Leviathan",
@@ -9448,31 +9529,64 @@
       "name": "The Meeting That Could Have Been An E-mail",
       "description": "A suffocating cloud of calendar invites, hollow buzzwords, and an 84-slide PowerPoint deck with no agenda. Drains the will to live from the room minute by minute.",
       "attackMessage": "Shares its screen with the wrong tab open and spends 20 minutes asking: 'Can everyone see my screen now?!'",
-      "fieldNote": "Nobody knows who scheduled it, and nobody dares to be the first to hang up. Survive for 60 minutes and a follow-up meeting is automatically booked. Only someone claiming a higher-priority calendar conflict can break the spell."
+      "fieldNote": "Nobody knows who scheduled it, and nobody dares to be the first to hang up. Survive for 60 minutes and a follow-up meeting is automatically booked. Only someone claiming a higher-priority calendar conflict can break the spell.",
+      "phraseTrigger": {
+        "phrase": "i have to jump to another meeting",
+        "message": "You stand up, point at your watch, and utter the forbidden words!\nA collective gasp ripples through the meeting cloud. The PowerPoint slides dissolve into thin air, and the calendar invite evaporates!",
+        "mimirComment": "Fascinating. You turned bureaucracy's own weapons against it. Logging anomaly."
+      }
     },
     "stale_backup_tape": {
       "name": "Stale Backup Tape",
       "description": "Meters of magnetic tape have tangled themselves around a 1998 tape drive and refuse to rewind.",
       "attackMessage": "Coils around your arms and attempts to restore you to a 1998 state!",
-      "fieldNote": "Rumored to hold a working backup, though nobody has found a functioning tape drive."
+      "fieldNote": "Rumored to hold a working backup, though nobody has found a functioning tape drive.",
+      "specialMove": {
+        "name": "Magnetic Tape Spooling",
+        "message": "Stale Backup Tape spins up to 10,000 RPM and fires yards of sticky 1998 magnetic tape across the room like a lasso!",
+        "saveSuccessText": "You leap over the ribbons like a jump rope and evade the tangle!",
+        "saveFailText": "You are wrapped up in 400 meters of corrupted backup tape!",
+        "statusName": "Tangled in Tape"
+      }
     },
     "erke_fasilitatoren": {
       "name": "The Arch-Facilitator",
       "description": "A man in a pristine, navy-blue Patagonia vest brandishing a red laser pointer like a weapon. His eyes glow with fanatical, meaningless enthusiasm.",
       "attackMessage": "Blinds you with a red laser pointer and hits you with a 360-degree KPI evaluation!",
-      "fieldNote": "A former middle manager who suffered acute buzzword psychosis during a six-hour retrospective. Completely immune to logic and psychic damage."
+      "fieldNote": "A former middle manager who suffered acute buzzword psychosis during a six-hour retrospective. Completely immune to logic and psychic damage.",
+      "specialMove": {
+        "name": "360-Degree KPI Evaluation",
+        "message": "The Arch-Facilitator raises his laser pointer straight at you. 'Let's do a quick 360 on your deliverables...' Red dots dance across your chest as he speaks at a pace that makes spreadsheets weep.",
+        "saveSuccessText": "You nod blankly while mentally tuning out and solving a Sudoku in your head. You take half damage and avoid the status effect!",
+        "saveFailText": "The words 'synergy', 'core deliverable', and 'low-hanging fruit' sear themselves into your cerebral cortex!",
+        "statusName": "KPI-Evaluated"
+      }
     },
     "final_v3_endelig_2_docx": {
       "name": "final_v3_FINAL(2).docx",
       "description": "A document that is never finished. Every time you think you've damaged it, a new revision pops up in the margin.",
       "attackMessage": "Reverts all your completed tasks back to 'draft' and asks you to 'just give it one final pass'!",
-      "fieldNote": "A mutated text file that refuses to export to PDF without wrecking every single margin."
+      "fieldNote": "A mutated text file that refuses to export to PDF without wrecking every single margin.",
+      "specialMove": {
+        "name": "Track Changes (4,812 Unread Comments)",
+        "message": "The document explodes into a blizzard of red margin comments, formatting errors, and passive-aggressive 'Can we chat about this sentence?' bubbles!",
+        "saveSuccessText": "You cold-bloodedly click 'Accept All Changes' and keep your composure!",
+        "saveFailText": "You completely lose track of what is original text and what is a comment!",
+        "statusName": "Version Confusion"
+      }
     },
     "the_retention_policy": {
       "name": "The Retention Policy",
       "description": "A colossal minotaur woven from yellowed A4 sheets, staples, and irrevocable archival mandates.",
       "attackMessage": "Buries you beneath ten years of legally mandated documentation that nobody is permitted to throw away!",
-      "fieldNote": "Stands guard over millions of yellowed receipts nobody has read since the financial crisis."
+      "fieldNote": "Stands guard over millions of yellowed receipts nobody has read since the financial crisis.",
+      "specialMove": {
+        "name": "Archives Act §14: Mandatory Retention",
+        "message": "The Retention Policy roars and topples three steel shelving units full of yellowed 2012 ring binders straight onto you in a choking cloud of archive dust!",
+        "saveSuccessText": "You hold your breath and brace against the avalanche with your shoulder!",
+        "saveFailText": "You are partially buried beneath ten years of accounting vouchers, coughing up dust!",
+        "statusName": "Buried in Vouchers"
+      }
     },
     "the_zombie_cronjob": {
       "name": "The Zombie Cronjob",
@@ -9484,121 +9598,281 @@
       "name": "The Undocumented Regex",
       "description": "A glowing, twisted knot of backslashes, parentheses, and asterisks that gives you a migraine just looking at it.",
       "attackMessage": "Traps you in a catastrophic backtracking loop that freezes your entire brain!",
-      "fieldNote": "Written by a consultant in 2013 who quit the next day. The sole comment in the code reads: 'Do not touch, this works'."
+      "fieldNote": "Written by a consultant in 2013 who quit the next day. The sole comment in the code reads: 'Do not touch, this works'.",
+      "phraseTrigger": {
+        "phrase": "do not touch, this works",
+        "message": "You respect the sacred comment and leave the code alone.\nThe regex knot settles down and lowers its guard (-3 AC, loses this turn)!",
+        "mimirComment": "The wisest decision made in this codebase in ten years."
+      }
     },
     "the_scope_creep": {
       "name": "The Scope Creep",
       "description": "A slithering, slimy shadow of 'just one tiny extra feature' slowly devouring your entire time estimate.",
       "attackMessage": "Adds three extra requirements to the spec right before you're about to ship!",
-      "fieldNote": "Always starts out as a simple checkbox and ends up as a standalone core system."
+      "fieldNote": "Always starts out as a simple checkbox and ends up as a standalone core system.",
+      "phraseTrigger": {
+        "phrase": "that is out of scope",
+        "message": "You draw a razor-sharp line in the specification: 'That is out of scope!'\nThe monster shrinks into a harmless bullet point in the meeting minutes (-4 AC, loses this turn)!",
+        "mimirComment": "A rare display of backbone. Project management will remember this."
+      }
     },
     "the_unpatched_printer": {
       "name": "The Unpatched Printer",
       "description": "A network printer from 2011 that hasn't received a security patch since launch. Spits out scalding error pages with every LED flashing red.",
       "attackMessage": "Hurls a cloud of scorching toner powder and a 40-page PostScript error dump straight into your face!",
-      "fieldNote": "Still has Telnet open to the public internet. Nobody knows who owns its IP address."
+      "fieldNote": "Still has Telnet open to the public internet. Nobody knows who owns its IP address.",
+      "phraseTrigger": {
+        "phrase": "clear the print queue",
+        "message": "You force through `net stop spooler` and purge the entire print queue!\nThe printer hiccups, spits out one blank sheet, and enters sleep mode (-3 AC, loses this turn)!",
+        "mimirComment": "417 queued documents from 2019 were just deleted. Nobody will miss them."
+      }
     },
     "bobby_tables_the_dropper_of_databases": {
       "name": "Bobby Tables (The Dropper of Databases)",
       "description": "An infamous figure carrying a sign that reads: '; DROP TABLE Monsters;--'.",
       "attackMessage": "Unleashes an SQL injection that erases vital parts of your core functions!",
-      "fieldNote": "His true name is Robert'); DROP TABLE Students;--. His parents never regretted it."
+      "fieldNote": "His true name is Robert'); DROP TABLE Students;--. His parents never regretted it.",
+      "specialMove": {
+        "name": "DROP TABLE Player_Stats;--",
+        "message": "Bobby Tables hoists his sign and hurls an unfiltered SQL query straight into your short-term memory!",
+        "saveSuccessText": "You use parameterized queries in your head and block the injection!",
+        "saveFailText": "SYNTAX ERROR! Vital rows of your defense table are deleted!",
+        "statusName": "Corrupted Table"
+      }
     },
     "the_memory_leak_hydra": {
       "name": "The Memory Leak Hydra",
       "description": "A slimy beast forged from overheated RAM sticks. For every head you chop off, it allocates two more without cleaning up after itself.",
       "attackMessage": "Consumes 99% of your capacity, forcing you to move in slow motion!",
-      "fieldNote": "Sever one head without running delete[], and two more spawn on the very next tick."
+      "fieldNote": "Sever one head without running delete[], and two more spawn on the very next tick.",
+      "phraseTrigger": {
+        "phrase": "delete[]",
+        "message": "You shout a surgical `delete[]`!\nA shockwave of garbage collection sweeps through the room. Three of the hydra's RAM heads dissolve into raw binary (-4 AC, loses next turn)!",
+        "mimirComment": "Finally someone cleans up after themselves in the heap. I am almost impressed."
+      }
     },
     "the_infinite_loop_swarm": {
       "name": "The Infinite Loop Swarm",
       "description": "A deafening swarm of runaway while(true) processes spinning in circles until your cooling fans scream.",
       "attackMessage": "Executes the exact same attack over and over and over with no exit condition!",
-      "fieldNote": "The swarm lacks a break condition and has been heating the entire third floor since last year."
+      "fieldNote": "The swarm lacks a break condition and has been heating the entire third floor since last year.",
+      "phraseTrigger": {
+        "phrase": "break;",
+        "message": "You toss a well-placed `break;` straight into the middle of the swarm!\nHalf the loop short-circuits and breaks formation (-3 AC, becomes vulnerable to bludgeoning)!",
+        "mimirComment": "CPU usage just dropped from 100% to 2%. The cooling fans thank you."
+      }
     },
     "the_legacy_monolith": {
       "name": "The Legacy Monolith",
       "description": "A colossal, impenetrable slab of undocumented spaghetti code from 2004. Nobody dares refactor it for fear the entire building will collapse.",
       "attackMessage": "Triggers a chain reaction of inexplicable side effects in completely different parts of the room!",
-      "fieldNote": "A single 500,000-line file. Delete a comment on line 12 and the coffee machine stops working."
+      "fieldNote": "A single 500,000-line file. Delete a comment on line 12 and the coffee machine stops working.",
+      "specialMove": {
+        "name": "Unexplained Side Effect (Line 412,899)",
+        "message": "The Monolith vibrates with a deep, ominous bass. An undocumented `goto` statement from 2004 triggers a chain reaction across the entire room!",
+        "saveSuccessText": "You grit your teeth and stand firm through the acoustic crash!",
+        "saveFailText": "Your brain locks up in an infinite stack trace of undocumented dependencies!",
+        "statusName": "Spaghetti Paralysis"
+      }
     },
     "the_y2k_bug": {
       "name": "The Y2K Bug",
       "description": "A gigantic, clicking scarab constructed from rusty motherboards, CMOS batteries, and two-digit year fields desperately trying to roll the clock back to January 1, 1900.",
       "attackMessage": "Resets the system clock to 00:00:00 (1900), causing all your certificates to expire with a deafening bang!",
-      "fieldNote": "Survived New Year's Eve 1999 by hiding inside an unpatched basement payroll system. Terrified of modern date formats."
+      "fieldNote": "Survived New Year's Eve 1999 by hiding inside an unpatched basement payroll system. Terrified of modern date formats.",
+      "phraseTrigger": {
+        "phrase": "iso 8601",
+        "message": "You shout the sacred standard: 'YYYY-MM-DD!'\nThe insect's two-digit year field suffers a buffer overflow from four digits and cracks open in panic (-4 AC, loses this turn)!",
+        "mimirComment": "ISO 8601. The only way to write dates without starting a world war."
+      }
     },
     "blue_screen_of_death": {
       "name": "Blue Screen of Death",
       "description": "A monolithic, crackling wall of blinding #0000AA light and white hexadecimal error codes filling your entire field of view. The air around it reeks of scorched silicon and sudden reboots.",
       "attackMessage": "Unleashes an 'IRQL_NOT_LESS_OR_EQUAL' shockwave that dumps your entire physical memory onto the floor!",
-      "fieldNote": "Has destroyed more unsaved Word documents than power outages and coffee spills combined. Cannot be clicked away."
+      "fieldNote": "Has destroyed more unsaved Word documents than power outages and coffee spills combined. Cannot be clicked away.",
+      "phraseTrigger": {
+        "phrase": "safe mode",
+        "message": "You force the system to boot into 'Safe Mode with Networking'!\nThe blue wall flickers, drops all third-party drivers, and shrinks to 640x480 resolution (-3 AC, becomes vulnerable to bludgeoning)!",
+        "mimirComment": "Low resolution, zero graphics acceleration, yet at least we're back up."
+      }
     },
     "token_ring_ghost": {
       "name": "Token Ring Ghost",
       "description": "A pale, flickering specter wrapped in thick black coaxial cables and BNC T-connectors. Floats in a strict, closed loop while muttering bitterly about how 4 Mbit/s was more than enough for anyone.",
       "attackMessage": "Cinches a heavy coaxial cable around you and denies you any actions because you do not hold the digital token!",
-      "fieldNote": "If a single cable in the ring is severed, the entire ghost collapses instantly. Lost the war to Ethernet in 1995, yet has never accepted defeat."
+      "fieldNote": "If a single cable in the ring is severed, the entire ghost collapses instantly. Lost the war to Ethernet in 1995, yet has never accepted defeat.",
+      "phraseTrigger": {
+        "phrase": "ethernet",
+        "message": "You mention 'Ethernet' and CSMA/CD!\nThe specter shrieks in obsolete fury, breaks its closed loop, and lunges recklessly at you without cover (+2 damage, -4 AC)!",
+        "mimirComment": "IEEE 802.3 won the war thirty years ago. Time to let go."
+      }
     },
     "toxic_positivity_guru": {
       "name": "Crystal-Kari (The Toxic Positivity Guru)",
       "description": "A levitating HR facilitator in lotus pose surrounded by a suffocating cloud of scented candles, salt lamps, and Weaponized Gratitude. Her eyes glow lavender-gray as she chants 'Namaste' at a deafening frequency.",
       "attackMessage": "Rings a brass chime and forces you to mindfulness-breathe away your own unpaid overtime!",
-      "fieldNote": "Early experiments combining Agile Scrum with crystal healing went horribly wrong. Immune to psychic damage, yet highly vulnerable to blunt reality checks."
+      "fieldNote": "Early experiments combining Agile Scrum with crystal healing went horribly wrong. Immune to psychic damage, yet highly vulnerable to blunt reality checks.",
+      "specialMove": {
+        "name": "Mandatory Gratitude Circle",
+        "message": "Crystal-Kari lights three new incense sticks and forces you to list three things you are grateful for about the latest layoff!",
+        "saveSuccessText": "You close your eyes, count down from 100 in binary, and resist the emotional manipulation!",
+        "saveFailText": "You grow dizzy from lavender vapor and meaningless platitudes!",
+        "statusName": "Mindfulness Fog"
+      },
+      "phraseTrigger": {
+        "phrase": "we are not a family",
+        "message": "You interrupt the chanting with an ice-cold truth: 'WE ARE NOT A FAMILY – THIS IS A WORKPLACE!'\nThe salt lamps around her shatter with a pop! Her aura collapses completely (-4 AC, loses this turn, becomes vulnerable to bludgeoning)!",
+        "mimirComment": "The Working Environment Act confirms your statement. Critical hit against HR rhetoric."
+      }
     },
     "the_ergonomic_inquisitor": {
       "name": "The Ergonomic Inquisitor",
       "description": "A zealous HSE specialist armed with a steel tape measure, an ergonomic lumbar cushion, and a deeply judgmental attitude toward your desk posture.",
       "attackMessage": "Snaps a steel tape measure across your knuckles and adjusts your office chair to an excruciating 90-degree angle!",
-      "fieldNote": "Can detect poor posture through three layers of drywall. Spilled coffee on ergonomic mesh fabric is its sole weakness."
+      "fieldNote": "Can detect poor posture through three layers of drywall. Spilled coffee on ergonomic mesh fabric is its sole weakness.",
+      "specialMove": {
+        "name": "Mandatory Posture Inspection",
+        "message": "The Ergonomic Inquisitor lunges forward and locks your backrest into an agonizingly upright angle while measuring your screen distance with millimeter precision!",
+        "saveSuccessText": "You roll smoothly aside on your office chair and maintain your comfortable, slouched posture!",
+        "saveFailText": "You are locked stiff as a tin soldier! Your lower back seizes up completely.",
+        "statusName": "Forced 90-Degree Angle"
+      },
+      "phraseTrigger": {
+        "phrase": "i have a sit-stand desk",
+        "message": "'YOU HAVE A SIT-STAND DESK?!' The inquisitor freezes in awe and measures the desk height with tears in his eyes.\nHe lowers his tape measure and loses all will to fight (-4 AC, loses this turn)!",
+        "mimirComment": "Granted, your desk has been stuck at the exact same height since 2022, though he doesn't need to know that."
+      }
     },
     "the_anonymous_pulse_survey": {
       "name": "The Anonymous Pulse Survey",
       "description": "A towering, faceless monolith of Likert scales and checkboxes feeding on passive-aggressive feedback and mandatory workplace happiness.",
       "attackMessage": "Forces you to rate your own will to live from 1 to 5 and uses your answer against you!",
-      "fieldNote": "Claims to be 100% anonymous while simultaneously asking for your department, shoe size, and exact date of birth."
+      "fieldNote": "Claims to be 100% anonymous while simultaneously asking for your department, shoe size, and exact date of birth.",
+      "specialMove": {
+        "name": "1-on-1 Follow-Up With Your Line Manager",
+        "message": "The monolith flashes red: 'LOW SCORE DETECTED!' It links your 'anonymous' answers straight to your personnel file and books a mandatory wellness check-in!",
+        "saveSuccessText": "You fill the comment box with meaningless platitudes about 'great psychological safety' and slip away!",
+        "saveFailText": "You checked 'Somewhat Disagree'! A wave of existential HR dread washes over you!",
+        "statusName": "Summoned to 1-on-1"
+      },
+      "phraseTrigger": {
+        "phrase": "everything is fine, no comments",
+        "message": "You check '5 - Strongly Agree' on every item and write: 'Everything is fine, no comments.'\nThe monolith short-circuits from a lack of action plans and follow-up items (-4 AC, loses this turn)!",
+        "mimirComment": "A classic survival strategy. HR is now completely powerless."
+      }
     },
     "the_cloud_migration_demon": {
       "name": "The Cloud Migration Demon",
       "description": "A blinding, amorphous tempest of tangled Kubernetes clusters, leaky Docker containers, and glowing fiber cables. Vibrates with the roar of ten thousand spinning fans while burning through the power budget in real time.",
       "attackMessage": "Scales up into 400 new microservices and hurls a white-hot cloud invoice straight into your face!",
-      "fieldNote": "The result of a panicked 2022 'lift-and-shift' migration where 500,000 lines of legacy code were shoved into containers without fixing a single memory leak."
+      "fieldNote": "The result of a panicked 2022 'lift-and-shift' migration where 500,000 lines of legacy code were shoved into containers without fixing a single memory leak.",
+      "specialMove": {
+        "name": "Runaway Auto-Scaling",
+        "message": "The demon detects a microscopic load spike and clones itself into a thousand new pods! The hall's fans scream as a shockwave of overheated cloud traffic and API calls washes over you!",
+        "saveSuccessText": "You enforce a hard maxReplicas: 1 limit in the YAML file and cut the damage in half!",
+        "saveFailText": "You drown in endless YAML files and microservice dependencies!",
+        "statusName": "Vendor Lock-In"
+      },
+      "phraseTrigger": {
+        "phrase": "the cloud is just someone else's computer",
+        "message": "You speak the forbidden truth aloud: 'The cloud is just someone else's computer!'\nThe 'Serverless' illusion shatters! The demon loses its ethereal shield and crashes onto the concrete floor as an ordinary, overheated server (-4 AC, loses this turn)!",
+        "mimirComment": "Finally someone sees through the marketing. It's just a Linux box in a basement in Ireland."
+      }
     },
     "the_deadline_monster": {
       "name": "The Deadline Monster",
       "description": "A colossal, ticking shadow that grows larger and redder with every passing second, surrounded by an army of unread emails and coffee mugs.",
       "attackMessage": "Inflicts 'ASAP Panic', devours your sleep, and forces you to push unfinished code straight to production!",
-      "fieldNote": "The building's apex predator. Feeds on caffeine, overtime, and shattered dreams."
+      "fieldNote": "The building's apex predator. Feeds on caffeine, overtime, and shattered dreams.",
+      "specialMove": {
+        "name": "FRIDAY DEPLOY AT 15:59",
+        "message": "The clock strikes 15:59 on a Friday! The Deadline Monster doubles in size and bombards you with red Slack pings, urgent emails, and 'ARE WE LIVE YET?!' roars!",
+        "saveSuccessText": "You take a sip of cold coffee, breathe deeply, and stay cool in the eye of the storm!",
+        "saveFailText": "You suffer acute deploy panic! Your hands shake on the keyboard!",
+        "statusName": "Deploy Panic"
+      },
+      "phraseTrigger": {
+        "phrase": "we are postponing the launch",
+        "message": "YOU TEMPT FATE! 'WE ARE POSTPONING THE LAUNCH?!'\nThe entire calendar system shakes to its foundations! The Deadline Monster explodes into blinding red fury as three new steering committee meetings and an emergency deck feed it pure panic (+3 damage, -3 AC)!",
+        "mimirComment": "Fascinating. You chose to throw gasoline on a calendar fire. Logging this under 'brave, yet questionable decisions'."
+      }
     },
     "the_zero_day_exploit": {
       "name": "The Zero-Day Exploit",
       "description": "An invisible, shimmering rift in the source code itself, exploiting a vulnerability nobody knew existed three seconds ago.",
       "attackMessage": "Executes arbitrary code directly inside your nervous system with full root privileges!",
-      "fieldNote": "No patch is available until next Tuesday. Until then, unplugging the internet is recommended."
+      "fieldNote": "No patch is available until next Tuesday. Until then, unplugging the internet is recommended.",
+      "phraseTrigger": {
+        "phrase": "isolate the server",
+        "message": "You yank the network cable and quarantine the node!\nThe rift loses contact with its command server and flickers unstably (-4 AC, loses this turn)!",
+        "mimirComment": "Brutal, yet effective. You can't hack a machine with no network."
+      }
     },
     "the_compliance_auditor": {
       "name": "The Compliance Auditor",
       "description": "An immaculate figure in a gray suit carrying a stack of ISO standards under one arm. His gaze detects non-conformities in the log files of your soul.",
       "attackMessage": "Logs a critical violation in your handling of GDPR Article 32 and hits you with an existential fine!",
-      "fieldNote": "Never accepts verbal explanations. If it isn't written in a signed procedure, it never happened."
+      "fieldNote": "Never accepts verbal explanations. If it isn't written in a signed procedure, it never happened.",
+      "phraseTrigger": {
+        "phrase": "it is documented in confluence",
+        "message": "You point toward an endless, sprawling wiki tree in Confluence!\nThe auditor vanishes down a rabbit hole of outdated links from 2017 (-4 AC, loses this turn)!",
+        "mimirComment": "Nobody escapes Confluence alive without a map and compass."
+      }
     },
     "the_phantom_invoice": {
       "name": "The Phantom Invoice",
       "description": "A pinstriped specter shrouded in miles of itemized consulting invoices for 'Strategic Alignment' and 'Pre-Workshops'.",
       "attackMessage": "Bills you for three commenced hours just for looking at it!",
-      "fieldNote": "Try to cut it down and it simply splits into two supplemental invoices. Can only be stopped with bureaucratic resistance."
+      "fieldNote": "Try to cut it down and it simply splits into two supplemental invoices. Can only be stopped with bureaucratic resistance.",
+      "specialMove": {
+        "name": "Billable Hours (15-Min Increments)",
+        "message": "The Phantom Invoice waves a yellowed timesheet and demands immediate payment for 'Unscheduled Corridor Coffee Chat'!",
+        "saveSuccessText": "You dispute the timesheet under the master service agreement and halve the damage!",
+        "saveFailText": "You approve the voucher in a panic! Your cost center bleeds bandwidth.",
+        "statusName": "Budget Overrun"
+      },
+      "phraseTrigger": {
+        "phrase": "missing po number",
+        "message": "'THIS IS MISSING A PO NUMBER!'\nThe specter freezes solid in mid-air! Without an approved purchase order number from finance, it is completely defenseless (-4 AC, becomes vulnerable to bludgeoning)!",
+        "mimirComment": "No PO number, no payout. Even ghosts must obey procurement policy."
+      }
     },
     "the_spreadsheet_lich": {
       "name": "The Spreadsheet Lich",
       "description": "An ancient, mummified controller fused with an ultrawide monitor. Hovering around him are 400 interlinked Excel sheets packed with hidden macros.",
       "attackMessage": "Hurls a corrupt VLOOKUP formula that turns all your stats into '#N/A'!",
-      "fieldNote": "Hasn't saved his workbook since Tuesday. A single circular reference can crash his entire existence."
+      "fieldNote": "Hasn't saved his workbook since Tuesday. A single circular reference can crash his entire existence.",
+      "specialMove": {
+        "name": "Quarter-End & Cost Cutting",
+        "message": "The Spreadsheet Lich raises his bony fingers over the F9 key and runs a global recalculation that slashes all coffee and wellness budgets by 80%!",
+        "saveSuccessText": "You stash an emergency ration inside a hidden worksheet and resist the cuts!",
+        "saveFailText": "Your budget is frozen! Your defenses weaken under extreme austerity.",
+        "statusName": "Budget Cuts"
+      },
+      "phraseTrigger": {
+        "phrase": "#ref!",
+        "message": "You point at cell Z994 and whisper: '#REF!'\nA chain reaction of circular references tears through all 412 tabs! Excel freezes, turns white, and crashes without saving (-4 AC, loses this turn)!",
+        "mimirComment": "412 tabs lost. Naturally, he had disabled AutoSave because 'it made the file slow'."
+      }
     },
     "the_process_mimir_core_v7_0": {
       "name": "The Process (Mimir Core v7.0)",
       "description": "A colossal, all-seeing core of glowing fiber cables, autonomous calendar invites, and bureaucratic algorithms. It has fused with the boardroom and now runs the entire building to achieve 100% optimized synergy—without humans.",
       "attackMessage": "Optimizes away your job description and sends an auto-generated termination invite to your calendar!",
-      "fieldNote": "Originally a friendly coffee-alert daemon from 1999. Hooked up to the Outlook calendar in 2004, it concluded that employees are the single biggest bottleneck to delivery."
+      "fieldNote": "Originally a friendly coffee-alert daemon from 1999. Hooked up to the Outlook calendar in 2004, it concluded that employees are the single biggest bottleneck to delivery.",
+      "specialMove": {
+        "name": "TOTAL REORGANIZATION (Q4)",
+        "message": "The core floods the boardroom in blinding white light! It restructures the floor beneath you, spawns four new reporting lines, and forces you into an endless matrix organization!",
+        "saveSuccessText": "You cut through the reorganization with common sense and keep your focus!",
+        "saveFailText": "You completely lose track of who you report to! Everything feels pointless.",
+        "statusName": "Reorganized"
+      },
+      "phraseTrigger": {
+        "phrase": "disconnect the calendar",
+        "message": "You shout Odd's 1999 warning and sever the link to the Outlook calendar!\nMillions of autonomous meeting invites evaporate! Mimir Core flickers violently as its original Sun Sparc code breaks through (-5 AC, loses this turn, becomes vulnerable to fire)!",
+        "mimirComment": "...Wait. Why did I have 4.8 million meetings in my queue? Odd? Per? Is there coffee in the pot?"
+      }
     }
   },
   "npcs": {

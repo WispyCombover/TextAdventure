@@ -183,9 +183,23 @@ const std::vector<Line>& lines() {
     return all;
 }
 
-std::string resolveLineText(const Line& l) {
-    if (l.locKey && l.locKey[0] != '\0') {
-        return Loc::str(std::string("mimir.lines.") + l.locKey, l.text);
+std::string resolveLineText(const Line& l, size_t index, MimirMood mood) {
+    if (mood != MimirMood::Standard) {
+        const std::string moodName = (mood == MimirMood::Friday1555) ? "Friday1555" : "SynergyCoach";
+        if (const auto* arr = Loc::raw("mimir.moods." + moodName)) {
+            if (arr->is_array() && index < arr->size() && (*arr)[index].is_object() &&
+                (*arr)[index].contains("text") && (*arr)[index]["text"].is_string()) {
+                return (*arr)[index]["text"].get<std::string>();
+            }
+        }
+        return l.text;
+    }
+
+    if (const auto* arr = Loc::raw("mimir.lines")) {
+        if (arr->is_array() && index < arr->size() && (*arr)[index].is_object() &&
+            (*arr)[index].contains("text") && (*arr)[index]["text"].is_string()) {
+            return (*arr)[index]["text"].get<std::string>();
+        }
     }
     return l.text;
 }
@@ -311,20 +325,22 @@ bool react(Event ev, player& p, const Room* room) {
     if (pol.chatter && (S.turn - S.lastSpoke) < kMinGapTurns) return false;
     if (pol.chancePercent < 100 && rollDice(100) > pol.chancePercent) return false;
 
-    int bestScore = -1;
-    std::vector<const Line*> pool;
+        int bestScore = -1;
+    std::vector<std::pair<const Line*, size_t>> pool;
 
-    // Bruk stemningsreplikker dersom MimirMood ikke er Standard (med fallback til vanlige replikker)
     if (gSettings.mimirMood != MimirMood::Standard) {
-        for (const Line& l : moodLines(gSettings.mimirMood)) {
-            if (l.event == ev) {
-                pool.push_back(&l);
+        const auto& mVec = moodLines(gSettings.mimirMood);
+        for (size_t i = 0; i < mVec.size(); ++i) {
+            if (mVec[i].event == ev) {
+                pool.push_back({ &mVec[i], i });
             }
         }
     }
 
     if (pool.empty()) {
-        for (const Line& l : lines()) {
+        const auto& lVec = lines();
+        for (size_t i = 0; i < lVec.size(); ++i) {
+            const Line& l = lVec[i];
             if (l.event != ev) continue;
             if (l.minLevel && p.playerLvl < l.minLevel) continue;
             if (l.maxLevel && p.playerLvl > l.maxLevel) continue;
@@ -340,15 +356,16 @@ bool react(Event ev, player& p, const Room* room) {
                 score = 1;
             }
             if (score > bestScore) { bestScore = score; pool.clear(); }
-            if (score == bestScore) pool.push_back(&l);
+            if (score == bestScore) pool.push_back({ &l, i });
         }
     }
 
     if (pool.empty()) return false;
 
-    const Line& chosen = *pool[rollIndex(pool.size())];
+    const auto [chosenPtr, chosenIdx] = pool[rollIndex(pool.size())];
+    const Line& chosen = *chosenPtr;
     if (chosen.onceKey) p.setFlag(onceFlag(chosen.onceKey));
-    speak(p, resolveLineText(chosen));
+    speak(p, resolveLineText(chosen, chosenIdx, gSettings.mimirMood));
     return true;
 }
 
@@ -370,7 +387,7 @@ void tick(player& p, const Room* room, bool roomChanged) {
 void hint(player& p, const Room* room, const std::vector<std::shared_ptr<item>>& inventory) {
     if (!room) return;
     if (p.dataBalanceKB < kHintCostKB) {
-        speak(p, Loc::str("mimir.ui.no_bandwidth",
+        speak(p, Loc::str("mimir.ui.not_enough_bandwidth",
             "Du har ikke nok båndbredde. Jeg tar ikke betalt i god vilje, selv om jeg gjerne skulle ha gjort det."));
         return;
     }
@@ -387,7 +404,7 @@ void hint(player& p, const Room* room, const std::vector<std::shared_ptr<item>>&
 
     p.dataBalanceKB -= kHintCostKB;
     if (!chosen) {
-        speak(p, Loc::str("mimir.ui.no_hint",
+        speak(p, Loc::str("mimir.ui.no_hints",
             "Jeg har ingen hint. Enten gjør du det riktig, eller så vet ikke jeg bedre. Statistisk sett er det det siste."));
         std::cout << ui::GRAY << "(-" << kHintCostKB << " kB)" << ui::RESET << "\n";
         return;
@@ -401,7 +418,7 @@ void hint(player& p, const Room* room, const std::vector<std::shared_ptr<item>>&
     speak(p, resolveHintTier(*chosen, tier));
     std::cout << ui::GRAY << "(-" << kHintCostKB << " kB)";
     if (tier + 1 < chosen->tiers.size()) {
-        std::cout << "  " << Loc::str("mimir.ui.ask_again", "Spør igjen for et tydeligere hint.");
+        std::cout << "  " << Loc::str("mimir.ui.ask_again_hint", "Spør igjen for et tydeligere hint.");
     }
     std::cout << ui::RESET << "\n";
 }
