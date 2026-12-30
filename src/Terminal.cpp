@@ -614,12 +614,12 @@ void drawStatusAndInventoryPanel(
     const float wheel = GetMouseWheelMove();
     const bool isEn = (Loc::currentLanguage() == Language::English);
 
-    // --- SEKSJON 1: I ROMMET (Utganger, NPC-er, Gjenstander) ---
+        // --- SEKSJON 1: I ROMMET (Utganger, NPC-er, Gjenstander) ---
     const char* roomHeader = isEn
         ? "IN ROOM (L-CLICK: ACT | R-CLICK: LOOK)"
         : "I ROMMET (V-KLIKK: HANDLING | H-KLIKK: SE)";
-    DrawTextEx(font, normalizeToUtf8(roomHeader).c_str(), { x, y }, 11.0f, 1.0f, muted);
-    y += 18.0f;
+    DrawTextEx(font, normalizeToUtf8(roomHeader).c_str(), { x, y }, 13.0f, 1.0f, accent);
+    y += 20.0f;
 
     const float roomBoxH = 148.0f;
     Rectangle roomArea = { box.x + 4.0f, y, box.width - 8.0f, roomBoxH };
@@ -671,11 +671,11 @@ void drawStatusAndInventoryPanel(
 
     //ROMELEMENTER SLUTT
 
-    // --- SEKSJON 2: RYGGSEKK ---
+        // --- SEKSJON 2: RYGGSEKK ---
     const char* invHeader = isEn
         ? "INVENTORY (L-CLICK: LOOK | R-CLICK: USE)"
         : "RYGGSEKK (V-KLIKK: SE | H-KLIKK: BRUK)";
-    DrawTextEx(font, normalizeToUtf8(invHeader).c_str(), { x, y }, 11.0f, 1.0f, muted);
+    DrawTextEx(font, normalizeToUtf8(invHeader).c_str(), { x, y }, 13.0f, 1.0f, accent);
     y += 20.0f;
 
         const float invBoxH = (box.y + box.height - 6.0f) - y;

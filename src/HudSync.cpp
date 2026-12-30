@@ -189,6 +189,7 @@ void syncHud(const player& p,
     hud.ac = p.getTotalAC();
     hud.bandwidthText = formatDataCurrency(p.dataBalanceKB);
     hud.equippedWeapon = p.equippedWeapon ? p.equippedWeapon->name : Loc::str("ui.hud.none", "Ingen");
+    hud.floorLabel = Loc::str("ui.hud.floors.f1", "1. ETASJE // IT-AVDELINGEN");
 
     const bool isEn = (Loc::currentLanguage() == Language::English);
 

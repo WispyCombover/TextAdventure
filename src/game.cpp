@@ -83,6 +83,8 @@ bool startNewSession(
     p = player{};
     allRooms.clear();
     inventory.clear();
+    syncHud(p, nullptr, inventory);
+
 
     std::cout << ui::CYAN << ui::BOLD;
     std::cout << "====================================================================\n";
@@ -127,7 +129,9 @@ bool startNewSession(
         "[MIMIR]: 'Autentisering godkjent. Velkommen, {name}!'", { {"name", p.name} }) << "\n\n";
 
     currentRoom = buildWorld(allRooms);
+    syncHud(p, nullptr, inventory);
     p.chooseBackground();
+
     printRoomDescription(currentRoom, Loc::str("ui.prompt.session_init",
         "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille)."));
     syncHud(p, currentRoom, inventory);

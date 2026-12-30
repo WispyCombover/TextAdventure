@@ -447,7 +447,8 @@
       "spec_backend_msg": "[MIMIR]: 'Tilgang oppgradert: Backend-utvikler!'",
       "spec_frontend_msg": "[MIMIR]: 'Tilgang oppgradert: Frontend-utvikler!'",
       "spec_sysadmin_msg": "[MIMIR]: 'Tilgang oppgradert: Sysadmin / DevOps!'",
-      "spec_agile_msg": "[MIMIR]: 'Beslutningsvegring registrert etter 3 forsøk. HR har utnevnt deg til Sertifisert Agile Coach (+1 CON, null teknisk innflytelse)!'"
+      "spec_agile_msg": "[MIMIR]: 'Beslutningsvegring registrert etter 3 forsøk. HR har utnevnt deg til Sertifisert Agile Coach (+1 CON, null teknisk innflytelse)!'",
+      "press_enter_start": "Trykk ENTER for å starte sesjonen..."
     },
     "intro": {
         "line1": "Du sitter i et mørkt møterom. Det lukter svidd kaffe og uavklarte avhengigheter. En prosjektor summer lavt i taket.",
@@ -464,7 +465,8 @@
       "autosaved": "[SYSTEM] Autolagret i trygg sone.",
       "goodbye": "Takk for spillet!",
       "auth_start": "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'",
-      "action": "Hva vil du gjøre? > "
+      "action": "Hva vil du gjøre? > ",
+      "press_enter_credits": "Trykk ENTER for å gå videre til rulleteksten..."
     },
     "commands": {
       "unknown": "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.",

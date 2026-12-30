@@ -447,7 +447,8 @@
       "spec_backend_msg": "[MIMIR]: 'Access upgraded: Backend Developer!'",
       "spec_frontend_msg": "[MIMIR]: 'Access upgraded: Frontend Developer!'",
       "spec_sysadmin_msg": "[MIMIR]: 'Access upgraded: Sysadmin / DevOps!'",
-      "spec_agile_msg": "[MIMIR]: 'Indecisiveness logged after 3 attempts. HR has appointed you Certified Agile Coach (+1 CON, zero technical influence)!'"
+      "spec_agile_msg": "[MIMIR]: 'Indecisiveness logged after 3 attempts. HR has appointed you Certified Agile Coach (+1 CON, zero technical influence)!'",
+      "press_enter_start": "Press ENTER to start the session..."
     },
     "intro": {
       "line1": "You are sitting in a dark meeting room. It smells of burnt coffee and unresolved dependencies. A projector hums softly from the ceiling.",
@@ -464,7 +465,8 @@
       "autosaved": "[SYSTEM] Autosaved in safe zone.",
       "goodbye": "Thanks for playing!",
       "auth_start": "'Before I grant you access to the production environment, I need to log who is on duty.'",
-      "action": "What do you want to do? > "
+      "action": "What do you want to do? > ",
+      "press_enter_credits": "Press ENTER to continue to the end credits..."
     },
     "commands": {
       "unknown": "Unknown command. Type 'help' for a list of available commands.",
