@@ -2,14 +2,11 @@
 #include "NPC.h"
 #include <memory>
 
-// WIP
 // TO-DO:
 // --------------------
 // Gå over NPCer, dialog, kontinuitet, sammenheng, selvmotsigelser...
 // Få inn side-quests her også. Flere NPCer? Medarbeiderunsersøkelse på PC-en kanskje?
 // Side quest idéer: -> HR-parallell til Synergi-kulten i 2. etasje?
-//                   -> 
-// Det føles litt tynt...
 
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor4Doors() {
@@ -479,6 +476,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 {
                     .id = "hr_conflict_cabinet",
                     .nouns = { "skap", "arkivskap", "lås", "kode" },
+                    .commands = { "0402", "tast 0402", "kode 0402" },
                     .solutions = {
                         {
                             .verbs = { "0402" },
@@ -618,6 +616,7 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                 {
                     .id = "hr_personality_calibrator",
                     .nouns = { "terminal", "kalibrator", "display", "knapper", "kode" },
+                    .commands = { "byrg", "bgrg", "tast byrg", "tast bgrg" },
                     .solutions = {
                         {
                             // B (Blå = IT), Y (Gul = Mellomleder), R (Rød = HR-sjef), G (Grønn = Resten)

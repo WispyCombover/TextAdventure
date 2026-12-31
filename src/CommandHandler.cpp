@@ -404,8 +404,8 @@ const std::vector<Command>& commandTable() {
                     };
 
                     if (c.p.failedGodModeAttempts > 0) {
-                        std::cout << "\n" << ui::GREEN << "[MIMIR]: Tilbake igjen allerede? Du har feilet "
-                                << c.p.failedGodModeAttempts << " gang(er) før. Dette blir gøy.\n" << ui::RESET;
+                        mimir::say("Tilbake igjen allerede? Du har feilet " +
+                                std::to_string(c.p.failedGodModeAttempts) + " gang(er) før. Dette blir gøy.");
                     }
 
                     std::vector<NerdRiddle> riddles;
@@ -527,7 +527,7 @@ const std::vector<Command>& commandTable() {
 
                         if (!isCorrect) {
                             c.p.failedGodModeAttempts++;
-                            std::cout << "\n" << ui::GREEN << "[MIMIR]: Feil! Du er åpenbart ikke verdig! (Hendelsen er loggført på rullebladet ditt.)" << ui::RESET << "\n";
+                            mimir::say("Feil! Du er åpenbart ikke verdig! (Hendelsen er loggført på rullebladet ditt.)");
                             return done;
                         }
                     }
@@ -554,7 +554,7 @@ const std::vector<Command>& commandTable() {
         makeCmd("tp", {"tp", "teleport"}, ArgsMode::Optional, nullptr,
             [done](Ctx& c) {
                 if (!c.p.godMode) {
-                    std::cout << "\n[MIMIR]: 'Ingen tilgang. Aktiver godmode først.'\n";
+                    mimir::say("Ingen tilgang. Aktiver godmode først.");
                     return done;
                 }
                 if (c.argsLower.empty()) {

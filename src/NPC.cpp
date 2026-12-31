@@ -66,11 +66,13 @@ std::unique_ptr<NPC> createPerFromOps() {
             { .playerText = "«Per?! Alle oppe i bygget tror du har vært på ferie siden 2015!»",
               .nextNodeIndex = 1,
               .setsState = 1,
-              .xpReward = 25 },
+              .xpReward = 25, .forbidsFlag = "per_greeted_from_odd" },
             { .playerText = "«Odd i U3 ba meg hilse hvis jeg fant deg!»",
               .nextNodeIndex = 2,
               .setsState = 1,
-              .xpReward = 35 },
+              .xpReward = 35,
+              .forbidsFlag = "per_greeted_from_odd",
+              .setsFlags = { "per_greeted_from_odd" } },
             { .playerText = "«Hva er det egentlig som skjuler seg bak den tunge døren i nord?»",
               .nextNodeIndex = 3 },
             { .playerText = "«Takk for kaffen, jeg tar en titt rundt først.» (Avslutt samtalen)",
@@ -78,17 +80,20 @@ std::unique_ptr<NPC> createPerFromOps() {
         }
     });
 
-    // Node 1: Forklarer forsvinningen i 1999
+    // Node 1: Forklarer forsvinningen i 1999 (inkludert nattbesøkene i 2018/2022)
     per->dialogueTree.push_back({
         "*Per ler så kaffen skvulper i koppen.*\n"
         "«Ferie? Nei da, jeg satte bare autosvar på e-posten og lukket ståldøren bak meg! "
         "Husker du da jeg gikk for å hente pizza nyttårsaften 1999? Jeg tok vareheisen feil vei og havnet "
-        "her nede i den gamle 1988-sentralen. Ingen møter, ingen Scrum-mastere, ingen skyfakturaer. "
-        "Bare 412 kilobyte med ren, feilfri COBOL. Hvorfor i all verden skulle jeg gå opp igjen?»",
+        "her nede i den gamle 1988-sentralen. Ingen møter, ingen Scrum-mastere, ingen skyfakturaer – bare 412 kilobyte "
+        "med ren, feilfri COBOL! Vel, jeg sniker meg opp om natten av og til for å rydde opp etter konsulentene "
+        "og sette ny rekord i Offline Runner, men på dagtid har jeg ikke vist meg siden årtusenskiftet.»",
         {
             { .playerText = "«Odd i U3 ba meg hilse hvis jeg fant deg!»",
               .nextNodeIndex = 2,
-              .xpReward = 20 },
+              .xpReward = 20,
+              .forbidsFlag = "per_greeted_from_odd",
+              .setsFlags = { "per_greeted_from_odd" } },
             { .playerText = "«Hva er bak den tunge døren i nord?»",
               .nextNodeIndex = 3 },
             { .playerText = "(Tilbake)",
@@ -1149,7 +1154,7 @@ std::unique_ptr<NPC> createHrRep() {
             { .playerText = "Forresten – en praktikant ved navn Sindre i arkivet fikk nylig fast stilling fra 2009...",
               .nextNodeIndex = 2,
               .requiresFlag = "sindre_hired",
-              .forbidsFlag = "sindre_case_closed" },
+              .forbidsFlag = "bente_sindre_resolved" },
             { .playerText = "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
               .nextNodeIndex = 6,
               .xpReward = 25,
@@ -1174,7 +1179,7 @@ std::unique_ptr<NPC> createHrRep() {
         "Bente senker stemmen og ser nervøst mot taket.\n"
         "«Vi kaller det bare 'Prosessen'. Etter at ledelsen koblet Mimir til kalenderen, begynte systemet å sende ut "
         "auto-genererte omorganiseringer. Økonomiavdelingen i 5. etasje sitter barrikadert bak en mur av Excel-ark og ubetalte "
-        "konsulentfakturaer, og ingen har hørt fra styret i 7. etasje på månedsvis!»",
+        "konsulentfakturaer, og ingen har hørt fra styret i 7. etasje siden mandag morgen kl. 09:00!»",
         {
             { .playerText = "Takk for informasjonen. (Tilbake)", .nextNodeIndex = 0 }
         }
@@ -1602,7 +1607,7 @@ std::unique_ptr<NPC> createSynergyLeader() {
         "Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.\n"
         "«Velkommen til vår safe space, {name}. Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
         {
-            { .playerText = "[Patagonia-vest] Jeg kommer direkte fra styret i 5. etasje for å inspisere synergi-KPI-ene deres.",
+            { .playerText = "[Patagonia-vest] Jeg kommer direkte fra styret i 7. etasje for å inspisere synergi-KPI-ene deres.",
               .nextNodeIndex = 8,
               .giveItemName = "adgangskort nivå 5",
               .setsState = 1,
@@ -1982,7 +1987,11 @@ std::unique_ptr<NPC> createPraktikant() {
     intern->dialogueTree.push_back({
         "Svar på søknaden min om fast stilling. Jeg sendte den 14. mars 2009. På portalen står det fortsatt «Under behandling». Jeg har begynt å tro at det er en prosess, ikke et utfall.",
         {
-            { .playerText = "Jeg kan nevne det for noen hvis jeg ser dem.", .nextNodeIndex = 4, .giveItemName = "veteranens nødtermos" },
+            { .playerText = "Jeg kan nevne det for noen hvis jeg ser dem.",
+              .nextNodeIndex = 4,
+              .giveItemName = "veteranens nødtermos",
+              .forbidsFlag = "sindre_gave_thermos",
+              .setsFlags = { "sindre_gave_thermos" } },
             { .playerText = "Kanskje det er på tide å gi opp?", .nextNodeIndex = 5 },
             { .playerText = "Lykke til. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
@@ -2000,7 +2009,7 @@ std::unique_ptr<NPC> createPraktikant() {
     intern->dialogueTree.push_back({
         "Han blir stille, så trekker han en militærgrønn termos frem fra under pulten. Den tilhører Odd, ham med genseren. Han glemte den her i 2011. Ta den, {name}. ... Du, du kjenner ham? Kan du ta med søknaden min opp til ham? Jeg gav den til ham i 2009. Han lovet å ta seg av den.",
         {
-            { .playerText = "Gi meg søknaden, så skal jeg levere den.", .nextNodeIndex = 6, .giveItemName = "sindres søknad" },
+            { .playerText = "Gi meg søknaden, så skal jeg levere den.", .nextNodeIndex = 6, .giveItemName = "sindres søknad", .forbidsFlag = "sindre_gave_thermos", .setsFlags = { "sindre_gave_thermos" } },
             { .playerText = "Det skal jeg si fra om. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -2500,7 +2509,8 @@ std::unique_ptr<NPC> createFirewallGuru() {
             { .playerText = "Har du noe utstyr til salgs?", .nextNodeIndex = 3, .opensShop = true },
             { .playerText = "Du løfter høyrearmen og lar ham se den grå Nintendo Power Gloven.",
               .nextNodeIndex = 5,
-              .requiresItem = "nintendo power glove" },
+              .requiresItem = "nintendo power glove",
+              .forbidsFlag = "guru_powerglove_rewarded" },
             { .playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -2548,7 +2558,7 @@ std::unique_ptr<NPC> createFirewallGuru() {
         "Han tørker bort en usynlig tåre og nikker respektfullt.\n"
         "«Den er helt ubrukelig til å styre spill med. Men til å bøye unna null-pekere og blokkere angrep i produksjon? It's so bad. Ta denne boksen på huset – en ekte retro-kriger skal ikke gå tom for drivstoff.»",
         {
-            { .playerText = "Takk, Guru. (Få en hvit monster)", .nextNodeIndex = 0, .giveItemName = "hvit monster" },
+            { .playerText = "Takk, Guru. (Få en hvit monster)", .nextNodeIndex = 0, .giveItemName = "hvit monster", .setsFlags = { "guru_powerglove_rewarded" } },
             { .playerText = "Har du noe annet utstyr til salgs?", .nextNodeIndex = 3, .opensShop = true }
         }
     });

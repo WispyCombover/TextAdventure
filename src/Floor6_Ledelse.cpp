@@ -220,6 +220,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                 {
                     .id = "f6_ceo_door_keypad",
                     .nouns = { "kodepanel", "dør", "lås", "panel", "kode" },
+                    .commands = { "4200", "tast 4200", "kode 4200" },
                     .solutions = {
                         {
                             .verbs = { "4200" },

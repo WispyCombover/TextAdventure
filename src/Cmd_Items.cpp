@@ -8,6 +8,7 @@
 #include "EasterEggs.h"
 #include "Terminal.h"
 #include "Localization.h"
+#include "Mimir.h"
 #include <algorithm>
 #include <iostream>
 #include <iterator>
@@ -540,8 +541,8 @@ void handleTake(const std::string& itemName, Room* currentRoom, std::vector<std:
     }
 
     if (wantsCup && hasItemWithId(inventory, "item_coffee_mug")) {
-        std::cout << "\n" << Loc::str("ui.items.max_one_cup",
-            "[MIMIR]: 'HMS-reglementet tillater maks én kaffekopp per ansatt.'") << "\n";
+        mimir::say(Loc::str("ui.items.max_one_cup",
+            "HMS-reglementet tillater maks én kaffekopp per ansatt."));
         return;
     }
 

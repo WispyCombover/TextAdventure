@@ -252,7 +252,7 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
                 {
                     .id = "f7_airlock_engage_east",
                     .nouns = { "port", "sluse", "bolter", "hendel", "øst" },
-                    .requiresFlag = "f7_east_lock_open",
+                    .requiresFlag = "f7_bolt_west_ready",
                     .lockedText = "Den østlige sikkerhetsbolten er fortsatt låst! Du trenger styrelederens kryptonøkkel fra østfløyen.",
                     .solutions = {
                         {
@@ -268,7 +268,7 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
                 {
                     .id = "f7_airlock_open_master",
                     .nouns = { "port", "sluse", "hendel", "sluseport" },
-                    .requiresFlag = "f7_bolt_west_ready",
+                    .requiresFlag = "f7_bolt_east_ready",
                     .lockedText = "Sluseporten rikker seg ikke – den vestlige sikkerhetsbolten holder den fortsatt igjen.",
                     .solutions = {
                         {

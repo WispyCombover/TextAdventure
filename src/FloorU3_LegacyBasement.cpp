@@ -50,7 +50,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
             }
         },
 
-        // ===================== HOVEDROM: 90-TALLS TESTLAB =====================
+                // ===================== HOVEDROM: 90-TALLS TESTLAB =====================
         {
             .id = "u3_garage_lab",
             .name = "The Legacy Basement - Testlaben",
@@ -58,15 +58,22 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 "Du trår inn i bedriftens opprinnelige kjellerlab fra 90-tallet. Rommet er fylt med "
                 "gulnede plastkabinetter, CRT-skjermer med innbrente skjermsparere og hyller med "
                 "utdaterte manualer. I hjørnet står en rulletralle med en tykk CRT-TV og en innebygd VHS-spiller. "
+                "På betongveggen mellom et gammelt serverrack og arbeidsbordet henger en stor, gulnet reklameplakat "
+                "fra 1988 teipet fast med gaffateip – det øverste hjørnet har krøllet seg ned og avslører et "
+                "metallskilt merket 'U4' på en naglebeslått ståldør bak papiret. "
                 "Mot VEST ligger den gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel "
-                "merket 'SPARC-NODEN (v0.1)'. Det henger en gammel vaktjournal ved siden av den ene døren. "
-                "En smal stålgang fortsetter mot NORD, og det lukter svakt av kaffe derfra. Utgangen tilbake til trappen er mot SØR.",
+                "merket 'SPARC-NODEN (v0.1)'. En smal stålgang fortsetter mot NORD, og utgangen tilbake til trappen er mot SØR.",
             .discoveryXP = 15,
             .exits = {
                 { "sør",  "stairwell_u3",    "u3_entrance" },
                 { "vest", "u3_shipping_drop", "", "En trang gang mot vareheis-sjakten og arbeidsbenken." },
                 { "øst",  "u3_sparc_room",   "u3_sparc_door", "En tung dør merket 'MIMIR v0.1 – SUN SPARC SERVER'. Låsen styres av et talltastatur." },
-                { "nord", "u3_bunker",       "", "En smal stålgang. Det lukter kaffe og gammel loddetinn der inne." }
+                { "nord", "u3_bunker",       "", "En smal stålgang. Det lukter kaffe og gammel loddetinn der inne." },
+                { .direction = "u4",
+                  .targetRoomId = "stairwell_u4",
+                  .doorId = "u4_hatch_door",
+                  .inspectText = "En tung, naglebeslått grønn ståldør merket 'U4' på betongveggen bak 1988-plakaten.",
+                  .hidden = true }
             },
             .scenery = {
                 { {"tv", "crt", "vhs", "videospiller", "tralle"},
@@ -80,7 +87,11 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                   "usb-diskettstasjon" },
                 { {"skjermer", "crt-skjermer"},
                   "Tre beige CRT-skjermer som fortsatt viser 'Flying Toasters' i grønn monokrom." },
-                { {"plakat", "y2k", "dato", "datoer"},
+                { {"plakat", "1988", "u4", "ståldør", "dør", "vegg"},
+                  "En stor, gulnet reklameplakat med en pikselert datamaskin og blå striper, festet til betongveggen med "
+                  "gaffateip. Det øverste venstre hjørnet har løsnet og brettet seg ned, og bak papiret skimter du en "
+                  "naglebeslått grønn ståldør med et lite metallskilt: 'U4'." },
+                { {"y2k", "dato", "datoer"},
                   "En plastlaminert Y2K-plakat med store, røde bokstaver: 'DET ER IKKE ÅRTALLET SOM ER FEILEN, DET ER FORMATET.' Under står det med tusj: "
                   "'Skriv ALLTID datoer etter ISO 8601 (YYYY-MM-DD). To sifre for år er livsfarlig.' Noen har strøket under 'livsfarlig' tre ganger." },
                 { {"lapp", "post-it", "f8"},
@@ -91,7 +102,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
             .monsterChancePercent = 50,
             .monsterPool = { {3, "The COBOL Leviathan"}, {4, "The Undocumented Regex"} },
             .interactables = {
-                // VHS-SPILLEREN (bruker vhs-kassett fra U2!)
+                // 1. VHS-SPILLEREN
                 {
                     .id = "u3_vhs_player",
                     .nouns = { "tv", "crt", "vhs", "videospiller", "kassett", "spiller" },
@@ -118,6 +129,30 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                     .sceneryAfter = {
                         { {"tv", "crt", "vhs", "videospiller"},
                           "CRT-skjermen viser et frossent, kornete bilde av Odd og Per fra 1999. Spilleren står i standby." }
+                    }
+                },
+                // 2. U4-DØREN BAK PLAKATEN (låses opp etter rulleteksten / game_completed)
+                {
+                    .id = "u3_poster_u4_door",
+                    .nouns = { "plakat", "1988", "u4", "ståldør", "dør", "teip", "gaffateip" },
+                    .requiresFlag = "game_completed",
+                    .lockedText = "Du drar litt i hjørnet på den gamle 1988-plakaten. Bak papiret sitter en naglebeslått ståldør merket 'U4', men den er magnetisk forseglet fra innsiden så lenge Mimir Core styrer bygget.",
+                    .solutions = {
+                        {
+                            .verbs = { "riv", "dra", "fjern", "flytt", "åpne", "undersøk", "sjekk", "bruk" },
+                            .successText =
+                                "Med Mimir Core satt i hvilemodus har den magnetiske låsen sluppet taket!\n"
+                                "Du river bort den gulnede 1988-plakaten og drar opp den tunge, naglebeslåtte ståldøren merket 'U4'. "
+                                "Bak døren leder en smal, skjult betongtrapp enda dypere ned i grunnmuren!"
+                        }
+                    },
+                    .alreadySolvedText = "1988-plakaten er revet til side, og den naglebeslåtte U4-døren i betongveggen står åpen.",
+                    .solvedText = "[HEMMELIG ETASJE OPPDAGET] Du kan nå gå inn ved å skrive 'u4'!",
+                    .rewardXp = 50,
+                    .setsFlags = { "u4_discovered", "unlock_door:u4_hatch_door" },
+                    .sceneryAfter = {
+                        { {"plakat", "1988", "u4", "ståldør", "dør", "vegg"},
+                          "Den gamle 1988-plakaten henger revet til side, og den grønne, naglebeslåtte U4-døren står åpen inn til trappen." }
                     }
                 }
             }
@@ -252,7 +287,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
             .safeZone = true
         },
 
-                // ===================== NORD: Y2K-BUNKEREN (safe zone, Odd) =====================
+// ===================== NORD: Y2K-BUNKEREN (safe zone, Odd) =====================
         {
             .id = "u3_bunker",
             .name = "Y2K-bunkeren",
@@ -262,46 +297,16 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 "Utgangen er SØR, tilbake til testlaben.",
             .discoveryXP = 15,
             .exits = {
-              { "sør", "u3_garage_lab" },
-              { .direction = "ned",
-                .targetRoomId = "stairwell_u4",
-                .doorId = "u4_hatch_door",
-                .inspectText = "En smal, skjult ståltrapp under den ubrukte feltsengen som leder enda dypere ned i grunnmuren.",
-                .hidden = true }
+                { "sør", "u3_garage_lab" }
             },
             .scenery = {
                 { {"nedtelling", "tavle", "whiteboard", "vegg"},
                   "En whiteboard-tavle: 'DAGER TIL 01.01.2000:' og under det en rekke overstrykede tall som ender i et enkelt, trassig '0'. Noen har skrevet '(fortsatt)' ved siden av." },
-                { {"senger", "feltsenger", "seng"}, "To brune feltsenger fra Forsvarets overskuddslager. Den ene er tydelig brukt av en voksen mann i 25 år. Den andre er pent oppredd og har aldri blitt rørt – men når du ser nøye etter, stikker det frem en glippe under sengebunnen." },
+                { {"senger", "feltsenger", "seng"}, "To brune feltsenger fra Forsvarets overskuddslager. Den ene er tydelig brukt av en voksen mann i 25 år. Den andre er pent oppredd og har aldri blitt rørt." },
                 { {"kaffetrakter", "trakter", "kaffe"}, "En fornærmet, sotete kaffetrakter. Kannen er full av noe som en gang var kaffe. Du kan fylle en kopp her, hvis du er modig." },
                 { {"pizza", "pizzaeske", "eske"}, "En pizzaeske fra '99. Innholdet har gått over til noe som minner om stein. På lokket står det med tusj: 'PER: tilbake straks.'" }
             },
             .npcFactories = { createOdd },
-            .interactables = {
-                {
-                    .id = "u3_bunker_secret_hatch",
-                    .nouns = { "senger", "feltsenger", "seng", "glippe", "sengebunn" },
-                    .requiresFlag = "game_completed",
-                    .lockedText = "Du kikker under den ubrukte feltsengen. Betonggulvet under virker hult, men luken er sveiset fast fra innsiden – helt til systemet i toppetasjen er satt i hvilemodus.",
-                    .solutions = {
-                        {
-                            .verbs = { "flytt", "skyv", "dra", "løft", "åpne", "undersøk", "sjekk" },
-                            .successText =
-                                "Med Mimir Core satt i hvilemodus slipper den magnetiske låsen under den ubrukte feltsengen!\n"
-                                "Du skyver feltsengen til side og løfter opp en tung gulvluke. Under åpenbarer det seg en smal "
-                                "ståltrapp som leder NED i mørket – og nederst skimter du en gulnet plakat over en dør merket 'U4'!"
-                        }
-                    },
-                    .alreadySolvedText = "Den ubrukte feltsengen står skjøvet til side, og ståltrappen NED til U4 ligger åpen.",
-                    .solvedText = "[HEMMELIG ETASJE OPPDAGET] Du kan nå gå NED til U4 – Den glemte bunnen!",
-                    .rewardXp = 50,
-                    .setsFlags = { "u4_discovered", "unlock_door:u4_hatch_door" },
-                    .sceneryAfter = {
-                        { {"senger", "feltsenger", "seng"},
-                          "Den ubrukte feltsengen er skjøvet til side. En smal ståltrapp leder NED til U4." }
-                    }
-                }
-            },
             .safeZone = true,
             .liquidSource = "kaffe",
             .fillText = "Du fyller {item} fra Odds evigvarende kaffetrakter. Den smaker av loddetinn, tid og en liten, ukuelig optimisme."

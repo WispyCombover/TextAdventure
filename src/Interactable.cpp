@@ -5,6 +5,7 @@
 #include "Utils.h"
 #include "Monster.h"
 #include "Localization.h"
+#include "Terminal.h"
 #include <algorithm>
 #include <iostream>
 
@@ -119,6 +120,13 @@ namespace {
     void markSolved(player& p, Room& room, const Interactable& it, std::vector<std::shared_ptr<item>>& inventory) {
         if (!it.repeatable) {
             p.setFlag(it.solvedFlagName());
+        }
+        if (it.id == "u3_poster_u4_door") {
+            term::showImageSplash(
+                "assets/u4_door.png", // <-- Bytt til nøyaktig filnavn på bildet ditt i assets/
+                Loc::str("ui.u4_splash.caption", "U3 // BAK DEN GAMLE 1988-PLAKATEN"),
+                Loc::str("ui.u4_splash.prompt", "Trykk ENTER eller SPACE for å fortsette...")
+            );
         }
         for (const auto& spellName : it.teachesSpells) {
             p.knownSpells.insert(spellName);

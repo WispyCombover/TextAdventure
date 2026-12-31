@@ -104,8 +104,7 @@ bool startNewSession(
     std::cout << "\n";
     ui::printDivider('-', 68);
 
-    std::cout << "\n" << ui::GREEN << "[MIMIR]:" << ui::RESET << " "
-              << Loc::str("ui.prompt.auth_start", "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'") << "\n";
+    mimir::say(Loc::str("ui.prompt.auth_start", "Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt."));
 
     while (true) {
         term::setQuickActions({});
@@ -121,18 +120,16 @@ bool startNewSession(
             p.name = rawName.substr(first, last - first + 1);
             break;
         }
-        std::cout << ui::RED << Loc::str("ui.prompt.invalid_name",
-            "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'") << ui::RESET << "\n";
+        mimir::say(Loc::str("ui.prompt.invalid_name", "Ugyldig brukernavn. Tom streng godtas ikke i AD."));
     }
-    std::cout << "\n" << Loc::fmt("ui.prompt.welcome",
-        "[MIMIR]: 'Autentisering godkjent. Velkommen, {name}!'", { {"name", p.name} }) << "\n\n";
+    mimir::say(Loc::fmt("ui.prompt.welcome", "Autentisering godkjent. Velkommen, {name}!", { {"name", p.name} }));
 
     currentRoom = buildWorld(allRooms);
     syncHud(p, nullptr, inventory);
     p.chooseBackground();
 
     printRoomDescription(currentRoom, Loc::str("ui.prompt.session_init",
-        "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille)."));
+        "[SYSTEM] Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille)."));
     syncHud(p, currentRoom, inventory);
     return true;
 }
@@ -206,8 +203,8 @@ int gameMain(int argc, char** argv) {
                         syncHud(p, currentRoom, inventory);
                         inMainMenu = false;
                     } else {
-                        std::cout << ui::RED << "\n" << Loc::str("ui.prompt.no_save_found",
-                            "[MIMIR]: 'Fant ingen gyldig lagringsfil.' Trykk ENTER for å gå tilbake...") << ui::RESET;
+                        mimir::say(Loc::str("ui.prompt.no_save_found", "Fant ingen gyldig lagringsfil."));
+                        std::cout << Loc::str("ui.prompt.enter_to_return", "Trykk ENTER for å gå tilbake...");
                         std::string dummy;
                         if (!term::readLine(dummy)) {
                             term::setSplashMusic(false);

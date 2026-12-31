@@ -100,6 +100,10 @@
         }
     },
   "ui": {
+    "u4_splash": {
+      "caption": "U3 // BAK DEN GAMLE 1988-PLAKATEN",
+      "prompt": "Trykk ENTER eller SPACE for å fortsette..."
+    },
         "pc": {
           "locked_properly": "*KLIKK!* Du trykker Win+L og låser arbeidsstasjonen før du reiser deg fra stolen.",
           "secops_kudos": "[SECOPS]: 'Eksemplarisk sikkerhetshygiene! Endelig en ansatt som har lest personalhåndboken.'",
@@ -250,7 +254,7 @@
             "craft_missing_station": "Du vet hvordan du skal lage {item}, men du mangler riktig arbeidsstasjon her! (Krever: {station})",
             "added_to_inv": "[Lagt til i sekken: {item}]",
             "recipe_logged": "[OPPSKRIFT LOGGFØRT] '{item}' er lagt til i oppskriftsboken!",
-            "max_one_cup": "[MIMIR]: 'HMS-reglementet tillater maks én kaffekopp per ansatt.'",
+            "max_one_cup": "HMS-reglementet tillater maks én kaffekopp per ansatt.",
             "rare_cup": "[SJELDEN KOPP] Denne kaffekoppen virker å være av uvanlig god kvalitet! Skriv 'inspiser kaffekopp' for detaljer.",
             "picked_up": "Du plukket opp: {item}",
             "take_multiple": "Det ligger flere gjenstander som matcher '{query}' her. Hvilken vil du plukke opp?",
@@ -761,7 +765,7 @@
       "gained_xp": "[XP] Du fikk {xp} XP!",
       "level_up": "LEVEL UP! Du er nå på level {lvl}!",
       "level_up_stats": "HP økte til {hp}, og din base damage er nå {dmg}.",
-      "rest_cooldown": "[MIMIR]: 'Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent {turns} trekk til (eller finn en trygg hvilesone).'",
+      "rest_cooldown": "Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent {turns} trekk til (eller finn en trygg hvilesone).",
       "cured_sugar_crash": "[Status] Hvilen kurerte ditt [Sukkerkrasj]!",
       "rest_intro": "Du lener deg tilbake og tar en velfortjent pust i bakken...",
       "rest_recovered": "Du gjenvinner {hp_gain} HP ({hp}/{max_hp}) og {mp_gain} Mana ({mp}/{max_mp}).",
@@ -796,16 +800,17 @@
     },
     "prompt": {
       "enter_name": "Oppgi brukernavn / navn: > ",
-      "invalid_name": "[MIMIR]: 'Ugyldig brukernavn. Tom streng godtas ikke i AD.'",
-      "welcome": "[MIMIR]: 'Autentisering godkjent. Velkommen, {name}!'",
-      "session_init": "[MIMIR]: Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille).",
+      "invalid_name": "Ugyldig brukernavn. Tom streng godtas ikke i AD.",
+      "welcome": "Autentisering godkjent. Velkommen, {name}!",
+      "session_init": "Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille).",
       "session_loaded": "[SYSTEM] Lagret sesjon gjenopprettet! Velkommen tilbake, {name}.",
-      "no_save_found": "[MIMIR]: 'Fant ingen gyldig lagringsfil.' Trykk ENTER for å gå tilbake...",
+      "no_save_found": "Fant ingen gyldig lagringsfil.",
       "autosaved": "[SYSTEM] Autolagret i trygg sone.",
       "goodbye": "Takk for spillet!",
       "auth_start": "'Før jeg gir deg tilgang til produksjonsmiljøet, må jeg loggføre hvem som er på vakt.'",
       "action": "Hva vil du gjøre? > ",
-      "press_enter_credits": "Trykk ENTER for å gå videre til rulleteksten..."
+      "press_enter_credits": "Trykk ENTER for å gå videre til rulleteksten...",
+      "enter_to_return": "Trykk ENTER for å gå tilbake..."
     },
     "commands": {
       "unknown": "Ukjent kommando. Skriv 'hjelp' for en oversikt over tilgjengelige kommandoer.",
@@ -3017,34 +3022,22 @@
     }
   },
   "rooms": {
-    "stairwell_u4": {
+        "stairwell_u4": {
       "name": "Trappegangen - U4 (Den glemte bunnen)",
-      "description": "Trappen slutter her i et lavloftet betongkammer som ikke står oppført på noen branninstruks. Foran deg står en tung, naglebeslått ståldør merket med et gulnet emaljeskilt: 'U4 – STENGT'. Over døren henger en halvveis revet plakat fra 1988 med en pikselert datamaskin og falmede blå striper. Luften lukter svakt av varm elektronikk, loddetinn og... oregano? Du kan gå OPP tilbake til Y2K-bunkeren, eller gå INN.",
+      "description": "Trappen fra den skjulte U4-døren i testlaben ender her i et lavloftet betongkammer som ikke står oppført på noen branninstruks. Foran deg står en tung ståldør med et gulnet messingskilt: 'U4 – EDB-SENTRALEN (1988)'. Luften lukter svakt av varm elektronikk, loddetinn og... oregano? Skriv 'inn' for å gå inn i sentralen, eller 'opp' / 'trapp' for å gå oppover.",
       "exits": [
         {
           "direction": "opp",
-          "inspectText": "Den smale ståltrappen tilbake opp til Y2K-bunkeren i U3."
+          "inspectText": "Den smale betongtrappen tilbake opp til den naglebeslåtte U4-døren i Testlaben (U3)."
         },
         {
           "direction": "inn",
-          "inspectText": "En naglebeslått ståldør merket 'U4 – EDB-SENTRALEN (1988)'. Døren står på gløtt etter at Mimir slapp taket."
+          "inspectText": "En tung ståldør merket 'U4 – EDB-SENTRALEN (1988)'."
         }
       ],
       "scenery": [
         {
-          "aliases": [
-            "plakat",
-            "vegg",
-            "bilde"
-          ],
-          "description": "En halvt nedrevet reklameplakat fra 1988: 'FREMTIDENS KONTOR ER PAPIRLØST! (Med våre nye 20 MB Winchester-platelager)'. Under den oppbrettede fliken skimter du 'U4 – STENGT'."
-        },
-        {
-          "aliases": [
-            "dør",
-            "ståldør",
-            "lås"
-          ],
+          "aliases": [ "dør", "ståldør", "lås", "messingskilt" ],
           "description": "En solid ståldør med messingskilt: 'EDB-AVDELINGEN – KUN AUTORISERTE OPERATØRER. Ingen adgang for HR eller eksterne rådgivere.'"
         }
       ]
@@ -9360,120 +9353,55 @@
         }
       ]
     },
-    "u3_garage_lab": {
+        "u3_garage_lab": {
       "name": "The Legacy Basement - Testlaben",
-      "description": "Du trår inn i bedriftens opprinnelige kjellerlab fra 90-tallet. Rommet er fylt med gulnede plastkabinetter, CRT-skjermer med innbrente skjermsparere og hyller med utdaterte manualer. I hjørnet står en rulletralle med en tykk CRT-TV og en innebygd VHS-spiller. Mot VEST ligger den gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel merket 'SPARC-NODEN (v0.1)'. Det henger en gammel vaktjournal ved siden av den ene døren. En smal stålgang fortsetter mot NORD, og det lukter svakt av kaffe derfra. Utgangen tilbake til trappen er mot SØR.",
+      "description": "Du trår inn i bedriftens opprinnelige kjellerlab fra 90-tallet. Rommet er fylt med gulnede plastkabinetter, CRT-skjermer med innbrente skjermsparere og hyller med utdaterte manualer. I hjørnet står en rulletralle med en tykk CRT-TV og en innebygd VHS-spiller. På betongveggen mellom et gammelt serverrack og arbeidsbordet henger en stor, gulnet reklameplakat fra 1988 teipet fast med gaffateip – det øverste hjørnet har krøllet seg ned og avslører et metallskilt merket 'U4' på en naglebeslått ståldør bak papiret. Mot VEST ligger den gamle varemottak-sjakten, og mot ØST står en forsterket dør med kodepanel merket 'SPARC-NODEN (v0.1)'. En smal stålgang fortsetter mot NORD, og utgangen tilbake til trappen er mot SØR.",
       "scenery": [
-        {
-          "aliases": [
-            "tv",
-            "crt",
-            "vhs",
-            "videospiller",
-            "tralle"
-          ],
-          "description": "En 28-tommers Bang & Olufsen CRT-TV på en grå metalltralle, koblet til en slitt Panasonic VHS-spiller. Kassettluken står på gløtt og venter på en VHS-kassett."
-        },
-        {
-          "aliases": [
-            "kodepanel"
-          ],
-          "description": "Et mekanisk talltastatur fra 1999 ved døren mot øst. Tastene er fettete av gammel pizza."
-        },
-        {
-          "aliases": [
-            "hyller",
-            "manualer",
-            "esker"
-          ],
-          "description": "Stabler med esker merket 'Y2K-BEREDSKAP'. Mellom en bunke Windows NT 4.0-CD-er ligger en ekstern beige diskettstasjon med USB-kabel!"
-        },
-        {
-          "aliases": [
-            "skjermer",
-            "crt-skjermer"
-          ],
-          "description": "Tre beige CRT-skjermer som fortsatt viser 'Flying Toasters' i grønn monokrom."
-        },
-        {
-          "aliases": [
-            "plakat",
-            "y2k",
-            "dato",
-            "datoer"
-          ],
-          "description": "En plastlaminert Y2K-plakat med store, røde bokstaver: 'DET ER IKKE ÅRTALLET SOM ER FEILEN, DET ER FORMATET.' Under står det med tusj: 'Skriv ALLTID datoer etter ISO 8601 (YYYY-MM-DD). To sifre for år er livsfarlig.' Noen har strøket under 'livsfarlig' tre ganger."
-        },
-        {
-          "aliases": [
-            "lapp",
-            "post-it",
-            "f8"
-          ],
-          "description": "En gul lapp limt på en av skjermene, skrevet med Per sine kråketær: 'Ved blå skjerm: IKKE SLÅ AV STRØMMEN. Hold inne F8 under oppstart og velg SIKKERMODUS. Vent. Pust.'"
-        },
-        {
-          "aliases": [
-            "vaktjournal",
-            "protokoll"
-          ],
-          "description": "En linjert, skinnbundet driftsjournal merket 'EDB-AVDELINGEN – VAKTPROTOKOLL 1989–1995'. På første side står det med sirlig fyllepenn: '14.11.1989: Mimir v0.1 satt i drift på Sun Sparc. Huskeregler for EDB-operatører: 1. Aldri mat hullkort inn i makulatoren. 2. Kaffekannen på pauserommet er koblet til seriekonsollen – går den tom, sender Mimir feilmelding til telexen.'"
-        }
+        { "aliases": [ "tv", "crt", "vhs", "videospiller", "tralle" ], "description": "En 28-tommers Bang & Olufsen CRT-TV på en grå metalltralle, koblet til en slitt Panasonic VHS-spiller. Kassettluken står på gløtt og venter på en VHS-kassett." },
+        { "aliases": [ "kodepanel" ], "description": "Et mekanisk talltastatur fra 1999 ved døren mot øst. Tastene er fettete av gammel pizza." },
+        { "aliases": [ "hyller", "manualer", "esker" ], "description": "Stabler med esker merket 'Y2K-BEREDSKAP'. Mellom en bunke Windows NT 4.0-CD-er ligger en ekstern beige diskettstasjon med USB-kabel!" },
+        { "aliases": [ "skjermer", "crt-skjermer" ], "description": "Tre beige CRT-skjermer som fortsatt viser 'Flying Toasters' i grønn monokrom." },
+        { "aliases": [ "plakat", "1988", "u4", "ståldør", "dør", "vegg" ], "description": "En stor, gulnet reklameplakat med en pikselert datamaskin og blå striper, festet til betongveggen med gaffateip. Det øverste venstre hjørnet har løsnet og brettet seg ned, og bak papiret skimter du en naglebeslått grønn ståldør med et lite metallskilt: 'U4'." },
+        { "aliases": [ "y2k", "dato", "datoer" ], "description": "En plastlaminert Y2K-plakat med store, røde bokstaver: 'DET ER IKKE ÅRTALLET SOM ER FEILEN, DET ER FORMATET.' Under står det med tusj: 'Skriv ALLTID datoer etter ISO 8601 (YYYY-MM-DD). To sifre for år er livsfarlig.' Noen har strøket under 'livsfarlig' tre ganger." },
+        { "aliases": [ "lapp", "post-it", "f8" ], "description": "En gul lapp limt på en av skjermene, skrevet med Per sine kråketær: 'Ved blå skjerm: IKKE SLÅ AV STRØMMEN. Hold inne F8 under oppstart og velg SIKKERMODUS. Vent. Pust.'" },
+        { "aliases": [ "vaktjournal", "protokoll" ], "description": "En linjert, skinnbundet driftsjournal merket 'EDB-AVDELINGEN – VAKTPROTOKOLL 1989–1995'. På første side står det med sirlig fyllepenn: '14.11.1989: Mimir v0.1 satt i drift på Sun Sparc. Huskeregler for EDB-operatører: 1. Aldri mat hullkort inn i makulatoren. 2. Kaffekannen på pauserommet er koblet til seriekonsollen – går den tom, sender Mimir feilmelding til telexen.'" }
       ],
       "exits": [
-        {
-          "direction": "sør"
-        },
-        {
-          "direction": "vest",
-          "inspectText": "En trang gang mot vareheis-sjakten og arbeidsbenken."
-        },
-        {
-          "direction": "øst",
-          "inspectText": "En tung dør merket 'MIMIR v0.1 – SUN SPARC SERVER'. Låsen styres av et talltastatur."
-        },
-        {
-          "direction": "nord",
-          "inspectText": "En smal stålgang. Det lukter kaffe og gammel loddetinn der inne."
-        }
+        { "direction": "sør" },
+        { "direction": "vest", "inspectText": "En trang gang mot vareheis-sjakten og arbeidsbenken." },
+        { "direction": "øst", "inspectText": "En tung dør merket 'MIMIR v0.1 – SUN SPARC SERVER'. Låsen styres av et talltastatur." },
+        { "direction": "nord", "inspectText": "En smal stålgang. Det lukter kaffe og gammel loddetinn der inne." },
+        { "direction": "u4", "inspectText": "En tung, naglebeslått grønn ståldør merket 'U4' på betongveggen bak 1988-plakaten." }
       ],
       "interactables": {
         "u3_vhs_player": {
-          "nouns": [
-            "tv",
-            "crt",
-            "vhs",
-            "videospiller",
-            "kassett",
-            "spiller"
-          ],
+          "nouns": [ "tv", "crt", "vhs", "videospiller", "kassett", "spiller" ],
           "noSolutionText": "VHS-spilleren brummer på tomgang, men du har ingen VHS-kassett å sette inn.",
           "alreadySolvedText": "VHS-kassetten står ferdig spolt tilbake i spilleren. Koden til Sparc-rommet er 1999.",
           "solvedText": "[HEMMELIGHET AVSLØRT] Du har fått dørkoden til Sparc-noden (1999)!",
           "solutions": [
             {
-              "verbs": [
-                "spill",
-                "se",
-                "putt",
-                "sett inn",
-                "bruk",
-                "start",
-                "kjør"
-              ],
+              "verbs": [ "spill", "se", "putt", "sett inn", "bruk", "start", "kjør" ],
               "successText": "Du skyver 'Opplæring i brannsikkerhet (1992)' inn i VHS-spilleren. *KLUNK-SVIRRR!*\nSkjermen flimrer til liv med kornete analog snø før en mann med bart i 1992-dress forklarer hvordan man bruker en halon-slukker.\n\nPlutselig kutter bildet! Noen har tatt opp over resten av båndet i 1999:\n«...er kameraet på, Per? Bra. Hør her: Hvis noen noen gang må inn i Sparc-rommet for å sjekke Mimir v0.1, så har vi byttet koden på døren til årstallet vi la inn bakdøren: 1999. Og ikke stol på det ledelsen sier om internett-satsingen – sjekk disketten i arkivet! – Odd»"
             }
           ],
           "sceneryAfter": [
+            { "aliases": [ "tv", "crt", "vhs", "videospiller" ], "description": "CRT-skjermen viser et frossent, kornete bilde av Odd og Per fra 1999. Spilleren står i standby." }
+          ]
+        },
+        "u3_poster_u4_door": {
+          "nouns": [ "plakat", "1988", "u4", "ståldør", "dør", "teip", "gaffateip" ],
+          "lockedText": "Du drar litt i hjørnet på den gamle 1988-plakaten. Bak papiret sitter en naglebeslått ståldør merket 'U4', men den er magnetisk forseglet fra innsiden så lenge Mimir Core styrer bygget.",
+          "alreadySolvedText": "1988-plakaten er revet til side, og den naglebeslåtte U4-døren i betongveggen står åpen.",
+          "solvedText": "[HEMMELIG ETASJE OPPDAGET] Du kan nå gå inn ved å skrive 'u4'!",
+          "solutions": [
             {
-              "aliases": [
-                "tv",
-                "crt",
-                "vhs",
-                "videospiller"
-              ],
-              "description": "CRT-skjermen viser et frossent, kornete bilde av Odd og Per fra 1999. Spilleren står i standby."
+              "verbs": [ "riv", "dra", "fjern", "flytt", "åpne", "undersøk", "sjekk", "bruk" ],
+              "successText": "Med Mimir Core satt i hvilemodus har den magnetiske låsen sluppet taket!\nDu river bort den gulnede 1988-plakaten og drar opp den tunge, naglebeslåtte ståldøren merket 'U4'. Bak døren leder en smal, skjult betongtrapp enda dypere ned i grunnmuren!"
             }
+          ],
+          "sceneryAfter": [
+            { "aliases": [ "plakat", "1988", "u4", "ståldør", "dør", "vegg" ], "description": "Den gamle 1988-plakaten henger revet til side, og den grønne, naglebeslåtte U4-døren står åpen inn til trappen." }
           ]
         }
       }
@@ -10511,7 +10439,7 @@
           ]
         },
         {
-          "npcText": "*Per ler så kaffen skvulper i koppen.*\n«Ferie? Nei da, jeg satte bare autosvar på e-posten og lukket ståldøren bak meg! Husker du da jeg gikk for å hente pizza nyttårsaften 1999? Jeg tok vareheisen feil vei og havnet her nede i den gamle 1988-sentralen. Ingen møter, ingen Scrum-mastere, ingen skyfakturaer. Bare 412 kilobyte med ren, feilfri COBOL. Hvorfor i all verden skulle jeg gå opp igjen?»",
+          "npcText": "*Per ler så kaffen skvulper i koppen.*\n«Ferie? Nei da, jeg satte bare autosvar på e-posten og lukket ståldøren bak meg! Husker du da jeg gikk for å hente pizza nyttårsaften 1999? Jeg tok vareheisen feil vei og havnet her nede i den gamle 1988-sentralen. Ingen møter, ingen Scrum-mastere, ingen skyfakturaer – bare 412 kilobyte med ren, feilfri COBOL! Vel, jeg sniker meg opp om natten av og til for å rydde opp etter konsulentene og sette ny rekord i Offline Runner, men på dagtid har jeg ikke vist meg siden årtusenskiftet.»",
           "options": [
             "«Odd i U3 ba meg hilse hvis jeg fant deg!»",
             "«Hva er bak den tunge døren i nord?»",
@@ -11014,7 +10942,7 @@
           ]
         },
         {
-          "npcText": "Bente senker stemmen og ser nervøst mot taket.\n«Vi kaller det bare 'Prosessen'. Etter at ledelsen koblet Mimir til kalenderen, begynte systemet å sende ut auto-genererte omorganiseringer. Økonomiavdelingen i 5. etasje sitter barrikadert bak en mur av Excel-ark og ubetalte konsulentfakturaer, og ingen har hørt fra styret i 7. etasje på månedsvis!»",
+          "npcText": "Bente senker stemmen og ser nervøst mot taket.\n«Vi kaller det bare 'Prosessen'. Etter at ledelsen koblet Mimir til kalenderen, begynte systemet å sende ut auto-genererte omorganiseringer. Økonomiavdelingen i 5. etasje sitter barrikadert bak en mur av Excel-ark og ubetalte konsulentfakturaer, og ingen har hørt fra styret i 7. etasje siden mandag morgen kl. 09:00!»",
           "options": [
             "Takk for informasjonen. (Tilbake)"
           ]
@@ -11239,7 +11167,7 @@
         {
           "npcText": "Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.\n«Velkommen til vår safe space, {name}. Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
           "options": [
-            "[Patagonia-vest] Jeg kommer direkte fra styret i 5. etasje for å inspisere synergi-KPI-ene deres.",
+            "[Patagonia-vest] Jeg kommer direkte fra styret i 7. etasje for å inspisere synergi-KPI-ene deres.",
             "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)",
             "[Gummiand] Kan du forklare denne 'verdiskapingen' til anda mi? (vis liten gummiand)",
             "Kutt ut det tullet der. Gi meg adgangskortet til 3. etasje før jeg refaktorerer deg! (Angrip)",

@@ -329,9 +329,9 @@ void player::applyLevelUp() {
 
 void player::rest(bool isSafeZone) {
     if (!isSafeZone && restCooldown > 0) {
-        std::cout << "\n" << Loc::fmt("ui.player.rest_cooldown",
-            "[MIMIR]: 'Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent {turns} trekk til (eller finn en trygg hvilesone).'",
-            { {"turns", std::to_string(restCooldown)} }) << "\n";
+        mimir::say(Loc::fmt("ui.player.rest_cooldown",
+            "Arbeidsmiljøloven tillater ikke ny kaffepause ennå. Vent {turns} trekk til (eller finn en trygg hvilesone).",
+            { {"turns", std::to_string(restCooldown)} }));
         return;
     }
 

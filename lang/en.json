@@ -100,6 +100,10 @@
         }
     },
   "ui": {
+        "u4_splash": {
+      "caption": "U3 // BEHIND THE OLD 1988 POSTER",
+      "prompt": "Press ENTER or SPACE to continue..."
+    },
         "pc": {
           "locked_properly": "*CLICK!* You press Win+L and lock your workstation before getting up from your chair.",
           "secops_kudos": "[SECOPS]: 'Exemplary security hygiene! Finally an employee who has read the staff handbook.'",
@@ -250,7 +254,7 @@
             "craft_missing_station": "You know how to craft {item}, but you lack the right workstation here! (Requires: {station})",
             "added_to_inv": "[Added to backpack: {item}]",
             "recipe_logged": "[RECIPE LOGGED] '{item}' has been added to your recipe book!",
-            "max_one_cup": "[MIMIR]: 'HSE regulations permit a maximum of one coffee mug per employee.'",
+            "max_one_cup": "HSE regulations permit a maximum of one coffee mug per employee.",
             "rare_cup": "[RARE MUG] This coffee mug appears to be of unusually high quality! Type 'inspect coffee mug' for details.",
             "picked_up": "You picked up: {item}",
             "take_multiple": "There are multiple items matching '{query}' here. Which one do you want to pick up?",
@@ -761,7 +765,7 @@
       "gained_xp": "[XP] You gained {xp} XP!",
       "level_up": "LEVEL UP! You are now level {lvl}!",
       "level_up_stats": "HP increased to {hp}, and your base damage is now {dmg}.",
-      "rest_cooldown": "[MIMIR]: 'Labor laws do not permit another coffee break yet. Wait {turns} more turns (or find a safe rest zone).'",
+      "rest_cooldown": "Labor laws do not permit another coffee break yet. Wait {turns} more turns (or find a safe rest zone).",
       "cured_sugar_crash": "[Status] Resting cured your [Sugar Crash]!",
       "rest_intro": "You lean back and take a well-deserved breather...",
       "rest_recovered": "You recover {hp_gain} HP ({hp}/{max_hp}) and {mp_gain} Mana ({mp}/{max_mp}).",
@@ -796,16 +800,17 @@
     },
     "prompt": {
       "enter_name": "Enter username / name: > ",
-      "invalid_name": "[MIMIR]: 'Invalid username. Empty strings are not accepted in Active Directory.'",
-      "welcome": "[MIMIR]: 'Authentication approved. Welcome, {name}!'",
-      "session_init": "[MIMIR]: Session initialized. Type 'help' for commands (or 'panic' to cry quietly).",
+      "invalid_name": "Invalid username. Empty strings are not accepted in Active Directory.",
+      "welcome": "Authentication approved. Welcome, {name}!",
+      "session_init": "Session initialized. Type 'help' for commands (or 'panic' to cry quietly).",
       "session_loaded": "[SYSTEM] Saved session restored! Welcome back, {name}.",
-      "no_save_found": "[MIMIR]: 'No valid save file found.' Press ENTER to return...",
+      "no_save_found": "No valid save file found.",
       "autosaved": "[SYSTEM] Autosaved in safe zone.",
       "goodbye": "Thanks for playing!",
       "auth_start": "'Before I grant you access to the production environment, I need to log who is on duty.'",
       "action": "What do you want to do? > ",
-      "press_enter_credits": "Press ENTER to continue to the end credits..."
+      "press_enter_credits": "Press ENTER to continue to the end credits...",
+      "enter_to_return": "Press ENTER to return..."
     },
     "commands": {
       "unknown": "Unknown command. Type 'help' for a list of available commands.",
@@ -2983,35 +2988,23 @@
     }
   },
   "rooms": {
-        "stairwell_u4": {
+    "stairwell_u4": {
       "name": "Stairwell - U4 (The Forgotten Sub-Basement)",
-      "description": "The narrow steel staircase ends in a low-ceilinged concrete chamber not listed on any fire map. Ahead stands a heavy, riveted steel door bearing a yellowed enamel sign: 'U4 - CLOSED'. Hanging above the door is a half-torn 1988 poster showing a pixelated microcomputer and faded blue stripes. The air smells faintly of warm electronics, solder, and... oregano? You can climb UP back to the Y2K bunker, or head IN.",
+      "description": "The stairs from the hidden U4 door in the test lab end here in a low-ceilinged concrete chamber not listed on any fire safety map. Ahead stands a heavy steel door with a yellowed brass plaque: 'U4 – EDP CENTRAL (1988)'. The air smells faintly of warm electronics, solder, and... oregano? Type 'in' to enter the central, or 'up' / 'stairs' to head back up.",
       "exits": [
         {
           "direction": "up",
-          "inspectText": "The narrow steel staircase leading back up to the Y2K bunker in U3."
+          "inspectText": "The narrow concrete stairs leading back up to the riveted U4 door in the Test Lab (U3)."
         },
         {
           "direction": "in",
-          "inspectText": "A riveted steel door labeled 'U4 - EDB CENTRAL (1988)'. The door stands ajar now that Mimir has let go."
+          "inspectText": "A heavy steel door marked 'U4 – EDP CENTRAL (1988)'."
         }
       ],
       "scenery": [
         {
-          "aliases": [
-            "poster",
-            "wall",
-            "picture"
-          ],
-          "description": "A half-torn 1988 advertisement poster: 'THE OFFICE OF THE FUTURE IS PAPERLESS! (With our new 20 MB Winchester disk drives)'. Beneath the peeled corner you can read 'U4 - CLOSED'."
-        },
-        {
-          "aliases": [
-            "door",
-            "steel door",
-            "lock"
-          ],
-          "description": "A solid steel door with a brass plaque: 'EDB DEPARTMENT - AUTHORIZED OPERATORS ONLY. No entry for HR or external consultants.'"
+          "aliases": [ "door", "steel door", "lock", "brass plaque" ],
+          "description": "A solid steel door with a brass plaque: 'EDP DEPARTMENT – AUTHORIZED OPERATORS ONLY. No entry for HR or external consultants.'"
         }
       ]
     },
@@ -9332,119 +9325,53 @@
     },
     "u3_garage_lab": {
       "name": "The Legacy Basement - Test Lab",
-      "description": "You step into the company's original 1990s basement lab. The room is packed with yellowed beige PC cases, CRT monitors with burned-in screensavers, and shelves of obsolete manuals. In the corner sits a rolling AV cart holding a chunky CRT TV and a built-in VCR. To the WEST lies the old freight chute, and to the EAST stands a reinforced door with a keypad labeled 'SPARC NODE (v0.1)'. An old shift logbook hangs beside one of the doors. A narrow steel walkway continues NORTH, smelling faintly of coffee. The exit back to the stairs is SOUTH.",
+      "description": "You step into the company's original 90s basement lab. The room is filled with yellowed plastic cases, CRT monitors with burned-in screensavers, and shelves of outdated manuals. In the corner sits a rolling cart with a bulky CRT TV and a built-in VCR. On the concrete wall between an old server rack and the workbench hangs a large, yellowed 1988 promotional poster taped up with duct tape—the top corner has curled down, revealing a metal plaque marked 'U4' on a riveted steel door behind the paper. To the WEST lies the old freight chute, and to the EAST stands a reinforced door with a keypad labeled 'SPARC NODE (v0.1)'. A narrow steel corridor continues NORTH, and the exit back to the stairs is SOUTH.",
       "scenery": [
-        {
-          "aliases": [
-            "tv",
-            "crt",
-            "vhs",
-            "vcr",
-            "cart"
-          ],
-          "description": "A 28-inch Bang & Olufsen CRT television on a gray metal cart, hooked up to a worn Panasonic VCR. The tape slot sits open, waiting for a VHS cassette."
-        },
-        {
-          "aliases": [
-            "keypad"
-          ],
-          "description": "A mechanical numeric keypad from 1999 beside the eastern door. The keys are greasy from old pizza."
-        },
-        {
-          "aliases": [
-            "shelves",
-            "manuals",
-            "boxes"
-          ],
-          "description": "Stacks of boxes labeled 'Y2K PREPAREDNESS'. Wedged between a pile of Windows NT 4.0 CDs lies an external beige floppy disk drive with a USB cable!"
-        },
-        {
-          "aliases": [
-            "monitors",
-            "crt monitors"
-          ],
-          "description": "Three beige CRT monitors still running 'Flying Toasters' in monochrome green."
-        },
-        {
-          "aliases": [
-            "poster",
-            "y2k",
-            "date",
-            "dates"
-          ],
-          "description": "A plastic-laminated Y2K poster in big red letters: 'IT IS NOT THE YEAR THAT IS THE BUG, IT IS THE FORMAT.' Written underneath in marker: 'ALWAYS write dates per ISO 8601 (YYYY-MM-DD). Two-digit years are lethal.' Someone underlined 'lethal' three times."
-        },
-        {
-          "aliases": [
-            "note",
-            "post-it",
-            "f8"
-          ],
-          "description": "A yellow sticky note stuck to one monitor in Per's chicken-scratch handwriting: 'In case of Blue Screen: DO NOT CUT POWER. Hold F8 during boot and select SAFE MODE. Wait. Breathe.'"
-        },
-        {
-          "aliases": [
-            "shift logbook",
-            "logbook",
-            "protocol"
-          ],
-          "description": "A ruled, leather-bound operations logbook labeled 'EDP DEPARTMENT - SHIFT LOG 1989-1995'. On the first page in neat fountain pen: '1989-11-14: Mimir v0.1 deployed on Sun Sparc. Rules for EDP operators: 1. Never feed punch cards into the paper shredder. 2. The coffee pot in the break room is wired to the serial console-if it runs dry, Mimir dispatches an error alert to the telex.'"
-        }
+        { "aliases": [ "tv", "crt", "vhs", "vcr", "cart" ], "description": "A 28-inch Bang & Olufsen CRT television on a gray metal cart, hooked up to a worn Panasonic VCR. The tape slot sits open, waiting for a VHS cassette." },
+        { "aliases": [ "keypad" ], "description": "A mechanical numeric keypad from 1999 beside the eastern door. The keys are greasy from old pizza." },
+        { "aliases": [ "shelves", "manuals", "boxes" ], "description": "Stacks of boxes labeled 'Y2K PREPAREDNESS'. Wedged between a pile of Windows NT 4.0 CDs lies an external beige floppy disk drive with a USB cable!" },
+        { "aliases": [ "monitors", "crt monitors" ], "description": "Three beige CRT monitors still running 'Flying Toasters' in monochrome green." },
+        { "aliases": [ "poster", "1988", "u4", "steel door", "door", "wall" ], "description": "A large, yellowed promotional poster featuring a pixelated computer and blue stripes, taped to the concrete wall with duct tape. The top-left corner has come loose and folded down, revealing a riveted green steel door with a small metal plaque: 'U4'." },
+        { "aliases": [ "y2k", "date", "dates" ], "description": "A plastic-laminated Y2K poster in big red letters: 'IT IS NOT THE YEAR THAT IS THE BUG, IT IS THE FORMAT.' Written underneath in marker: 'ALWAYS write dates per ISO 8601 (YYYY-MM-DD). Two-digit years are lethal.' Someone underlined 'lethal' three times." },
+        { "aliases": [ "note", "post-it", "f8" ], "description": "A yellow sticky note stuck to one monitor in Per's chicken-scratch handwriting: 'In case of Blue Screen: DO NOT CUT POWER. Hold F8 during boot and select SAFE MODE. Wait. Breathe.'" },
+        { "aliases": [ "shift logbook", "logbook", "protocol" ], "description": "A ruled, leather-bound operations logbook labeled 'EDP DEPARTMENT - SHIFT LOG 1989-1995'. On the first page in neat fountain pen: '1989-11-14: Mimir v0.1 deployed on Sun Sparc. Rules for EDP operators: 1. Never feed punch cards into the paper shredder. 2. The coffee pot in the break room is wired to the serial console-if it runs dry, Mimir dispatches an error alert to the telex.'" }
       ],
       "exits": [
-        {
-          "direction": "south"
-        },
-        {
-          "direction": "west",
-          "inspectText": "A narrow passage leading toward the freight elevator chute and workbench."
-        },
-        {
-          "direction": "east",
-          "inspectText": "A heavy door labeled 'MIMIR v0.1 - SUN SPARC SERVER'. Its lock is controlled by a numeric keypad."
-        },
-        {
-          "direction": "north",
-          "inspectText": "A narrow steel walkway. Smells of coffee and old solder inside."
-        }
+        { "direction": "south" },
+        { "direction": "west", "inspectText": "A narrow passage leading toward the freight elevator chute and workbench." },
+        { "direction": "east", "inspectText": "A heavy door labeled 'MIMIR v0.1 - SUN SPARC SERVER'. Its lock is controlled by a numeric keypad." },
+        { "direction": "north", "inspectText": "A narrow steel walkway. Smells of coffee and old solder inside." },
+        { "direction": "u4", "inspectText": "A heavy, riveted green steel door marked 'U4' on the concrete wall behind the 1988 poster." }
       ],
       "interactables": {
         "u3_vhs_player": {
-          "nouns": [
-            "tv",
-            "crt",
-            "vhs",
-            "vcr",
-            "cassette",
-            "player"
-          ],
+          "nouns": [ "tv", "crt", "vhs", "vcr", "cassette", "player" ],
           "noSolutionText": "The VCR hums idly, yet you have no VHS cassette to insert.",
           "alreadySolvedText": "The VHS cassette sits rewound inside the VCR. The door code to the Sparc room is 1999.",
           "solvedText": "[SECRET UNCOVERED] You learned the door code to the Sparc node (1999)!",
           "solutions": [
             {
-              "verbs": [
-                "play",
-                "watch",
-                "put",
-                "insert",
-                "use",
-                "start",
-                "run"
-              ],
+              "verbs": [ "play", "watch", "put", "insert", "use", "start", "run" ],
               "successText": "You slide 'Fire Safety Training (1992)' into the VCR. *CLUNK-WHIRRR!*\nThe screen flickers to life with grainy analog snow before a mustachioed man in a 1992 suit explains how to operate a Halon fire extinguisher.\n\nSuddenly the footage cuts out! Someone taped over the rest of the cassette in 1999:\n'...is the camera rolling, Per? Good. Listen up: If anyone ever needs to get into the Sparc room to check on Mimir v0.1, we changed the door code to the year we put in the backdoor: 1999. And don't trust a word management says about their internet initiative-check the floppy disk in the archive! - Odd'"
             }
           ],
           "sceneryAfter": [
+            { "aliases": [ "tv", "crt", "vhs", "vcr" ], "description": "The CRT screen displays a frozen, grainy frame of Odd and Per from 1999. The VCR sits in standby." }
+          ]
+        },
+        "u3_poster_u4_door": {
+          "nouns": [ "poster", "1988", "u4", "steel door", "door", "tape", "duct tape" ],
+          "lockedText": "You tug at the corner of the old 1988 poster. Behind the paper sits a riveted steel door marked 'U4', but it is magnetically sealed from the inside as long as Mimir Core controls the building.",
+          "alreadySolvedText": "The 1988 poster has been torn aside, and the riveted U4 door in the concrete wall stands open.",
+          "solvedText": "[SECRET FLOOR DISCOVERED] You can now enter by typing 'u4'!",
+          "solutions": [
             {
-              "aliases": [
-                "tv",
-                "crt",
-                "vhs",
-                "vcr"
-              ],
-              "description": "The CRT screen displays a frozen, grainy frame of Odd and Per from 1999. The VCR sits in standby."
+              "verbs": [ "tear", "rip", "pull", "remove", "move", "open", "examine", "check", "use" ],
+              "successText": "With Mimir Core placed into sleep mode, the magnetic lock has released!\nYou tear away the yellowed 1988 poster and pull open the heavy, riveted steel door marked 'U4'. Behind the door, a narrow hidden concrete staircase leads even deeper into the foundation!"
             }
+          ],
+          "sceneryAfter": [
+            { "aliases": [ "poster", "1988", "u4", "steel door", "door", "wall" ], "description": "The old 1988 poster hangs torn aside, and the green riveted U4 door stands open to the stairs." }
           ]
         }
       }
@@ -10487,7 +10414,7 @@
           ]
         },
         {
-          "npcText": "*Per laughs so hard coffee sloshes in his mug.*\n'Vacation? Nah, I just turned on my out-of-office auto-reply and shut the steel door behind me! Remember when I went out for pizza on New Year's Eve 1999? I took the freight elevator the wrong way and ended up down here in the old 1988 central. No meetings, no Scrum Masters, no cloud bills. Just 412 kilobytes of pure, bug-free COBOL. Why on earth would I ever go back upstairs?'",
+          "npcText": "*Per laughs so hard coffee sloshes in his mug.*\n'Vacation? Nah, I just turned on my out-of-office auto-reply and shut the steel door behind me! Remember when I went out for pizza on New Year's Eve 1999? I took the freight elevator the wrong way and ended up down here in the old 1988 central. No meetings, no Scrum Masters, no cloud bills—just 412 kilobytes of pure, bug-free COBOL! Well, I do sneak upstairs at night occasionally to clean up after the consultants and set new high scores in Offline Runner, though during office hours I haven't shown my face since the turn of the millennium.'",
           "options": [
             "'Odd in U3 told me to say hello if I found you!'",
             "'What is behind that heavy door to the north?'",
@@ -10990,7 +10917,7 @@
           ]
         },
         {
-          "npcText": "Bente lowers her voice and glances nervously at the ceiling.\n'We just call it \"The Process\". After management wired Mimir into the calendar, the system started issuing auto-generated reorganizations. Finance on the 5th floor is barricaded behind a wall of Excel spreadsheets and unpaid consulting invoices, and nobody has heard from the board on the 7th floor in months!'",
+          "npcText": "Bente lowers her voice and glances nervously at the ceiling.\n'We just call it \"The Process\". After management wired Mimir into the calendar, the system started issuing auto-generated reorganizations. Finance on the 5th floor is barricaded behind a wall of Excel spreadsheets and unpaid consulting invoices, and nobody has heard from the board on the 7th floor since Monday morning at 9:00 AM!'",
           "options": [
             "Thanks for the intel. (Back)"
           ]
@@ -11215,7 +11142,7 @@
         {
           "npcText": "The Arch-Facilitator turns slowly from the flipchart altar. The other figures in the room stop chanting and stare at you.\n'Welcome to our safe space, {name}. You found your way through the meeting room jungle. Have you come to be onboarded into the Circle, or are you carrying... blockers?'",
           "options": [
-            "[Patagonia vest] I come directly from the board on the 5th floor to inspect your synergy KPIs.",
+            "[Patagonia vest] I come directly from the board on the 7th floor to inspect your synergy KPIs.",
             "I wish to be onboarded and maximize my value creation! (Infiltrate the cult)",
             "[Rubber duck] Can you explain this 'value creation' to my duck? (show small rubber duck)",
             "Cut the nonsense. Hand over the 3rd-floor keycard before I refactor you! (Attack)",

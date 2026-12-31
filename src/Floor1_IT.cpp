@@ -100,7 +100,6 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "nord", "open_office_one" }
             },
             .scenery = {
-                { {"kortleser"}, "En standard RFID-kortleser. Den blinker utålmodig med et lite rødt lys." },
                 { {"kodepanel"}, "Et slitt talltastatur fra 0 til 9. Tastene 1, 3, 5 og 7 ser merkbart mer slitte ut enn de andre." },
                 { {"dør"}, "På døren henger et skilt som sier 'REKVISITA'." }
             },

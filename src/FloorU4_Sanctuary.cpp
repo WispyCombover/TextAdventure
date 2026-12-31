@@ -20,22 +20,19 @@ const std::vector<RoomBlueprint>& getFloorU4Rooms() {
             .id = "stairwell_u4",
             .name = "Trappegangen - U4 (Den glemte bunnen)",
             .description =
-                "Trappen slutter her i et lavloftet betongkammer som ikke står oppført på noen branninstruks. "
-                "Foran deg står en tung, naglebeslått ståldør merket med et gulnet emaljeskilt: 'U4 – STENGT'. "
-                "Over døren henger en halvveis revet plakat fra 1988 med en pikselert datamaskin og falmede blå striper. "
-                "Luften lukter svakt av varm elektronikk, loddetinn og... oregano? Skriv 'trapp' eller 'etasje' for å gå oppover.",
+                "Trappen fra den skjulte U4-døren i testlaben ender her i et lavloftet betongkammer som ikke står "
+                "oppført på noen branninstruks. Foran deg står en tung ståldør med et gulnet messingskilt: "
+                "'U4 – EDB-SENTRALEN (1988)'. Luften lukter svakt av varm elektronikk, loddetinn og... oregano? "
+                "Skriv 'inn' for å gå inn i sentralen, eller 'opp' / 'trapp' for å gå oppover.",
             .discoveryXP = 30,
             .exits = {
-                { "opp", "u3_bunker", "",
-                  "Den smale ståltrappen tilbake opp til Y2K-bunkeren i U3." },
+                { "opp", "u3_garage_lab", "",
+                  "Den smale betongtrappen tilbake opp til den naglebeslåtte U4-døren i Testlaben (U3)." },
                 { "inn", "u4_edb_reception", "u4_entrance",
-                  "En naglebeslått ståldør merket 'U4 – EDB-SENTRALEN (1988)'. Døren står på gløtt etter at Mimir slapp taket." }
+                  "En tung ståldør merket 'U4 – EDB-SENTRALEN (1988)'." }
             },
             .scenery = {
-                { {"plakat", "vegg", "bilde"},
-                  "En halvt nedrevet reklameplakat fra 1988: 'FREMTIDENS KONTOR ER PAPIRLØST! (Med våre nye 20 MB Winchester-platelager)'. "
-                  "Under den oppbrettede fliken skimter du 'U4 – STENGT'." },
-                { {"dør", "ståldør", "lås"},
+                { {"dør", "ståldør", "lås", "messingskilt"},
                   "En solid ståldør med messingskilt: 'EDB-AVDELINGEN – KUN AUTORISERTE OPERATØRER. Ingen adgang for HR eller eksterne rådgivere.'" }
             }
         },
@@ -122,8 +119,9 @@ const std::vector<RoomBlueprint>& getFloorU4Rooms() {
                     .setsFlags = { "u4_vault_unlocked", "unlock_door:u4_vault_door" },
                     .sceneryAfter = {
                         { {"hullkortleser", "leser", "maskin", "ibm"},
-                          "Hullkortleseren lyser jevnt grønt. Programkortet er ferdig lest." }
-                    }
+                          "Hullkortleseren lyser jevnt grønt. Programkortet er ferdig lest." },
+                    },
+                    .repeatable = true
                 }
             }
         },
