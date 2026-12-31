@@ -263,12 +263,12 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"servere"}, "Tårn på tårn med blinkende dioder. En av serverne har en gul post-it-lapp klistret over strømknappen med teksten: 'HVIS DENNE SKRUS AV, SLUTTER LØNNSUTBETALINGENE Å VIRKE'. På skjermen ved siden av spinner en `while(true)`-løkke løpsk uten et eneste `break;` i koden." },
                 { {"kabelkveil"}, "En floke av gamle nettverkskabler slengt i et hjørne. Den øverste ser ut til å ha akkurat passe lengde og snert." }
             },
-            .interactables = {
+                        .interactables = {
+                // 1. Kaos-ruten: Skru av strømmen (Utløser kamp med Rogue Pointer)
                 {
-                    .id = "payroll_server_power",
-                    .nouns = { "server", "servere", "strømknapp", "knapp", "lapp", "løkke", "while", "skjerm" },
+                    .id = "payroll_server_shutdown_action",
+                    .nouns = { "strømknapp", "knapp", "lapp", "server", "servere" },
                     .solutions = {
-                        // Løsning 1: Kaos-ruten (Skrur av strømmen)
                         {
                             .verbs = { "skru av", "slå av", "trykk", "stopp", "avslutt", "kutt" },
                             .successText =
@@ -278,11 +278,24 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                                 "«[MIMIR]: 'Gratulerer. Lønnsutbetalingene for 4 200 ansatte er nå satt på pause. "
                                 "Økonomiavdelingen i 5. etasje hyperventilerer.'»\n\n"
                                 "Ut av det døende serverracket veller en knitrende sky av ubehandlede lønnslinjer!",
-                            .setsFlags = { "payroll_server_shutdown" },
-                            .spawnMonsterName = "Rogue Pointer",
-                            .spawnMonsterLevel = 2
-                        },
-                        // Løsning 2: Presisjons-ruten (Injiserer break;)
+                            .setsFlags = { "payroll_server_shutdown", "payroll_server_touched" }
+                        }
+                    },
+                    .alreadySolvedText = "Serveren er allerede skrudd av og står helt mørklagt i hjørnet.",
+                    .rewardItems = { "løs side (kill -9)" },
+                    .rewardXp = 25,
+                    .sceneryAfter = {
+                        { {"servere"}, "Serveren fra møterom 503 er helt mørklagt etter ditt lille eksperiment. Resten av racket durer videre som om ingenting har skjedd." }
+                    },
+                    .spawnMonsterName = "Rogue Pointer",
+                    .spawnMonsterLevel = 2
+                },
+
+                // 2. Presisjons-ruten: Injisere break; i koden (Fredelig løsning uten kamp)
+                {
+                    .id = "payroll_server_fix_loop",
+                    .nouns = { "løkke", "while", "skjerm", "tastatur", "kode", "server", "servere" },
+                    .solutions = {
                         {
                             .verbs = { "break", "fiks", "reparer", "kod", "skriv", "avbryt" },
                             .stat = "int",
@@ -292,14 +305,14 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                                 "BEEP! CPU-bruken faller fra 100 % til 2 % på et blunk, uten at lønnsserveren mister strømmen! "
                                 "Viftene roer seg ned til en behagelig summing, og en gulnet side løsner fra kjøleribben.",
                             .failText = "Du bommer på semikolonet og utløser en syntaksfeil. Viftene hyler enda høyere!",
-                            .setsFlags = { "payroll_loop_fixed" }
+                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched" }
                         }
                     },
-                    .alreadySolvedText = "Serveren i hjørnet står nå helt stille og lager ikke lenger en lyd.",
+                    .alreadySolvedText = "Den løpske løkken er allerede stoppet med et velplassert `break;`, og serveren maler rolig i hvilemodus.",
                     .rewardItems = { "løs side (kill -9)" },
-                    .rewardXp = 25,
+                    .rewardXp = 35,
                     .sceneryAfter = {
-                        { {"servere"}, "Serveren fra møterom 503 er nå enten mørklagt eller i rolig hvilemodus. Resten av racket durer videre som om ingenting har skjedd." }
+                        { {"servere"}, "Serveren fra møterom 503 maler rolig i hvilemodus etter at du fikset koden. Resten av racket durer videre som om ingenting har skjedd." }
                     }
                 }
             }

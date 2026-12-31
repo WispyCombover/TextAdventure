@@ -2365,16 +2365,16 @@ std::unique_ptr<NPC> createFreedSecops() {
             { .playerText = "Jeg måtte forresten ta det obligatoriske e-læringskurset deres i informasjonssikkerhet...",
               .nextNodeIndex = 4,
               .giveItemName = "dobbel espresso",
+              .xpReward = 15,
               .requiresFlag = "secops_training_completed",
               .forbidsFlag = "secops_commented_training",
-              .xpReward = 15,
               .setsFlags = { "secops_commented_training" } },
             { .playerText = "Jeg husket faktisk å trykke Win+L da jeg gikk fra arbeidsstasjonen min tidligere.",
               .nextNodeIndex = 5,
               .giveItemName = "dobbel espresso",
+              .xpReward = 20,
               .requiresFlag = "good_opsec_lock",
               .forbidsFlag = "secops_commented_lock",
-              .xpReward = 20,
               .setsFlags = { "secops_commented_lock" } },
             { .playerText = "Godt å se deg i live. Jeg må videre! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
