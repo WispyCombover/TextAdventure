@@ -372,13 +372,14 @@
             "prompt": "Which floor do you want to go to?",
             "here": "[You are here]",
             "wip": "[Under construction]",
+            "cancel": "Cancel",
             "select_prompt": "Select floor (number): > ",
             "stay": "You remain in the stairwell.",
             "invalid": "Invalid floor selection.",
             "closed_wip": "The floor is taped off with barrier tape ('Under development').",
             "already_here": "You are already on this floor!",
             "locked_msg": "The door into {floor} is locked ({reason}).",
-            "f5": "5th Floor - Management",
+            "f5": "5th Floor - Finance, Controlling & Legal",
             "f4": "4th Floor - HR & Occupational Health",
             "f3": "3rd Floor - Data Center",
             "f2": "2nd Floor - Canteen & Meeting Rooms",
@@ -10403,7 +10404,7 @@
       ],
       "description": "A relaxed man in his 50s wearing a thick knit sweater, corduroy trousers, and the most well-rested expression you have seen in the entire building. He holds a steaming mug of coffee and looks like a man who hasn't seen a single Jira ticket in over twenty years.",
       "vestReaction": "Per squints at your navy-blue Patagonia vest and takes a calm sip of coffee.\n'Well, look at that - a fleece vest! Last time I saw one of those down here was in '98, right before we blocked all traffic from the executive floor in the firewall. Still, if you found the stairs all the way down here, you must be alright.'",
-      "nodes": [
+      "dialogue": [
         {
           "npcText": "*Per takes a calm sip of coffee and raises his eyebrows over the rim of his glasses.*\n'Well, well. A visitor? Did they finally find the stairs down here, {name}? I thought I taped over that sign well enough back in 1999. Welcome to EDB Central! Care for a slice of freshly baked pizza?'",
           "options": [
@@ -10770,13 +10771,13 @@
           ]
         },
         {
-          "text": "Torstein drops his calculator straight onto the floor. His eyes widen to the size of teacups.\n\"THAT WAS YOU?! Do you have any idea how many thousands of employees are calling us right now because their paychecks didn't arrive?! Wait...\" *He stops, blinks a couple of times, and suddenly looks strangely calm.* \"Hold on. Zero payroll payouts this month means... the entire Q4 budget is suddenly in the green! I won't get written off! Take a discount in my shop as thanks – well, everything is already free if you have the bandwidth!\"",
+          "npcText": "Torstein drops his calculator straight onto the floor. His eyes widen to the size of teacups.\n\"THAT WAS YOU?! Do you have any idea how many thousands of employees are calling us right now because their paychecks didn't arrive?! Wait...\" *He stops, blinks a couple of times, and suddenly looks strangely calm.* \"Hold on. Zero payroll payouts this month means... the entire Q4 budget is suddenly in the green! I won't get written off! Take a discount in my shop as thanks – well, everything is already free if you have the bandwidth!\"",
           "options": [
             "Happy to save the bottom line, Torstein. (Back)"
           ]
         },
         {
-          "text": "Torstein adjusts his green accounting visor and smiles a rare, genuine smile.\n\"So YOU were the one who stopped that infinite loop in 503?! The server room's power bill plummeted by forty percent right in the middle of quarterly closing! That's the cleanest cost reduction I've seen without laying off an entire department. Here, take this emergency ration from the audit cabinet – you saved the budget!\"",
+          "npcText": "Torstein adjusts his green accounting visor and smiles a rare, genuine smile.\n\"So YOU were the one who stopped that infinite loop in 503?! The server room's power bill plummeted by forty percent right in the middle of quarterly closing! That's the cleanest cost reduction I've seen without laying off an entire department. Here, take this emergency ration from the audit cabinet – you saved the budget!\"",
           "options": [
             "Anything for a clean codebase and a balanced budget! (Back)"
           ]

@@ -442,6 +442,8 @@ bool handleStairwell(
     }
 
     struct FloorOption {
+        std::string code;           // Det som vises i [ ] og sendes til quickActions
+        std::vector<std::string> aliases; // Alle måter spilleren kan skrive det på
         std::string labelKey;
         std::string fallbackLabel;
         std::string targetRoomId;
@@ -450,15 +452,16 @@ bool handleStairwell(
         std::string fallbackLockReason;
     };
 
+    const bool isEn = (Loc::currentLanguage() == Language::English);
     const std::vector<FloorOption> floors = {
-        { "ui.floors.f5", "5. etasje - Ledelse",             "stairwell_f5", "item_root_keycard",    "ui.floors.lock_f5", "LÅST: Krever Root-adgangskort" },
-        { "ui.floors.f4", "4. etasje - HR og bedriftshelse", "stairwell_f4", "",                     "",                  "" },
-        { "ui.floors.f3", "3. etasje - Datasenter",          "stairwell_f3", "item_keycard_level_5", "ui.floors.lock_f3", "LÅST: Krever Adgangskort nivå 5" },
-        { "ui.floors.f2", "2. etasje - Kantina & Møterom",   "stairwell_f2", "",                     "",                  "" },
-        { "ui.floors.f1", "1. etasje - IT-avdelingen",       "stairwell_f1", "",                     "",                  "" },
-        { "ui.floors.u1", "U1 - Postmottaket",               "stairwell_u1", "",                     "",                  "" },
-        { "ui.floors.u2", "U2 - Papirarkivet",               "stairwell_u2", "",                     "",                  "" },
-        { "ui.floors.u3", "U3 - The Legacy Basement",        "stairwell_u3", "item_steel_door_key",  "ui.floors.lock_u3", "LÅST: Krever Ståldørnøkkel" }
+        { "5",  { "5" },                  "ui.floors.f5", "5. etasje - Økonomi, Controlling & Juridisk", "stairwell_f5", "item_root_keycard",    "ui.floors.lock_f5", "LÅST: Krever Root-adgangskort" },
+        { "4",  { "4" },                  "ui.floors.f4", "4. etasje - HR og bedriftshelse",             "stairwell_f4", "",                     "",                  "" },
+        { "3",  { "3" },                  "ui.floors.f3", "3. etasje - Datasenter",                      "stairwell_f3", "item_keycard_level_5", "ui.floors.lock_f3", "LÅST: Krever Adgangskort nivå 5" },
+        { "2",  { "2" },                  "ui.floors.f2", "2. etasje - Kantina & Møterom",               "stairwell_f2", "",                     "",                  "" },
+        { "1",  { "1" },                  "ui.floors.f1", "1. etasje - IT-avdelingen",                   "stairwell_f1", "",                     "",                  "" },
+        { isEn ? "B1" : "U1", { "u1", "b1", "-1" }, "ui.floors.u1", "U1 - Postmottaket",                 "stairwell_u1", "",                     "",                  "" },
+        { isEn ? "B2" : "U2", { "u2", "b2", "-2" }, "ui.floors.u2", "U2 - Papirarkivet",                 "stairwell_u2", "",                     "",                  "" },
+        { isEn ? "B3" : "U3", { "u3", "b3", "-3" }, "ui.floors.u3", "U3 - The Legacy Basement",          "stairwell_u3", "item_steel_door_key",  "ui.floors.lock_u3", "LÅST: Krever Ståldørnøkkel" }
     };
 
     auto findRoomById = [&allRooms](const std::string& id) -> Room* {
@@ -468,55 +471,65 @@ bool handleStairwell(
         return nullptr;
     };
 
-    std::cout << "\n=== " << Loc::str("ui.floors.header", "HOVEDTRAPPEN") << " ===\n";
-    std::cout << Loc::str("ui.floors.prompt", "Hvilken etasje vil du gå til?") << "\n";
+    std::cout << "\n" << ui::CYAN << ui::BOLD << "=== " << Loc::str("ui.floors.header", "HOVEDTRAPPEN") << " ===" << ui::RESET << "\n";
+    std::cout << Loc::str("ui.floors.prompt", "Hvilken etasje vil du gå til?") << "\n\n";
 
-    for (size_t i = 0; i < floors.size(); ++i)
+    std::vector<std::string> quickButtons = { "0" };
+    for (const auto& fl : floors)
     {
-        Room* dest = findRoomById(floors[i].targetRoomId);
-        std::string label = Loc::str(floors[i].labelKey, floors[i].fallbackLabel);
-        std::cout << "  " << (i + 1) << ". " << label;
+        Room* dest = findRoomById(fl.targetRoomId);
+        std::string label = Loc::str(fl.labelKey, fl.fallbackLabel);
+        bool isHere = (dest == currentRoom);
+        bool isLocked = (dest && !fl.requiredItemId.empty() && !hasItemWithId(inventory, fl.requiredItemId));
 
-        if (dest == currentRoom) {
-            std::cout << " " << Loc::str("ui.floors.here", "[Du er her]");
+        std::string paddedCode = (fl.code.size() == 1) ? (" " + fl.code) : fl.code;
+        std::cout << "  " << ui::BOLD << "[" << paddedCode << "]" << ui::RESET << " "
+                  << (isLocked ? ui::GRAY : "") << label << ui::RESET;
+
+        if (isHere) {
+            std::cout << " " << ui::GREEN << ui::BOLD << Loc::str("ui.floors.here", "[Du er her]") << ui::RESET;
         } else if (!dest) {
-            std::cout << " " << Loc::str("ui.floors.wip", "[Under ombygging]");
-        } else if (!floors[i].requiredItemId.empty() && !hasItemWithId(inventory, floors[i].requiredItemId)) {
-            std::cout << " [" << Loc::str(floors[i].lockReasonKey, floors[i].fallbackLockReason) << "]";
+            std::cout << " " << ui::YELLOW << Loc::str("ui.floors.wip", "[Under ombygging]") << ui::RESET;
+        } else if (isLocked) {
+            std::cout << " " << ui::RED << "[" << Loc::str(fl.lockReasonKey, fl.fallbackLockReason) << "]" << ui::RESET;
         }
         std::cout << "\n";
+        quickButtons.push_back(fl.code);
     }
-    std::cout << "  0. " << Loc::str("ui.commands.cancel", "Avbryt") << "\n";
+    std::cout << "\n  " << ui::GRAY << "[ 0] " << Loc::str("ui.floors.cancel", "Avbryt") << ui::RESET << "\n\n";
+    std::cout << Loc::str("ui.floors.select_prompt", "Velg etasje: > ");
 
     const auto prevActions = term::getQuickActions();
-    std::vector<std::string> nums;
-    for (size_t i = 0; i <= std::min<size_t>(floors.size(), 8); ++i) {
-        nums.push_back(std::to_string(i));
-    }
-    term::setQuickActions(nums);
+    term::setQuickActions(quickButtons);
 
-    int choice = 0;
-    bool ok = promptInt(Loc::str("ui.floors.select_prompt", "Velg etasje (tall): > "), choice);
+    std::string rawChoice;
+    bool ok = term::readLine(rawChoice);
     term::setQuickActions(prevActions);
 
-    if (!ok) {
-        return true;
-    }
+    if (!ok) return true;
 
-    if (choice == 0)
+    std::string choice = toLowerNorwegian(trimCopy(rawChoice));
+    if (choice == "0" || choice == "avbryt" || choice == "cancel" || choice.empty())
     {
         std::cout << Loc::str("ui.floors.stay", "Du blir stående i trappegangen.") << "\n";
         return true;
     }
 
-    if (choice < 1 || static_cast<size_t>(choice) > floors.size())
+    const FloorOption* selected = nullptr;
+    for (const auto& fl : floors) {
+        if (std::find(fl.aliases.begin(), fl.aliases.end(), choice) != fl.aliases.end()) {
+            selected = &fl;
+            break;
+        }
+    }
+
+    if (!selected)
     {
         std::cout << Loc::str("ui.floors.invalid", "Ugyldig etasjevalg.") << "\n";
         return true;
     }
 
-    const auto& selected = floors[choice - 1];
-    Room* destRoom = findRoomById(selected.targetRoomId);
+    Room* destRoom = findRoomById(selected->targetRoomId);
 
     if (!destRoom)
     {
@@ -529,10 +542,10 @@ bool handleStairwell(
         std::cout << Loc::str("ui.floors.already_here", "Du er allerede i denne etasjen!") << "\n";
         return true;
     }
-    if (!selected.requiredItemId.empty() && !hasItemWithId(inventory, selected.requiredItemId))
+    if (!selected->requiredItemId.empty() && !hasItemWithId(inventory, selected->requiredItemId))
     {
-        std::string label = Loc::str(selected.labelKey, selected.fallbackLabel);
-        std::string reason = Loc::str(selected.lockReasonKey, selected.fallbackLockReason);
+        std::string label = Loc::str(selected->labelKey, selected->fallbackLabel);
+        std::string reason = Loc::str(selected->lockReasonKey, selected->fallbackLockReason);
         std::cout << Loc::fmt("ui.floors.locked_msg",
             "Døren inn til {floor} er låst ({reason}).",
             { {"floor", label}, {"reason", reason} }) << "\n";

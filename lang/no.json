@@ -372,13 +372,14 @@
             "prompt": "Hvilken etasje vil du gå til?",
             "here": "[Du er her]",
             "wip": "[Under ombygging]",
+            "cancel": "Avbryt",
             "select_prompt": "Velg etasje (tall): > ",
             "stay": "Du blir stående i trappegangen.",
             "invalid": "Ugyldig etasjevalg.",
             "closed_wip": "Etasjen er stengt av med sperrebånd ('Under utvikling').",
             "already_here": "Du er allerede i denne etasjen!",
             "locked_msg": "Døren inn til {floor} er låst ({reason}).",
-            "f5": "5. etasje - Ledelse",
+            "f5": "5. etasje - Økonomi, Controlling & Juridisk",
             "f4": "4. etasje - HR og bedriftshelse",
             "f3": "3. etasje - Datasenter",
             "f2": "2. etasje - Kantina & Møterom",
@@ -10428,7 +10429,7 @@
       ],
       "description": "En avslappet mann i 50-årene med tykk strikkegenser, fløyelsbukse og det mest uthvilte ansiktsuttrykket du har sett i hele bygget. Han holder en rykende varm kaffekopp og ser ut som en mann som ikke har sett en eneste Jira-ticket på over tjue år.",
       "vestReaction": "Per myser på den mørkeblå Patagonia-vesten din og tar en rolig slurk av kaffen.\n«Jøss, en fleecevest! Sist jeg så en sånn her nede var i '98, rett før vi blokkerte all trafikk fra lederetasjen i brannmuren. Men siden du fant trappen helt hit, er du vel til å stole på.»",
-      "nodes": [
+      "dialogue": [
         {
           "npcText": "*Per tar en rolig slurk av kaffen og løfter øyenbrynene over brillekanten.*\n«Jøss. En besøkende? Har de endelig funnet trappen ned hit, {name}? Jeg trodde jeg hadde teipet godt nok over skiltet i 1999. Velkommen til EDB-sentralen! Vil du ha et stykke nybakt pizza?»",
           "options": [
@@ -10795,13 +10796,13 @@
           ]
         },
         {
-          "text": "Torstein mister kalkulatoren rett i gulvet. Øynene hans utvider seg til størrelsen på tekopper.\n«DET VAR DEG?! Vet du hvor mange tusen ansatte som ringer oss akkurat nå fordi lønna ikke har kommet inn?! Vent...» *Han stopper opp, blunker et par ganger og ser plutselig merkelig rolig ut.* «Vent litt. Ingen lønnsutbetalinger denne måneden betyr jo... at hele Q4-budsjettet plutselig går i pluss! Jeg slipper å bli avskrevet! Ta et ekstra avslag i butikken min som takk – vel, alt er allerede gratis hvis du har båndbredde!»",
+          "npcText": "Torstein mister kalkulatoren rett i gulvet. Øynene hans utvider seg til størrelsen på tekopper.\n«DET VAR DEG?! Vet du hvor mange tusen ansatte som ringer oss akkurat nå fordi lønna ikke har kommet inn?! Vent...» *Han stopper opp, blunker et par ganger og ser plutselig merkelig rolig ut.* «Vent litt. Ingen lønnsutbetalinger denne måneden betyr jo... at hele Q4-budsjettet plutselig går i pluss! Jeg slipper å bli avskrevet! Ta et ekstra avslag i butikken min som takk – vel, alt er allerede gratis hvis du har båndbredde!»",
           "options": [
             "Bare hyggelig å redde bunnlinjen, Torstein. (Tilbake)"
           ]
         },
         {
-          "text": "Torstein retter på den grønne regnskapsskjermen og smiler et sjeldent, ekte smil.\n«Så det var DU som stoppet den evige løkken i 503?! Strømregningen til serverrommet stupte med førti prosent midt i kvartalsavslutningen! Det er den fineste kostnadsreduksjonen jeg har sett uten å måtte si opp en hel avdeling. Her, ta denne nødrasjonen fra revisjonsskapet – du har reddet budsjettet!»",
+          "npcText": "Torstein retter på den grønne regnskapsskjermen og smiler et sjeldent, ekte smil.\n«Så det var DU som stoppet den evige løkken i 503?! Strømregningen til serverrommet stupte med førti prosent midt i kvartalsavslutningen! Det er den fineste kostnadsreduksjonen jeg har sett uten å måtte si opp en hel avdeling. Her, ta denne nødrasjonen fra revisjonsskapet – du har reddet budsjettet!»",
           "options": [
             "Alt for en ryddig kodebase og et balansert budsjett! (Tilbake)"
           ]
