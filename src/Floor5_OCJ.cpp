@@ -181,7 +181,49 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 {5, "The Infinite Loop Swarm"},
                 {6, "The Zero-Day Exploit"},
                 {6, "The Compliance Auditor"}
-            }
+            },
+            .interactables = {
+                {
+                    .id = "f5_payroll_printer_shutdown",
+                    .nouns = { "printer", "matriseprinter", "utskrift", "remse" },
+                    .requiresFlag = "payroll_server_shutdown",
+                    .solutions = {
+                        {
+                            .verbs = { "les", "se", "undersøk", "sjekk" },
+                            .successText =
+                                "Du drar frem den ferske papirremse fra matriseprinteren. Med store blokkbokstaver står det:\n"
+                                "'*** KRITISK FEIL: LØNNSSERVER 503 ER OFFLINE! LØNNSUTBETALINGER Q4: 0,00 KR ***\n"
+                                "MERKNAD FRA CONTROLLING: Budsjettet går endelig i balanse. Ikke skru den på igjen.'"
+                        }
+                    },
+                    .alreadySolvedText = "Matriseprinteren spytter fortsatt ut remser med 'LØNNSUTBETALINGER Q4: 0,00 KR (Server 503 offline)'.",
+                    .rewardXp = 10,
+                    .sceneryAfter = {
+                        { {"printer", "matriseprinter", "utskrift"},
+                          "Matriseskriveren spytter ut endeløse remser med teksten: 'LØNNSUTBETALINGER Q4: 0,00 KR (Server 503 offline) – BUDSJETT I BALANSE'." }
+                    }
+                },
+                {
+                    .id = "f5_payroll_printer_fixed",
+                    .nouns = { "printer", "matriseprinter", "utskrift", "remse" },
+                    .requiresFlag = "payroll_loop_fixed",
+                    .solutions = {
+                        {
+                            .verbs = { "les", "se", "undersøk", "sjekk" },
+                            .successText =
+                                "Du tar en titt på utskriften fra matriseprinteren:\n"
+                                "'STATUS SERVER 503: OPTIMALISERT (while-løkke avsluttet med break;).\n"
+                                "Strømkostnad redusert med 43 %. Lønnskjøring fullført på rekordtid.'"
+                        }
+                    },
+                    .alreadySolvedText = "Matriseprinteren skriver rolig ut grønne statusrapporter etter at du fikset løkken i 503.",
+                    .rewardXp = 10,
+                    .sceneryAfter = {
+                        { {"printer", "matriseprinter", "utskrift"},
+                          "Matriseskriveren spytter ut ryddige lister merket: 'SERVER 503: OPTIMALISERT – STRØMBUDSJETT INNENFOR RAMMEN'." }
+                    }
+                }
+            },
         },
 
         // ===================== SIDE-ROM VEST: REISEREGNING & REPRESENTASJON =====================
@@ -390,6 +432,7 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                 {
                     .id = "f5_vault_door_lock",
                     .nouns = { "hvelvdør", "hvelv", "lås", "kombinasjonslås", "kode", "dør" },
+                    .commands = { "2026", "tast 2026", "kode 2026" },
                     .solutions = {
                         {
                             .verbs = { "2026" },

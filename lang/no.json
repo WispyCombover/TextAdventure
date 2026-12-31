@@ -2965,6 +2965,16 @@
     }
   },
   "pc_emails": {
+    "mail_payroll_shutdown": {
+      "sender": "Økonomi & Lønn <lonn@bedriften.no>",
+      "subject": "KRITISK AVVIK: Lønnskjøringen i Norden har stoppet (Rom 503)",
+      "body": "Hei alle sammen!\n\nNoen har fysisk skrudd av serveren i møterom 503 til tross for den gule post-it-lappen. Samtlige lønnsutbetalinger er frosset på ubestemt tid!\n\nHvis serveren ikke kommer på igjen før fredag, vil månedens lønn bli utbetalt i kudos-kort og resten av fruktkurven fra 2. etasje.\n\nMvh,\nTorstein (Controlling, 5. etasje)"
+    },
+    "mail_payroll_optimized": {
+      "sender": "Mimir Overvåkning <mimir@localhost>",
+      "subject": "VARSEL: Løpsk prosess avsluttet i møterom 503",
+      "body": "SYSTEMLOGG: En ukjent bruker har injisert en gyldig utgangsbetingelse (`break;`) i lønnsserverens bakgrunnsprosess. Strømforbruket i 1. etasje har falt med 43 %, og lønnskjøringen går nå tre ganger raskere.\n\n// Mimir Kernel"
+    },
     "mail_welcome": {
       "sender": "SecOps <secops@bedriften.no>",
       "subject": "VIKTIG: Passordhygiene og gule lapper",
@@ -10827,6 +10837,8 @@
             "Hvordan kommer jeg meg forbi Juridisk og opp til 6. etasje?",
             "Har du noen tips mot regneark-monstre og konsulentfakturaer?",
             "[Utbetalingsbilag] Jeg har et godkjent utbetalingsbilag her – trenger du dokumentasjon? (gi utbetalingsbilag)",
+            "Forresten... det var visst jeg som skrudde av den lønnsserveren nede i møterom 503.",
+            "Jeg fikset forresten den løpske while(true)-løkken på lønnsserveren i møterom 503.",
             "Hold hodet lavt, Torstein. (Avslutt samtalen)"
           ]
         },
@@ -10852,6 +10864,18 @@
           "npcText": "Torstein stirrer på utbetalingsbilaget med tårer i øynene og presser det til brystet.\n«Et ekte, balansert bilag... med stempel og kontokode! Endelig går regnskapet i null! Her, ta denne beslaglagte sikkerhetsrustningen vi tok fra IT-budsjettet i fjor – du kommer til å trenge den mot ledelsen i 6. etasje!»",
           "options": [
             "Takk for handelen, Torstein! (Tilbake)"
+          ]
+        },
+        {
+          "text": "Torstein mister kalkulatoren rett i gulvet. Øynene hans utvider seg til størrelsen på tekopper.\n«DET VAR DEG?! Vet du hvor mange tusen ansatte som ringer oss akkurat nå fordi lønna ikke har kommet inn?! Vent...» *Han stopper opp, blunker et par ganger og ser plutselig merkelig rolig ut.* «Vent litt. Ingen lønnsutbetalinger denne måneden betyr jo... at hele Q4-budsjettet plutselig går i pluss! Jeg slipper å bli avskrevet! Ta et ekstra avslag i butikken min som takk – vel, alt er allerede gratis hvis du har båndbredde!»",
+          "options": [
+            "Bare hyggelig å redde bunnlinjen, Torstein. (Tilbake)"
+          ]
+        },
+        {
+          "text": "Torstein retter på den grønne regnskapsskjermen og smiler et sjeldent, ekte smil.\n«Så det var DU som stoppet den evige løkken i 503?! Strømregningen til serverrommet stupte med førti prosent midt i kvartalsavslutningen! Det er den fineste kostnadsreduksjonen jeg har sett uten å måtte si opp en hel avdeling. Her, ta denne nødrasjonen fra revisjonsskapet – du har reddet budsjettet!»",
+          "options": [
+            "Alt for en ryddig kodebase og et balansert budsjett! (Tilbake)"
           ]
         }
       ]

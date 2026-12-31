@@ -278,7 +278,18 @@ const std::vector<Email>& getEmails() {
           "VARSEL: STYREHEIS FRIGJORT (SEKTOR 6)",
           "AVVIK REGISTRERT: En menneskelig bruker har overstyrt heislåsen fra CEO-suiten.\n"
           "Vennligst avbryt oppstigningen til 7. etasje. Ditt nærvær er ikke nødvendig for "
-          "videre verdiskaping.\n\n// Mimir Core v7.0", "f6_board_lift_unlocked" }
+          "videre verdiskaping.\n\n// Mimir Core v7.0", "f6_board_lift_unlocked" },
+        { "mail_payroll_shutdown", "Økonomi & Lønn <lonn@bedriften.no>",
+          "KRITISK AVVIK: Lønnskjøringen i Norden har stoppet (Rom 503)",
+          "Hei alle sammen!\n\nNoen har fysisk skrudd av serveren i møterom 503 til tross for den gule post-it-lappen. "
+          "Samtlige lønnsutbetalinger er frosset på ubestemt tid!\n\n"
+          "Hvis serveren ikke kommer på igjen før fredag, vil månedens lønn bli utbetalt i kudos-kort og "
+          "resten av fruktkurven fra 2. etasje.\n\nMvh,\nTorstein (Controlling, 5. etasje)", "payroll_server_shutdown" },
+        { "mail_payroll_optimized", "Mimir Overvåkning <mimir@localhost>",
+          "VARSEL: Løpsk prosess avsluttet i møterom 503",
+          "SYSTEMLOGG: En ukjent bruker har injisert en gyldig utgangsbetingelse (`break;`) i lønnsserverens "
+          "bakgrunnsprosess. Strømforbruket i 1. etasje har falt med 43 %, og lønnskjøringen går nå tre ganger raskere.\n\n"
+          "// Mimir Kernel", "payroll_loop_fixed" }
     };
     return emails;
 }

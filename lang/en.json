@@ -1452,6 +1452,16 @@
     }
   },
   "pc_emails": {
+    "mail_payroll_shutdown": {
+      "sender": "Finance & Payroll <payroll@company.com>",
+      "subject": "CRITICAL INCIDENT: Nordic payroll run has halted (Room 503)",
+      "body": "Hello everyone!\n\nSomeone physically turned off the server in meeting room 503 despite the yellow sticky note. All salary payouts are frozen indefinitely!\n\nIf the server is not brought back online before Friday, this month's wages will be paid out in kudos cards and the remains of the fruit basket from the 2nd floor.\n\nRegards,\nTorstein (Controlling, 5th Floor)"
+    },
+    "mail_payroll_optimized": {
+      "sender": "Mimir Monitoring <mimir@localhost>",
+      "subject": "ALERT: Runaway process terminated in meeting room 503",
+      "body": "SYSTEM LOG: An unknown user injected a valid exit condition (`break;`) into the payroll server's background loop. Power consumption on the 1st floor has dropped by 43%, and payroll processing is now running three times faster.\n\n// Mimir Kernel"
+    },
     "mail_welcome": {
       "sender": "SecOps <secops@company.com>",
       "subject": "IMPORTANT: Password hygiene and yellow sticky notes",
@@ -10801,8 +10811,10 @@
           "options": [
             "Do you have any gear or supplies for sale?",
             "How do I get past Legal and up to the 6th floor?",
-            "Any tips for dealing with spreadsheet monsters and consulting invoices?",
-            "[Payout voucher] I have an approved payout voucher here-need documentation? (give payout voucher)",
+            "Do you have any tips against spreadsheet monsters and consultant invoices?",
+            "[Payout Voucher] I have an approved payout voucher here – need documentation? (give payout voucher)",
+            "By the way... I think I was the one who turned off that payroll server down in room 503.",
+            "I fixed that runaway while(true) loop on the payroll server in room 503, by the way.",
             "Keep your head down, Torstein. (End conversation)"
           ]
         },
@@ -10828,6 +10840,18 @@
           "npcText": "Torstein stares at the payout voucher with tears in his eyes and clutches it to his chest.\n'A genuine, balanced voucher... complete with stamp and general ledger code! Finally the books balance to zero! Here, take this confiscated security armor we impounded from the IT budget last year-you're going to need it against management on the 6th floor!'",
           "options": [
             "Pleasure doing business with you, Torstein! (Back)"
+          ]
+        },
+        {
+          "text": "Torstein drops his calculator straight onto the floor. His eyes widen to the size of teacups.\n\"THAT WAS YOU?! Do you have any idea how many thousands of employees are calling us right now because their paychecks didn't arrive?! Wait...\" *He stops, blinks a couple of times, and suddenly looks strangely calm.* \"Hold on. Zero payroll payouts this month means... the entire Q4 budget is suddenly in the green! I won't get written off! Take a discount in my shop as thanks – well, everything is already free if you have the bandwidth!\"",
+          "options": [
+            "Happy to save the bottom line, Torstein. (Back)"
+          ]
+        },
+        {
+          "text": "Torstein adjusts his green accounting visor and smiles a rare, genuine smile.\n\"So YOU were the one who stopped that infinite loop in 503?! The server room's power bill plummeted by forty percent right in the middle of quarterly closing! That's the cleanest cost reduction I've seen without laying off an entire department. Here, take this emergency ration from the audit cabinet – you saved the budget!\"",
+          "options": [
+            "Anything for a clean codebase and a balanced budget! (Back)"
           ]
         }
       ]

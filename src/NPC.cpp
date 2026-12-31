@@ -805,7 +805,20 @@ std::unique_ptr<NPC> createDesperateController() {
               .setsState = 1,
               .xpReward = 40 },
             { .playerText = "Hold hodet lavt, Torstein. (Avslutt samtalen)",
-              .nextNodeIndex = -1 }
+              .nextNodeIndex = -1 },
+            { .playerText = "Forresten... det var visst jeg som skrudde av den lønnsserveren nede i møterom 503.",
+              .nextNodeIndex = 5,
+              .xpReward = 20,
+              .requiresFlag = "payroll_server_shutdown",
+              .forbidsFlag = "torstein_payroll_resolved",
+              .setsFlags = { "torstein_payroll_resolved" } },
+            { .playerText = "Jeg fikset forresten den løpske while(true)-løkken på lønnsserveren i møterom 503.",
+              .nextNodeIndex = 6,
+              .giveItemName = "svart hull-brygg",
+              .xpReward = 35,
+              .requiresFlag = "payroll_loop_fixed",
+              .forbidsFlag = "torstein_payroll_resolved",
+              .setsFlags = { "torstein_payroll_resolved" } },
         }
     });
 
@@ -845,6 +858,28 @@ std::unique_ptr<NPC> createDesperateController() {
         "Her, ta denne beslaglagte sikkerhetsrustningen vi tok fra IT-budsjettet i fjor – du kommer til å trenge den mot ledelsen i 6. etasje!»",
         {
             { .playerText = "Takk for handelen, Torstein! (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+    // Node 5: Spilleren skrudde av lønnsserveren (Kaos-ruten)
+    ctrl->dialogueTree.push_back({
+        "Torstein mister kalkulatoren rett i gulvet. Øynene hans utvider seg til størrelsen på tekopper.\n"
+        "«DET VAR DEG?! Vet du hvor mange tusen ansatte som ringer oss akkurat nå fordi lønna ikke har kommet inn?! "
+        "Vent...» *Han stopper opp, blunker et par ganger og ser plutselig merkelig rolig ut.* "
+        "«Vent litt. Ingen lønnsutbetalinger denne måneden betyr jo... at hele Q4-budsjettet plutselig går i pluss! "
+        "Jeg slipper å bli avskrevet! Ta et ekstra avslag i butikken min som takk – vel, alt er allerede gratis hvis du har båndbredde!»",
+        {
+            { .playerText = "Bare hyggelig å redde bunnlinjen, Torstein. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 6: Spilleren fikset while(true)-løkken (Presisjons-ruten)
+    ctrl->dialogueTree.push_back({
+        "Torstein retter på den grønne regnskapsskjermen og smiler et sjeldent, ekte smil.\n"
+        "«Så det var DU som stoppet den evige løkken i 503?! Strømregningen til serverrommet stupte med førti prosent "
+        "midt i kvartalsavslutningen! Det er den fineste kostnadsreduksjonen jeg har sett uten å måtte si opp en hel avdeling. "
+        "Her, ta denne nødrasjonen fra revisjonsskapet – du har reddet budsjettet!»",
+        {
+            { .playerText = "Alt for en ryddig kodebase og et balansert budsjett! (Tilbake)", .nextNodeIndex = 0 }
         }
     });
 

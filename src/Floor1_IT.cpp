@@ -263,6 +263,46 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .scenery = {
                 { {"servere"}, "Tårn på tårn med blinkende dioder. En av serverne har en gul post-it-lapp klistret over strømknappen med teksten: 'HVIS DENNE SKRUS AV, SLUTTER LØNNSUTBETALINGENE Å VIRKE'. På skjermen ved siden av spinner en `while(true)`-løkke løpsk uten et eneste `break;` i koden." },
                 { {"kabelkveil"}, "En floke av gamle nettverkskabler slengt i et hjørne. Den øverste ser ut til å ha akkurat passe lengde og snert." }
+            },
+            .interactables = {
+                {
+                    .id = "payroll_server_power",
+                    .nouns = { "server", "servere", "strømknapp", "knapp", "lapp", "løkke", "while", "skjerm" },
+                    .solutions = {
+                        // Løsning 1: Kaos-ruten (Skrur av strømmen)
+                        {
+                            .verbs = { "skru av", "slå av", "trykk", "stopp", "avslutt", "kutt" },
+                            .successText =
+                                "Du løfter forsiktig på den gule post-it-lappen og trykker inn den blinkende strømknappen.\n"
+                                "*KLIKK.* De øredøvende kjøleviftene spinner ned til total stillhet. "
+                                "To sekunder senere uler en rød alarm i taket, og Mimir sukker tungt over callingen:\n"
+                                "«[MIMIR]: 'Gratulerer. Lønnsutbetalingene for 4 200 ansatte er nå satt på pause. "
+                                "Økonomiavdelingen i 5. etasje hyperventilerer.'»\n\n"
+                                "Ut av det døende serverracket veller en knitrende sky av ubehandlede lønnslinjer!",
+                            .setsFlags = { "payroll_server_shutdown" },
+                            .spawnMonsterName = "Rogue Pointer",
+                            .spawnMonsterLevel = 2
+                        },
+                        // Løsning 2: Presisjons-ruten (Injiserer break;)
+                        {
+                            .verbs = { "break", "fiks", "reparer", "kod", "skriv", "avbryt" },
+                            .stat = "int",
+                            .dc = 12,
+                            .startText = "Du lener deg over det støvete tastaturet foran skjermen og prøver å injisere et velplassert `break;` i den løpske løkken (INT-sjekk: {roll} vs {dc})...",
+                            .successText =
+                                "BEEP! CPU-bruken faller fra 100 % til 2 % på et blunk, uten at lønnsserveren mister strømmen! "
+                                "Viftene roer seg ned til en behagelig summing, og en gulnet side løsner fra kjøleribben.",
+                            .failText = "Du bommer på semikolonet og utløser en syntaksfeil. Viftene hyler enda høyere!",
+                            .setsFlags = { "payroll_loop_fixed" }
+                        }
+                    },
+                    .alreadySolvedText = "Serveren i hjørnet står nå helt stille og lager ikke lenger en lyd.",
+                    .rewardItems = { "løs side (kill -9)" },
+                    .rewardXp = 25,
+                    .sceneryAfter = {
+                        { {"servere"}, "Serveren fra møterom 503 er nå enten mørklagt eller i rolig hvilemodus. Resten av racket durer videre som om ingenting har skjedd." }
+                    }
+                }
             }
         },
         {
@@ -463,10 +503,11 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 {
                     .id = "asset_cabinet",
                     .nouns = { "skap", "asset-skap", "assetskap", "kodelås", "kodelas", "kode" },
+                    .commands = { "1337", "tast 1337", "kode 1337", "enter 1337", "code 1337" },
                     .solutions = {
-                        //RÅ MAKT
+                        // 1. RÅ MAKT (STR)
                         {
-                            .verbs = { "bryt", "spark", "slå", "tving", "riv" },
+                            .verbs = { "bryt", "spark", "slå", "tving", "riv", "break", "kick", "force" },
                             .stat = "str",
                             .dc = 14,
                             .failDamage = 2,
@@ -474,13 +515,14 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                             .successText = "KRAK! Skapdøren gir etter med en lyd som en døende NAS-disk.",
                             .failText = "Skapdøren rikker seg ikke. Fingrene dine gjør vondt (-2HP)."
                         },
-                        //PASSORDET FRA KØ-SKJERMEN
+                        // 2. PASSORDET FRA KØ-SKJERMEN (1337)
                         {
                             .verbs = { "1337" },
                             .successText = "Du taster inn 1337 på det slitte talltastaturet. Låsen klikker fornøyd og spretter opp. LEET indeed!"
                         },
-                        //GJETTING ... JEG MENER, HACKING
+                        // 3. GJETTING / HACKING (INT)
                         {
+                            .verbs = { "hack", "gjett", "dirk", "åpne", "lås opp", "bruk", "open", "unlock", "guess" },
                             .stat = "int",
                             .dc = 13,
                             .startText = "Du studerer kodelåsen og tenker som en som aldri har byttet standardpassord (INT-sjekk: {roll} vs {dc})...",
