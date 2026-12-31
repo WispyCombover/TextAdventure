@@ -28,6 +28,112 @@
 
 namespace {
 
+void handleSecopsTrainingApp(player& p) {
+    struct QuizQuestion {
+        std::string keyPrefix;
+        std::string question;
+        std::vector<std::string> options;
+        int correctOption; // 1-indeksert
+        std::string wrongFeedback;
+    };
+
+    static const std::vector<QuizQuestion> quiz = {
+        {
+            "q1",
+            "Spørsmål 1/3: Du skal bare bort til kaffemaskinen i 30 sekunder. Hva gjør du med PC-en?",
+            {
+                "Lar den stå åpen slik at kollegaer kan se hvor hardt jeg jobber.",
+                "Trykker Win+L (låser skjermen) før jeg reiser meg fra stolen.",
+                "Legger en gul post-it-lapp over skjermen med teksten 'IKKE SE'."
+            },
+            2,
+            "FEIL! En kollega rakk allerede å sende en e-post fra din konto om at du spanderer kake på hele etasjen."
+        },
+        {
+            "q2",
+            "Spørsmål 2/3: Hva er bedriftens godkjente metode for passordhåndtering?",
+            {
+                "Skrive passordet på en post-it under skjermen med brukernavn + 123!",
+                "Bruke samme passord overalt, men bytte ut '!' med '?' hvert skuddår.",
+                "Bruke godkjent passordbank og aldri dele passord med verken kollegaer eller Mimir."
+            },
+            3,
+            "FEIL! SecOps-sensorene registrerte at pulsen din steg da du leste alternativ 1."
+        },
+        {
+            "q3",
+            "Spørsmål 3/3: Du finner en umerket USB-minnepinne merket 'IKKE RØR' under en pult. Hva gjør du?",
+            {
+                "Plugger den rett inn i arbeidsstasjonen for å se om det er feriebilder der.",
+                "Leverer den til IT-sikkerhet uten å koble den til bedriftens nettverk.",
+                "Gir den til praktikanten i arkivet og ber ham åpne den."
+            },
+            2,
+            "FEIL! Det er sånn vi får Kernel Panic i kontorlandskapet!"
+        }
+    };
+
+    std::cout << "\n" << ui::CYAN << ui::BOLD
+              << Loc::str("ui.pc.training.header", "=== SECOPS E-LÆRING: INFORMASJONSSIKKERHET I PRAKSIS ===")
+              << ui::RESET << "\n";
+    printWrapped(Loc::str("ui.pc.training.intro",
+        "Velkommen til det obligatoriske kurset du ble meldt på etter å ha forlatt "
+        "arbeidsstasjonen din ulåst. Du må ha 3 av 3 riktige for å oppheve kaffekvote-sanksjonen."));
+    std::cout << "\n";
+
+    for (size_t i = 0; i < quiz.size(); ++i) {
+        const auto& q = quiz[i];
+        std::string qText = Loc::str("ui.pc.training." + q.keyPrefix + ".question", q.question);
+        std::cout << ui::YELLOW << ui::BOLD << qText << ui::RESET << "\n";
+
+        for (size_t opt = 0; opt < q.options.size(); ++opt) {
+            std::string optKey = "ui.pc.training." + q.keyPrefix + ".opt" + std::to_string(opt + 1);
+            std::cout << "  [" << (opt + 1) << "] " << Loc::str(optKey, q.options[opt]) << "\n";
+        }
+        std::cout << "  [0] " << Loc::str("ui.pc.training.abort_opt", "Avbryt kurset (og beholde avviket)") << "\n> ";
+
+        std::string ans;
+        if (!term::readLine(ans)) return;
+        ans = trimCopy(ans);
+        if (ans == "0") return;
+
+        int chosen = 0;
+        try { chosen = std::stoi(ans); } catch (...) { chosen = -1; }
+
+        if (chosen != q.correctOption) {
+            std::string wrongMsg = Loc::str("ui.pc.training." + q.keyPrefix + ".wrong", q.wrongFeedback);
+            std::cout << ui::RED << "\n[STRYK] " << wrongMsg << "\n"
+                      << Loc::str("ui.pc.training.restart_msg", "Kurset må startes på nytt fra begynnelsen.")
+                      << "\n" << ui::RESET;
+            waitForEnter();
+            return;
+        }
+        std::cout << ui::GREEN
+                  << Loc::str("ui.pc.training.correct_msg", "Riktig! SecOps nikker anerkjennende gjennom webkameraet.")
+                  << "\n\n" << ui::RESET;
+    }
+
+    p.setFlag("secops_training_completed");
+    p.flags.erase("left_pc_unlocked");
+
+    std::string buffName = Loc::str("ui.pc.training.buff_name", "SecOps-sertifisert");
+    p.activeEffects.push_back({
+        StatusType::firewalled,
+        buffName,
+        10,
+        2
+    });
+
+    std::cout << ui::GREEN << ui::BOLD
+              << Loc::str("ui.pc.training.passed_header", "[KURS BESTÅTT!] Ditt e-læringsbevis er loggført hos SecOps.")
+              << "\n" << ui::RESET
+              << Loc::str("ui.pc.training.passed_desc",
+                  "Kaffekvoten din er gjenopprettet, du får +25 XP og statusen [SecOps-sertifisert] (+2 AC i 10 runder)!")
+              << "\n";
+    p.gainXp(25);
+    waitForEnter();
+}
+
 void waitForEnter(const std::string& fallbackPrompt = "\nTrykk ENTER for å gå tilbake...") {
     term::print(Loc::str("ui.pc.press_enter", fallbackPrompt));
     std::string dummy;
@@ -212,6 +318,11 @@ void printTerminalHeader(const player& p, int unreadCount) {
     std::string row2 = "  " + padCol(c2_1, 24) + padCol(c2_2, 21) + c2_3;
     std::string row3 = "  " + padCol(c3_1, 24) + c3_2;
 
+        std::string row4;
+    if (p.hasFlag("left_pc_unlocked") && !p.hasFlag("secops_training_completed")) {
+        row4 = "  [8] " + Loc::str("ui.pc.menu_training", "SecOps E-læring [OBLIGATORISK AVVIK]");
+    }
+
     std::cout << ui::CYAN << ui::BOLD
               << "+----------------------------------------------------------------------+\n"
               << titleRow << "\n"
@@ -219,6 +330,7 @@ void printTerminalHeader(const player& p, int unreadCount) {
               << padRow(row1) << "\n"
               << padRow(row2) << "\n"
               << padRow(row3) << "\n"
+              << padRow(row4) << "\n"
               << "+----------------------------------------------------------------------+\n"
               << ui::RESET << "\n";
 }
@@ -882,6 +994,13 @@ void handleTimeTrackingApp(player& p) {
         if (input == "0" || lower == "tilbake" || lower == "back") return;
 
         if (input == "1") {
+            if (p.hasFlag("left_pc_unlocked") && !p.hasFlag("secops_training_completed")) {
+                std::cout << ui::RED << "\n" << Loc::str("ui.pc.time.secops_blocked",
+                    "[SAP-FEIL] Utbetaling sperret av SecOps! Fullfør obligatorisk e-læringskurs [8] på skrivebordet først.")
+                          << "\n" << ui::RESET;
+                waitForEnter();
+                continue;
+            }
             if (unbilledUnits <= 0) {
                 std::cout << ui::RED << "\n" << Loc::str("ui.pc.time.no_units",
                     "[SAP-FEIL] Du har ingen nye utførte oppgaver å føre timer på! Beseire flere anomalier eller lukk Jira-tickets først.")
@@ -1034,6 +1153,21 @@ void openPlayerTerminal(player& p, Room* currentRoom, std::vector<std::shared_pt
                 "Du reiser deg og går fra arbeidsstasjonen – uten å trykke Win+L.") << "\n";
             return;
         }
+        if (cmd == "win+l" || cmd == "win + l" || cmd == "lås" || cmd == "lås skjerm" || cmd == "lock" || cmd == "lock screen") {
+            p.flags.erase("pc_unlocked");
+            std::cout << ui::GREEN << "\n" << Loc::str("ui.pc.locked_properly",
+                "*KLIKK!* Du trykker Win+L og låser arbeidsstasjonen før du reiser deg fra stolen.")
+                      << "\n" << ui::RESET;
+
+            if (!p.hasFlag("good_opsec_lock")) {
+                p.setFlag("good_opsec_lock");
+                std::cout << ui::CYAN << Loc::str("ui.pc.secops_kudos",
+                    "[SECOPS]: 'Eksemplarisk sikkerhetshygiene! Endelig en ansatt som har lest personalhåndboken.'")
+                          << "\n" << ui::RESET;
+                p.gainXp(15);
+            }
+            return;
+        }
         else if (cmd == "1" || cmd == "mail" || cmd == "epost" || cmd == "innboks" || cmd == "inbox") {
             handleMailApp(p);
         }
@@ -1054,6 +1188,15 @@ void openPlayerTerminal(player& p, Room* currentRoom, std::vector<std::shared_pt
         }
         else if (cmd == "7" || cmd == "spill" || cmd == "game" || cmd == "dino" || cmd == "runner") {
             playDeadlineRunner(p);
+        }
+        else if (cmd == "8" || cmd == "kurs" || cmd == "elæring" || cmd == "secops" || cmd == "training" || cmd == "course") {
+            if (p.hasFlag("left_pc_unlocked") && !p.hasFlag("secops_training_completed")) {
+                handleSecopsTrainingApp(p);
+            } else {
+                std::cout << "\n" << Loc::str("ui.pc.training.none_pending",
+                    "Du har ingen utestående e-læringskurs hos SecOps akkurat nå.") << "\n";
+                waitForEnter();
+            }
         }
         else if (cmd == "dir" || cmd == "dir /w" || cmd == "dir /p" || cmd == "ls" || cmd == "ls -la") {
             handleLocalDisk(p);
@@ -1084,9 +1227,10 @@ void openPlayerTerminal(player& p, Room* currentRoom, std::vector<std::shared_pt
         }
         else if (cmd == "hjelp" || cmd == "help" || cmd == "?") {
             std::cout << Loc::str("ui.pc.help_line",
-                "Tilgjengelige kommandoer: 1/mail, 2/lore, 3/trofeer, 4/jira, 5/usb, 6/timer, 7/spill, 0/logg ut") << "\n";
+                "Tilgjengelige kommandoer: 1/mail, 2/lore, 3/trofeer, 4/jira, 5/usb, 6/timer, 7/spill, 0/logg ut (Tips: SecOps anbefaler win+l)") << "\n";
             waitForEnter();
         }
+
         else {
             std::cout << Loc::fmt("ui.pc.unknown_cmd",
                 "'{cmd}' gjenkjennes ikke som en intern eller ekstern kommando. ", { {"cmd", raw} });

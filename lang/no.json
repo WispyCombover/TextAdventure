@@ -101,6 +101,41 @@
     },
   "ui": {
         "pc": {
+          "locked_properly": "*KLIKK!* Du trykker Win+L og låser arbeidsstasjonen før du reiser deg fra stolen.",
+          "secops_kudos": "[SECOPS]: 'Eksemplarisk sikkerhetshygiene! Endelig en ansatt som har lest personalhåndboken.'",
+            "menu_training": "SecOps E-læring [OBLIGATORISK AVVIK]",
+            "training": {
+              "header": "=== SECOPS E-LÆRING: INFORMASJONSSIKKERHET I PRAKSIS ===",
+              "intro": "Velkommen til det obligatoriske kurset du ble meldt på etter å ha forlatt arbeidsstasjonen din ulåst. Du må ha 3 av 3 riktige for å oppheve kaffekvote-sanksjonen.",
+              "abort_opt": "Avbryt kurset (og beholde avviket)",
+              "restart_msg": "Kurset må startes på nytt fra begynnelsen.",
+              "correct_msg": "Riktig! SecOps nikker anerkjennende gjennom webkameraet.",
+              "buff_name": "SecOps-sertifisert",
+              "passed_header": "[KURS BESTÅTT!] Ditt e-læringsbevis er loggført hos SecOps.",
+              "passed_desc": "Kaffekvoten din er gjenopprettet, du får +25 XP og statusen [SecOps-sertifisert] (+2 AC i 10 runder)!",
+              "none_pending": "Du har ingen utestående e-læringskurs hos SecOps akkurat nå.",
+              "q1": {
+                "question": "Spørsmål 1/3: Du skal bare bort til kaffemaskinen i 30 sekunder. Hva gjør du med PC-en?",
+                "opt1": "Lar den stå åpen slik at kollegaer kan se hvor hardt jeg jobber.",
+                "opt2": "Trykker Win+L (låser skjermen) før jeg reiser meg fra stolen.",
+                "opt3": "Legger en gul post-it-lapp over skjermen med teksten 'IKKE SE'.",
+                "wrong": "FEIL! En kollega rakk allerede å sende en e-post fra din konto om at du spanderer kake på hele etasjen."
+              },
+              "q2": {
+                "question": "Spørsmål 2/3: Hva er bedriftens godkjente metode for passordhåndtering?",
+                "opt1": "Skrive passordet på en post-it under skjermen med brukernavn + 123!",
+                "opt2": "Bruke samme passord overalt, men bytte ut '!' med '?' hvert skuddår.",
+                "opt3": "Bruke godkjent passordbank og aldri dele passord med verken kollegaer eller Mimir.",
+                "wrong": "FEIL! SecOps-sensorene registrerte at pulsen din steg da du leste alternativ 1."
+              },
+              "q3": {
+                "question": "Spørsmål 3/3: Du finner en umerket USB-minnepinne merket 'IKKE RØR' under en pult. Hva gjør du?",
+                "opt1": "Plugger den rett inn i arbeidsstasjonen for å se om det er feriebilder der.",
+                "opt2": "Leverer den til IT-sikkerhet uten å koble den til bedriftens nettverk.",
+                "opt3": "Gir den til praktikanten i arkivet og ber ham åpne den.",
+                "wrong": "FEIL! Det er sånn vi får Kernel Panic i kontorlandskapet!"
+              }
+            },
             "press_enter": "\nTrykk ENTER for å gå tilbake...",
             "menu_mail": "E-post ({count} uleste)",
             "menu_lore": "Lore & Arkiv",
@@ -115,7 +150,7 @@
             "logged_out": "Du reiser deg og går fra arbeidsstasjonen – uten å trykke Win+L.",
             "format_blocked": "[MIMIR]: 'Godt forsøk, {name}. HR er varslet.'",
             "access_denied": "Tilgang nektet. Du er låst fast i din egen brukermappe.",
-            "help_line": "Tilgjengelige kommandoer: 1/mail, 2/lore, 3/trofeer, 4/jira, 5/usb, 6/timer, 7/spill, 0/logg ut",
+            "help_line": "Tilgjengelige kommandoer: 1/mail, 2/lore, 3/trofeer, 4/jira, 5/usb, 6/timer, 7/spill, 0/logg ut (Tips: SecOps anbefaler win+l)",
             "unknown_cmd": "'{cmd}' gjenkjennes ikke som en intern eller ekstern kommando. ",
             "mail": {
                 "header": "=== INNBOKS ({name}@bedriften.no) ===",
@@ -174,6 +209,7 @@
                 "back_desktop": "\nTrykk ENTER for å gå tilbake til skrivebordet..."
             },
             "time": {
+                "secops_blocked": "[SAP-FEIL] Utbetaling sperret av SecOps! Fullfør obligatorisk e-læringskurs [8] på skrivebordet først.",
                 "header": "=== VISMA / SAP TIMEFØRING v9.1 ===",
                 "employee": "Ansatt:              {name}",
                 "balance": "Saldo:               {bw}",
@@ -11618,6 +11654,8 @@
           "options": [
             "Bare hyggelig! Hva gjorde du egentlig her inne?",
             "Vet du hva som foregår på kontoret i dag? Alt virker helt kaos.",
+            "Jeg måtte forresten ta det obligatoriske e-læringskurset deres i informasjonssikkerhet...",
+            "Jeg husket faktisk å trykke Win+L da jeg gikk fra arbeidsstasjonen min tidligere.",
             "Godt å se deg i live. Jeg må videre! (Avslutt samtalen)"
           ]
         },
@@ -11639,6 +11677,18 @@
           "npcText": "«Ja, styr unna fellessamtalene hvis du kan. Folk glemmer at 'du er ikke mutet' er det mest effektive ordet for å få folk til å koble ut i ren skam. Og hvis du støter på de aggressive personvern-popupene i gangen: Ikke gi etter for 'Godta alle' – let til du finner 'avvis alle'!»",
           "options": [
             "Gode råd! Takk igjen. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "text": "Hun slipper ut en kort, tørr latter og gnir seg over pannen.\n«Åh, du gikk rett i Win+L-fellen? Beklager det – det automatiske varslingssystemet vårt er litt... overivrig. Men ærlig talt: du er den eneste i hele bygget som faktisk har bestått kurset uten å jukse. Her, ta denne doble espressoen som plaster på såret for kaffekvote-trekket!»",
+          "options": [
+            "Takk! Nå låser jeg skjermen hver gang. (Tilbake)"
+          ]
+        },
+        {
+          "text": "Hun stopper helt opp og stirrer på deg som om du nettopp har vist henne et enhjørning-føll.\n«Vent litt... Du låste faktisk PC-en manuelt før du reiste deg? Frivillig? Uten at vi måtte sperre kaffekvoten din først?! Jeg tror jeg får tårer i øynene, {name}. Ta denne doble espressoen fra vårt hemmelige lager – du har fortjent hver eneste dråpe!»",
+          "options": [
+            "Bare hyggelig å gjøre jobben deres litt enklere. (Tilbake)"
           ]
         }
       ]

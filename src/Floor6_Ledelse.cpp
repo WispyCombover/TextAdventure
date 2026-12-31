@@ -3,6 +3,10 @@
 #include <memory>
 
 // Sjette etasje - Ledelse, Visjon & Strategi
+// TO-DO:
+// --------------------
+// Gå over NPCer, dialog, kontinuitet, sammenheng, selvmotsigelser...
+
 
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor6Doors() {

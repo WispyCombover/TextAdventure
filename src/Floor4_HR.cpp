@@ -3,9 +3,9 @@
 #include <memory>
 
 // WIP
-// Dette føles litt for tynt...og litt for enkelt. 
-// Nå gjenstår 5, 6 og 7. Disse siste fjerde etasjene må være like innholdsrike som alle andre.
-// Sjekk linearitet.
+// TO-DO:
+// --------------------
+// Gå over NPCer, dialog, kontinuitet, sammenheng, selvmotsigelser...
 // Få inn side-quests her også. Flere NPCer? Medarbeiderunsersøkelse på PC-en kanskje?
 // Side quest idéer: -> HR-parallell til Synergi-kulten i 2. etasje?
 //                   -> 

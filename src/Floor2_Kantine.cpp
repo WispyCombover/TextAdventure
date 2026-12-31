@@ -8,7 +8,7 @@
 
 // TO-DO:
 // --------------------
-// Innredning, items, monsters, flavour..
+// Gå over NPCer, dialog, kontinuitet, sammenheng, selvmotsigelser...
 
 struct VendingProduct {
     std::string locKey;

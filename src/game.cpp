@@ -46,7 +46,6 @@
 // -Flere lore-books WIP
 // -Flere secrets på øvrige etasjer - særlig 4 og 3 tror jeg.
 // -Flere lydeffekter til andre hendelser? Bakgrunnsmusikk?
-// -Localization: opprette engelsk json, oversette
 // -Fast-travel mekanisme? Nå er det masse backtracking gjennom tomme rom dersom man må tilbake til PC-en for eksempel.
 // -Random encounters bør kanskje inn i sånne tilfeller? 
 // -U3 og U3 ODD: 1999 - het det "IT" da? Eller var det fremdeles "EDB"? My memory fails me!

@@ -2,6 +2,10 @@
 #include "NPC.h"
 #include <memory>
 
+// TO-DO:
+// --------------------
+// Gå over NPCer, dialog, kontinuitet, sammenheng, selvmotsigelser...
+
 
 //  DØRER
 const std::vector<DoorBlueprint>& getFloor3Doors() {

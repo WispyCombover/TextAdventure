@@ -3,6 +3,10 @@
 #include <memory>
 
 // Femte etasje - Utvidet med mellomrom, random encounters og side-quest
+// TO-DO:
+// --------------------
+// Gå over NPCer, dialog, kontinuitet, sammenheng, selvmotsigelser...
+
 
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor5Doors() {

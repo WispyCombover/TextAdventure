@@ -100,7 +100,42 @@
         }
     },
   "ui": {
-      "pc": {
+        "pc": {
+          "locked_properly": "*CLICK!* You press Win+L and lock your workstation before getting up from your chair.",
+          "secops_kudos": "[SECOPS]: 'Exemplary security hygiene! Finally an employee who has read the staff handbook.'",
+            "menu_training": "SecOps E-Learning [MANDATORY INCIDENT]",
+            "training": {
+              "header": "=== SECOPS E-LEARNING: INFORMATION SECURITY IN PRACTICE ===",
+              "intro": "Welcome to the mandatory training course you were enrolled in after leaving your workstation unlocked. You must score 3 out of 3 to lift the coffee quota sanction.",
+              "abort_opt": "Abort course (and keep the security violation)",
+              "restart_msg": "The course must be restarted from the beginning.",
+              "correct_msg": "Correct! SecOps nods approvingly through your webcam.",
+              "buff_name": "SecOps Certified",
+              "passed_header": "[COURSE PASSED!] Your e-learning certificate has been logged with SecOps.",
+              "passed_desc": "Your coffee quota has been restored, you gain +25 XP and the [SecOps Certified] status (+2 AC for 10 turns)!",
+              "none_pending": "You have no pending SecOps e-learning courses at this time.",
+              "q1": {
+                "question": "Question 1/3: You are stepping away to the coffee machine for 30 seconds. What do you do with your PC?",
+                "opt1": "Leave it unlocked so coworkers can admire how hard I am working.",
+                "opt2": "Press Win+L (lock the screen) before getting up from my chair.",
+                "opt3": "Stick a yellow post-it note over the monitor saying 'DO NOT LOOK'.",
+                "wrong": "WRONG! A coworker already sent an email from your account promising free cake for the entire floor."
+              },
+              "q2": {
+                "question": "Question 2/3: What is the company's approved method for password management?",
+                "opt1": "Write the password on a post-it under the monitor as username + 123!",
+                "opt2": "Reuse the same password everywhere, just swapping '!' for '?' every leap year.",
+                "opt3": "Use an approved password manager and never share credentials with coworkers or Mimir.",
+                "wrong": "WRONG! SecOps sensors detected your heart rate spiking when you read option 1."
+              },
+              "q3": {
+                "question": "Question 3/3: You find an unlabeled USB drive marked 'DO NOT TOUCH' under a desk. What do you do?",
+                "opt1": "Plug it straight into your workstation to check if there are vacation photos on it.",
+                "opt2": "Hand it over to IT Security without connecting it to the corporate network.",
+                "opt3": "Give it to the intern in the archive and ask him to open it.",
+                "wrong": "WRONG! That is how we get Kernel Panics in the open office!"
+              }
+            },
             "press_enter": "\nPress ENTER to go back...",
             "menu_mail": "Email ({count} unread)",
             "menu_lore": "Lore & Archive",
@@ -115,7 +150,7 @@
             "logged_out": "You stand up and walk away from your workstation-without pressing Win+L.",
             "format_blocked": "[MIMIR]: 'Nice try, {name}. HR has been notified.'",
             "access_denied": "Access denied. You are locked inside your own user directory.",
-            "help_line": "Available commands: 1/mail, 2/lore, 3/trophies, 4/jira, 5/usb, 6/time, 7/game, 0/logout",
+            "help_line": "Available commands: 1/mail, 2/lore, 3/trophies, 4/jira, 5/usb, 6/time, 7/game, 0/logout (Tip: SecOps recommends win+l)",
             "unknown_cmd": "'{cmd}' is not recognized as an internal or external command. ",
             "mail": {
                 "header": "=== INBOX ({name}@company.com) ===",
@@ -174,6 +209,7 @@
                 "back_desktop": "\nPress ENTER to return to the desktop..."
             },
             "time": {
+                "secops_blocked": "[SAP ERROR] Payout blocked by SecOps! Complete the mandatory e-learning course [8] on your desktop first.",
                 "header": "=== VISMA / SAP TIME TRACKING v9.1 ===",
                 "employee": "Employee:          {name}",
                 "balance": "Balance:           {bw}",
@@ -11592,9 +11628,11 @@
         {
           "npcText": "You did it! Fresh air at last... well, recirculated office air, yet still! Thank you so much, {name}! If I'd had to listen to that printer for one more minute, I would have chewed through its power cord with my bare teeth.",
           "options": [
-            "Happy to help! What were you even doing in there?",
-            "Do you know what's going on in the office today? Everything is total chaos.",
-            "Glad to see you're alive. I have to keep moving! (End conversation)"
+            "You're welcome! What were you doing in here anyway?",
+            "Do you know what's going on in the office today? Everything seems completely chaotic.",
+            "By the way, I had to take your mandatory information security e-learning course...",
+            "I actually remembered to press Win+L when I left my workstation earlier.",
+            "Glad to see you alive. I have to keep moving! (End conversation)"
           ]
         },
         {
@@ -11615,6 +11653,18 @@
           "npcText": "'Yeah, steer clear of the all-hands calls if you can. People forget that \"you are not muted\" is the most effective phrase for making someone disconnect in pure shame. And if you run into those aggressive privacy popups in the hallway: don't cave in to \"Accept All\"-dig around until you find \"reject all\"!'",
           "options": [
             "Solid advice! Thanks again. (End conversation)"
+          ]
+        },
+        {
+          "text": "She lets out a short, dry laugh and rubs her forehead.\n\"Oh, you walked right into the Win+L trap? Sorry about that – our automated alert system is a little... overzealous. Honestly though, you're the only person in the entire building who actually passed the course without cheating. Here, take this double espresso to make up for the coffee quota deduction!\"",
+          "options": [
+            "Thanks! I'll lock my screen every time from now on. (Back)"
+          ]
+        },
+        {
+          "text": "She freezes completely and stares at you as if you just showed her a baby unicorn.\n\"Wait a second... You actually locked your PC manually before getting up? Voluntarily? Without us having to freeze your coffee quota first?! I think I'm tearing up, {name}. Take this double espresso from our secret stash – you've earned every single drop!\"",
+          "options": [
+            "Happy to make your job a little easier. (Back)"
           ]
         }
       ]

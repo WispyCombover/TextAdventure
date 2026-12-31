@@ -3,6 +3,10 @@
 #include <memory>
 
 // Syvende etasje - Styret, The Process & Mimir Core v7.0
+// TO-DO:
+// --------------------
+// Gå over NPCer, dialog, kontinuitet, sammenheng, selvmotsigelser...
+
 
 // ===================== DØRER =====================
 const std::vector<DoorBlueprint>& getFloor7Doors() {

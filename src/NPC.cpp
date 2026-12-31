@@ -876,14 +876,35 @@ std::unique_ptr<NPC> createOdd() {
         "*Han snur seg sakte fra en CRT-skjerm og myser.* Er det... nyttår? Per skulle bare hente pizza. *Han teller på fingrene.* Det var i 1999. "
         "Du er ikke Per. Du er heller ikke fra IT-revisjonen, for de ville ha banket på. Hvem er du, {name}? Og viktigere: har du med deg en dato?",
         {
-            { .playerText = "Hvem er du egentlig?", .nextNodeIndex = 1 },
-            { .playerText = "Hva er Mimir, og hva skjedde med kalenderen?", .nextNodeIndex = 2 },
-            { .playerText = "Hvordan kommer jeg meg videre ned mot kjernen?", .nextNodeIndex = 3 },
-            { .playerText = "Hva vet du om skapningene her nede?", .nextNodeIndex = 4 },
-            { .playerText = "Jeg har lest Pers logg. (Vis Odd disketten)", .nextNodeIndex = 5, .requiresItem = "diskett", .requiresState = 0, .setsState = 2, .xpReward = 20 },
-            { .playerText = "Jeg har snakket med deg oppe i bygget. Du er... eldre der.", .nextNodeIndex = 7 },
-            { .playerText = "Hvor lenge har du egentlig sittet her nede?", .nextNodeIndex = 8 },
-            { .playerText = "Jeg må gå. (Avslutt samtalen)", .nextNodeIndex = -1 }
+            { .playerText = "Hvem er du egentlig?",
+              .nextNodeIndex = 1,
+              .setsFlags = { "met_odd_u3" } },
+            { .playerText = "Hva er Mimir, og hva skjedde med kalenderen?",
+              .nextNodeIndex = 2,
+              .setsFlags = { "met_odd_u3" } },
+            { .playerText = "Hvordan kommer jeg meg videre ned mot kjernen?",
+              .nextNodeIndex = 3,
+              .setsFlags = { "met_odd_u3" } },
+            { .playerText = "Hva vet du om skapningene her nede?",
+              .nextNodeIndex = 4,
+              .setsFlags = { "met_odd_u3" } },
+            { .playerText = "Jeg har lest Pers logg. (Vis Odd disketten)",
+              .nextNodeIndex = 5,
+              .requiresItem = "diskett",
+              .requiresState = 0,
+              .setsState = 2,
+              .xpReward = 20,
+              .setsFlags = { "met_odd_u3" } },
+            { .playerText = "Jeg har snakket med deg oppe i bygget. Du er... eldre der.",
+              .nextNodeIndex = 7,
+              .requiresFlag = "met_odd_f1",
+              .setsFlags = { "met_odd_u3" } },
+            { .playerText = "Hvor lenge har du egentlig sittet her nede?",
+              .nextNodeIndex = 8,
+              .setsFlags = { "met_odd_u3" } },
+            { .playerText = "Jeg må gå. (Avslutt samtalen)",
+              .nextNodeIndex = -1,
+              .setsFlags = { "met_odd_u3" } }
         }
     });
 
@@ -914,7 +935,7 @@ std::unique_ptr<NPC> createOdd() {
         "Sparc-rommet først: koden står på videobåndet vi spilte inn. Der inne har maskinen ikke et eneste tastatur. Vi bestilte et ordentlig IBM Model M i 1996, "
         "og det sitter fortsatt fast i varesjakten fra postmottaket. Du trenger en rekommandert pakke fra oven. Når Mimir våkner, åpner den kjernen. "
         "Husk hørselsvern, bassen der nede er ikke for amatører, og ta med noe som brenner. Rot-kortet ligger i hvelvet bak Monolitten. "
-        "Det åpner de øverste etasjene. Ikke spør meg hva som er der oppe. Jeg vil ikke vite det."
+        "Det åpner de øverste etasjene. Ikke spør meg hva som er der oppe. Jeg vil ikke vite det. "
         "Den andre versjonen av meg oppe vet også om det, men han tør ikke gå ned lenger.",
         {
             { .playerText = "Takk, Odd. (Tilbake)", .nextNodeIndex = 0 }
@@ -2015,21 +2036,32 @@ std::unique_ptr<NPC> createOldWiseVeteran() {
     vet->dialogueTree.push_back({
         "Den gamle ser opp fra skjermen, uten å se særlig overrasket ut. En ny en. Du har samme blikket som jeg hadde i 1987, rett før jeg forsto at «midlertidig løsning» er det mest permanente uttrykket i IT. Kom inn, {name}. Ikke rør stolen. Den har vært «midlertidig» siden 1996.",
         {
-            { .playerText = "Hei, du gamle og vise! Har du tips til hvordan jeg kan nedkjempe Deadlinemonsteret™?", .nextNodeIndex = 1 },
-            { .playerText = "Hvem er du egentlig?", .nextNodeIndex = 4 },
+            { .playerText = "Hei, du gamle og vise! Har du tips til hvordan jeg kan nedkjempe Deadlinemonsteret™?",
+              .nextNodeIndex = 1,
+              .setsFlags = { "met_odd_f1" } },
+            { .playerText = "Hvem er du egentlig?",
+              .nextNodeIndex = 4,
+              .setsFlags = { "met_odd_f1" } },
             { .playerText = "Jeg fant tilfeldigvis dette nede i arkivet ... (gi ham The Mythical Man-Month)",
               .nextNodeIndex = 7,
               .giveItemName = "løs side (chroot)",
               .requiresItem = "the mythical man-month",
               .takesItem = "the mythical man-month",
               .setsState = 2,
-              .xpReward = 25 },
+              .xpReward = 25,
+              .setsFlags = { "met_odd_f1" } },
             { .playerText = "Jeg møtte en praktikant i arkivet. Han ba meg gi deg denne.",
               .nextNodeIndex = 12,
               .requiresItem = "sindres søknad",
-              .takesItem = "sindres søknad" },
-            { .playerText = "Jeg har vært nede i Legacy Basement. Jeg møtte... deg.", .nextNodeIndex = 17 },
-            { .playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1 }
+              .takesItem = "sindres søknad",
+              .setsFlags = { "met_odd_f1" } },
+            { .playerText = "Jeg har vært nede i Legacy Basement. Jeg møtte... deg.",
+              .nextNodeIndex = 17,
+              .requiresFlag = "met_odd_u3",
+              .setsFlags = { "met_odd_f1" } },
+            { .playerText = "Beklager forstyrrelsen. (Avslutt samtalen)",
+              .nextNodeIndex = -1,
+              .setsFlags = { "met_odd_f1" } }
         }
     });
 
@@ -2124,6 +2156,9 @@ std::unique_ptr<NPC> createOldWiseVeteran() {
               .requiresItem = "synergiens manifest",
               .xpReward = 15 },
             { .playerText = "Har du noen gamle triks mot løpske prosesser og merkelig kode?", .nextNodeIndex = 16 },
+            { .playerText = "Jeg har vært nede i Legacy Basement. Jeg møtte... deg.",
+              .nextNodeIndex = 17,
+              .requiresFlag = "met_odd_u3" },
             { .playerText = "Ha det bra. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -2272,7 +2307,7 @@ std::unique_ptr<NPC> createLockedInSecopsVoice() {
 // ====== SECOPS-ANALYTIKEREN ======
 std::unique_ptr<NPC> createFreedSecops() {
     auto secops = std::make_unique<NPC>();
-    secops->id ="freed_secops";
+    secops->id = "freed_secops";
     secops->name = "Utslitt SecOps-analytiker";
     secops->description = "En blek sikkerhetsanalytiker i sort hettegenser med en halvdrukket termos og et lettet blikk. Hun ser ut som om hun nettopp har overlevd en gisselsituasjon med en HP LaserJet.";
     secops->isMerchant = false;
@@ -2283,6 +2318,20 @@ std::unique_ptr<NPC> createFreedSecops() {
         {
             { .playerText = "Bare hyggelig! Hva gjorde du egentlig her inne?", .nextNodeIndex = 1, .giveItemName = "laminert GDPR-skjold" },
             { .playerText = "Vet du hva som foregår på kontoret i dag? Alt virker helt kaos.", .nextNodeIndex = 2 },
+            { .playerText = "Jeg måtte forresten ta det obligatoriske e-læringskurset deres i informasjonssikkerhet...",
+              .nextNodeIndex = 4,
+              .giveItemName = "dobbel espresso",
+              .requiresFlag = "secops_training_completed",
+              .forbidsFlag = "secops_commented_training",
+              .xpReward = 15,
+              .setsFlags = { "secops_commented_training" } },
+            { .playerText = "Jeg husket faktisk å trykke Win+L da jeg gikk fra arbeidsstasjonen min tidligere.",
+              .nextNodeIndex = 5,
+              .giveItemName = "dobbel espresso",
+              .requiresFlag = "good_opsec_lock",
+              .forbidsFlag = "secops_commented_lock",
+              .xpReward = 20,
+              .setsFlags = { "secops_commented_lock" } },
             { .playerText = "Godt å se deg i live. Jeg må videre! (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -2313,9 +2362,29 @@ std::unique_ptr<NPC> createFreedSecops() {
         }
     });
 
+    // Node 4: Reaksjon på fullført e-læringskurs
+    secops->dialogueTree.push_back({
+        "Hun slipper ut en kort, tørr latter og gnir seg over pannen.\n"
+        "«Åh, du gikk rett i Win+L-fellen? Beklager det – det automatiske varslingssystemet vårt er litt... overivrig. "
+        "Men ærlig talt: du er den eneste i hele bygget som faktisk har bestått kurset uten å jukse. "
+        "Her, ta denne doble espressoen som plaster på såret for kaffekvote-trekket!»",
+        {
+            { .playerText = "Takk! Nå låser jeg skjermen hver gang. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 5: Reaksjon på proaktiv Win+L
+    secops->dialogueTree.push_back({
+        "Hun stopper helt opp og stirrer på deg som om du nettopp har vist henne et enhjørning-føll.\n"
+        "«Vent litt... Du låste faktisk PC-en manuelt før du reiste deg? Frivillig? Uten at vi måtte sperre kaffekvoten din først?! "
+        "Jeg tror jeg får tårer i øynene, {name}. Ta denne doble espressoen fra vårt hemmelige lager – du har fortjent hver eneste dråpe!»",
+        {
+            { .playerText = "Bare hyggelig å gjøre jobben deres litt enklere. (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
     return secops;
 }
-
 
 // ====== SLITEN SENIOR ======
 std::unique_ptr<NPC> createSlitenSenior() {
