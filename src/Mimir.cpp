@@ -316,7 +316,7 @@ void say(const std::string& text, int glitchPercent) {
     if (pos != std::string::npos) {
         wrapped.replace(pos, label.size(), std::string(ui::GREEN) + label + ui::RESET);
     }
-    std::cout << wrapped << "\n";
+    std::cout << "\n" << wrapped << "\n";
     S.lastSpoke = S.turn;
 }
 

@@ -365,7 +365,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 // 1. Selvlært koder
                 {
                     .id = "player_desk_drawer_selftaught",
-                    .nouns = { "skuff", "elektronisk lås", "lås", "rfid-brikke" },
+                    .nouns = { "skuff", "skuffen", "skrivebordsskuff", "elektronisk lås", "lås", "rfid-brikke", "rfid", "brikke", "drawer", "desk drawer", "lock" },
                     .requiresFlag = "bg_selftaught",
                     .solutions = {
                         {
@@ -480,10 +480,30 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                     .sceneryAfter = {
                         { {"skuff", "elektronisk lås", "lås"}, "Skrivebordsskuffen din står ulåst. Det grønne lyset på låsen lyser fornøyd." }
                     }
+                },
+                // 6. Fallback for debug / godmode uten bakgrunnsflagg
+                {
+                    .id = "player_desk_drawer_default",
+                    .nouns = { "skuff", "skuffen", "skrivebordsskuff", "elektronisk lås", "lås", "rfid-brikke", "rfid", "brikke", "drawer", "desk drawer", "lock" },
+                    .solutions = {
+                        {
+                            .verbs = { "åpne", "bruk", "skann", "lås opp", "pipe", "blip", "open", "use", "scan", "unlock" },
+                            .requiresItem = "rfid-brikke",
+                            .consumesItem = false,
+                            .successText = "BEEP! Lyset på skuffen skifter fra rødt til grønt, og låsen klikker opp."
+                        }
+                    },
+                    .noSolutionText = "Skuffen er låst med en elektronisk RFID-leser. Du trenger din personlige RFID-brikke for å åpne den.",
+                    .alreadySolvedText = "Skrivebordsskuffen din står allerede ulåst og tom.",
+                    .solvedText = "Du trekker ut skuffen. Oppi ligger et lite kriselager du hadde glemt.",
+                    .rewardItems = { "svart hull-brygg", "boks med trykkluft" },
+                    .rewardText = "[FUNNET] Du fant et 'svart hull-brygg' og en 'boks med trykkluft'!",
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"skuff", "elektronisk lås", "lås"}, "Skrivebordsskuffen din står ulåst. Det grønne lyset på låsen lyser fornøyd." }
+                    }
                 }
             }
-
-
         },
         {
             .id = "it_support",
