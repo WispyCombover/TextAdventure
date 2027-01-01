@@ -554,6 +554,7 @@
             }
         },
         "status": {
+            "sugar_crash": "Sukkerkrasj",
             "caffeine_rush": "Koffeinsjokk",
             "hyperfocus": "Hyperfokus",
             "firewall_shield": "Brannmur-skjold",

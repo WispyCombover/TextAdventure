@@ -80,6 +80,7 @@ bool startNewSession(
 {
     ui::clearScreen();
     p = player{};
+    p.xpToNextLevel = xpNeededForLevel(p.playerLvl);
     allRooms.clear();
     inventory.clear();
     syncHud(p, nullptr, inventory);

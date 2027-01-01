@@ -554,6 +554,7 @@
             }
         },
         "status": {
+            "sugar_crash": "Sugar Crash",
             "caffeine_rush": "Caffeine Rush",
             "hyperfocus": "Hyperfocus",
             "firewall_shield": "Firewall Shield",
@@ -741,6 +742,8 @@
           }
     },
     "player": {
+      "effect_expired": "[Status] The effect '{name}' has worn off.",
+      "sugar_crash_triggered": "[Status] Your hands are shaking... You suffer [Sugar Crash] (-2 attack) for 1 turn!",
       "bg_nepotism_bonus": "[PAYROLL]: A 'strategic signing bonus' of +1,500 kB was automatically transferred to your account.",
       "slot_head": "Head",
       "slot_body": "Body",

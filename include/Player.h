@@ -6,6 +6,7 @@
 #include <iostream>
 #include <algorithm>
 #include "Item.h"
+#include "Localization.h"
 #include <map>
 #include <set>
 
@@ -84,7 +85,7 @@ struct player {
     int playerMaxHP = 26;
     long long dataBalanceKB = 1536;  //Spilleren starter med 1.5MB (om det er for lite/mye kan vi justere)
     int playerBaseDamage = 2;
-    int xpToNextLevel = 35;
+    int xpToNextLevel = 100;
     int playerAC = 10;
 
     int playerMana = 12;
@@ -150,13 +151,14 @@ struct player {
     }
 
     //Sjekk om spilleren har en aktiv effekt
-    void tickEffects() {
+     void tickEffects() {
         bool crashPending = false;
 
         for (auto it = activeEffects.begin(); it != activeEffects.end(); ) {
-           
             if (--it->turnsRemaining <= 0) {
-                std::cout << "[Status] Effekten '" << it->name << "' har gått ut.\n";
+                std::cout << Loc::fmt("ui.player.effect_expired",
+                    "[Status] Effekten '{name}' har gått ut.",
+                    { {"name", it->name} }) << "\n";
                 if (it->type == StatusType::caffeineRush) crashPending = true;
                 it = activeEffects.erase(it);
             } else {
@@ -165,8 +167,10 @@ struct player {
         }
 
         if (crashPending) {
-            std::cout << "[Status] Hendene dine skjelver... Du får [Sukkerkrasj] (-2 angrep) i 1 runde!\n";
-            addEffect(StatusType::sugarCrash, "Sukkerkrasj", 1, -2);
+            std::cout << Loc::str("ui.player.sugar_crash_triggered",
+                "[Status] Hendene dine skjelver... Du får [Sukkerkrasj] (-2 angrep) i 1 runde!") << "\n";
+            addEffect(StatusType::sugarCrash,
+                Loc::str("ui.status.sugar_crash", "Sukkerkrasj"), 1, -2);
         }
     }
 
