@@ -335,8 +335,14 @@ std::vector<spell> buildLocalizedSpells() {
 } // namespace
 
 bool isSpellKnown(const player& p, const spell& s) {
-    if (std::find(kStarterSpells.begin(), kStarterSpells.end(), s.name) != kStarterSpells.end()) return true;
-    return p.knownSpells.count(s.name) > 0;
+    const std::string lowerName = toLowerNorwegian(s.name);
+    for (const auto& starter : kStarterSpells) {
+        if (toLowerNorwegian(starter) == lowerName) return true;
+    }
+    for (const auto& known : p.knownSpells) {
+        if (toLowerNorwegian(known) == lowerName) return true;
+    }
+    return false;
 }
 
 bool readSpellPage(player& p, std::vector<std::shared_ptr<item>>& inventory, const std::string& itemName) {
@@ -396,24 +402,26 @@ const std::vector<spell>& spellList() {
 const spell* findSpell(const std::string& name) {
     std::string wanted = toLowerNorwegian(trim(name));
     for (const auto& s : spellList()) {
-        if (s.name == wanted) return &s;
+        if (toLowerNorwegian(s.name) == wanted) return &s;
     }
     return nullptr;
 }
 
-const spell* resolveKnownSpell(const player& p, const std::string& query) {
-    std::string wanted = toLowerNorwegian(trim(query));
+const spell* resolveKnownSpell(const player& p, const std::string& input) {
+    std::string wanted = toLowerNorwegian(trim(input));
     if (wanted.empty()) return nullptr;
 
-    const auto& spells = spellList();
-
-    for (const auto& s : spells) {
-        if (s.name == wanted && isSpellKnown(p, s)) return &s;
+    // 1. Eksakt navnematch (case-insensitive)
+    for (const auto& s : spellList()) {
+        if (isSpellKnown(p, s) && toLowerNorwegian(s.name) == wanted) {
+            return &s;
+        }
     }
 
+    // 2. Delvis match (substring, case-insensitive)
     std::vector<const spell*> matches;
-    for (const auto& s : spells) {
-        if (isSpellKnown(p, s) && s.name.find(wanted) != std::string::npos) {
+    for (const auto& s : spellList()) {
+        if (isSpellKnown(p, s) && toLowerNorwegian(s.name).find(wanted) != std::string::npos) {
             matches.push_back(&s);
         }
     }
@@ -423,20 +431,22 @@ const spell* resolveKnownSpell(const player& p, const std::string& query) {
 
     std::cout << Loc::fmt("spells.multiple_matches",
         "Flere kjente formler matcher '{query}'. Hvilken vil du kaste?",
-        {{"query", trim(query)}}) << "\n";
+        {{"query", input}}) << "\n";
     for (size_t i = 0; i < matches.size(); ++i) {
-        std::cout << "  [" << (i + 1) << "] " << matches[i]->name << " (" << matches[i]->manaCost << " mana)\n";
+        std::cout << "  [" << (i + 1) << "] " << matches[i]->name
+                  << " (" << matches[i]->manaCost << " MP)\n";
     }
     std::cout << "  [0] " << Loc::str("ui.commands.cancel", "Avbryt") << "\n> ";
 
     std::string choice;
-    term::readLine(choice);
-    choice = toLowerNorwegian(trim(choice));
+    if (!term::readLine(choice)) return nullptr;
+    choice = trim(choice);
+    if (choice == "0" || choice.empty()) return nullptr;
 
     try {
-        int num = std::stoi(choice);
-        if (num >= 1 && static_cast<size_t>(num) <= matches.size()) {
-            return matches[num - 1];
+        size_t idx = std::stoul(choice);
+        if (idx >= 1 && idx <= matches.size()) {
+            return matches[idx - 1];
         }
     } catch (...) {}
 
@@ -808,16 +818,19 @@ castResult castSpell(
         }
 
         case spellSpecial::Identify:
-            std::cout << " " << target->name << " | level " << target->level
+            std::cout << ui::CYAN << ui::BOLD << "  [LS -LA] " << target->name << ui::RESET << ui::CYAN
+                      << " | level " << target->level
                       << " | HP " << target->hp << "/" << target->maxHp
                       << " | AC " << target->monsterAC << " | "
-                      << Loc::str("spells.identify_dmg", "skade") << " " << damageText(*target) << "\n";
+                      << Loc::str("spells.identify_dmg", "skade") << " " << damageText(*target)
+                      << ui::RESET << "\n";
             if (!target->weaknesses.empty()) {
-                std::cout << " | " << Loc::str("spells.identify_weaknesses", "Svakheter: ");
+                std::cout << ui::YELLOW << ui::BOLD << "  "
+                          << Loc::str("spells.identify_weaknesses", "Svakheter: ");
                 for (size_t i = 0; i < target->weaknesses.size(); ++i) {
                     std::cout << target->weaknesses[i] << (i + 1 < target->weaknesses.size() ? ", " : "");
                 }
-                std::cout << "\n";
+                std::cout << ui::RESET << "\n";
             }
             return castResult::Cast;
 

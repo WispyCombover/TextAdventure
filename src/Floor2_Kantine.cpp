@@ -672,11 +672,11 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .id = "endless_standup_timer",
                     .nouns = { "stoppeklokke", "display", "klokke", "timer", "høybord", "bord" },
                     .solutions = {
-                        {
+                                                {
                             .verbs = { "stopp", "avslutt", "nullstill", "reset", "oppsummer", "konkluder" },
                             .stat = "int",
                             .dc = 13,
-                            .failDamage = 2, // <-- Flyttet hit, før startText/failText
+                            .failDamage = 2,
                             .startText = "Du prøver å oppsummere hele møtet i én konsis setning (INT-sjekk: {roll} vs {dc})...",
                             .successText = "'Ingen blokkere. Vi tar resten på Slack.' Du trykker på den røde knappen. "
                                         "Klokken stanser på '142:18:44' med et nesten menneskelig sukk.",
@@ -684,7 +684,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                                         "Klokken tikker raskere, knærne dine stivner til (-2 HP), og en kjent, "
                                         "byråkratisk tilstedeværelse materialiserer seg bak deg!",
                             .failSpawnMonsterName = "The Jira Ticket Overlord",
-                            .failSpawnMonsterLevel = 3
+                            .failSpawnMonsterLevel = 3,
+                            .setsFlags = { "endless_standup_timer" }
                         },
                         {
                             .verbs = { "knus", "slå", "spark", "ødelegg", "deng" },
@@ -697,14 +698,16 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                             .failText = "Displayet er laget av panserglass. Knokene dine får gjennomgå (-2 HP). "
                                         "Klokken tikker videre.",
                             .failSpawnMonsterName = "The Jira Ticket Overlord",
-                            .failSpawnMonsterLevel = 3
+                            .failSpawnMonsterLevel = 3,
+                            .setsFlags = { "endless_standup_timer" }
                         },
                         {
                             .verbs = { "bruk", "pek", "vis" },
                             .requiresItem = "talking stick",
                             .successText = "Du holder den knuste laserpekeren høyt og sier høyt og tydelig: "
                                            "'Jeg har talking stick. Møtet er over.' "
-                                           "Klokken stanser. Det føles mer riktig enn det burde."
+                                           "Klokken stanser. Det føles mer riktig enn det burde.",
+                            .setsFlags = { "endless_standup_timer" }
                         }
                     },
                     .alreadySolvedText = "Stoppeklokken står stille. Stillheten i rommet føles nesten hellig.",

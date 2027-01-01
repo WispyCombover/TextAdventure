@@ -565,6 +565,13 @@
             "kernel_immunity": "KERNEL-IMMUNITET"
         },
         "consumables": {
+            "heal_hp": "Du gjenvinner {gain} HP! ({hp}/{maxHp})",
+            "restore_mana": "Du gjenvinner {gain} Mana! ({mp}/{maxMp})",
+            "caffeine_rush": "Du får +{amount} HP og [Koffeinsjokk] (+2 angrep/skade) i 3 runder!",
+            "sugar_crash": "Du tar {dmg} skade og blir [Poisoned] (1d4 skade i 3 runder)! ({hp}/{maxHp})",
+            "focus_boost": "Du gjenvinner {amount} Mana og får [Hyperfokus] (+2 på magi) i 3 runder!",
+            "firewall_boost": "Du aktiverer en midlertidig sikkerhetspatch og får [Brannmur-skjold] (+2 AC) i 3 runder!",
+            "nothing_happens": "Det skjer egentlig ingenting.",
             "drink_prompt": "Hvilken vil du drikke?",
             "cup_empty": "Koppen er dessverre tom. Du må finne en kaffemaskin for å fylle den.",
             "explosive_espresso_1": "DU DRIKKER DET?! Trykkbeholderen slipper ut et øredøvende *PSSSSHT!* rett ned i halsen din!",
@@ -11256,7 +11263,7 @@
           ]
         },
         {
-          "npcText": "*Trond puster tungt ut i kontorstolen.* «Ingen blokkere. Ingen oppfølgingsmøter. Bare ren, ufiltrert hvile.»",
+          "npcText": "*Trond reiser seg med et dypt sukk av lettelse, tar med seg den tomme kaffekoppen og rusler ut døren mot kaffemaskinen for å hente seg inn.* «Ingen blokkere. Ingen oppfølgingsmøter. Bare ren, ufiltrert hvile.»",
           "options": [
             "Vi snakkes. (Avslutt samtalen)"
           ]

@@ -23,49 +23,74 @@ void useConsumable(player& p, const item& it) {
         case itemEffect::healHp: {
             int oldHp = p.playerHP;
             p.playerHP = std::min(p.playerMaxHP, p.playerHP + amount);
-            std::cout << "Du gjenvinner " << (p.playerHP - oldHp) << " HP! (" << p.playerHP << "/" << p.playerMaxHP << ")\n";
+            std::cout << Loc::fmt("ui.consumables.heal_hp",
+                "Du gjenvinner {gain} HP! ({hp}/{maxHp})",
+                {
+                    {"gain", std::to_string(p.playerHP - oldHp)},
+                    {"hp", std::to_string(p.playerHP)},
+                    {"maxHp", std::to_string(p.playerMaxHP)}
+                }) << "\n";
             break;
         }
 
         case itemEffect::restoreMana: {
             int oldMana = p.playerMana;
             p.playerMana = std::min(p.playerMaxMana, p.playerMana + amount);
-            std::cout << "Du gjenvinner " << (p.playerMana - oldMana) << " Mana! (" << p.playerMana << "/" << p.playerMaxMana << ")\n";
+            std::cout << Loc::fmt("ui.consumables.restore_mana",
+                "Du gjenvinner {gain} Mana! ({mp}/{maxMp})",
+                {
+                    {"gain", std::to_string(p.playerMana - oldMana)},
+                    {"mp", std::to_string(p.playerMana)},
+                    {"maxMp", std::to_string(p.playerMaxMana)}
+                }) << "\n";
             break;
         }
 
         case itemEffect::caffeineRush: {
             p.playerHP = std::min(p.playerMaxHP, p.playerHP + amount);
-            p.addEffect(StatusType::caffeineRush, "Koffeinsjokk", 3, 2);
-            std::cout << "Du får +" << amount << " HP og [Koffeinsjokk] (+2 angrep/skade) i 3 runder!\n";
+            p.addEffect(StatusType::caffeineRush,
+                Loc::str("ui.status.caffeine_rush", "Koffeinsjokk"), 3, 2);
+            std::cout << Loc::fmt("ui.consumables.caffeine_rush",
+                "Du får +{amount} HP og [Koffeinsjokk] (+2 angrep/skade) i 3 runder!",
+                {{"amount", std::to_string(amount)}}) << "\n";
             break;
         }
-        
+
         case itemEffect::sugarCrash: {
             p.playerHP = std::max(0, p.playerHP - amount);
             p.addDot("Poisoned", 3, 1, 4, "poison");
-            std::cout << ui::RED << "Du tar " << amount << " skade og blir [Poisoned] (1d4 skade i 3 runder)! ("
-                      << p.playerHP << "/" << p.playerMaxHP << ")" << ui::RESET << "\n";
+            std::cout << ui::RED << Loc::fmt("ui.consumables.sugar_crash",
+                "Du tar {dmg} skade og blir [Poisoned] (1d4 skade i 3 runder)! ({hp}/{maxHp})",
+                {
+                    {"dmg", std::to_string(amount)},
+                    {"hp", std::to_string(p.playerHP)},
+                    {"maxHp", std::to_string(p.playerMaxHP)}
+                }) << ui::RESET << "\n";
             break;
         }
 
-
         case itemEffect::focusBoost: {
             p.playerMana = std::min(p.playerMaxMana, p.playerMana + amount);
-            p.addEffect(StatusType::focused, "Hyperfokus", 3, 2);
-            std::cout << "Du gjenvinner " << amount << " Mana og får [Hyperfokus] (+2 på magi) i 3 runder!\n";
+            p.addEffect(StatusType::focused,
+                Loc::str("ui.status.hyperfocus", "Hyperfokus"), 3, 2);
+            std::cout << Loc::fmt("ui.consumables.focus_boost",
+                "Du gjenvinner {amount} Mana og får [Hyperfokus] (+2 på magi) i 3 runder!",
+                {{"amount", std::to_string(amount)}}) << "\n";
             break;
         }
 
         case itemEffect::firewallBoost: {
-            p.addEffect(StatusType::firewalled, "Brannmur-skjold", 3, 2);
-            std::cout << "Du aktiverer en midlertidig sikkerhetspatch og får [Brannmur-skjold] (+2 AC) i 3 runder!\n";
+            p.addEffect(StatusType::firewalled,
+                Loc::str("ui.status.firewall_shield", "Brannmur-skjold"), 3, 2);
+            std::cout << Loc::str("ui.consumables.firewall_boost",
+                "Du aktiverer en midlertidig sikkerhetspatch og får [Brannmur-skjold] (+2 AC) i 3 runder!") << "\n";
             break;
         }
 
         case itemEffect::none:
         default:
-            std::cout << "Det skjer egentlig ingenting.\n";
+            std::cout << Loc::str("ui.consumables.nothing_happens",
+                "Det skjer egentlig ingenting.") << "\n";
             break;
     }
 }

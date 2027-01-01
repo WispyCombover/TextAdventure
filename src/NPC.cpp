@@ -1567,19 +1567,21 @@ std::unique_ptr<NPC> createStandupTrond() {
         "«Stillheten... den er helt nydelig. Jeg trodde aldri jeg skulle få sette meg igjen, {name}. "
         "Ta denne løse siden jeg fant under bordet mens jeg prøvde å holde meg våken. Og et lite tips fra før systemet krasjet: "
         "Hvis du teller dørene i møteromskorridoren her ute, mangler ett av romnumrene. Prøv å **sjekke romnumrene** på skiltene der ute!»",
-        {
+                {
             { .playerText = "Takk for både siden og tipset, Trond! (Motta belønning)",
               .nextNodeIndex = 4,
               .giveItemName = "løs side (ssh)",
               .setsState = 1,
-              .xpReward = 20 },
+              .xpReward = 20,
+              .removesNpc = true },
             { .playerText = "Hvil ut nå. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
 
     // Node 4: Etter belønning er mottatt (state 1)
     trond->dialogueTree.push_back({
-        "*Trond puster tungt ut i kontorstolen.* «Ingen blokkere. Ingen oppfølgingsmøter. Bare ren, ufiltrert hvile.»",
+        "*Trond reiser seg med et dypt sukk av lettelse, tar med seg den tomme kaffekoppen og rusler ut døren mot kaffemaskinen for å hente seg inn.* "
+        "«Ingen blokkere. Ingen oppfølgingsmøter. Bare ren, ufiltrert hvile.»",
         {
             { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }

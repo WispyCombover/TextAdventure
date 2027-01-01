@@ -565,6 +565,13 @@
             "kernel_immunity": "KERNEL IMMUNITY"
         },
         "consumables": {
+            "heal_hp": "You recover {gain} HP! ({hp}/{maxHp})",
+            "restore_mana": "You recover {gain} Mana! ({mp}/{maxMp})",
+            "caffeine_rush": "You gain +{amount} HP and [Caffeine Rush] (+2 attack/damage) for 3 turns!",
+            "sugar_crash": "You take {dmg} damage and become [Poisoned] (1d4 damage for 3 turns)! ({hp}/{maxHp})",
+            "focus_boost": "You recover {amount} Mana and gain [Hyperfocus] (+2 to magic) for 3 turns!",
+            "firewall_boost": "You activate a temporary security patch and gain [Firewall Shield] (+2 AC) for 3 turns!",
+            "nothing_happens": "Nothing really happens.",
             "drink_prompt": "Which one do you want to drink?",
             "cup_empty": "Unfortunately, the mug is empty. You need to find a coffee machine to fill it.",
             "explosive_espresso_1": "YOU DRINK IT?! The pressurized canister vents a deafening *PSSSSHT!* straight down your throat!",
@@ -11231,9 +11238,9 @@
           ]
         },
         {
-          "npcText": "*Trond exhales deeply in his office chair.* 'No blockers. No follow-up meetings. Just pure, unfiltered rest.'",
+          "npcText": "*Trond stands up with a deep sigh of relief, grabs his empty coffee mug, and shuffles out the door toward the coffee machine to recover.* \"No blockers. No follow-up meetings. Just pure, unfiltered rest.\"",
           "options": [
-            "Catch you later. (End conversation)"
+            "See you around. (End conversation)"
           ]
         }
       ]
