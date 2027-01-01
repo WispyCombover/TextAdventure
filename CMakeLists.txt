@@ -8,6 +8,10 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 # Force MSVC to treat all .cpp/.h source files as UTF-8 (fixes æ, ø, å mojibake)
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
+if(MSVC)
+    add_compile_options(/FS)
+endif()
+
 option(BUILD_GUI "Build graphical raylib version for Steam" ON)
 
 file(GLOB_RECURSE SOURCES "src/*.cpp")
@@ -88,8 +92,4 @@ if(USE_STEAMWORKS)
             "${STEAMWORKS_DIR}/redistributable_bin/linux64/libsteam_api.so"
             $<TARGET_FILE_DIR:${PROJECT_NAME}>)
     endif()
-endif()
-
-if(MSVC)
-    add_compile_options(/FS)
 endif()

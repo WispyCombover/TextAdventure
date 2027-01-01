@@ -141,7 +141,8 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
             .description =
                 "Et glassbur fylt med hvite tavler dekket av 2x2-matriser, Gartner-kvadranter og uåpnede blokker med "
                 "fakturabilag. Luften lukter av dyr parfyme og kopipapir. Mot NORD leder en skyvedør inn til "
-                "Visjons-verkstedet, mens Strategi-galleriet ligger tilbake mot ØST.",
+                "Visjons-verkstedet, mens Strategi-galleriet ligger tilbake mot ØST."
+                "Ved en av tavlene står en hyperenergisk AI-evangelist og tegner trekanter i luften.",
             .discoveryXP = 15,
             .exits = {
                 { "øst",  "f6_strategy_gallery", "f6_consultant_door" },
@@ -157,6 +158,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                   "Et håndskrevet notat på en gullkantet blokk: 'Koden til CEO-kontoret er det samme som vårt nye "
                   "synergimål i prosent: 4200. Ikke si det til IT.'" }
             },
+            .npcFactories = { createAiEvangelist },
             .monsterChancePercent = 65,
             .monsterPool = {
                 {6, "The Zero-Day Exploit"},

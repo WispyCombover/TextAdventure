@@ -8057,7 +8057,7 @@
     },
     "f6_consultant_bullpen": {
       "name": "Konsulent-buret",
-      "description": "Et glassbur fylt med hvite tavler dekket av 2x2-matriser, Gartner-kvadranter og uåpnede blokker med fakturabilag. Luften lukter av dyr parfyme og kopipapir. Mot NORD leder en skyvedør inn til Visjons-verkstedet, mens Strategi-galleriet ligger tilbake mot ØST.",
+      "description": "Et glassbur fylt med hvite tavler dekket av 2x2-matriser, Gartner-kvadranter og uåpnede blokker med fakturabilag. Luften lukter av dyr parfyme og kopipapir. Mot NORD leder en skyvedør inn til Visjons-verkstedet, mens Strategi-galleriet ligger tilbake mot ØST. Ved en av tavlene står en hyperenergisk AI-evangelist og tegner trekanter i luften.",
       "scenery": [
         {
           "aliases": [
@@ -10432,6 +10432,55 @@
     }
   },
   "npcs": {
+    "ai_evangelist": {
+      "name": "Sofie (Principal AI & Disruption Evangelist)",
+      "description": "En hyperenergisk partner fra McKinsley & Co i skreddersydd kremhvit dressjakke, gullinnfattede briller og en iPad som projiserer 3D-ordskyer ut i luften. Hun snakker i et tempo som får tredobbel espresso til å virke beroligende.",
+      "vestReaction": "Sofie klapper begeistret i hendene og peker på Patagonia-vesten din med en gullbelagt pekepenn.\n«OMG, endelig en ekte thought leader i rommet! Er du her for å skalere vår agentiske synergi-pipeline mot 7. etasje? CEO-koden er selvfølgelig 4200 – ping meg på LinkedIn!»",
+      "dialogue": [
+        {
+          "npcText": "Sofie snur seg brått fra en glassvegg full av 2x2-matriser og stråler mot deg med blendende tannbleking.\n«Hei, {name}! Jeg er Sofie – Principal AI Evangelist! Vi er midt i å disruptere hele verdikjeden ved å erstatte legacy-mennesker med agentisk, blockchain-forankret synergi! Har du også kommet for å tenke utenfor boksen?»",
+          "options": [
+            "Hva er det egentlig dere holder på med her i Konsulent-buret?",
+            "Er det deres skyld at Mimir Core har låst styret inne i 7. etasje?",
+            "Vet du koden til CEO-kontoret eller hva som lurer i Visjons-verkstedet?",
+            "[Sluttrapport] Jeg fant denne glansede rapporten på 14,8 millioner kroner... (gi sluttrapport: prosjekt optimal fremtid)",
+            "Jeg må dessverre hoppe videre til en annen vertikal. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Sofie tegner en usynlig trekant i luften og nikker intenst.\n«Vi har utviklet et helhetlig rammeverk i tre faser: Fase 1: Koble alt til AI. Fase 2: Fjern alle utviklere som stiller kritiske spørsmål om sikkerhet og oppetid. Fase 3: Fakturer 3 450 kroner i timen per påbegynte kvarter mens modellen hallusinerer strategiske kvartalsmål!»",
+          "options": [
+            "Og hvordan gikk det med Fase 3?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Sofies smil flimrer et mikrosekund før hun henter seg inn igjen.\n«Vel... teknisk sett konkluderte Mimir Core v7.0 med at eksterne AI-evangelister også var en 'overflødig kostnadsdriver', og den har sperret firmakortet mitt i kantina. Men vi kaller det ikke en feil – vi kaller det en radikal, autonom pivotering! Timeføringen min går uansett til Mimir låser opp heisen igjen.»",
+          "options": [
+            "Hvordan kommer jeg meg opp til 7. etasje?",
+            "(Tilbake)"
+          ]
+        },
+        {
+          "npcText": "«Nødkonsollen for styreheisen står inne på CEO-suiten i østfløyen! Koden til døren er vårt nye synergimål i prosent: 4200! Og hvis du går inn i Visjons-verkstedet rett nord for her – pass deg for Compliance-revisoren ved talerstolen. Bare si at alt 'er dokumentert i confluence', så går han seg vill i wikien!»",
+          "options": [
+            "4200 og Confluence. Notert! (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Sofie snapper til seg den 300-siders glansede rapporten og presser den mot brystet med tårer i øynene.\n«Åh, se på den kerningen! Se på de 3D-kakediagrammene uten tall på aksene! Den var verdt hver eneste krone av driftsbudsjettet deres! Her – ta disse AR-strategibrillene vi bestilte til styreseminaret. De filtrerer bort all negativ virkelighet!»",
+          "options": [
+            "Takk for brillene, Sofie! (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Sofie blar ekstatisk gjennom sin egen konsulentrapport.\n«Husk koden 4200 til CEO-kontoret i øst, {name}! Og ping meg hvis du trenger en pre-workshop på dette!»",
+          "options": [
+            "Jeg skal huske det. (Avslutt samtalen)"
+          ]
+        }
+      ]
+    },
     "per_from_ops": {
       "name": "Per fra drift",
       "aliases": [

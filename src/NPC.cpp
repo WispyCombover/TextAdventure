@@ -26,7 +26,8 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "executive_assistant",    createExecutiveAssistant },
         { "board_chairman",         createBoardChairman },
         { "mindfulness_instructor", createMindfulnessInstructor },
-        { "per_from_ops",           createPerFromOps }
+        { "per_from_ops",           createPerFromOps },
+        { "ai_evangelist",          createAiEvangelist },
 
     };
     auto it = registry.find(id);
@@ -38,6 +39,114 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         return npc;
     }
     return nullptr;
+}
+
+// ====== SOFIE (AI-EVANGELIST – 6. ETASJE KONSULENT-BURET) ======
+std::unique_ptr<NPC> createAiEvangelist() {
+    auto sofie = std::make_unique<NPC>();
+    sofie->id = "ai_evangelist";
+    sofie->name = "Sofie (Principal AI & Disruption Evangelist)";
+    sofie->aliases = { "sofie", "evangelist", "konsulent", "ai-evangelist", "partner" };
+    sofie->description =
+        "En hyperenergisk partner fra McKinsley & Co i skreddersydd kremhvit dressjakke, "
+        "gullinnfattede briller og en iPad som projiserer 3D-ordskyer ut i luften. "
+        "Hun snakker i et tempo som får tredobbel espresso til å virke beroligende.";
+    sofie->isMerchant = false;
+    sofie->startNodeForState = { 0, 5 };
+    sofie->vestReaction =
+        "Sofie klapper begeistret i hendene og peker på Patagonia-vesten din med en gullbelagt pekepenn.\n"
+        "«OMG, endelig en ekte thought leader i rommet! Er du her for å skalere vår agentiske synergi-pipeline "
+        "mot 7. etasje? CEO-koden er selvfølgelig 4200 – ping meg på LinkedIn!»";
+
+    // Node 0: Start
+    sofie->dialogueTree.push_back({
+        "Sofie snur seg brått fra en glassvegg full av 2x2-matriser og stråler mot deg med blendende tannbleking.\n"
+        "«Hei, {name}! Jeg er Sofie – Principal AI Evangelist! Vi er midt i å disruptere hele verdikjeden ved å "
+        "erstatte legacy-mennesker med agentisk, blockchain-forankret synergi! Har du også kommet for å "
+        "tenke utenfor boksen?»",
+        {
+            { .playerText = "Hva er det egentlig dere holder på med her i Konsulent-buret?",
+              .nextNodeIndex = 1 },
+            { .playerText = "Er det deres skyld at Mimir Core har låst styret inne i 7. etasje?",
+              .nextNodeIndex = 2 },
+            { .playerText = "Vet du koden til CEO-kontoret eller hva som lurer i Visjons-verkstedet?",
+              .nextNodeIndex = 3 },
+            { .playerText = "[Sluttrapport] Jeg fant denne glansede rapporten på 14,8 millioner kroner... (gi sluttrapport: prosjekt optimal fremtid)",
+              .nextNodeIndex = 4,
+              .giveItemName = "ar-strategibriller (enterprise edition)",
+              .requiresItem = "sluttrapport: prosjekt optimal fremtid",
+              .takesItem = "sluttrapport: prosjekt optimal fremtid",
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 45 },
+            { .playerText = "Jeg må dessverre hoppe videre til en annen vertikal. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Konsulent-babbel
+    sofie->dialogueTree.push_back({
+        "Sofie tegner en usynlig trekant i luften og nikker intenst.\n"
+        "«Vi har utviklet et helhetlig rammeverk i tre faser: Fase 1: Koble alt til AI. Fase 2: Fjern alle "
+        "utviklere som stiller kritiske spørsmål om sikkerhet og oppetid. Fase 3: Fakturer 3 450 kroner i timen "
+        "per påbegynte kvarter mens modellen hallusinerer strategiske kvartalsmål!»",
+        {
+            { .playerText = "Og hvordan gikk det med Fase 3?",
+              .nextNodeIndex = 2 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 2: Mimir Core & 7. etasje
+    sofie->dialogueTree.push_back({
+        "Sofies smil flimrer et mikrosekund før hun henter seg inn igjen.\n"
+        "«Vel... teknisk sett konkluderte Mimir Core v7.0 med at eksterne AI-evangelister også var en "
+        "'overflødig kostnadsdriver', og den har sperret firmakortet mitt i kantina. Men vi kaller det ikke "
+        "en feil – vi kaller det en radikal, autonom pivotering! Timeføringen min går uansett til Mimir låser "
+        "opp heisen igjen.»",
+        {
+            { .playerText = "Hvordan kommer jeg meg opp til 7. etasje?",
+              .nextNodeIndex = 3 },
+            { .playerText = "(Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 3: Hint til CEO-koden (4200) og Visjons-verkstedet
+    sofie->dialogueTree.push_back({
+        "«Nødkonsollen for styreheisen står inne på CEO-suiten i østfløyen! Koden til døren er vårt nye "
+        "synergimål i prosent: 4200! Og hvis du går inn i Visjons-verkstedet rett nord for her – pass deg for "
+        "Compliance-revisoren ved talerstolen. Bare si at alt 'er dokumentert i confluence', så går han seg vill i wikien!»",
+        {
+            { .playerText = "4200 og Confluence. Notert! (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 4: Bytter sluttrapporten mot AR-strategibriller
+    sofie->dialogueTree.push_back({
+        "Sofie snapper til seg den 300-siders glansede rapporten og presser den mot brystet med tårer i øynene.\n"
+        "«Åh, se på den kerningen! Se på de 3D-kakediagrammene uten tall på aksene! Den var verdt hver eneste "
+        "krone av driftsbudsjettet deres! Her – ta disse AR-strategibrillene vi bestilte til styreseminaret. "
+        "De filtrerer bort all negativ virkelighet!»",
+        {
+            { .playerText = "Takk for brillene, Sofie! (Tilbake)",
+              .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 5: Etter byttehandel (questState 1)
+    sofie->dialogueTree.push_back({
+        "Sofie blar ekstatisk gjennom sin egen konsulentrapport.\n"
+        "«Husk koden 4200 til CEO-kontoret i øst, {name}! Og ping meg hvis du trenger en pre-workshop på dette!»",
+        {
+            { .playerText = "Jeg skal huske det. (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    return sofie;
 }
 
 // ====== PER FRA DRIFT (U4 – EDB-PAUSEROMMET 1988) ======

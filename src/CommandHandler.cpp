@@ -11,6 +11,7 @@
 #include "Consumables.h"
 #include "EasterEggs.h"
 #include "Interactable.h"
+#include "SteamIntegration.h"
 #include "Mimir.h"
 #include "Spells.h"
 #include "Utils.h"

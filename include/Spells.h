@@ -81,7 +81,7 @@ castResult castSpell(
     player& p,
     const std::string& spellName,
     monster* target,
-    Room* currentRoom, // Fjernet 'const' her
+    Room*& currentRoom,
     std::vector<std::shared_ptr<item>>& inventory,
     const std::vector<std::unique_ptr<Room>>* allRooms = nullptr
 );

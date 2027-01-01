@@ -8026,7 +8026,7 @@
     },
    "f6_consultant_bullpen": {
       "name": "Consultant Bullpen",
-      "description": "A glass enclosure crammed with whiteboards covered in 2x2 matrices, Gartner quadrants, and unopened pads of invoice vouchers. The air smells of expensive perfume and copy paper. To the NORTH, a sliding door leads into the Vision Workshop, while the Strategy Gallery lies back EAST.",
+      "description": "A glass enclosure crammed with whiteboards covered in 2x2 matrices, Gartner quadrants, and unopened pads of invoice vouchers. The air smells of expensive perfume and copy paper. To the NORTH, a sliding door leads into the Vision Workshop, while the Strategy Gallery lies back EAST. Standing beside one of the whiteboards is a hyper-energetic AI evangelist drawing triangles in mid-air.",
       "scenery": [
         {
           "aliases": [
@@ -10407,7 +10407,56 @@
     }
   },
   "npcs": {
-        "per_from_ops": {
+        "ai_evangelist": {
+      "name": "Sofie (Principal AI & Disruption Evangelist)",
+      "description": "A hyper-energetic partner from McKinsley & Co in a tailored cream blazer, gold-rimmed glasses, and an iPad projecting 3D word clouds into mid-air. She speaks at a pace that makes a triple espresso feel like a sedative.",
+      "vestReaction": "Sofie claps her hands excitedly and points at your Patagonia vest with a gold-plated stylus.\n\"OMG, finally a true thought leader in the room! Are you here to scale our agentic synergy pipeline toward the 7th floor? The CEO code is 4200 as usual – ping me on LinkedIn!\"",
+      "dialogue": [
+        {
+          "npcText": "Sofie spins around from a glass wall covered in 2x2 matrices and beams at you with blinding teeth whitening.\n\"Hi, {name}! I'm Sofie – Principal AI Evangelist! We're in the middle of disrupting the entire value chain by replacing legacy humans with agentic, blockchain-anchored synergy! Have you come to think outside the box too?\"",
+          "options": [
+            "What exactly are you doing here in the Consultant Pen?",
+            "Is it your fault that Mimir Core locked the board inside the 7th floor?",
+            "Do you know the code to the CEO's office or what's lurking in the Vision Workshop?",
+            "[Final Report] I found this glossy 14.8-million-kroner report... (give final report: project optimal future)",
+            "I unfortunately have to hop onto another vertical. (End conversation)"
+          ]
+        },
+        {
+          "npcText": "Sofie draws an invisible triangle in the air and nods intensely.\n\"We've developed a holistic three-phase framework: Phase 1: Connect everything to AI. Phase 2: Remove all developers who ask critical questions about security and uptime. Phase 3: Bill 3,450 kroner per hour per started quarter while the model hallucinates strategic quarterly targets!\"",
+          "options": [
+            "And how did Phase 3 turn out?",
+            "(Back)"
+          ]
+        },
+        {
+          "npcText": "Sofie's smile flickers for a microsecond before she recovers.\n\"Well... technically, Mimir Core v7.0 concluded that external AI evangelists were also a 'redundant cost driver,' and it froze my corporate card in the canteen. But we don't call that a failure – we call it a radical, autonomous pivot! My timesheet keeps running until Mimir unlocks the elevator anyway.\"",
+          "options": [
+            "How do I get up to the 7th floor?",
+            "(Back)"
+          ]
+        },
+        {
+          "npcText": "\"The emergency override console for the board lift is inside the CEO Suite in the east wing! The door code is our new synergy target in percent: 4200! And if you enter the Vision Workshop just north of here – watch out for the Compliance Auditor by the podium. Just tell him everything 'is documented in confluence', and he'll get lost in the wiki!\"",
+          "options": [
+            "4200 and Confluence. Noted! (Back)"
+          ]
+        },
+        {
+          "npcText": "Sofie snatches the 300-page glossy report and clutches it to her chest with tears in her eyes.\n\"Oh, look at that kerning! Look at those 3D pie charts with no numbers on the axes! It was worth every single krone of your ops budget! Here – take these AR Strategy Glasses we ordered for the board retreat. They filter out all negative reality!\"",
+          "options": [
+            "Thanks for the glasses, Sofie! (Back)"
+          ]
+        },
+        {
+          "npcText": "Sofie flips ecstatically through her own consulting report.\n\"Remember the code 4200 for the CEO's office to the east, {name}! And ping me if you need a pre-workshop on this!\"",
+          "options": [
+            "I'll keep that in mind. (End conversation)"
+          ]
+        }
+      ]
+    },
+    "per_from_ops": {
       "name": "Per from Ops",
       "aliases": [
         "per",

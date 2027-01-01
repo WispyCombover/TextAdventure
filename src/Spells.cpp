@@ -3,7 +3,8 @@
 #include "Utils.h"
 #include "Terminal.h"
 #include "Item.h"
-#include "CommandHandlers.h"
+#include "Room.h"
+#include "CommandHandler.h"
 #include <iostream>
 #include <algorithm>
 #include <set>
@@ -524,8 +525,9 @@ castResult castSpell(
     player& p,
     const std::string& spellName,
     monster* target,
-    Room* currentRoom,
-    std::vector<std::shared_ptr<item>>& inventory)
+    Room*& currentRoom,
+    std::vector<std::shared_ptr<item>>& inventory,
+    const std::vector<std::unique_ptr<Room>>* allRooms)
 {
     if (!hasSpellbook(inventory)) {
         std::cout << Loc::str("spells.no_spellbook_cast",
