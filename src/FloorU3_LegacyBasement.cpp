@@ -17,7 +17,7 @@ const std::vector<DoorBlueprint>& getFloorU3Doors() {
         { .id = "u3_core_bulkhead", .locked = true, .keyName = "kun-mimir-kan-åpne-denne" },
         // Døren inn til Monolitt-hallen: åpnes av bass-døren i Kabelgrøften (hørselsvern eller CON-sjekk)
         { .id = "u3_monolith_door", .locked = true, .keyName = "kun-hørselsvern-slipper-inn" },
-        { .id = "u4_hatch_door",    .locked = true, .keyName = "kun-etter-rulletekst" }
+        { .id = "u4_hatch_door", .locked = true, .keyName = "item_edb_brass_key" }
 
     };
     return doors;
@@ -72,8 +72,7 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 { .direction = "u4",
                   .targetRoomId = "stairwell_u4",
                   .doorId = "u4_hatch_door",
-                  .inspectText = "En tung, naglebeslått grønn ståldør merket 'U4' på betongveggen bak 1988-plakaten.",
-                  .hidden = true }
+                  .inspectText = "En tung, naglebeslått grønn ståldør merket 'U4' på betongveggen bak 1988-plakaten." }
             },
             .scenery = {
                 { {"tv", "crt", "vhs", "videospiller", "tralle"},
@@ -135,24 +134,21 @@ const std::vector<RoomBlueprint>& getFloorU3Rooms() {
                 {
                     .id = "u3_poster_u4_door",
                     .nouns = { "plakat", "1988", "u4", "ståldør", "dør", "teip", "gaffateip" },
-                    .requiresFlag = "game_completed",
-                    .lockedText = "Du drar litt i hjørnet på den gamle 1988-plakaten. Bak papiret sitter en naglebeslått ståldør merket 'U4', men den er magnetisk forseglet fra innsiden så lenge Mimir Core styrer bygget.",
                     .solutions = {
                         {
                             .verbs = { "riv", "dra", "fjern", "flytt", "åpne", "undersøk", "sjekk", "bruk" },
                             .successText =
-                                "Med Mimir Core satt i hvilemodus har den magnetiske låsen sluppet taket!\n"
-                                "Du river bort den gulnede 1988-plakaten og drar opp den tunge, naglebeslåtte ståldøren merket 'U4'. "
-                                "Bak døren leder en smal, skjult betongtrapp enda dypere ned i grunnmuren!"
+                                "Du river bort den gulnede 1988-plakaten fra betongveggen!\n"
+                                "Bak papiret åpenbarer det seg en tung, naglebeslått grønn ståldør merket 'U4' med et gammeldags nøkkelhull."
                         }
                     },
-                    .alreadySolvedText = "1988-plakaten er revet til side, og den naglebeslåtte U4-døren i betongveggen står åpen.",
-                    .solvedText = "[HEMMELIG ETASJE OPPDAGET] Du kan nå gå inn ved å skrive 'u4'!",
-                    .rewardXp = 50,
-                    .setsFlags = { "u4_discovered", "unlock_door:u4_hatch_door" },
+                    .alreadySolvedText = "1988-plakaten er revet til side, og den naglebeslåtte U4-døren i betongveggen er synlig.",
+                    .solvedText = "[HEMMELIG DØR AVSLØRT] Du ser et nøkkelhull i den tunge U4-døren (bruk 'lås opp u4')!",
+                    .rewardXp = 25,
+                    .setsFlags = { "u4_discovered" },
                     .sceneryAfter = {
                         { {"plakat", "1988", "u4", "ståldør", "dør", "vegg"},
-                          "Den gamle 1988-plakaten henger revet til side, og den grønne, naglebeslåtte U4-døren står åpen inn til trappen." }
+                        "Den gamle 1988-plakaten henger revet til side, og den grønne, naglebeslåtte U4-døren står der med nøkkelhullet klart." }
                     }
                 }
             }

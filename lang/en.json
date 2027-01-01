@@ -3663,7 +3663,21 @@
           "direction": "door"
         }
       ],
-            "interactables": {
+      "interactables": {
+        "payroll_server_fix_loop_support": {
+          "solutions": [
+            {
+              "successText": "You know this rack better than your own pocket! Without hesitating, you open the serial console, kill the hanging child process, and insert a clean `break;` into the startup script.\nThe fans calm down instantly, and a yellowed page comes loose from the heatsink!"
+            }
+          ],
+          "alreadySolvedText": "The runaway loop has already been stopped with a well-placed `break;`, and the server hums calmly in idle mode.",
+          "sceneryAfter": [
+            {
+              "aliases": [ "servere", "servers" ],
+              "description": "The server from meeting room 503 hums calmly in idle mode after you fixed the code. The rest of the rack drones on as if nothing happened."
+            }
+          ]
+        },
         "payroll_server_fix_loop": {
           "nouns": [
             "servers",
@@ -3688,43 +3702,9 @@
                 "write",
                 "cancel"
               ],
-              "successText": "You know this rack better than your own pocket! Without hesitating, you open the serial console, kill the hanging child process, and insert a clean `break;` into the startup script.\nThe fans calm down instantly, and a yellowed page comes loose from the heatsink!"
-            },
-            {
-              "verbs": [
-                "break",
-                "fix",
-                "repair",
-                "code",
-                "write",
-                "cancel"
-              ],
               "startText": "You pull up the terminal on the keyboard beside the rack and try to inject a `break;` condition into the running loop (INT check: {roll} vs {dc})...",
               "successText": "With surgical precision, you patch the loop and kill the runaway child process. The fans calm down, and a yellowed page comes loose from the heatsink!",
               "failText": "You make a syntax error in live production and get an electric shock through the keyboard (-2 HP)."
-            },
-            {
-              "verbs": [
-                "turn off",
-                "shut down",
-                "press",
-                "power",
-                "kill",
-                "stop",
-                "pull"
-              ],
-              "successText": "You ignore the yellow sticky note and hold down the power button for five seconds. *CLUNK.* The entire room goes dead silent—and payroll across all of Scandinavia halts immediately!"
-            },
-            {
-              "verbs": [
-                "kick",
-                "hit",
-                "smash",
-                "break"
-              ],
-              "startText": "You deliver a solid kick to the side of the server rack (STR check: {roll} vs {dc})...",
-              "successText": "CLANG! A loose RAM stick snaps back into place, and a crumpled page shakes loose from behind the rack.",
-              "failText": "The steel cabinet refuses to budge, and you stub your toe badly (-2 HP)."
             }
           ],
           "sceneryAfter": [
@@ -9488,19 +9468,22 @@
             { "aliases": [ "tv", "crt", "vhs", "vcr" ], "description": "The CRT screen displays a frozen, grainy frame of Odd and Per from 1999. The VCR sits in standby." }
           ]
         },
-        "u3_poster_u4_door": {
-          "nouns": [ "poster", "1988", "u4", "steel door", "door", "tape", "duct tape" ],
-          "lockedText": "You tug at the corner of the old 1988 poster. Behind the paper sits a riveted steel door marked 'U4', but it is magnetically sealed from the inside as long as Mimir Core controls the building.",
-          "alreadySolvedText": "The 1988 poster has been torn aside, and the riveted U4 door in the concrete wall stands open.",
-          "solvedText": "[SECRET FLOOR DISCOVERED] You can now enter by typing 'u4'!",
+                "u3_poster_u4_door": {
+          "lockedText": "You tug at the corner of the old 1988 poster. Behind the paper sits a riveted steel door marked 'U4'.",
           "solutions": [
             {
-              "verbs": [ "tear", "rip", "pull", "remove", "move", "open", "examine", "check", "use" ],
-              "successText": "With Mimir Core placed into sleep mode, the magnetic lock has released!\nYou tear away the yellowed 1988 poster and pull open the heavy, riveted steel door marked 'U4'. Behind the door, a narrow hidden concrete staircase leads even deeper into the foundation!"
+              "successText": "You tear the yellowed 1988 poster off the concrete wall!\nBehind the paper stands a heavy, riveted green steel door marked 'U4' with an old-fashioned keyhole."
             }
           ],
+          "alreadySolvedText": "The 1988 poster has been torn aside, leaving the riveted U4 door in the concrete wall clearly visible.",
+          "solvedText": "[SECRET DOOR REVEALED] You spot a keyhole in the heavy U4 door (use 'unlock u4')!",
           "sceneryAfter": [
-            { "aliases": [ "poster", "1988", "u4", "steel door", "door", "wall" ], "description": "The old 1988 poster hangs torn aside, and the green riveted U4 door stands open to the stairs." }
+            {
+              "aliases": [
+                "poster"
+              ],
+              "description": "The old 1988 poster hangs torn aside, and the green, riveted U4 door stands revealed with its keyhole ready."
+            }
           ]
         }
       }

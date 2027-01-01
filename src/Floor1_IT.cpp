@@ -250,7 +250,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             },
             .npcFactories = { createOldWiseVeteran }
         },
-        {
+                {
             .id = "service_unavailable",
             .name = "503: Service Unavailable",
             .description = "Dette rommet var en gang et møterom, men nå er rommet stappfullt av gamle serverrack, blinkende switcher og tykke bunter med patchekabler som henger som lianer fra taket. Det durer øredøvende fra kjøleviftene, og en rød varsellampe blinker taktfast i hjørnet. Et skilt på veggen sier: 'Per fra drift er på ferie. Prøv igjen senere.' Utgangen er tilbake gjennom DØR.",
@@ -263,7 +263,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"servere"}, "Tårn på tårn med blinkende dioder. En av serverne har en gul post-it-lapp klistret over strømknappen med teksten: 'HVIS DENNE SKRUS AV, SLUTTER LØNNSUTBETALINGENE Å VIRKE'. På skjermen ved siden av spinner en `while(true)`-løkke løpsk uten et eneste `break;` i koden." },
                 { {"kabelkveil"}, "En floke av gamle nettverkskabler slengt i et hjørne. Den øverste ser ut til å ha akkurat passe lengde og snert." }
             },
-                        .interactables = {
+            .interactables = {
                 // 1. Kaos-ruten: Skru av strømmen (Utløser kamp med Rogue Pointer)
                 {
                     .id = "payroll_server_shutdown_action",
@@ -291,22 +291,36 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                     .spawnMonsterLevel = 2
                 },
 
-                // 2. Presisjons-ruten: Injisere break; i koden (Fredelig løsning uten kamp)
+                // 2a. Support-bakgrunn: Fikser løkken automatisk uten terningkast
+                {
+                    .id = "payroll_server_fix_loop_support",
+                    .nouns = { "løkke", "while", "skjerm", "tastatur", "kode", "server", "servere" },
+                    .requiresFlag = "bg_support",
+                    .solutions = {
+                        {
+                            .verbs = { "break", "fiks", "reparer", "kod", "skriv", "avbryt", "fix", "repair" },
+                            .successText =
+                                "Du kjenner dette racket bedre enn din egen bukselomme! Uten å nøle åpner du seriekonsollen, "
+                                "dreper den hengende barneprosessen og legger inn et rent `break;` i oppstartsskriptet.\n"
+                                "Viftene roer seg ned på sekundet, og en gulnet side løsner fra kjøleribben!",
+                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched" }
+                        }
+                    },
+                    .alreadySolvedText = "Den løpske løkken er allerede stoppet med et velplassert `break;`, og serveren maler rolig i hvilemodus.",
+                    .rewardItems = { "løs side (kill -9)" },
+                    .rewardXp = 35,
+                    .sceneryAfter = {
+                        { {"servere"}, "Serveren fra møterom 503 maler rolig i hvilemodus etter at du fikset koden. Resten av racket durer videre som om ingenting har skjedd." }
+                    }
+                },
+
+                // 2b. Presisjons-ruten (alle andre bakgrunner): Injisere break; med INT-sjekk
                 {
                     .id = "payroll_server_fix_loop",
                     .nouns = { "løkke", "while", "skjerm", "tastatur", "kode", "server", "servere" },
                     .solutions = {
                         {
                             .verbs = { "break", "fiks", "reparer", "kod", "skriv", "avbryt", "fix", "repair" },
-                            .requiresFlag = "bg_support",
-                            .successText =
-                                "Du kjenner dette racket bedre enn din egen bukselomme! Uten å nøle åpner du seriekonsollen, "
-                                "dreper den hengende barneprosessen og legger inn et rent `break;` i oppstartsskriptet.\n"
-                                "Viftene roer seg ned på sekundet, og en gulnet side løsner fra kjøleribben!",
-                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched" }
-                        },
-                        {
-                            .verbs = { "break", "fiks", "reparer", "kod", "skriv", "avbryt" },
                             .stat = "int",
                             .dc = 12,
                             .startText = "Du lener deg over det støvete tastaturet foran skjermen og prøver å injisere et velplassert `break;` i den løpske løkken (INT-sjekk: {roll} vs {dc})...",
@@ -377,10 +391,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { {"post-it", "lapp", "gul lapp"}, "På den gule lappen under skjermen står det med slurvete skrift: 'Ny passordpolicy fra SecOps: brukernavnet ditt etterfulgt av 123! (Ikke la lappen henge fremme...)'" },
                 { {"skuff", "elektronisk lås", "lås"}, "En solid skuff under bordplaten med en liten elektronisk lås. Den åpnes ved hjelp av din egen, personlige RFID-brikke ... som du vagt husker at du sist hadde i kantina." },
                 { {"PC", "min PC", "datamaskin", "skjerm"}, "På skjermen lyser en innloggingsboks mot deg: 'BRUKER: LOKAL_ARBEIDSSTASJON // OPPGI PASSORD'. Skriv 'logg inn' for å taste inn passordet." },
-                {
-                  .aliases = { "bokhylle", "hylle", "stålhylle" },
-                  .description = "En liten, støvete stålhylle over arbeidsstasjonen din. Foreløpig er den helt tom, bortsett fra en enslig, uttørket kulepenn."
-                }
+                { {"bokhylle", "hylle", "stålhylle"}, "En liten, støvete stålhylle over arbeidsstasjonen din. Foreløpig er den helt tom, bortsett fra en enslig, uttørket kulepenn." }
             },
             .interactables = {
                 // 1. Selvlært koder
@@ -619,9 +630,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                 { "sør", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne." },
                 { "the bikeshed", "the_bikeshed", "bikeshed", "Denne døren leder inn til møterommet 'The Bikeshed' med romnummer {ADDR} Det pågår en høylydt diskusjon der inne.", true }
             },
-            .items = {
-                { "kaffekopp" }
-            },
+            .items = { "kaffekopp" },
             .scenery = {
                 { {"kaffemaskin"}, "En industriell trakter som har sett bedre dager. Den putrer illevarslende, og kannen er full av beksvart væske." },
                 { {"dør", "kopirom"}, "På døren henger et skilt der det står 'KOPIROM'. Ved siden av døren ser du en kortleser." },

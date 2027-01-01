@@ -99,7 +99,7 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
             .exits = {
                 { "vest", "f7_glass_atrium", "f7_reflection_door" }
             },
-            .items = { "gullbelagt kopi luwak-espresso", "koffein-singularitet (ultra nitro)", "item_page_sudo_bang_bang" },
+            .items = { "gullbelagt kopi luwak-espresso", "koffein-singularitet (ultra nitro)", "item_page_sudo_bang_bang", "item_edb_brass_key" },
             .scenery = {
                 { {"styrebord", "bord", "ipad"},
                   "Alle iPad-ene rundt bordet viser samme melding: 'Vennligst vent – din strategi er viktig for oss (Estimert ventetid: 412 år)'." },

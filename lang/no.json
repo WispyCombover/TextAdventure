@@ -3684,7 +3684,21 @@
           "direction": "dør"
         }
       ],
-            "interactables": {
+      "interactables": {
+        "payroll_server_fix_loop_support": {
+          "solutions": [
+            {
+              "successText": "Du kjenner dette racket bedre enn din egen bukselomme! Uten å nøle åpner du seriekonsollen, dreper den hengende barneprosessen og legger inn et rent `break;` i oppstartsskriptet.\nViftene roer seg ned på sekundet, og en gulnet side løsner fra kjøleribben!"
+            }
+          ],
+          "alreadySolvedText": "Den løpske løkken er allerede stoppet med et velplassert `break;`, og serveren maler rolig i hvilemodus.",
+          "sceneryAfter": [
+            {
+              "aliases": [ "servere" ],
+              "description": "Serveren fra møterom 503 maler rolig i hvilemodus etter at du fikset koden. Resten av racket durer videre som om ingenting har skjedd."
+            }
+          ]
+        },
         "payroll_server_fix_loop": {
           "nouns": [
             "servere",
@@ -3709,43 +3723,9 @@
                 "skriv",
                 "avbryt"
               ],
-              "successText": "Du kjenner dette racket bedre enn din egen bukselomme! Uten å nøle åpner du seriekonsollen, dreper den hengende barneprosessen og legger inn et rent `break;` i oppstartsskriptet.\nViftene roer seg ned på sekundet, og en gulnet side løsner fra kjøleribben!"
-            },
-            {
-              "verbs": [
-                "break",
-                "fiks",
-                "reparer",
-                "kod",
-                "skriv",
-                "avbryt"
-              ],
               "startText": "Du drar frem terminalen på tastaturet ved racket og prøver å injisere en `break;`-betingelse i den kjørende løkken (INT-sjekk: {roll} vs {dc})...",
               "successText": "Med kirurgisk presisjon patcher du løkken og dreper den løpske barneprosessen. Viftene roer seg ned, og en gulnet side løsner fra kjøleribben!",
               "failText": "Du gjør en syntaksfeil i live produksjon og får et støt gjennom tastaturet (-2 HP)."
-            },
-            {
-              "verbs": [
-                "skru av",
-                "slå av",
-                "trykk",
-                "strøm",
-                "kill",
-                "stopp",
-                "dra"
-              ],
-              "successText": "Du ignorerer den gule post-it-lappen og holder inne strømknappen i fem sekunder. *KLUNK.* Hele rommet blir dørgende stille – og lønnsutbetalingene i hele Norden stanser umiddelbart!"
-            },
-            {
-              "verbs": [
-                "spark",
-                "slå",
-                "deng",
-                "knus"
-              ],
-              "startText": "Du gir serverracket et kontant spark i siden (STR-sjekk: {roll} vs {dc})...",
-              "successText": "KLANK! En løs RAM-brikke smetter på plass, og en krøllete side rister løs bak racket.",
-              "failText": "Stålskapet rikker seg ikke, og du slår stortåa skikkelig (-2 HP)."
             }
           ],
           "sceneryAfter": [
@@ -6262,7 +6242,7 @@
         },
         {
           "direction": "nord",
-          "inspectText": "En tung stålport merket 'SKYMIGRERINGSHALLEN - KUN AUTORISERT DIFT'. Noe stort puster på innsiden."
+          "inspectText": "En tung stålport merket 'SKYMIGRERINGSHALLEN - KUN AUTORISERT DRIFT'. Noe stort puster på innsiden."
         }
       ],
       "interactables": {
@@ -9518,19 +9498,22 @@
             { "aliases": [ "tv", "crt", "vhs", "videospiller" ], "description": "CRT-skjermen viser et frossent, kornete bilde av Odd og Per fra 1999. Spilleren står i standby." }
           ]
         },
-        "u3_poster_u4_door": {
-          "nouns": [ "plakat", "1988", "u4", "ståldør", "dør", "teip", "gaffateip" ],
-          "lockedText": "Du drar litt i hjørnet på den gamle 1988-plakaten. Bak papiret sitter en naglebeslått ståldør merket 'U4', men den er magnetisk forseglet fra innsiden så lenge Mimir Core styrer bygget.",
-          "alreadySolvedText": "1988-plakaten er revet til side, og den naglebeslåtte U4-døren i betongveggen står åpen.",
-          "solvedText": "[HEMMELIG ETASJE OPPDAGET] Du kan nå gå inn ved å skrive 'u4'!",
+                "u3_poster_u4_door": {
+          "lockedText": "Du drar litt i hjørnet på den gamle 1988-plakaten. Bak papiret sitter en naglebeslått ståldør merket 'U4'.",
           "solutions": [
             {
-              "verbs": [ "riv", "dra", "fjern", "flytt", "åpne", "undersøk", "sjekk", "bruk" ],
-              "successText": "Med Mimir Core satt i hvilemodus har den magnetiske låsen sluppet taket!\nDu river bort den gulnede 1988-plakaten og drar opp den tunge, naglebeslåtte ståldøren merket 'U4'. Bak døren leder en smal, skjult betongtrapp enda dypere ned i grunnmuren!"
+              "successText": "Du river bort den gulnede 1988-plakaten fra betongveggen!\nBak papiret åpenbarer det seg en tung, naglebeslått grønn ståldør merket 'U4' med et gammeldags nøkkelhull."
             }
           ],
+          "alreadySolvedText": "1988-plakaten er revet til side, og den naglebeslåtte U4-døren i betongveggen er synlig.",
+          "solvedText": "[HEMMELIG DØR AVSLØRT] Du ser et nøkkelhull i den tunge U4-døren (bruk 'lås opp u4')!",
           "sceneryAfter": [
-            { "aliases": [ "plakat", "1988", "u4", "ståldør", "dør", "vegg" ], "description": "Den gamle 1988-plakaten henger revet til side, og den grønne, naglebeslåtte U4-døren står åpen inn til trappen." }
+            {
+              "aliases": [
+                "plakat"
+              ],
+              "description": "Den gamle 1988-plakaten henger revet til side, og den grønne, naglebeslåtte U4-døren står der med nøkkelhullet klart."
+            }
           ]
         }
       }
