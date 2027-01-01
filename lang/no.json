@@ -87,6 +87,7 @@
             "chainsaw": "Du sjekker sekken etter motorsagen fra Maniac Mansion, men husker at du fremdeles ikke har funnet bensin til den. Kanskje den ligger på Mars?",
             "larry": "En luke i veggen glir opp, et par mistenksomme øyne ser på deg og sier: 'Ken jobber ikke her lenger, han gikk til et konsulenthus.'",
             "teapot": "[MIMIR]: 'HTTP 418: I'm a teapot. Nekter å trakte kaffe.'",
+            "force_push": "[MIMIR]: 'Du force-pushet rett til main kl. 15:59 på en fredag. 14 commits fra kollegaene dine er borte, og CI-pipelinen står i lys lue. Jeg har allerede bestilt flybilletter til deg.'",
             "duck_debug": "Du setter deg ned og forklarer hele kodelogikken din steg for steg til den gigantiske gummianda. Halvveis gjennom setningen innser du at du glemte å returnere verdien i if-blokken. Anda blunker ikke engang.",
             "steve_jobs": "Du plukker opp det halvt oppspiste eplet fra pidestallen. En usynlig høyttaler hvisker: 'And one more thing... vi har fjernet hodetelefonutgangen fra kontorstolen din.'",
             "it_crowd": "Du trykker på strømknappen til køskjermen, venter ti sekunder og skrur den på igjen. Tallet endrer seg fra '1337' til '1338'. Fremskritt!",
@@ -2183,7 +2184,10 @@
     }
   },
   "spells": {
-          "book_header": "NECRONOMICON MANUALIS // TRYLLEFORMELBOK",
+      "ssh_no_hosts": "ssh: Ingen kjente trygge verter funnet i ~/.ssh/known_hosts ennå. Utforsk flere trygge soner først!",
+      "ssh_header": "=== SSH // VELG DESTINASJON (KNOWN_HOSTS) ===",
+      "ssh_connected": "Connection to {host} established. Pakkene dine rutes gjennom byggets stamnett...",
+      "book_header": "NECRONOMICON MANUALIS // TRYLLEFORMELBOK",
       "mana_label": "Tilgjengelig Mana: ",
       "level_header": "NIVÅ {lvl}",
       "page_nothing_to_learn": "Du myser på {item}, men finner ingenting du kan lære av den.",
@@ -11633,13 +11637,13 @@
           ]
         },
         {
-          "text": "Hun slipper ut en kort, tørr latter og gnir seg over pannen.\n«Åh, du gikk rett i Win+L-fellen? Beklager det – det automatiske varslingssystemet vårt er litt... overivrig. Men ærlig talt: du er den eneste i hele bygget som faktisk har bestått kurset uten å jukse. Her, ta denne doble espressoen som plaster på såret for kaffekvote-trekket!»",
+          "npcText": "Hun slipper ut en kort, tørr latter og gnir seg over pannen.\n«Åh, du gikk rett i Win+L-fellen? Beklager det – det automatiske varslingssystemet vårt er litt... overivrig. Men ærlig talt: du er den eneste i hele bygget som faktisk har bestått kurset uten å jukse. Her, ta denne doble espressoen som plaster på såret for kaffekvote-trekket!»",
           "options": [
             "Takk! Nå låser jeg skjermen hver gang. (Tilbake)"
           ]
         },
         {
-          "text": "Hun stopper helt opp og stirrer på deg som om du nettopp har vist henne et enhjørning-føll.\n«Vent litt... Du låste faktisk PC-en manuelt før du reiste deg? Frivillig? Uten at vi måtte sperre kaffekvoten din først?! Jeg tror jeg får tårer i øynene, {name}. Ta denne doble espressoen fra vårt hemmelige lager – du har fortjent hver eneste dråpe!»",
+          "npcText": "Hun stopper helt opp og stirrer på deg som om du nettopp har vist henne et enhjørning-føll.\n«Vent litt... Du låste faktisk PC-en manuelt før du reiste deg? Frivillig? Uten at vi måtte sperre kaffekvoten din først?! Jeg tror jeg får tårer i øynene, {name}. Ta denne doble espressoen fra vårt hemmelige lager – du har fortjent hver eneste dråpe!»",
           "options": [
             "Bare hyggelig å gjøre jobben deres litt enklere. (Tilbake)"
           ]

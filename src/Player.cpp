@@ -321,7 +321,7 @@ void player::applyLevelUp() {
     playerMaxHP += rollDice(10) + 1 + getModifier(con);
     playerHP = playerMaxHP;
     playerBaseDamage += 1;
-    playerAC += 1;
+    //playerAC += 1;
 
     playerMaxMana += 3 + getModifier(intel);
     playerMana = playerMaxMana;

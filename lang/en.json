@@ -87,6 +87,7 @@
             "chainsaw": "You check your bag for the chainsaw from Maniac Mansion, then remember you still haven't found gas for it. Maybe it's on Mars?",
             "larry": "A hatch in the wall slides open, a pair of suspicious eyes look at you and say: 'Ken doesn't work here anymore, he joined a consultancy.'",
             "teapot": "[MIMIR]: 'HTTP 418: I'm a teapot. Refusing to brew coffee.'",
+            "force_push": "[MIMIR]: 'You force-pushed straight to main at 3:59 PM on a Friday. 14 commits from your coworkers are gone, and the CI pipeline is on fire. I have already booked your one-way flight.'",
             "duck_debug": "You sit down and explain your entire code logic step by step to the giant rubber duck. Halfway through the sentence, you realize you forgot to return the value inside the if-block. The duck doesn't even blink.",
             "steve_jobs": "You pick up the half-eaten apple from the pedestal. An invisible speaker whispers: 'And one more thing... we have removed the headphone jack from your office chair.'",
             "it_crowd": "You press the power button on the queue screen, wait ten seconds, and turn it back on. The number changes from '1337' to '1338'. Progress!",
@@ -2279,6 +2280,9 @@
     }
   },
   "spells": {
+      "ssh_no_hosts": "ssh: No known safe hosts found in ~/.ssh/known_hosts yet. Explore more safe zones first!",
+      "ssh_header": "=== SSH // SELECT DESTINATION (KNOWN_HOSTS) ===",
+      "ssh_connected": "Connection to {host} established. Your packets are routed through the building's backbone...",
       "book_header": "NECRONOMICON MANUALIS // SPELLBOOK",
       "mana_label": "Available Mana: ",
       "level_header": "LEVEL {lvl}",
@@ -11608,13 +11612,13 @@
           ]
         },
         {
-          "text": "She lets out a short, dry laugh and rubs her forehead.\n\"Oh, you walked right into the Win+L trap? Sorry about that – our automated alert system is a little... overzealous. Honestly though, you're the only person in the entire building who actually passed the course without cheating. Here, take this double espresso to make up for the coffee quota deduction!\"",
+          "npcText": "She lets out a short, dry laugh and rubs her forehead.\n\"Oh, you walked right into the Win+L trap? Sorry about that – our automated alert system is a little... overzealous. Honestly though, you're the only person in the entire building who actually passed the course without cheating. Here, take this double espresso to make up for the coffee quota deduction!\"",
           "options": [
             "Thanks! I'll lock my screen every time from now on. (Back)"
           ]
         },
         {
-          "text": "She freezes completely and stares at you as if you just showed her a baby unicorn.\n\"Wait a second... You actually locked your PC manually before getting up? Voluntarily? Without us having to freeze your coffee quota first?! I think I'm tearing up, {name}. Take this double espresso from our secret stash – you've earned every single drop!\"",
+          "npcText": "She freezes completely and stares at you as if you just showed her a baby unicorn.\n\"Wait a second... You actually locked your PC manually before getting up? Voluntarily? Without us having to freeze your coffee quota first?! I think I'm tearing up, {name}. Take this double espresso from our secret stash – you've earned every single drop!\"",
           "options": [
             "Happy to make your job a little easier. (Back)"
           ]

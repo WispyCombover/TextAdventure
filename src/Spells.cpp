@@ -3,6 +3,7 @@
 #include "Utils.h"
 #include "Terminal.h"
 #include "Item.h"
+#include "CommandHandlers.h"
 #include <iostream>
 #include <algorithm>
 #include <set>
@@ -680,13 +681,74 @@ castResult castSpell(
                 "Prosessene formerer seg raskere enn noen rekker å telle. Rommet blir et stort prosess-tre.") << "\n";
             return castResult::Cast;
 
-        case spellSpecial::Escape:
-            if (p.lastRoom == nullptr) {
+                case spellSpecial::Escape: {
+            // 1. I kamp: røm til forrige rom (som før)
+            if (target != nullptr) {
+                if (p.lastRoom == nullptr) {
+                    std::cout << Loc::str("spells.escape_no_route",
+                        "ssh: connect to host: No route to host. Det er ingen steder å logge inn.") << "\n";
+                    return castResult::Cast;
+                }
+                return castResult::Escaped;
+            }
+
+            // 2. Utenfor kamp: Fast-travel til besøkte trygge soner / PC-en
+            if (!allRooms) {
                 std::cout << Loc::str("spells.escape_no_route",
-                    "ssh: connect to host: No route to host. Det er ingen steder å logge inn.") << "\n";
+                    "ssh: connect to host: No route to host.") << "\n";
                 return castResult::Cast;
             }
-            return castResult::Escaped;
+
+            std::vector<Room*> destinations;
+            for (const auto& r : *allRooms) {
+                if (!r || r.get() == currentRoom || !r->visited) continue;
+                if (r->safeZone || r->id == "open_office_four") {
+                    destinations.push_back(r.get());
+                }
+            }
+
+            if (destinations.empty()) {
+                p.playerMana = std::min(p.playerMaxMana, p.playerMana + cost); // Refunder mana
+                std::cout << Loc::str("spells.ssh_no_hosts",
+                    "ssh: Ingen kjente trygge verter funnet i ~/.ssh/known_hosts ennå. Utforsk flere trygge soner først!") << "\n";
+                return castResult::Cast;
+            }
+
+            std::cout << "\n" << ui::CYAN << ui::BOLD
+                      << Loc::str("spells.ssh_header", "=== SSH // VELG DESTINASJON (KNOWN_HOSTS) ===")
+                      << ui::RESET << "\n";
+            for (size_t i = 0; i < destinations.size(); ++i) {
+                std::cout << "  [" << (i + 1) << "] " << destinations[i]->name << "\n";
+            }
+            std::cout << "  [0] " << Loc::str("ui.commands.cancel", "Avbryt") << "\n> ";
+
+            std::string choice;
+            if (!term::readLine(choice)) return castResult::Cast;
+            choice = trim(choice);
+
+            if (choice == "0" || choice.empty()) {
+                p.playerMana = std::min(p.playerMaxMana, p.playerMana + cost);
+                std::cout << Loc::str("ui.commands.cancel", "Avbrutt.") << "\n";
+                return castResult::Cast;
+            }
+
+            try {
+                size_t idx = std::stoul(choice);
+                if (idx >= 1 && idx <= destinations.size()) {
+                    p.lastRoom = currentRoom;
+                    currentRoom = destinations[idx - 1];
+                    std::cout << ui::GREEN << Loc::fmt("spells.ssh_connected",
+                        "Connection to {host} established. Pakkene dine rutes gjennom byggets stamnett...",
+                        {{"host", makeSlug(currentRoom->name) + ".bedriften.local"}}) << ui::RESET << "\n\n";
+                    printRoomDescription(currentRoom);
+                    return castResult::Cast;
+                }
+            } catch (...) {}
+
+            p.playerMana = std::min(p.playerMaxMana, p.playerMana + cost);
+            std::cout << ui::RED << Loc::str("ui.commands.invalid_choice", "Ugyldig valg.") << ui::RESET << "\n";
+            return castResult::Cast;
+        }
 
         case spellSpecial::Identify:
             std::cout << " " << target->name << " | level " << target->level

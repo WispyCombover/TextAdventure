@@ -30,7 +30,10 @@ const std::unordered_map<std::string, std::string> kAchievementMap = {
     { "boss_the deadline monster",                       "ACH_BOSS_DEADLINE" },
     { "boss_the spreadsheet lich",                       "ACH_BOSS_LICH" },
     { "boss_the phantom invoice",                        "ACH_BOSS_INVOICE" },
-    { "boss_the process (mimir core v7.0)",              "ACH_GAME_COMPLETE" }
+    { "boss_the process (mimir core v7.0)",              "ACH_GAME_COMPLETE" },
+    { "boss_the arch-facilitator",                      "ACH_BOSS_SYNERGY" },
+    { "boss_crystal-kari (the toxic positivity guru)",   "ACH_BOSS_KARI" },
+
 };
 
 

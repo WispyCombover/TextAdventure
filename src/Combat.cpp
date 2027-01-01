@@ -125,6 +125,9 @@ void updateRoomAfterBossDefeat(Room* room) {
             "Bak kjernen mot NORD står døren åpen ut mot Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.");
         room->safeZone = true;
     }
+    else if (room->id == "hr_secret_wing") {
+        room->npcs.clear(); // Kari forsvinner etter å ha blitt beseiret!
+    }
 }
 
 static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {

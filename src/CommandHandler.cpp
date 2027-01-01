@@ -547,6 +547,7 @@ const std::vector<Command>& commandTable() {
 
                 std::cout << ui::YELLOW << "[DEBUG] GOD-MODE AKTIVERT (Alle stats = 20, AC 100, full HP/Mana)." << ui::RESET << "\n";
                 mimir::say("Gratulerer. Du har nå 20 i samtlige egenskaper og uendelig selvtillit – akkurat som en nyutdannet IT-konsulent med eget enkeltpersonforetak. Jeg loggfører dette som 'kreativ bruk av administratorrettigheter'.");
+                steam::unlockAchievement("godmode_unlocked");
                 return done;
             },
             nullptr, "", ""),

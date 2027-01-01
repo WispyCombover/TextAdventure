@@ -82,7 +82,8 @@ castResult castSpell(
     const std::string& spellName,
     monster* target,
     Room* currentRoom, // Fjernet 'const' her
-    std::vector<std::shared_ptr<item>>& inventory
+    std::vector<std::shared_ptr<item>>& inventory,
+    const std::vector<std::unique_ptr<Room>>* allRooms = nullptr
 );
 
 inline bool spellUsedTurn(castResult r) {

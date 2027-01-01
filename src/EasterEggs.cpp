@@ -132,6 +132,9 @@ std::vector<EggCommand> buildLocalizedEggCommands() {
           "En luke i veggen glir opp, et par mistenksomme øyne ser på deg og sier: 'Ken jobber ikke her lenger, han gikk til et konsulenthus.'", false, "larry" },
         { {"teapot", "tekanne", "418"}, ArgsMode::None,
           "[MIMIR]: 'HTTP 418: I'm a teapot. Nekter å trakte kaffe.'", true, "teapot" },
+        { {"git push --force", "git push -f"}, ArgsMode::None,
+          "[MIMIR]: 'Du force-pushet rett til main kl. 15:59 på en fredag. 14 commits fra kollegaene dine er borte, og CI-pipelinen står i lys lue. Jeg har allerede bestilt flybilletter til deg.'",
+          true, "force_push" },
 
         // ================= ROM-SPESIFIKKE KOMMANDOER =================
         { {"forklar", "snakk med and", "debug", "explain", "talk to duck", "rubber duck"}, ArgsMode::None,
