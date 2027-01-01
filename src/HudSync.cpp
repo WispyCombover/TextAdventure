@@ -26,23 +26,32 @@ std::pair<int, int> directionToOffset(const std::string& rawDir) {
 
 std::string detectFloorLabel(const std::string& roomId) {
     const std::string id = toLowerNorwegian(roomId);
-    if (id.find("_u3") != std::string::npos || id.find("basement") != std::string::npos)
+    if (id.find("_u4") != std::string::npos || id.rfind("u4_", 0) == 0)
+        return Loc::str("ui.hud.floors.u4", "U4 // EDB-SENTRALEN (1988)");
+    if (id.find("_u3") != std::string::npos || id.rfind("u3_", 0) == 0 || id.find("basement") != std::string::npos)
         return Loc::str("ui.hud.floors.u3", "U3 // LEGACY BASEMENT");
-    if (id.find("_u2") != std::string::npos || id.find("archive")  != std::string::npos)
+    if (id.find("_u2") != std::string::npos || id.find("archive") != std::string::npos)
         return Loc::str("ui.hud.floors.u2", "U2 // PAPIRARKIVET");
-    if (id.find("_u1") != std::string::npos || id.find("mail")     != std::string::npos)
+    if (id.find("_u1") != std::string::npos || id.rfind("u1_", 0) == 0 || id.find("mail") != std::string::npos ||
+        id == "locked_cage" || id == "loading_bay")
         return Loc::str("ui.hud.floors.u1", "U1 // POSTMOTTAKET");
-    if (id.find("_f2") != std::string::npos || id.find("canteen")  != std::string::npos || id.find("meeting") != std::string::npos)
+    if (id.find("_f2") != std::string::npos || id.find("canteen") != std::string::npos || id.find("meeting") != std::string::npos ||
+        id == "room_404" || id == "scope_creep_lounge" || id == "endless_standup" ||
+        id == "works_on_my_machine" || id == "nda_bunker" || id == "reply_all" || id == "synergy_sanctum")
         return Loc::str("ui.hud.floors.f2", "2. ETASJE // KANTINE & MØTER");
-    if (id.find("_f3") != std::string::npos || id.find("datacenter") != std::string::npos)
+    if (id.find("_f3") != std::string::npos || id.rfind("dc_", 0) == 0 || id.find("datacenter") != std::string::npos ||
+        id == "crac_corridor" || id == "cooling_plant" || id == "server_graveyard" ||
+        id == "ups_corridor" || id == "generator_room" || id == "noc" || id == "db_hall" ||
+        id == "mainframe_hall" || id == "root_vault")
         return Loc::str("ui.hud.floors.f3", "3. ETASJE // DATASENTER");
-    if (id.find("_f4") != std::string::npos || id.find("hr_")      != std::string::npos)
+    if (id.find("_f4") != std::string::npos || id.rfind("hr_", 0) == 0 ||
+        id == "shadow_it_closet" || id == "hms_clinic")
         return Loc::str("ui.hud.floors.f4", "4. ETASJE // HR");
-    if (id.find("_f5") != std::string::npos)
+    if (id.find("_f5") != std::string::npos || id.rfind("f5_", 0) == 0)
         return Loc::str("ui.hud.floors.f5", "5. ETASJE // ØKONOMI");
-    if (id.find("_f6") != std::string::npos)
+    if (id.find("_f6") != std::string::npos || id.rfind("f6_", 0) == 0)
         return Loc::str("ui.hud.floors.f6", "6. ETASJE // LEDELSE");
-    if (id.find("_f7") != std::string::npos)
+    if (id.find("_f7") != std::string::npos || id.rfind("f7_", 0) == 0)
         return Loc::str("ui.hud.floors.f7", "7. ETASJE // STYRET");
     return Loc::str("ui.hud.floors.f1", "1. ETASJE // IT-AVDELINGEN");
 }

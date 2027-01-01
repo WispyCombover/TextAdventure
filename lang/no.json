@@ -678,7 +678,7 @@
             "act_throw": "Kast",
             "act_equip": "Bytt våpen til",
             "no_usable_items": "Du har ingen brukbare gjenstander for kamp i sekken.",
-            "item_menu_header": "=== VELG GJENSTAND I KAMP ===",
+            "item_menu_header": "=== VELG GJENSTAND I KAMP ==="
         },
         "interact": {
             "locked_default": "Du kan ikke bruke denne enda.",
@@ -717,6 +717,7 @@
             "interact_tag": " [Interaktiv]",
             "click_to_go": " (Klikk: gå)",
             "floors": {
+                "u4": "U4 // EDB-SENTRALEN (1988)",
                 "u3": "U3 // LEGACY BASEMENT",
                 "u2": "U2 // PAPIRARKIVET",
                 "u1": "U1 // POSTMOTTAKET",
@@ -2027,7 +2028,7 @@
       "name": "løs side (nice -n -20)",
       "description": "En gulnet man-page som har ligget sammenkrøllet bak spiralen i vareautomaten siden 1998. I margen har en utslitt sysadmin skrevet: «Når CPU-en er full og kalenderen koker, er det bare én prosess som får slippe foran i køen.»"
     },
-    "item_page_kill_Stop": {
+    "item_page_kill_stop": {
       "name": "løs side (kill -STOP)",
       "description": "Et krøllete ark med bare én kommando skrevet midt på siden: kill -STOP. I margen har noen tilføyd med rød tusj: «Pauser prosessene. Pauser ikke panikken.» Papiret er litt varmt å ta i."
     },

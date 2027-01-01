@@ -678,7 +678,7 @@
             "act_throw": "Throw",
             "act_equip": "Switch weapon to",
             "no_usable_items": "You have no combat-usable items in your backpack.",
-            "item_menu_header": "=== SELECT COMBAT ITEM ===",
+            "item_menu_header": "=== SELECT COMBAT ITEM ==="
         },
     "interact": {
           "locked_default": "You cannot use this yet.",
@@ -717,6 +717,7 @@
           "interact_tag": " [Interactive]",
           "click_to_go": " (Click: go)",
           "floors": {
+              "u4": "U4 // EDP CENTRAL (1988)",
               "u3": "U3 // LEGACY BASEMENT",
               "u2": "U2 // PAPER ARCHIVE",
               "u1": "U1 // MAILROOM",
@@ -2123,7 +2124,7 @@
       "name": "loose page (nice -n -20)",
       "description": "A yellowed man-page that has been wedged behind a vending machine coil since 1998. In the margin, an exhausted sysadmin wrote: 'When the CPU is pegged and the calendar is boiling over, only one process gets to cut the line.'"
     },
-    "item_page_kill_Stop": {
+    "item_page_kill_stop": {
       "name": "loose page (kill -STOP)",
       "description": "A crumpled sheet with a single command written in the middle: kill -STOP. In the margin, someone added in red marker: 'Pauses the processes. Does not pause the panic.' The paper is slightly warm to the touch."
     },
