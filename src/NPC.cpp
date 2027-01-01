@@ -2304,7 +2304,9 @@ std::unique_ptr<NPC> createOldWiseVeteran() {
 
     // Node 1
     vet->dialogueTree.push_back({
-        "Kanskje. Jeg har sett det beistet før. Den gang kalte det seg «sprintslutt». Nå kaller det seg Deadlinemonsteret™. Den andre versjonen av meg nede i kjelleren tror fortsatt at vi kan stoppe det før det blir født. Men jeg gir ikke bort kunnskap gratis. Du må først gjøre noe for meg ...",
+        "Kanskje. Jeg har sett det uhyret før. Den gangen kalte det seg 'sprintslutt'. Nå kaller det seg "
+        "Deadlinemonsteret(TM). Ryktene sier at noen nede i de dypeste kjellerne fortsatt tror det kan "
+        "stanses ved kilden. Men jeg gir ikke bort kunnskap gratis. Først må du gjøre noe for meg...",
         {
             { .playerText = "Hvordan kan jeg hjelpe deg?", .nextNodeIndex = 2 },
             { .playerText = "Ikke akkurat nå. (Avslutt samtalen)", .nextNodeIndex = -1 }

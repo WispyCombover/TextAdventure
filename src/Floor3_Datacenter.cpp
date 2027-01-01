@@ -433,7 +433,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .exits = {
                 { "sør",  "dc_hall" },
                 { "øst",  "db_hall",        "", "En åpen dør hvor det lukter av gammelt SQL og gjeld." },
-                { "nord", "mainframe_hall", "mainframe_door", "En tung stålport merket 'SKYMIGRERINGSHALLEN - KUN AUTORISERT DIFT'. Noe stort puster på innsiden." }
+                { "nord", "mainframe_hall", "mainframe_door", "En tung stålport merket 'SKYMIGRERINGSHALLEN - KUN AUTORISERT DRIFT'. Noe stort puster på innsiden." }
             },
             .items = { "molotov-dokumentasjon" },
             .scenery = {

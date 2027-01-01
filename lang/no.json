@@ -3686,7 +3686,10 @@
       "scenery": [
         {
           "aliases": [
-            "servere"
+            "servere",
+            "server",
+            "strømknapp",
+            "knapp"
           ],
           "description": "Tårn på tårn med blinkende dioder. En av serverne har en gul post-it-lapp klistret over strømknappen med teksten: 'HVIS DENNE SKRUS AV, SLUTTER LØNNSUTBETALINGENE Å VIRKE'. På skjermen ved siden av spinner en `while(true)`-løkke løpsk uten et eneste `break;` i koden."
         },
@@ -3703,6 +3706,30 @@
         }
       ],
       "interactables": {
+        "payroll_server_shutdown_action": {
+          "nouns": [
+            "strømknapp",
+            "knapp",
+            "lapp",
+            "server",
+            "servere"
+          ],
+          "solutions": [
+            {
+              "verbs": [
+                "skru av",
+                "slå av",
+                "trykk",
+                "stopp",
+                "avslutt",
+                "kutt"
+              ],
+              "successText": "Du løfter forsiktig på den gule post-it-lappen og trykker inn den blinkende strømknappen.\n*KLIKK.* De øredøvende kjøleviftene spinner ned til total stillhet. To sekunder senere uler en rød alarm i taket, og Mimir sukker tungt over callingen:\n«[MIMIR]: 'Gratulerer. Lønnsutbetalingene for 4 200 ansatte er nå satt på pause. Økonomiavdelingen i 5. etasje hyperventilerer.'»\n\nUt av det døende serverracket veller en knitrende sky av ubehandlede lønnslinjer!"
+            }
+          ],
+          "alreadySolvedText": "Serveren er allerede skrudd av og står helt mørklagt i hjørnet.",
+          "solvedText": "[LØNNSSERVER SKRUDD AV] En løs side falt ut bak det mørklagte serverracket!"
+        },
         "payroll_server_fix_loop_support": {
           "solutions": [
             {
@@ -6795,7 +6822,8 @@
             "kaffe",
             "maskin"
           ],
-          "description": "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'."
+          "description": "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'.",
+          "fillText": "Maskinen suser motvillig og fyller {item} med en overraskende sterk koffeinfri urte-espresso (med hemmelig koffein-override fra Shadow-IT)."
         }
       ],
       "exits": [
@@ -11675,7 +11703,7 @@
           ]
         },
         {
-          "npcText": "Kanskje. Jeg har sett det beistet før. Den gang kalte det seg «sprintslutt». Nå kaller det seg Deadlinemonsteret™. Den andre versjonen av meg nede i kjelleren tror fortsatt at vi kan stoppe det før det blir født. Men jeg gir ikke bort kunnskap gratis. Du må først gjøre noe for meg ...",
+          "npcText": "Kanskje. Jeg har sett det uhyret før. Den gangen kalte det seg 'sprintslutt'. Nå kaller det seg Deadlinemonsteret(TM). Ryktene sier at noen nede i de dypeste kjellerne fortsatt tror det kan stanses ved kilden. Men jeg gir ikke bort kunnskap gratis. Først må du gjøre noe for meg...",
           "options": [
             "Hvordan kan jeg hjelpe deg?",
             "Ikke akkurat nå. (Avslutt samtalen)"

@@ -430,17 +430,23 @@ void syncHud(const player& p,
             hud.roomEntities.push_back({ label, leftCmd, rightCmd, term::Color::Magenta });
         }
 
-        // Kontekstuelle Quickbar-knapper basert på rommet spilleren står i
-        std::vector<std::string> actions = isEn
-            ? std::vector<std::string>{ "look", "bag", "status", "help" }
-            : std::vector<std::string>{ "se", "sekk", "status", "hjelp" };
+        // Kontekstuelle Quickbar-knapper basert på om spilleren er i kamp eller utforsker
+        std::vector<std::string> actions;
+        if (hasLivingMonster) {
+            actions = isEn
+                ? std::vector<std::string>{ "attack", "cast", "item", "flee" }
+                : std::vector<std::string>{ "angrip", "cast", "item", "flykt" };
+        } else {
+            actions = isEn
+                ? std::vector<std::string>{ "look", "bag", "status", "help" }
+                : std::vector<std::string>{ "se", "sekk", "status", "hjelp" };
 
-        if (currentRoom->id.rfind("stairwell_", 0) == 0) {
-            actions.push_back(isEn ? "stairs" : "trapp");
-        } else if (currentRoom->id == "open_office_four") {
-            actions.push_back(isEn ? "login" : "logg inn");
+            if (currentRoom->id.rfind("stairwell_", 0) == 0) {
+                actions.push_back(isEn ? "stairs" : "trapp");
+            } else if (currentRoom->id == "open_office_four") {
+                actions.push_back(isEn ? "login" : "logg inn");
+            }
         }
-
         term::setQuickActions(actions);
     }
 

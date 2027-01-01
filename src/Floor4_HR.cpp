@@ -268,7 +268,9 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "Over møterom 402 henger en gul lapp: 'Ledig – ta med egen pappeske'." },
                 { {"kaffestasjon", "kaffe", "maskin"},
                   "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'." }
-            }
+            },
+            .liquidSource = "kaffe",
+            .fillText = "Maskinen suser motvillig og fyller {item} med en overraskende sterk koffeinfri urte-espresso (med hemmelig koffein-override fra Shadow-IT)."
         },
 
         // ===================== MØTEROMSFLØYEN - SEKSJON 2 (VEST) =====================

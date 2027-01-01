@@ -620,13 +620,15 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 int damageDealt = rollPlayerMeleeDamage(p, *m, a.crit);
                 m->hp -= damageDealt;
                 if (a.crit) {
-                    std::cout << Loc::fmt("ui.combat.melee_crit",
+                    std::cout << ui::YELLOW << ui::BOLD << Loc::fmt("ui.combat.melee_crit",
                         "CRITICAL HIT! Du gjorde {dmg} skade på {monster}.",
-                        { {"dmg", std::to_string(damageDealt)}, {"monster", m->name} }) << "\n";
+                        { {"dmg", std::to_string(damageDealt)}, {"monster", m->name} })
+                        << ui::RESET << "\n";
                 } else {
-                    std::cout << Loc::fmt("ui.combat.melee_hit",
+                    std::cout << ui::GREEN << Loc::fmt("ui.combat.melee_hit",
                         "Du traff! Du gjorde {dmg} skade på {monster}.",
-                        { {"dmg", std::to_string(damageDealt)}, {"monster", m->name} }) << "\n";
+                        { {"dmg", std::to_string(damageDealt)}, {"monster", m->name} })
+                        << ui::RESET << "\n";
                 }
 
                 if (p.equippedWeapon != nullptr &&
@@ -649,15 +651,18 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     return true;
                 }
             } else if (a.fumble) {
-                std::cout << Loc::str("ui.combat.fumble",
-                    "FUMBLE! Du snubler i dine egne argumenter, mister balansen og skader deg selv!") << "\n";
+                std::cout << ui::RED << ui::BOLD << Loc::str("ui.combat.fumble",
+                    "FUMBLE! Du snubler i dine egne argumenter, mister balansen og skader deg selv!")
+                    << ui::RESET << "\n";
                 p.playerHP -= 2;
-                std::cout << Loc::fmt("ui.combat.fumble_dmg",
+                std::cout << ui::RED << Loc::fmt("ui.combat.fumble_dmg",
                     "Du tok 2 skade. Din HP: {hp}/{max}",
-                    { {"hp", std::to_string(p.playerHP)}, {"max", std::to_string(p.playerMaxHP)} }) << "\n";
+                    { {"hp", std::to_string(p.playerHP)}, {"max", std::to_string(p.playerMaxHP)} })
+                    << ui::RESET << "\n";
             } else {
-                std::cout << Loc::str("ui.combat.miss",
-                    "Bom! Angrepet ditt preller av eller blir blokkert!") << "\n";
+                std::cout << ui::GRAY << Loc::str("ui.combat.miss",
+                    "Bom! Angrepet ditt preller av eller blir blokkert!")
+                    << ui::RESET << "\n";
             }
         }
         // FLYKT / FLEE
@@ -751,7 +756,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
 
             if (toss.hit) {
                 if (toss.crit) {
-                    std::cout << Loc::str("ui.combat.throw_crit", "CRITICAL HIT! Et perfekt kast!") << "\n";
+                    std::cout << ui::YELLOW << ui::BOLD
+                              << Loc::str("ui.combat.throw_crit", "CRITICAL HIT! Et perfekt kast!")
+                              << ui::RESET << "\n";
                 }
 
                 int totalDamage = rollPlayerThrowDamage(p, *thrownItem, *m, toss.crit);
@@ -798,9 +805,10 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 }
 
                 m->hp -= totalDamage;
-                std::cout << Loc::fmt("ui.combat.throw_total_dmg",
+                std::cout << ui::GREEN << Loc::fmt("ui.combat.throw_total_dmg",
                     "Totalt gjorde kastet {dmg} skade på {monster}.",
-                    { {"dmg", std::to_string(totalDamage)}, {"monster", m->name} }) << "\n";
+                    { {"dmg", std::to_string(totalDamage)}, {"monster", m->name} })
+                    << ui::RESET << "\n";
                 applyItemDot(monsterDots, *thrownItem, m->name);
 
             } else {

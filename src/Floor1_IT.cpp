@@ -278,7 +278,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                                 "«[MIMIR]: 'Gratulerer. Lønnsutbetalingene for 4 200 ansatte er nå satt på pause. "
                                 "Økonomiavdelingen i 5. etasje hyperventilerer.'»\n\n"
                                 "Ut av det døende serverracket veller en knitrende sky av ubehandlede lønnslinjer!",
-                            .setsFlags = { "payroll_server_shutdown", "payroll_server_touched" }
+                            .setsFlags = { "payroll_server_shutdown", "payroll_server_touched",
+                                           "solved:payroll_server_fix_loop", "solved:payroll_server_fix_loop_support" },
                         }
                     },
                     .alreadySolvedText = "Serveren er allerede skrudd av og står helt mørklagt i hjørnet.",
@@ -303,7 +304,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                                 "Du kjenner dette racket bedre enn din egen bukselomme! Uten å nøle åpner du seriekonsollen, "
                                 "dreper den hengende barneprosessen og legger inn et rent `break;` i oppstartsskriptet.\n"
                                 "Viftene roer seg ned på sekundet, og en gulnet side løsner fra kjøleribben!",
-                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched" }
+                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched",
+                                           "solved:payroll_server_shutdown_action", "solved:payroll_server_fix_loop" },
                         }
                     },
                     .alreadySolvedText = "Den løpske løkken er allerede stoppet med et velplassert `break;`, og serveren maler rolig i hvilemodus.",
@@ -328,7 +330,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                                 "BEEP! CPU-bruken faller fra 100 % til 2 % på et blunk, uten at lønnsserveren mister strømmen! "
                                 "Viftene roer seg ned til en behagelig summing, og en gulnet side løsner fra kjøleribben.",
                             .failText = "Du bommer på semikolonet og utløser en syntaksfeil. Viftene hyler enda høyere!",
-                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched" }
+                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched",
+                                           "solved:payroll_server_shutdown_action", "solved:payroll_server_fix_loop_support" }
                         }
                     },
                     .alreadySolvedText = "Den løpske løkken er allerede stoppet med et velplassert `break;`, og serveren maler rolig i hvilemodus.",

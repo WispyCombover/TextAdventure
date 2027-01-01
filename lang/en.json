@@ -3666,7 +3666,10 @@
       "scenery": [
         {
           "aliases": [
-            "servers"
+            "servers",
+            "server",
+            "power button",
+            "button"
           ],
           "description": "Towers upon towers of blinking LEDs. One server has a yellow sticky note slapped over its power button reading: 'IF THIS IS TURNED OFF, PAYROLL STOPS WORKING'. On the adjacent monitor, a `while(true)` loop spins wildly without a single `break;` in the code."
         },
@@ -3684,6 +3687,30 @@
         }
       ],
       "interactables": {
+        "payroll_server_shutdown_action": {
+          "nouns": [
+            "power button",
+            "button",
+            "sticky note",
+            "server",
+            "servers"
+          ],
+          "solutions": [
+            {
+              "verbs": [
+                "turn off",
+                "shut down",
+                "press",
+                "stop",
+                "power off",
+                "cut"
+              ],
+              "successText": "You carefully lift the yellow sticky note and press the blinking power button.\n*CLICK.* The deafening cooling fans spin down into dead silence. Two seconds later, a red alarm wails in the ceiling, and Mimir sighs heavily over the PA:\n\"[MIMIR]: 'Congratulations. Payroll disbursements for 4,200 employees are now on hold. Finance on the 5th floor is hyperventilating.'\"\n\nOut of the dying server rack surges a crackling cloud of unprocessed payroll lines!"
+            }
+          ],
+          "alreadySolvedText": "The server has already been turned off and sits completely dark in the corner.",
+          "solvedText": "[PAYROLL SERVER SHUT DOWN] A loose page fell out from behind the dark server rack!"
+        },
         "payroll_server_fix_loop_support": {
           "solutions": [
             {
@@ -6764,7 +6791,8 @@
             "coffee",
             "machine"
           ],
-          "description": "An espresso machine with every single button taped over except 'Decaf Chamomile Lungo'."
+          "description": "An espresso machine with every single button taped over except 'Decaf Chamomile Lungo'.",
+          "fillText": "The machine whirs reluctantly and fills {item} with a surprisingly strong decaf herbal espresso (with a secret caffeine override from Shadow-IT)."
         }
       ],
       "exits": [
@@ -11652,7 +11680,7 @@
           ]
         },
         {
-          "npcText": "Maybe. I've seen that beast before. Back then it called itself 'sprint end'. Now it calls itself the Deadline Monster(TM). The other version of me down in the basement still believes we can stop it before it's born. Yet I don't give away knowledge for free. First, you have to do something for me...",
+          "npcText": "Maybe. I've seen that beast before. Back then it called itself 'sprint end'. Now it calls itself the Deadline Monster(TM). Rumor has it someone down in the deepest basements still believes it can be stopped at the source. Yet I don't give away knowledge for free. First, you have to do something for me...",
           "options": [
             "How can I help you?",
             "Not right now. (End conversation)"
