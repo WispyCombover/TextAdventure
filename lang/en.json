@@ -731,6 +731,7 @@
             "bookshelf_header": "A small steel shelf above your workstation. Here you have archived:"
         },
       "hud": {
+          "unread_tag": " [UNREAD]",
           "employee_default": "EMPLOYEE",
           "weapon_prefix": "Weapon: ",
           "none": "None",

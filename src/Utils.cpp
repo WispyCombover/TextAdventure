@@ -5,6 +5,7 @@
 #include "Terminal.h"
 #include "Localization.h"
 #include "Item.h"
+#include "Spells.h"
 #include <random>
 #include <iomanip>
 #include <sstream>
@@ -15,10 +16,51 @@
 #include <optional>
 #include <thread>
 #include <chrono>
+#include <unordered_map>
 
 #ifdef _WIN32
 #include <conio.h>
 #endif
+
+bool isItemUnread(const player& p, const item& it) {
+    const std::string id = getItemId(it);
+
+    // 1. Formelsider: ulest hvis formelen ikke er kjent ennå
+    if (toLowerNorwegian(it.type) == "spellpage") {
+        if (!it.teachesSpell.empty()) {
+            if (const spell* sp = findSpell(it.teachesSpell)) {
+                return !isSpellKnown(p, *sp);
+            }
+        }
+        return true;
+    }
+
+    // 2. Lore-bøker, diskett og USB-backup: sjekk tilhørende leseflagg
+    static const std::unordered_map<std::string, std::string> bookFlags = {
+        { "item_book_synergy_manifesto",      "read_synergy_manifest" },
+        { "item_book_mimir_security_audit",   "read_mimir_audit" },
+        { "item_book_incident_report_2016",   "read_postmortem_2016" },
+        { "item_book_hse_manual_u3",          "read_hms_u3" },
+        { "item_book_crumpled_diary",         "read_manager_diary" },
+        { "item_usb_prod_backup_2019",        "read_prod_backup_2019" },
+        { "item_book_yellowed_hr_folder",     "read_sindre_hr_file" },
+        { "item_book_scorched_sql_printout",  "read_bobby_tables_log" },
+        { "item_book_laminated_hse_circular", "read_hms_circular" },
+        { "item_book_crumpled_service_log",   "read_vending_servicelog" },
+        { "item_book_crumpled_meeting_minutes","read_endless_standup_log" },
+        { "item_floppy_disk",                 "read_floppy_1999" },
+        { "item_book_q4_board_minutes",       "read_board_minutes_2025" },
+        { "item_book_consultant_report_2026", "read_consultant_report_2026" },
+        { "item_book_mimir_v7_patchnotes",    "read_mimir_v7_changelog" }
+    };
+
+    auto flagIt = bookFlags.find(id);
+    if (flagIt != bookFlags.end()) {
+        return !p.hasFlag(flagIt->second);
+    }
+
+    return false;
+}
 
 size_t editDistance(const std::string& a, const std::string& b) {
     const size_t n = a.size();

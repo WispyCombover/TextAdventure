@@ -31,6 +31,7 @@ CmdResult cmdInventory(CommandContext& c) {
         std::string name;
         bool isFilled = false;
         bool isEquipped = false;
+        bool isUnread = false;
         int count = 1;
     };
 
@@ -40,6 +41,8 @@ CmdResult cmdInventory(CommandContext& c) {
 
         int cat = 5;
         std::string t = toLowerNorwegian(it->type);
+        std::string id = getItemId(*it);
+
         if (t == "consumable" || t == "potion" || (it->isContainer && it->isFilled)) {
             cat = 0;
         } else if (t == "weapon" || t == "våpen") {
@@ -48,28 +51,33 @@ CmdResult cmdInventory(CommandContext& c) {
             cat = 2;
         } else if (it->isQuestItem) {
             cat = 3;
-        } else if (t == "spellpage" || !it->teachesRecipe.empty()) {
+        } else if (t == "spellpage" || t == "book" ||
+                   id == "item_floppy_disk" || id == "item_usb_prod_backup_2019" ||
+                   !it->teachesRecipe.empty()) {
             cat = 4;
         }
 
         bool equipped = isItemEquipped(c.p, it);
+        bool unread   = isItemUnread(c.p, *it);
 
         bool merged = false;
         for (auto& g : grouped) {
-            if (g.name == it->name && g.isFilled == it->isFilled && g.isEquipped == equipped && g.category == cat) {
+            if (g.name == it->name && g.isFilled == it->isFilled &&
+                g.isEquipped == equipped && g.isUnread == unread && g.category == cat) {
                 g.count++;
                 merged = true;
                 break;
             }
         }
         if (!merged) {
-            grouped.push_back({ cat, it->name, it->isFilled, equipped, 1 });
+            grouped.push_back({ cat, it->name, it->isFilled, equipped, unread, 1 });
         }
     }
 
     std::sort(grouped.begin(), grouped.end(), [](const InvEntry& a, const InvEntry& b) {
         if (a.category != b.category) return a.category < b.category;
         if (a.isEquipped != b.isEquipped) return a.isEquipped > b.isEquipped;
+        if (a.isUnread != b.isUnread) return a.isUnread > b.isUnread;
         return toLowerNorwegian(a.name) < toLowerNorwegian(b.name);
     });
 
@@ -78,7 +86,7 @@ CmdResult cmdInventory(CommandContext& c) {
         Loc::str("ui.inventory.cat_weapons",     "Våpen & Kastevåpen"),
         Loc::str("ui.inventory.cat_armour",      "Rustning & Utstyr"),
         Loc::str("ui.inventory.cat_quest",       "Nøkler & Oppdragsgjenstander"),
-        Loc::str("ui.inventory.cat_spells",      "Formelsider & Oppskrifter"),
+        Loc::str("ui.inventory.cat_spells",      "Formelsider & Dokumenter"),
         Loc::str("ui.inventory.cat_misc",        "Skrot & Verktøy")
     };
 
@@ -101,6 +109,10 @@ CmdResult cmdInventory(CommandContext& c) {
         std::cout << "  - " << entry.name;
         if (entry.isFilled) std::cout << Loc::str("ui.hud.full_tag", " (full)");
         if (entry.count > 1) std::cout << " (x" << entry.count << ")";
+        if (entry.isUnread) {
+            std::string unreadTag = trimCopy(Loc::str("ui.hud.unread_tag", "[ULEST]"));
+            std::cout << " " << ui::YELLOW << unreadTag << ui::RESET;
+        }
         if (entry.isEquipped) {
             std::cout << " " << ui::GREEN << Loc::str("ui.combat.equipped_tag", "[Utstyrt]") << ui::RESET;
         }

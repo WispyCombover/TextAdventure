@@ -115,6 +115,8 @@ std::string makeSlug(const std::string& text);
 std::string getItemId(const item& it);
 bool hasItemWithId(const std::vector<std::shared_ptr<item>>& inv, const std::string& targetId);
 
+bool isItemUnread(const player& p, const item& it);
+
 bool promptInt(const std::string& promptText, int& outValue, const std::string& errorMsg = "Ugyldig valg. Skriv et tall.");
 
 namespace ui {

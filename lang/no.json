@@ -731,6 +731,7 @@
             "bookshelf_header": "En liten stålhylle over arbeidsstasjonen din. Her har du arkivert:"
         },
         "hud": {
+            "unread_tag": " [ULEST]",
             "employee_default": "ANSATT",
             "weapon_prefix": "Våpen: ",
             "none": "Ingen",

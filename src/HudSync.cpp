@@ -202,13 +202,14 @@ void syncHud(const player& p,
 
     const bool isEn = (Loc::currentLanguage() == Language::English);
 
-    struct InvGroup {
+        struct InvGroup {
         int priority = 5;
         std::string name;
         std::string tag;
         term::Color col = term::Color::Default;
         bool isFilled = false;
         bool isReadable = false;
+        bool isUnread = false;
         int count = 1;
     };
 
@@ -216,7 +217,7 @@ void syncHud(const player& p,
 
     for (const auto& it : inventory) {
         if (!it) continue;
-        // Utstyrt våpen og rustning vises allerede under Weapon / status, så vi sparer plass her
+
         bool equipped = isItemEquipped(p, it);
         if (!equipped && p.equippedWeapon && p.equippedWeapon->name == it->name) equipped = true;
         if (!equipped) {
@@ -229,20 +230,22 @@ void syncHud(const player& p,
         }
         if (equipped) continue;
 
-
         int prio = 5;
         std::string tag = "[*] ";
         term::Color col = term::Color::Default;
 
-        if (it->type == "consumable" || (it->isContainer && it->isFilled)) {
+        const std::string itemId = getItemId(*it);
+        const std::string itemType = toLowerNorwegian(it->type);
+
+        if (itemType == "consumable" || (it->isContainer && it->isFilled)) {
             prio = 0;
             tag = "[+] ";
             col = term::Color::Green;
-        } else if (it->type == "weapon") {
+        } else if (itemType == "weapon") {
             prio = 1;
             tag = "[W] ";
             col = term::Color::Red;
-        } else if (it->type == "armour") {
+        } else if (itemType == "armour" || itemType == "shield") {
             prio = 2;
             tag = "[A] ";
             col = term::Color::Cyan;
@@ -250,30 +253,35 @@ void syncHud(const player& p,
             prio = 3;
             tag = "[!] ";
             col = term::Color::Yellow;
-        } else if (it->type == "spellpage" || !it->teachesRecipe.empty()) {
+        } else if (itemType == "spellpage" || itemType == "book" ||
+                   itemId == "item_floppy_disk" || itemId == "item_usb_prod_backup_2019" ||
+                   !it->teachesRecipe.empty()) {
             prio = 4;
             tag = "[?] ";
             col = term::Color::Magenta;
         }
 
-        bool isReadable = (it->type == "spellpage" || it->id.rfind("item_book_", 0) == 0 || it->id == "item_floppy_disk");
+        bool isReadable = (itemType == "spellpage" || itemType == "book" ||
+                           itemId == "item_floppy_disk" || itemId == "item_usb_prod_backup_2019");
+        bool unread = isItemUnread(p, *it);
 
-        // Slå sammen identiske gjenstander (f.eks. 2x gaffateip eller 2x monster)
         bool merged = false;
         for (auto& grp : groupedInv) {
-            if (grp.name == it->name && grp.isFilled == it->isFilled && grp.tag == tag) {
+            if (grp.name == it->name && grp.isFilled == it->isFilled &&
+                grp.isUnread == unread && grp.tag == tag) {
                 grp.count++;
                 merged = true;
                 break;
             }
         }
         if (!merged) {
-            groupedInv.push_back({ prio, it->name, tag, col, it->isFilled, isReadable, 1 });
+            groupedInv.push_back({ prio, it->name, tag, col, it->isFilled, isReadable, unread, 1 });
         }
     }
 
     std::sort(groupedInv.begin(), groupedInv.end(), [](const InvGroup& a, const InvGroup& b) {
         if (a.priority != b.priority) return a.priority < b.priority;
+        if (a.isUnread != b.isUnread) return a.isUnread > b.isUnread;
         return toLowerNorwegian(a.name) < toLowerNorwegian(b.name);
     });
 
@@ -281,6 +289,7 @@ void syncHud(const player& p,
         std::string label = grp.tag + grp.name;
         if (grp.isFilled) label += Loc::str("ui.hud.full_tag", " (full)");
         if (grp.count > 1) label += " (x" + std::to_string(grp.count) + ")";
+        if (grp.isUnread) label += Loc::str("ui.hud.unread_tag", " [ULEST]");
 
         std::string lookCmd = (isEn ? "look " : "se ") + grp.name;
         std::string useCmd  = (grp.isReadable ? (isEn ? "read " : "les ") : (isEn ? "use " : "bruk ")) + grp.name;
