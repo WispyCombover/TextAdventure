@@ -20,6 +20,49 @@
 #include <conio.h>
 #endif
 
+size_t editDistance(const std::string& a, const std::string& b) {
+    const size_t n = a.size();
+    const size_t m = b.size();
+    std::vector<size_t> dp(m + 1);
+    for (size_t j = 0; j <= m; ++j) dp[j] = j;
+
+    for (size_t i = 1; i <= n; ++i) {
+        size_t prev = dp[0];
+        dp[0] = i;
+        for (size_t j = 1; j <= m; ++j) {
+            size_t temp = dp[j];
+            size_t cost = (a[i - 1] == b[j - 1]) ? 0 : 1;
+            dp[j] = std::min({ dp[j] + 1, dp[j - 1] + 1, prev + cost });
+            prev = temp;
+        }
+    }
+    return dp[m];
+}
+
+bool fuzzyMatches(const std::string& input, const std::string& candidate) {
+    std::string a = toLowerNorwegian(trimCopy(input));
+    std::string b = toLowerNorwegian(trimCopy(candidate));
+    if (a.size() < 4 || b.empty()) return false;
+
+    size_t maxAllowed = (a.size() >= 8) ? 2 : 1;
+    if (editDistance(a, b) <= maxAllowed) return true;
+
+    // Also check individual words in multi-word targets (e.g. "faciilitator" -> "facilitator")
+    size_t start = 0;
+    while (start < b.size()) {
+        size_t space = b.find(' ', start);
+        std::string word = (space == std::string::npos)
+            ? b.substr(start)
+            : b.substr(start, space - start);
+        if (word.size() >= 4 && editDistance(a, word) <= maxAllowed) {
+            return true;
+        }
+        if (space == std::string::npos) break;
+        start = space + 1;
+    }
+    return false;
+}
+
 std::string makeSlug(const std::string& text) {
     std::string lower = toLowerNorwegian(trimCopy(text));
     std::string out;

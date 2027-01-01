@@ -310,6 +310,29 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
     }
 
     if (!foundNPC) {
+        for (const auto& npc : currentRoom->npcs) {
+            if (!npc) continue;
+            if (fuzzyMatches(cleanTarget, npc->name)) {
+                foundNPC = npc.get();
+                break;
+            }
+            for (const auto& alias : npc->aliases) {
+                if (fuzzyMatches(cleanTarget, alias)) {
+                    foundNPC = npc.get();
+                    break;
+                }
+            }
+            if (foundNPC) break;
+        }
+    }
+
+    if (!foundNPC) {
+        std::cout << Loc::fmt("ui.social.npc_not_found", "Finner ingen her som heter '{target}'.",
+            {{"target", targetName}}) << "\n";
+        return;
+    }
+
+    if (!foundNPC) {
         std::cout << Loc::fmt("ui.social.npc_not_found", "Finner ingen her som heter '{target}'.",
             {{"target", targetName}}) << "\n";
         return;

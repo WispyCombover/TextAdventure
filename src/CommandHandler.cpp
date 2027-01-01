@@ -130,6 +130,48 @@ std::optional<size_t> resolveInventoryItem(
         }
     }
 
+    // Fallback: Fuzzy typo tolerance (Levenshtein distance) if no exact/substring match was found
+    if (matchingIndices.empty() && cleanInput.size() >= 4) {
+        size_t maxAllowedDist = (cleanInput.size() >= 8) ? 2 : 1;
+        size_t bestDist = maxAllowedDist + 1;
+
+        for (size_t i = 0; i < inventory.size(); ++i) {
+            std::string lowerItem = toLowerNorwegian(inventory[i]->name);
+            size_t dist = editDistance(cleanInput, lowerItem);
+
+            for (const auto& alias : inventory[i]->aliases) {
+                dist = std::min(dist, editDistance(cleanInput, toLowerNorwegian(alias)));
+            }
+
+            // Also compare against individual words in multi-word item names (e.g. "coffe" -> "coffee")
+            size_t start = 0;
+            while (start < lowerItem.size()) {
+                size_t space = lowerItem.find(' ', start);
+                std::string word = (space == std::string::npos)
+                    ? lowerItem.substr(start)
+                    : lowerItem.substr(start, space - start);
+                if (word.size() >= 4) {
+                    dist = std::min(dist, editDistance(cleanInput, word));
+                }
+                if (space == std::string::npos) break;
+                start = space + 1;
+            }
+
+            if (dist <= maxAllowedDist) {
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    matchingIndices.clear();
+                    seenNames.clear();
+                }
+                if (dist == bestDist &&
+                    std::find(seenNames.begin(), seenNames.end(), lowerItem) == seenNames.end()) {
+                    seenNames.push_back(lowerItem);
+                    matchingIndices.push_back(i);
+                }
+            }
+        }
+    }
+
     if (matchingIndices.empty()) {
         if (!silentIfMissing) {
             std::cout << Loc::fmt("ui.commands.item_not_in_inv",

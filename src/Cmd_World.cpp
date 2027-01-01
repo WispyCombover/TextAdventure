@@ -70,6 +70,19 @@ std::optional<MatchTarget> resolveExamineOrLookTarget(
         }
     }
 
+    if (matches.empty()) {
+        for (const auto& [key, desc] : currentRoom->scenery) {
+            if (fuzzyMatches(cleanTarget, key)) {
+                matches.push_back({ MatchTarget::Kind::Scenery, key, 0, key });
+            }
+        }
+        for (size_t i = 0; i < currentRoom->items.size(); ++i) {
+            if (fuzzyMatches(cleanTarget, currentRoom->items[i].name)) {
+                matches.push_back({ MatchTarget::Kind::RoomItem, currentRoom->items[i].name + inRoomSuffix, i, "" });
+            }
+        }
+    }
+
     if (matches.empty()) return std::nullopt;
     if (matches.size() == 1) return matches[0];
 
@@ -391,6 +404,16 @@ void handleMove(const std::string& direction, player& p, Room*& currentRoom, con
             addrStream << "0x" << std::hex << reinterpret_cast<uintptr_t>(exit.destination);
             if (toLowerNorwegian(addrStream.str()) == cleanDir) {
                 cleanDir = dirName; // Rut om til vanlig dørbevegelse (så låser/bosser respekteres!)
+                break;
+            }
+        }
+    }
+
+    if (!currentRoom->exits.count(cleanDir)) {
+        for (const auto& [dirName, exit] : currentRoom->exits) {
+            if (exit.hidden) continue;
+            if (fuzzyMatches(cleanDir, dirName)) {
+                cleanDir = dirName;
                 break;
             }
         }

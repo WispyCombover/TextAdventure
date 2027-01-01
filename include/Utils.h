@@ -83,6 +83,9 @@ inline std::string toLowerNorwegian(std::string text) {
     return text;
 }
 
+size_t editDistance(const std::string& a, const std::string& b);
+bool fuzzyMatches(const std::string& input, const std::string& candidate);
+
 inline std::string toUpperNorwegian(std::string text) {
     //Standard ASCII A-Z
     for (char& c : text) {
