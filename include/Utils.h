@@ -110,6 +110,7 @@ inline std::string toUpperNorwegian(std::string text) {
     return text;
 }
 
+std::string colorizeBrackets(const std::string& text);
 std::string makeSlug(const std::string& text);
 std::string getItemId(const item& it);
 bool hasItemWithId(const std::vector<std::shared_ptr<item>>& inv, const std::string& targetId);

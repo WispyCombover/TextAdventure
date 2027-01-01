@@ -134,7 +134,7 @@ namespace {
         for (const auto& f : it.setsFlags) p.setFlag(f);
         applySolvedState(room, p);
 
-        if (!it.solvedText.empty()) std::cout << "\n" << it.solvedText << "\n";
+        if (!it.solvedText.empty()) std::cout << "\n" << colorizeBrackets(it.solvedText) << "\n";
         for (const auto& name : it.rewardItems) {
             if (it.rewardsToInventory) {
                 inventory.push_back(std::make_shared<item>(getItem(name)));
@@ -142,7 +142,7 @@ namespace {
                 room.items.push_back(getItem(name));
             }
         }
-        if (!it.rewardText.empty()) std::cout << it.rewardText << "\n";
+        if (!it.rewardText.empty()) std::cout << colorizeBrackets(it.rewardText) << "\n";
         if (it.rewardXp > 0) p.gainXp(it.rewardXp);
 
         if (!it.spawnMonsterName.empty() && room.occupant == nullptr) {
@@ -216,7 +216,9 @@ namespace {
             auto itemIt = findInInventory(inventory, sol->requiresItem);
             if (itemIt != inventory.end()) inventory.erase(itemIt);
         }
-        if (!sol->successText.empty()) std::cout << sol->successText << "\n";
+        if (!sol->successText.empty()) {
+            std::cout << colorizeBrackets(sol->successText) << "\n";
+        }
 
         if (sol->costKB > 0) {
             if (p.dataBalanceKB < sol->costKB) {

@@ -2668,7 +2668,11 @@ std::unique_ptr<NPC> createSlitenSenior() {
     senior->dialogueTree.push_back({
         "Den lille? Ta den hvis du vil. Det er en reise-and. Kjekk å ha i lomma hvis du møter på uforklarlige feil ute i kontorlandskapet. Bare lukk døren etter deg når du går!",
         {
-            { .playerText = "Takk for hjelpen! (Avslutt samtalen)", .nextNodeIndex = -1 }
+            { .playerText = "Takk for hjelpen! (Avslutt samtalen)",
+              .nextNodeIndex = -1,
+              .giveItemName = "liten gummiand",
+              .forbidsFlag = "got_travel_duck",
+              .setsFlags = { "got_travel_duck" } }
         }
     });
 

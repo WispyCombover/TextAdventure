@@ -22,15 +22,91 @@ CmdResult cmdQuit(CommandContext&) {
 
 CmdResult cmdInventory(CommandContext& c) {
     if (c.inventory.empty()) {
-        std::cout << "Sekken din er tom.\n";
+        std::cout << Loc::str("ui.inventory.empty", "Sekken din er tom.") << "\n";
         return CmdResult::Continue;
     }
-    std::cout << "I sekken har du:\n";
+
+    struct InvEntry {
+        int category = 5;
+        std::string name;
+        bool isFilled = false;
+        bool isEquipped = false;
+        int count = 1;
+    };
+
+    std::vector<InvEntry> grouped;
     for (const auto& it : c.inventory) {
-        std::cout << "- " << it->name << (it->isFilled ? " (full)" : "");
-        if (isItemEquipped(c.p, it)) std::cout << " [Utstyrt]";
+        if (!it) continue;
+
+        int cat = 5;
+        std::string t = toLowerNorwegian(it->type);
+        if (t == "consumable" || t == "potion" || (it->isContainer && it->isFilled)) {
+            cat = 0;
+        } else if (t == "weapon" || t == "våpen") {
+            cat = 1;
+        } else if (t == "armour" || t == "armor" || t == "rustning" || t == "shield" || t == "skjold") {
+            cat = 2;
+        } else if (it->isQuestItem) {
+            cat = 3;
+        } else if (t == "spellpage" || !it->teachesRecipe.empty()) {
+            cat = 4;
+        }
+
+        bool equipped = isItemEquipped(c.p, it);
+
+        bool merged = false;
+        for (auto& g : grouped) {
+            if (g.name == it->name && g.isFilled == it->isFilled && g.isEquipped == equipped && g.category == cat) {
+                g.count++;
+                merged = true;
+                break;
+            }
+        }
+        if (!merged) {
+            grouped.push_back({ cat, it->name, it->isFilled, equipped, 1 });
+        }
+    }
+
+    std::sort(grouped.begin(), grouped.end(), [](const InvEntry& a, const InvEntry& b) {
+        if (a.category != b.category) return a.category < b.category;
+        if (a.isEquipped != b.isEquipped) return a.isEquipped > b.isEquipped;
+        return toLowerNorwegian(a.name) < toLowerNorwegian(b.name);
+    });
+
+    const std::string catNames[6] = {
+        Loc::str("ui.inventory.cat_consumables", "Forbruksvarer & Drikke"),
+        Loc::str("ui.inventory.cat_weapons",     "Våpen & Kastevåpen"),
+        Loc::str("ui.inventory.cat_armour",      "Rustning & Utstyr"),
+        Loc::str("ui.inventory.cat_quest",       "Nøkler & Oppdragsgjenstander"),
+        Loc::str("ui.inventory.cat_spells",      "Formelsider & Oppskrifter"),
+        Loc::str("ui.inventory.cat_misc",        "Skrot & Verktøy")
+    };
+
+    const std::string catColors[6] = {
+        ui::GREEN, ui::RED, ui::CYAN, ui::YELLOW, ui::MAGENTA, ui::GRAY
+    };
+
+    std::cout << "\n" << ui::CYAN << ui::BOLD
+              << Loc::str("ui.inventory.header", "=== INNHOLD I RYGGSEKKEN ===")
+              << ui::RESET << "\n";
+
+    int currentCat = -1;
+    for (const auto& entry : grouped) {
+        if (entry.category != currentCat) {
+            currentCat = entry.category;
+            std::cout << "\n" << catColors[currentCat] << ui::BOLD
+                      << "[" << catNames[currentCat] << "]" << ui::RESET << "\n";
+        }
+
+        std::cout << "  - " << entry.name;
+        if (entry.isFilled) std::cout << Loc::str("ui.hud.full_tag", " (full)");
+        if (entry.count > 1) std::cout << " (x" << entry.count << ")";
+        if (entry.isEquipped) {
+            std::cout << " " << ui::GREEN << Loc::str("ui.combat.equipped_tag", "[Utstyrt]") << ui::RESET;
+        }
         std::cout << "\n";
     }
+    std::cout << "\n";
     return CmdResult::Continue;
 }
 

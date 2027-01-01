@@ -64,7 +64,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .exits = {
                 { "dør", "corridor", "duck", "Døren tilbake til den knirkende korridoren. På døren henger et midtsidebilde av en gummiand. Nederst på bildet ser du teksten 'Frøken Februar 2016'." }
             },
-            .items = { "liten gummiand" },
+            //.items = { "liten gummiand" },
             .scenery = {
                 { {"gummiand", "and"}, "En 30 centimeter høy, knall gul gummiand. Den har et dømmende, men tålmodig uttrykk i sine malte øyne, som om den allerede vet at feilen ligger på linje 42." },
                 { {"utvikler"}, "En seniorutvikler i falmet hettegenser. Han holder et halvt oppspist knekkebrød med brunost i den ene hånden, og peker med den andre på en skjerm full av rød feilmeldingstekst. Han mumler irritert: '94 feilmeldinger, og alt skyldes ett manglende semikolon på linje 402... Og den som glemte å kjøre delete[] på den forrige arrayen burde miste commit-rettighetene sine!'" },

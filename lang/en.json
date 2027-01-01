@@ -101,7 +101,17 @@
         }
     },
   "ui": {
-        "u4_splash": {
+    "inventory": {
+      "empty": "Your backpack is empty.",
+      "header": "=== BACKPACK CONTENTS ===",
+      "cat_consumables": "Consumables & Drinks",
+      "cat_weapons": "Weapons & Throwables",
+      "cat_armour": "Armour & Gear",
+      "cat_quest": "Keys & Quest Items",
+      "cat_spells": "Spell Pages & Recipes",
+      "cat_misc": "Junk & Tools"
+    },
+    "u4_splash": {
       "caption": "U3 // BEHIND THE OLD 1988 POSTER",
       "prompt": "Press ENTER or SPACE to continue..."
     },
@@ -566,6 +576,7 @@
             "kernel_immunity": "KERNEL IMMUNITY"
         },
         "consumables": {
+            "water_sip": "You take a sip of lukewarm tap water from the coffee mug. Refreshing, if a little bland. You recover {heal} HP! (HP: {hp}/{maxHp})",
             "heal_hp": "You recover {gain} HP! ({hp}/{maxHp})",
             "restore_mana": "You recover {gain} Mana! ({mp}/{maxMp})",
             "caffeine_rush": "You gain +{amount} HP and [Caffeine Rush] (+2 attack/damage) for 3 turns!",
@@ -3705,11 +3716,11 @@
                 "power off",
                 "cut"
               ],
-              "successText": "You carefully lift the yellow sticky note and press the blinking power button.\n*CLICK.* The deafening cooling fans spin down into dead silence. Two seconds later, a red alarm wails in the ceiling, and Mimir sighs heavily over the PA:\n\"[MIMIR]: 'Congratulations. Payroll disbursements for 4,200 employees are now on hold. Finance on the 5th floor is hyperventilating.'\"\n\nOut of the dying server rack surges a crackling cloud of unprocessed payroll lines!"
+              "successText": "You carefully lift the yellow sticky note and press the blinking power button.\n*CLICK.* The deafening cooling fans spin down into dead silence. Two seconds later, a red alarm wails in the ceiling, and Mimir sighs heavily over the PA:\n\"\u001b[92m[MIMIR]:\u001b[0m 'Congratulations. Payroll disbursements for 4,200 employees are now on hold. Finance on the 5th floor is hyperventilating.'\"\n\nOut of the dying server rack surges a crackling cloud of unprocessed payroll lines!"
             }
           ],
           "alreadySolvedText": "The server has already been turned off and sits completely dark in the corner.",
-          "solvedText": "[PAYROLL SERVER SHUT DOWN] A loose page fell out from behind the dark server rack!"
+          "solvedText": "\u001b[92m[PAYROLL SERVER SHUT DOWN]\u001b[0m A loose page fell out from behind the dark server rack!"
         },
         "payroll_server_fix_loop_support": {
           "solutions": [

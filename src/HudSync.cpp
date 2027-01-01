@@ -202,38 +202,79 @@ void syncHud(const player& p,
 
     const bool isEn = (Loc::currentLanguage() == Language::English);
 
+    struct InvGroup {
+        int priority = 5;
+        std::string name;
+        std::string tag;
+        term::Color col = term::Color::Default;
+        bool isFilled = false;
+        bool isReadable = false;
+        int count = 1;
+    };
+
+    std::vector<InvGroup> groupedInv;
+
     for (const auto& it : inventory) {
         if (!it) continue;
+        // Utstyrt våpen og rustning vises allerede under Weapon / status, så vi sparer plass her
+        if (isItemEquipped(p, it)) continue;
 
+        int prio = 5;
         std::string tag = "[*] ";
         term::Color col = term::Color::Default;
 
-        if (it->type == "weapon") {
+        if (it->type == "consumable" || (it->isContainer && it->isFilled)) {
+            prio = 0;
+            tag = "[+] ";
+            col = term::Color::Green;
+        } else if (it->type == "weapon") {
+            prio = 1;
             tag = "[W] ";
             col = term::Color::Red;
         } else if (it->type == "armour") {
+            prio = 2;
             tag = "[A] ";
             col = term::Color::Cyan;
-        } else if (it->type == "consumable" || (it->isContainer && it->isFilled)) {
-            tag = "[+] ";
-            col = term::Color::Green;
-        } else if (it->type == "spellpage" || !it->teachesRecipe.empty()) {
-            tag = "[?] ";
-            col = term::Color::Magenta;
         } else if (it->isQuestItem) {
+            prio = 3;
             tag = "[!] ";
             col = term::Color::Yellow;
+        } else if (it->type == "spellpage" || !it->teachesRecipe.empty()) {
+            prio = 4;
+            tag = "[?] ";
+            col = term::Color::Magenta;
         }
 
-        std::string label = tag + it->name;
-        if (it->isFilled) label += Loc::str("ui.hud.full_tag", " (full)");
-        if (isItemEquipped(p, it)) label += Loc::str("ui.hud.equipped_tag", " [E]");
-
         bool isReadable = (it->type == "spellpage" || it->id.rfind("item_book_", 0) == 0 || it->id == "item_floppy_disk");
-        std::string lookCmd = (isEn ? "look " : "se ") + it->name;
-        std::string useCmd  = (isReadable ? (isEn ? "read " : "les ") : (isEn ? "use " : "bruk ")) + it->name;
 
-        hud.inventoryEntries.push_back({ std::move(label), std::move(lookCmd), std::move(useCmd), col });
+        // Slå sammen identiske gjenstander (f.eks. 2x gaffateip eller 2x monster)
+        bool merged = false;
+        for (auto& grp : groupedInv) {
+            if (grp.name == it->name && grp.isFilled == it->isFilled && grp.tag == tag) {
+                grp.count++;
+                merged = true;
+                break;
+            }
+        }
+        if (!merged) {
+            groupedInv.push_back({ prio, it->name, tag, col, it->isFilled, isReadable, 1 });
+        }
+    }
+
+    std::sort(groupedInv.begin(), groupedInv.end(), [](const InvGroup& a, const InvGroup& b) {
+        if (a.priority != b.priority) return a.priority < b.priority;
+        return toLowerNorwegian(a.name) < toLowerNorwegian(b.name);
+    });
+
+    for (const auto& grp : groupedInv) {
+        std::string label = grp.tag + grp.name;
+        if (grp.isFilled) label += Loc::str("ui.hud.full_tag", " (full)");
+        if (grp.count > 1) label += " (x" + std::to_string(grp.count) + ")";
+
+        std::string lookCmd = (isEn ? "look " : "se ") + grp.name;
+        std::string useCmd  = (grp.isReadable ? (isEn ? "read " : "les ") : (isEn ? "use " : "bruk ")) + grp.name;
+
+        hud.inventoryEntries.push_back({ std::move(label), std::move(lookCmd), std::move(useCmd), grp.col });
     }
 
     for (const auto& eff : p.activeEffects) {

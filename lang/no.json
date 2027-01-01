@@ -101,6 +101,16 @@
         }
     },
   "ui": {
+    "inventory": {
+      "empty": "Sekken din er tom.",
+      "header": "=== INNHOLD I RYGGSEKKEN ===",
+      "cat_consumables": "Forbruksvarer & Drikke",
+      "cat_weapons": "Våpen & Kastevåpen",
+      "cat_armour": "Rustning & Utstyr",
+      "cat_quest": "Nøkler & Oppdragsgjenstander",
+      "cat_spells": "Formelsider & Oppskrifter",
+      "cat_misc": "Skrot & Verktøy"
+    },
     "u4_splash": {
       "caption": "U3 // BAK DEN GAMLE 1988-PLAKATEN",
       "prompt": "Trykk ENTER eller SPACE for å fortsette..."
@@ -566,6 +576,7 @@
             "kernel_immunity": "KERNEL-IMMUNITET"
         },
         "consumables": {
+            "water_sip": "Du tar en slurk lunkent springvann fra kaffekoppen. Forfriskende, om enn litt tamt. Du gjenvinner {heal} HP! (HP: {hp}/{maxHp})",
             "heal_hp": "Du gjenvinner {gain} HP! ({hp}/{maxHp})",
             "restore_mana": "Du gjenvinner {gain} Mana! ({mp}/{maxMp})",
             "caffeine_rush": "Du får +{amount} HP og [Koffeinsjokk] (+2 angrep/skade) i 3 runder!",
@@ -3724,11 +3735,11 @@
                 "avslutt",
                 "kutt"
               ],
-              "successText": "Du løfter forsiktig på den gule post-it-lappen og trykker inn den blinkende strømknappen.\n*KLIKK.* De øredøvende kjøleviftene spinner ned til total stillhet. To sekunder senere uler en rød alarm i taket, og Mimir sukker tungt over callingen:\n«[MIMIR]: 'Gratulerer. Lønnsutbetalingene for 4 200 ansatte er nå satt på pause. Økonomiavdelingen i 5. etasje hyperventilerer.'»\n\nUt av det døende serverracket veller en knitrende sky av ubehandlede lønnslinjer!"
+              "successText": "Du løfter forsiktig på den gule post-it-lappen og trykker inn den blinkende strømknappen.\n*KLIKK.* De øredøvende kjøleviftene spinner ned til total stillhet. To sekunder senere uler en rød alarm i taket, og Mimir sukker tungt over callingen:\n«\u001b[92m[MIMIR]:\u001b[0m 'Gratulerer. Lønnsutbetalingene for 4 200 ansatte er nå satt på pause. Økonomiavdelingen i 5. etasje hyperventilerer.'»\n\nUt av det døende serverracket veller en knitrende sky av ubehandlede lønnslinjer!"
             }
           ],
           "alreadySolvedText": "Serveren er allerede skrudd av og står helt mørklagt i hjørnet.",
-          "solvedText": "[LØNNSSERVER SKRUDD AV] En løs side falt ut bak det mørklagte serverracket!"
+          "solvedText": "\u001b[92m[LØNNSSERVER SKRUDD AV]\u001b[0m En løs side falt ut bak det mørklagte serverracket!"
         },
         "payroll_server_fix_loop_support": {
           "solutions": [

@@ -97,6 +97,24 @@ void useConsumable(player& p, const item& it) {
 
 bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const std::string& itemName) {
     std::string wanted = trimCopy(itemName).empty() ? "item_coffee_mug" : itemName;
+    std::string wantedLower = toLowerNorwegian(wanted);
+
+    // Hvis spilleren skriver 'drink water' / 'drikk vann' eller 'drink coffee' / 'drikk kaffe',
+    // sjekk om en fylt kaffekopp i sekken inneholder nettopp den væsken!
+    if (wantedLower == "vann" || wantedLower == "water" ||
+        wantedLower == "kaffe" || wantedLower == "coffee") {
+        for (const auto& invItem : inventory) {
+            if (invItem && getItemId(*invItem) == "item_coffee_mug" && invItem->isFilled) {
+                std::string c = toLowerNorwegian(trimCopy(invItem->contents));
+                bool wantsWater = (wantedLower == "vann" || wantedLower == "water");
+                bool hasWater   = (c == "vann" || c == "water");
+                if (wantsWater == hasWater) {
+                    wanted = "item_coffee_mug";
+                    break;
+                }
+            }
+        }
+    }
 
     auto idxOpt = resolveInventoryItem(wanted, inventory,
         Loc::str("ui.consumables.drink_prompt", "Hvilken vil du drikke?"));
@@ -122,6 +140,24 @@ bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const s
         }
 
         std::string contentsLower = toLowerNorwegian(trimCopy(selected->contents));
+
+        // 1. Vann i koppen
+        if (contentsLower == "vann" || contentsLower == "water") {
+            int healAmount = rollDice(4) + 1;
+            p.playerHP = std::min(p.playerMaxHP, p.playerHP + healAmount);
+            emptyContainer(*selected);
+
+            std::cout << Loc::fmt("ui.consumables.water_sip",
+                "Du tar en slurk lunkent springvann fra kaffekoppen. Forfriskende, om enn litt tamt. Du gjenvinner {heal} HP! (HP: {hp}/{maxHp})",
+                {
+                    {"heal", std::to_string(healAmount)},
+                    {"hp", std::to_string(p.playerHP)},
+                    {"maxHp", std::to_string(p.playerMaxHP)}
+                }) << "\n";
+            return true;
+        }
+
+        // 2. Dobbel espresso i koppen
         if (contentsLower == "dobbel espresso" || contentsLower == "double espresso") {
             emptyContainer(*selected);
 
@@ -155,6 +191,7 @@ bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const s
             return true;
         }
 
+        // 3. Vanlig kaffe i koppen
         int healAmount = kCoffeCupHeal + std::max(0, p.getModifier(p.con)) + selected->bonusHeal;
         if (p.spec == Specialization::Sysadmin) {
             healAmount += 3;
@@ -188,5 +225,6 @@ bool drinkItem(player& p, std::vector<std::shared_ptr<item>>& inventory, const s
         "Du kan ikke drikke {item}.", {{"item", selected->name}}) << "\n";
     return false;
 }
+
 
 

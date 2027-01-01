@@ -100,6 +100,61 @@ bool hasItemWithId(const std::vector<std::shared_ptr<item>>& inv, const std::str
     });
 }
 
+std::string colorizeBrackets(const std::string& text) {
+    std::string out = text;
+
+    // 1. [MIMIR]: får alltid sin faste grønnfarge
+    const std::string mimirTag = "[MIMIR]:";
+    const std::string mimirColored = std::string(ui::GREEN) + mimirTag + ui::RESET;
+    size_t pos = 0;
+    while ((pos = out.find(mimirTag, pos)) != std::string::npos) {
+        out.replace(pos, mimirTag.size(), mimirColored);
+        pos += mimirColored.size();
+    }
+
+    // 2. Fargelegg kjente [BANNER]-prefikser i starten av strengen
+    if (!out.empty() && out[0] == '[') {
+        size_t closeBracket = out.find(']');
+        if (closeBracket != std::string::npos && closeBracket > 1) {
+            std::string tag = out.substr(0, closeBracket + 1);
+            std::string upperTag = toLowerNorwegian(tag); // sammelign case-insensitive
+
+            std::string color;
+            if (upperTag.find("mimir") != std::string::npos) {
+                // allerede håndtert over
+            } else if (upperTag.find("feil") != std::string::npos ||
+                       upperTag.find("error") != std::string::npos ||
+                       upperTag.find("nektet") != std::string::npos ||
+                       upperTag.find("denied") != std::string::npos ||
+                       upperTag.find("alarm") != std::string::npos ||
+                       upperTag.find("advarsel") != std::string::npos ||
+                       upperTag.find("warning") != std::string::npos) {
+                color = ui::RED;
+            } else if (upperTag.find("funnet") != std::string::npos ||
+                       upperTag.find("found") != std::string::npos ||
+                       upperTag.find("løst") != std::string::npos ||
+                       upperTag.find("solved") != std::string::npos ||
+                       upperTag.find("åpnet") != std::string::npos ||
+                       upperTag.find("unlocked") != std::string::npos ||
+                       upperTag.find("skrudd av") != std::string::npos ||
+                       upperTag.find("shut down") != std::string::npos ||
+                       upperTag.find("håndtert") != std::string::npos ||
+                       upperTag.find("handled") != std::string::npos ||
+                       upperTag.find("avslørt") != std::string::npos ||
+                       upperTag.find("revealed") != std::string::npos) {
+                color = ui::GREEN;
+            }
+
+            if (!color.empty()) {
+                std::string coloredTag = color + ui::BOLD + tag + ui::RESET;
+                out.replace(0, tag.size(), coloredTag);
+            }
+        }
+    }
+
+    return out;
+}
+
 namespace {
     bool userPressedSkip() {
         #ifdef USE_RAYLIB_GUI
