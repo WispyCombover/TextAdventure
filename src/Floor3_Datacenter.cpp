@@ -313,6 +313,24 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
                         "En mørk, støvete 2U-server merket «PIKACHU». LED-en er slukket. "
                         "Noen har skrevet med tusj på siden: «RIP – den holdt ut lenger enn de fleste av oss»." }
                     }
+                },
+                {
+                    .id = "bg_selftaught_unix_daemon",
+                    .nouns = { "server", "servere", "pikachu", "unix", "daemon", "terminal" },
+                    .requiresFlag = "bg_selftaught",
+                    .solutions = {
+                        {
+                            .verbs = { "kompiler", "gcc", "compile", "patch", "kod", "debug" },
+                            .successText =
+                                "Du finner en gammel GCC 2.95-kompilator på den støvete 2U-serveren og skriver om "
+                                "minnehåndteringen fra bunnen av uten et eneste rammeverk.\n"
+                                "Serveren gir fra seg et fornøyd *plipp* og frigjør 512 kB ubenyttet båndbredde!"
+                        }
+                    },
+                    .alreadySolvedText = "Unix-daemonen på Pikachu-serveren er allerede ferdigoptimalisert av deg.",
+                    .solvedText = "[SELVLÆRT BONUS] Du optimaliserte C-koden (+512 kB og +25 XP)!",
+                    .rewardItems = { "overklokket usb-killer" },
+                    .rewardXp = 25
                 }
             }
         },
@@ -415,7 +433,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .exits = {
                 { "sør",  "dc_hall" },
                 { "øst",  "db_hall",        "", "En åpen dør hvor det lukter av gammelt SQL og gjeld." },
-                { "nord", "mainframe_hall", "mainframe_door", "En tung stålport merket 'STORMASKINHALLEN - KUN ROOT'. Noe stort puster på innsiden." }
+                { "nord", "mainframe_hall", "mainframe_door", "En tung stålport merket 'SKYMIGRERINGSHALLEN - KUN AUTORISERT DIFT'. Noe stort puster på innsiden." }
             },
             .items = { "molotov-dokumentasjon" },
             .scenery = {

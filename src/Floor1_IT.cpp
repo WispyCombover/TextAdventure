@@ -297,6 +297,15 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
                     .nouns = { "løkke", "while", "skjerm", "tastatur", "kode", "server", "servere" },
                     .solutions = {
                         {
+                            .verbs = { "break", "fiks", "reparer", "kod", "skriv", "avbryt", "fix", "repair" },
+                            .requiresFlag = "bg_support",
+                            .successText =
+                                "Du kjenner dette racket bedre enn din egen bukselomme! Uten å nøle åpner du seriekonsollen, "
+                                "dreper den hengende barneprosessen og legger inn et rent `break;` i oppstartsskriptet.\n"
+                                "Viftene roer seg ned på sekundet, og en gulnet side løsner fra kjøleribben!",
+                            .setsFlags = { "payroll_loop_fixed", "payroll_server_touched" }
+                        },
+                        {
                             .verbs = { "break", "fiks", "reparer", "kod", "skriv", "avbryt" },
                             .stat = "int",
                             .dc = 12,
@@ -694,7 +703,8 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .scenery = {
                 { {"whiteboard", "tavle"}, "Tavlen er dekket av en 14-stegs prosess for å avgjøre om knappen skal være #FF0000 eller #EE0000. Nederst står det 'Må avklares i styringsgruppen', og i hjørnet har en desperat utvikler skrevet med blyant: 'Nødutgang når møtet aldri tar slutt: Si \"Jeg må hoppe videre til et annet møte\" og gå.'" },
                 { {"utviklere", "folk"}, "Tre dypt konsentrerte utviklere som knapt enser at du kommer inn. En av dem mumler noe om 'kontrast-ratio og psykologisk effekt av hex-koder'." }
-            }
+            },
+            .npcFactories = { createBikeshedDevelopers }
         }
     };
     return rooms;

@@ -284,23 +284,29 @@ std::optional<long long> convertToKB(long long amount, const std::string& unit) 
 
 
 std::string formatDataCurrency(long long kb) {
-    std::ostringstream oss;
-    oss << std::fixed << std::setprecision(2);
+    auto formatUnit = [](long long value, long long divisor, const char* unit) {
+        if (value % divisor == 0) {
+            return std::to_string(value / divisor) + " " + unit;
+        }
+        std::ostringstream oss;
+        oss << std::fixed << std::setprecision(2)
+            << (static_cast<double>(value) / static_cast<double>(divisor))
+            << " " << unit;
+        return oss.str();
+    };
 
     const long long MB = 1024LL;
     const long long GB = MB * 1024LL;
     const long long TB = GB * 1024LL;
 
     if (kb >= TB) {
-        oss << (static_cast<double>(kb) / TB) << " TB";
+        return formatUnit(kb, TB, "TB");
     } else if (kb >= GB) {
-        oss << (static_cast<double>(kb) / GB) << " GB";
+        return formatUnit(kb, GB, "GB");
     } else if (kb >= MB) {
-        oss << (static_cast<double>(kb) / MB) << " MB";
-    } else {
-        return std::to_string(kb) + " kB";
+        return formatUnit(kb, MB, "MB");
     }
-    return oss.str();
+    return std::to_string(kb) + " kB";
 }
 
 int rollDice(int sides) {

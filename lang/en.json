@@ -323,6 +323,7 @@
           "shield": "Shield"
       },
         "world": {
+            "nullptr_crash": "[SEGMENTATION FAULT (CORE DUMPED)]: You attempted to dereference 0x00000000! Reality warps for a split second before the kernel rolls you back (-2 HP).",
             "in_inventory_suffix": " (in bag)",
             "in_room_suffix": " (in room)",
             "multiple_matches": "Multiple things match '{query}'. {context}",
@@ -343,7 +344,8 @@
             "discovered_room": "[EXPLORED] You discovered {room}! (+{xp} XP)",
             "cannot_go": "You can't go that way.",
             "lift_broken": "The elevator doors are jammed shut, with a note taped to them: 'OUT OF ORDER - Stuck in an infinite loop between the 2nd and 3rd floors (JIRA-404).'",
-            "door_locked": "The door is locked.",
+            "door_locked_keypad": "The door is locked with a keypad (use 'code <code>').",
+            "door_locked_key": "The door is locked with a card reader or keyhole (use 'unlock <direction>').",
             "door_closed": "The door is closed. You have to open it first.",
             "look_prompt": "What do you want to look at?",
             "look_nothing_special": "You see nothing special about '{target}'.",
@@ -723,6 +725,7 @@
           }
     },
     "player": {
+      "bg_nepotism_bonus": "[PAYROLL]: A 'strategic signing bonus' of +1,500 kB was automatically transferred to your account.",
       "slot_head": "Head",
       "slot_body": "Body",
       "slot_arms": "Arms",
@@ -3659,7 +3662,81 @@
         {
           "direction": "door"
         }
-      ]
+      ],
+            "interactables": {
+        "payroll_server_fix_loop": {
+          "nouns": [
+            "servers",
+            "server",
+            "loop",
+            "while",
+            "console",
+            "screen",
+            "power button",
+            "button"
+          ],
+          "noSolutionText": "The `while(true)` loop spins uncontrollably on the screen. You can try FIXING the code, or SHUTTING DOWN the server.",
+          "alreadySolvedText": "The server is quiet and stable—either shut down or cleanly patched.",
+          "solvedText": "[PAYROLL SERVER HANDLED] A yellowed loose page fell out from behind the server rack!",
+          "solutions": [
+            {
+              "verbs": [
+                "break",
+                "fix",
+                "repair",
+                "code",
+                "write",
+                "cancel"
+              ],
+              "successText": "You know this rack better than your own pocket! Without hesitating, you open the serial console, kill the hanging child process, and insert a clean `break;` into the startup script.\nThe fans calm down instantly, and a yellowed page comes loose from the heatsink!"
+            },
+            {
+              "verbs": [
+                "break",
+                "fix",
+                "repair",
+                "code",
+                "write",
+                "cancel"
+              ],
+              "startText": "You pull up the terminal on the keyboard beside the rack and try to inject a `break;` condition into the running loop (INT check: {roll} vs {dc})...",
+              "successText": "With surgical precision, you patch the loop and kill the runaway child process. The fans calm down, and a yellowed page comes loose from the heatsink!",
+              "failText": "You make a syntax error in live production and get an electric shock through the keyboard (-2 HP)."
+            },
+            {
+              "verbs": [
+                "turn off",
+                "shut down",
+                "press",
+                "power",
+                "kill",
+                "stop",
+                "pull"
+              ],
+              "successText": "You ignore the yellow sticky note and hold down the power button for five seconds. *CLUNK.* The entire room goes dead silent—and payroll across all of Scandinavia halts immediately!"
+            },
+            {
+              "verbs": [
+                "kick",
+                "hit",
+                "smash",
+                "break"
+              ],
+              "startText": "You deliver a solid kick to the side of the server rack (STR check: {roll} vs {dc})...",
+              "successText": "CLANG! A loose RAM stick snaps back into place, and a crumpled page shakes loose from behind the rack.",
+              "failText": "The steel cabinet refuses to budge, and you stub your toe badly (-2 HP)."
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "servers"
+              ],
+              "description": "The server rack in the corner is quiet now after your intervention."
+            }
+          ]
+        }
+      }
     },
     "elevator_f1": {
       "name": "Passenger Elevator",
@@ -4795,6 +4872,15 @@
         }
       ],
       "interactables": {
+        "bg_student_waffle_scavenge": {
+          "solutions": [
+            {
+              "successText": "With years of experience from the university cafeteria, you scrape together the leftover waffle batter and brew a concentrated emergency concoction from the leftover coffee next to it.\nFree calories and caffeine never fail!"
+            }
+          ],
+          "alreadySolvedText": "The waffle iron has been scraped completely clean of student sustenance.",
+          "solvedText": "[STUDENT BONUS] You secured a 'radioactive office brew'!"
+        },
         "kitchen_dishwasher": {
           "nouns": [
             "dishwasher",
@@ -5883,6 +5969,15 @@
         }
       ],
       "interactables": {
+        "bg_selftaught_unix_daemon": {
+          "solutions": [
+            {
+              "successText": "You find an ancient GCC 2.95 compiler on the dusty 2U server and rewrite the memory management from scratch without a single framework.\nThe server lets out a satisfied *bloop* and frees up unused hardware!"
+            }
+          ],
+          "alreadySolvedText": "The Unix daemon on the Pikachu server has already been fully optimized by you.",
+          "solvedText": "[SELF-TAUGHT BONUS] You optimized the C code and found an overclocked USB killer (+25 XP)!"
+        },
         "cursed_server_pikachu": {
           "nouns": [
             "server",
@@ -6134,7 +6229,7 @@
         },
         {
           "direction": "north",
-          "inspectText": "A heavy steel gate labeled 'MAINFRAME HALL - ROOT ONLY'. Something huge is breathing inside."
+          "inspectText": "A heavy steel gate labeled 'CLOUD MIGRATION HALL - AUTHORIZED OPS ONLY'. Something huge is breathing inside."
         }
       ],
       "interactables": {
@@ -7482,6 +7577,15 @@
         }
       ],
       "interactables": {
+        "bg_nepotism_taxfree_refund": {
+          "solutions": [
+            {
+              "successText": "You swipe your corporate card through the receipt scanner and select the category 'Strategic Board Alignment (No receipt)'.\n*BEEP!* The system recognizes your last name and immediately transfers +2,500 kB to your account!"
+            }
+          ],
+          "alreadySolvedText": "The receipt scanner displays: 'Monthly VIP quota already paid out.'",
+          "solvedText": "[VIP REFUND] You received +2,500 kB in tax-free representation!"
+        },
         "f5_expense_petty_cash": {
           "nouns": [
             "safe",
@@ -8053,7 +8157,18 @@
           "direction": "north",
           "inspectText": "Sliding door labeled 'VISION WORKSHOP - PARTNERS ONLY'."
         }
-      ]
+      ],
+      "interactables": {
+        "bg_vibecoder_ai_deck": {
+          "solutions": [
+            {
+              "successText": "You write three buzzwords ('Agentic', 'Blockchain', 'Synergy') on the whiteboard and let the LLM on your phone hallucinate the rest of the 2x2 matrix.\nThe consulting algorithm in the room is so impressed it spits out a reward can!"
+            }
+          ],
+          "alreadySolvedText": "Your 2x2 matrix already hangs in the place of honor in the Consultant Pen.",
+          "solvedText": "[VIBE BONUS] You received a 'monster nitro (super dry)' and +35 XP!"
+        }
+      }
     },
     "f6_vision_room": {
       "name": "Vision Workshop & PowerPoint Altar",
@@ -10407,7 +10522,46 @@
     }
   },
   "npcs": {
-        "ai_evangelist": {
+        "bikeshed_developers": {
+      "name": "The Bikeshed Committee (Three Arguing Developers)",
+      "description": "Three senior developers locked in a three-hour argument in front of the whiteboard over whether the log button should be #FF0000 or #EE0000. They appear to have forgotten lunch, production outages, and the existence of the rest of the building.",
+      "dialogue": [
+        {
+          "npcText": "All three spin toward you at once with bloodshot eyes and dry-erase marker stains on their fingers.\n\"Good thing you're here, {name}! Settle this once and for all: Should the log button be #FF0000 (classic alert red) or #EE0000 (a more muted, enterprise-friendly red)? We've already burned 14 story points on this!\"",
+          "options": [
+            "\"I have a rubber duck right here. Let's ask it which shade of red is better.\"",
+            "\"Let's form a cross-functional working group and take this offline until Q3!\"",
+            "\"Nobody cares. I hardcoded #FF0000 into the CSS ten minutes ago.\"",
+            "\"I have to hop onto another meeting.\" (End conversation)"
+          ]
+        },
+        {
+          "npcText": "You place the small rubber duck in the center of the table. The three developers stare at the duck in dead silence for ten full seconds.\n\"...It's right,\" one of them whispers. \"Nobody can tell the difference on a 2014 LCD monitor anyway. Meeting adjourned! Take this can from our cooler as thanks.\"",
+          "options": [
+            "The rubber duck strikes again. (End conversation)"
+          ]
+        },
+        {
+          "npcText": "A collective sigh of relief sweeps through the room. All three immediately snap their laptops shut.\n\"Brilliant! That way we don't have to make a decision today! We'll create a Jira epic and revisit it after the summer holidays. Here – take this loose page we found behind the whiteboard!\"",
+          "options": [
+            "Synergy in action. (End conversation)"
+          ]
+        },
+        {
+          "npcText": "The room falls dead silent. One of the developers blinks slowly, packs up their backpack, and nods with genuine respect.\n\"Finally, someone with commit access who just ships it. We're heading out for the weekend.\"",
+          "options": [
+            "Have a good weekend! (End conversation)"
+          ]
+        },
+        {
+          "npcText": "The developers are now calmly sipping coffee and scrolling on their phones.\n\"Thanks for rescuing us from that three-hour color debate, {name}. Meeting adjourned!\"",
+          "options": [
+            "Anytime! (End conversation)"
+          ]
+        }
+      ]
+    },
+    "ai_evangelist": {
       "name": "Sofie (Principal AI & Disruption Evangelist)",
       "description": "A hyper-energetic partner from McKinsley & Co in a tailored cream blazer, gold-rimmed glasses, and an iPad projecting 3D word clouds into mid-air. She speaks at a pace that makes a triple espresso feel like a sedative.",
       "vestReaction": "Sofie claps her hands excitedly and points at your Patagonia vest with a gold-plated stylus.\n\"OMG, finally a true thought leader in the room! Are you here to scale our agentic synergy pipeline toward the 7th floor? The CEO code is 4200 as usual – ping me on LinkedIn!\"",
@@ -11738,6 +11892,11 @@
             "Got any survival tips for the network chaos around here?",
             "Do you have any gear for sale?",
             "You raise your right arm and show him the gray Nintendo Power Glove.",
+            "[Self-Taught] I have no formal degree, I learned C by decompiling legacy drivers in the basement.",
+            "[Ops & Support] I've spent four years on tier-1 support explaining to middle managers how to turn on a monitor.",
+            "[Student] I'm honestly just here on a summer internship to finish my master's thesis on distributed systems.",
+            "[Nepotism Hire] My uncle sits on the board on the 7th floor, so I assume we can solve this with a quick synergy sync?",
+            "[Vibe Coder] I can't code, but I asked an LLM to write my entire deploy script last night!",
             "Sorry for the interruption. (End conversation)"
           ]
         },
@@ -11775,6 +11934,26 @@
             "Thanks, Guru. (Receive a white Monster)",
             "Do you have any other gear for sale?"
           ]
+        },
+        {
+          "npcText": "The Firewall Guru pauses mid-sip of White Monster and nods slowly with genuine respect.\n\"Finally, someone who knows what a pointer is without asking a chatbot. Here – take this old grep manual. It saved my life during the Great Log Flood of 2014.\"",
+          "options": [ "Thanks, Guru! (Back)" ]
+        },
+        {
+          "npcText": "The Guru rests a heavy, exhausted hand on your shoulder and sighs deeply.\n\"Tier-1 support... You have stared into the abyss of the human soul, {name}. Take this can of compressed air – it blows away both dust and stupid questions.\"",
+          "options": [ "That'll come in handy. (Back)" ]
+        },
+        {
+          "npcText": "The Guru lets out a dry, hollow laugh that sounds like an aging hard drive spinning up.\n\"Summer internship?! I came here for a summer internship in 2011, {name}! Nobody leaves until production is stable. Drink this, you'll need the mana for your thesis.\"",
+          "options": [ "...That's reassuring. (Back)" ]
+        },
+        {
+          "npcText": "The Guru stares dead-eyed at you for five full seconds without blinking.\n\"Synergy sync. Of course. Take these earplugs before the rest of the IT department hears you say that word out loud – for your own safety.\"",
+          "options": [ "Thanks for the tip! (Back)" ]
+        },
+        {
+          "npcText": "The Guru clutches his chest as if physically stabbed in the heart.\n\"You... you prompted a deploy script straight to prod without reading the diff?! Here – take this `git revert` page immediately. You're going to need it before lunch!\"",
+          "options": [ "Noted! (Back)" ]
         }
       ]
     }

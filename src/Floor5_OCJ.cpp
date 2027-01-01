@@ -269,6 +269,24 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
                         { {"safe", "skrin", "kasse"},
                           "Et tomt metallskrin med kaffeflekker inni." }
                     }
+                },
+                {
+                    .id = "bg_nepotism_taxfree_refund",
+                    .nouns = { "skanner", "kvitteringsskanner", "maskin", "esker", "taxfree", "scanner" },
+                    .requiresFlag = "bg_nepotism",
+                    .solutions = {
+                        {
+                            .verbs = { "skann", "bruk", "refunder", "godkjenn", "scan", "use", "claim" },
+                            .successText =
+                                "Du drar firmakortet gjennom kvitteringsskanneren og velger kategorien "
+                                "'Strategisk Styreforankring (Uten bilag)'.\n"
+                                "*BIIIP!* Systemet gjenkjenner etternavnet ditt og overfører umiddelbart +2 500 kB til kontoen din!",
+                            .costKB = -2500
+                        }
+                    },
+                    .alreadySolvedText = "Kvitteringsskanneren viser: 'Månedlig VIP-kvote allerede utbetalt.'",
+                    .solvedText = "[VIP-REFUSJON] Du fikk +2 500 kB i skattefri representasjon!",
+                    .rewardXp = 25
                 }
             }
         },
@@ -479,7 +497,7 @@ const std::vector<RoomBlueprint>& getFloor5Rooms() {
             .exits = {
                 { "sør", "f5_legal_wing", "f5_vault_door" }
             },
-            .items = { "svart hull-brygg", "løs side (git revert)", "styreprotokoll (konfidensiell)" },
+            .items = { "termisk kaffegrut-bombe", "løs side (git revert)", "styreprotokoll (konfidensiell)" },
             .scenery = {
                 { {"pult", "fullmakt", "dokument", "stempelpute"},
                   "Et offisielt dokument på tykt kremfarget papir: 'FULLMAKT – GIR INNEHAVEREN ADGANG TIL 6. ETASJE (LEDELSE)'. "

@@ -94,7 +94,7 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
             .exits = {
                 { "øst", "f6_exec_lounge", "f6_restroom_door" }
             },
-            .items = { "svart hull-brygg" },
+            .items = { "koffein-singularitet (ultra nitro)" },
             .scenery = {
                 { {"kran", "gullkran", "vask"},
                   "En vask i svart marmor med gullkraner. Du kan fylle vann her hvis du vil." },
@@ -164,6 +164,26 @@ const std::vector<RoomBlueprint>& getFloor6Rooms() {
                 {6, "The Zero-Day Exploit"},
                 {6, "The Compliance Auditor"},
                 {6, "The Phantom Invoice"}
+            },
+            .interactables {
+                {
+                    .id = "bg_vibecoder_ai_deck",
+                    .nouns = { "tavler", "matrise", "2x2", "whiteboard", "boards", "matrix" },
+                    .requiresFlag = "bg_vibecoder",
+                    .solutions = {
+                        {
+                            .verbs = { "prompt", "generer", "skriv", "tegn", "vibe", "generate", "write", "draw" },
+                            .successText =
+                                "Du skriver tre buzzwords ('Agentic', 'Blockchain', 'Synergy') på whiteboarden og "
+                                "lar språkmodellen på mobilen hallusinere resten av 2x2-matrisen.\n"
+                                "Konsulent-algoritmen i rommet blir så imponert at den spytter ut en premieboks!"
+                        }
+                    },
+                    .alreadySolvedText = "2x2-matrisen din henger allerede øverst på hedersplassen i Konsulent-buret.",
+                    .solvedText = "[VIBE-BONUS] Du fikk en 'monster nitro (super dry)' og +35 XP!",
+                    .rewardItems = { "monster nitro (super dry)" },
+                    .rewardXp = 35
+                }
             }
         },
 

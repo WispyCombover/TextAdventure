@@ -1842,9 +1842,10 @@ namespace {
                     .fieldNote = "Forsøker du å kutte i den, deler den seg bare i to nye tilleggsfakturaer. Kan kun stoppes med byråkratisk motstand.",
                     .lootTable = {
                         { getItem("utbetalingsbilag"), 100 },
-                        { getItem("svart hull-brygg"), 60 },
+                        { getItem("gullbelagt RGB USB-C kabel"), 25 },
                         { getItem("løs side (iptables -j drop)"), 50 },
-                        { getItem("gullbelagt kopi luwak-espresso"), 75 }
+                        { getItem("gullbelagt kopi luwak-espresso"), 75 },
+                        { getItem("rosa monster (pipeline punch)"), 65 }
                     },
                     .specialMove = bossAbility{
                         .name = "Løpende Timepris (15 min påbegynt)",
@@ -1906,7 +1907,7 @@ namespace {
                     .fieldNote = "Har ikke lagret arbeidsboken siden tirsdag. En enkelt sirkulær referanse kan få hele eksistensen hans til å krasje.",
                     .lootTable = {
                         { getItem("zero-trust rustning"), 60 },
-                        { getItem("svart hull-brygg"), 80 },
+                        { getItem("koffein-singularitet (ultra nitro)"), 50 },
                         { getItem("løs side (fork bomb)"), 75 },
                         { getItem("monster nitro (super dry)"), 65 }
                     },

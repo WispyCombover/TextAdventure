@@ -323,6 +323,7 @@
           "shield": "Skjold"
       },
         "world": {
+            "nullptr_crash": "[SEGMENTATION FAULT (CORE DUMPED)]: Du forsøkte å dereferere 0x00000000! Virkeligheten vrenger seg et brøkdels sekund før kjernen ruller deg tilbake (-2 HP).",
             "in_inventory_suffix": " (i sekken)",
             "in_room_suffix": " (i rommet)",
             "multiple_matches": "Flere ting matcher '{query}'. {context}",
@@ -343,7 +344,8 @@
             "discovered_room": "[UTFORSKET] Du oppdaget {room}! (+{xp} XP)",
             "cannot_go": "Du kan ikke gå den veien.",
             "lift_broken": "Heisdørene står bom fast, og det henger en lapp på dem: 'UTE AV DRIFT – Går i uendelig løkke mellom 2. og 3. etasje (JIRA-404).'",
-            "door_locked": "Døren er låst.",
+            "door_locked_keypad": "Døren er låst med et kodepanel (bruk 'tast <kode>').",
+            "door_locked_key": "Døren er låst med kortleser eller nøkkellås (bruk 'lås opp <retning>').",
             "door_closed": "Døren er lukket. Du må åpne den først.",
             "look_prompt": "Hva vil du se på?",
             "look_nothing_special": "Du ser ingenting spesielt ved '{target}'.",
@@ -723,6 +725,7 @@
             }
         },
     "player": {
+      "bg_nepotism_bonus": "[LØNNSKONTORET]: En 'strategisk signeringsbonus' på +1 500 kB ble automatisk overført til din konto.",
       "slot_head": "Hode",
       "slot_body": "Kropp",
       "slot_arms": "Armer",
@@ -3680,7 +3683,81 @@
         {
           "direction": "dør"
         }
-      ]
+      ],
+            "interactables": {
+        "payroll_server_fix_loop": {
+          "nouns": [
+            "servere",
+            "server",
+            "løkke",
+            "while",
+            "konsoll",
+            "skjerm",
+            "strømknapp",
+            "knapp"
+          ],
+          "noSolutionText": "While(true)-løkken spinner ukontrollert på skjermen. Du kan prøve å FIKSE koden, eller SKRU AV serveren.",
+          "alreadySolvedText": "Serveren står rolig og stabilt – enten avslått eller ferdigpatchet.",
+          "solvedText": "[LØNNSSERVER HÅNDTERT] En gulnet løs side falt ut bak serverracket!",
+          "solutions": [
+            {
+              "verbs": [
+                "break",
+                "fiks",
+                "reparer",
+                "kod",
+                "skriv",
+                "avbryt"
+              ],
+              "successText": "Du kjenner dette racket bedre enn din egen bukselomme! Uten å nøle åpner du seriekonsollen, dreper den hengende barneprosessen og legger inn et rent `break;` i oppstartsskriptet.\nViftene roer seg ned på sekundet, og en gulnet side løsner fra kjøleribben!"
+            },
+            {
+              "verbs": [
+                "break",
+                "fiks",
+                "reparer",
+                "kod",
+                "skriv",
+                "avbryt"
+              ],
+              "startText": "Du drar frem terminalen på tastaturet ved racket og prøver å injisere en `break;`-betingelse i den kjørende løkken (INT-sjekk: {roll} vs {dc})...",
+              "successText": "Med kirurgisk presisjon patcher du løkken og dreper den løpske barneprosessen. Viftene roer seg ned, og en gulnet side løsner fra kjøleribben!",
+              "failText": "Du gjør en syntaksfeil i live produksjon og får et støt gjennom tastaturet (-2 HP)."
+            },
+            {
+              "verbs": [
+                "skru av",
+                "slå av",
+                "trykk",
+                "strøm",
+                "kill",
+                "stopp",
+                "dra"
+              ],
+              "successText": "Du ignorerer den gule post-it-lappen og holder inne strømknappen i fem sekunder. *KLUNK.* Hele rommet blir dørgende stille – og lønnsutbetalingene i hele Norden stanser umiddelbart!"
+            },
+            {
+              "verbs": [
+                "spark",
+                "slå",
+                "deng",
+                "knus"
+              ],
+              "startText": "Du gir serverracket et kontant spark i siden (STR-sjekk: {roll} vs {dc})...",
+              "successText": "KLANK! En løs RAM-brikke smetter på plass, og en krøllete side rister løs bak racket.",
+              "failText": "Stålskapet rikker seg ikke, og du slår stortåa skikkelig (-2 HP)."
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "servere"
+              ],
+              "description": "Serverracket i hjørnet står rolig nå etter din inngripen."
+            }
+          ]
+        }
+      }
     },
     "elevator_f1": {
       "name": "Personheis",
@@ -4824,6 +4901,15 @@
         }
       ],
       "interactables": {
+        "bg_student_waffle_scavenge": {
+            "solutions": [
+              {
+                "successText": "Med årelang erfaring fra studentkantina på Blindern/Gløshaugen skraper du sammen restene av vaffelrøren og brygger et konsentrert nødbrygg på restkaffen ved siden av.\nGratis kalorier og koffein slår aldri feil!"
+              }
+            ],
+            "alreadySolvedText": "Vaffeljernet er skrapt helt rent for studenternæring.",
+            "solvedText": "[STUDENTBONUS] Du sikret deg et 'radioaktivt kontorbrygg'!"
+          },
         "kitchen_dishwasher": {
           "nouns": [
             "oppvaskmaskin",
@@ -5915,6 +6001,15 @@
         }
       ],
       "interactables": {
+        "bg_selftaught_unix_daemon": {
+            "solutions": [
+              {
+                "successText": "Du finner en gammel GCC 2.95-kompilator på den støvete 2U-serveren og skriver om minnehåndteringen fra bunnen av uten et eneste rammeverk.\nServeren gir fra seg et fornøyd *plipp* og frigjør ubenyttet maskinvare!"
+              }
+            ],
+            "alreadySolvedText": "Unix-daemonen på Pikachu-serveren er allerede ferdigoptimalisert av deg.",
+            "solvedText": "[SELVLÆRT BONUS] Du optimaliserte C-koden og fant en overklokket USB-killer (+25 XP)!"
+          },
         "cursed_server_pikachu": {
           "nouns": [
             "server",
@@ -6167,7 +6262,7 @@
         },
         {
           "direction": "nord",
-          "inspectText": "En tung stålport merket 'STORMASKINHALLEN - KUN ROOT'. Noe stort puster på innsiden."
+          "inspectText": "En tung stålport merket 'SKYMIGRERINGSHALLEN - KUN AUTORISERT DIFT'. Noe stort puster på innsiden."
         }
       ],
       "interactables": {
@@ -7515,6 +7610,15 @@
         }
       ],
       "interactables": {
+        "bg_nepotism_taxfree_refund": {
+            "solutions": [
+              {
+                "successText": "Du drar firmakortet gjennom kvitteringsskanneren og velger kategorien 'Strategisk Styreforankring (Uten bilag)'.\n*BIIIP!* Systemet gjenkjenner etternavnet ditt og overfører umiddelbart +2 500 kB til kontoen din!"
+              }
+            ],
+            "alreadySolvedText": "Kvitteringsskanneren viser: 'Månedlig VIP-kvote allerede utbetalt.'",
+            "solvedText": "[VIP-REFUSJON] Du fikk +2 500 kB i skattefri representasjon!"
+          },
         "f5_expense_petty_cash": {
           "nouns": [
             "safe",
@@ -8084,7 +8188,18 @@
           "direction": "nord",
           "inspectText": "Skyvedør merket 'VISJONS-VERKSTEDET – KUN FOR PARTNERE'."
         }
-      ]
+      ],
+      "interactables": {
+        "bg_vibecoder_ai_deck": {
+            "solutions": [
+              {
+                "successText": "Du skriver tre buzzwords ('Agentic', 'Blockchain', 'Synergy') på whiteboarden og lar språkmodellen på mobilen hallusinere resten av 2x2-matrisen.\nKonsulent-algoritmen i rommet blir så imponert at den spytter ut en premieboks!"
+              }
+            ],
+            "alreadySolvedText": "2x2-matrisen din henger allerede øverst på hedersplassen i Konsulent-buret.",
+            "solvedText": "[VIBE-BONUS] Du fikk en 'monster nitro (super dry)' og +35 XP!"
+          }
+      }
     },
     "f6_vision_room": {
       "name": "Visjons-verkstedet & PowerPoint-alteret",
@@ -10432,6 +10547,45 @@
     }
   },
   "npcs": {
+        "bikeshed_developers": {
+      "name": "Bikeshed-komiteen (Tre kranglende utviklere)",
+      "description": "Tre seniorutviklere som har låst seg fast i en tre timer lang krangel foran whiteboarden om hvorvidt logg-knappen skal være #FF0000 eller #EE0000. De ser ut til å ha glemt både lunsj, produksjonsfeil og eksistensen av resten av bygget.",
+      "dialogue": [
+        {
+          "npcText": "Alle tre snur seg mot deg samtidig med blodskutte øyne og tusjflekker på fingrene.\n«Bra du kom, {name}! Du må avgjøre dette en gang for alle: Skal logg-knappen være #FF0000 (klassisk alarmrød) eller #EE0000 (mer dempet, enterprise-vennlig rød)? Vi har allerede brukt 14 story points på denne diskusjonen!»",
+          "options": [
+            "«Jeg har en gummiand her. La oss spørre den om hvilken rødfarge som er best.»",
+            "«Vi setter ned en tverrfaglig arbeidsgruppe som tar dette offline til Q3!»",
+            "«Ingen bryr seg. Jeg hardkodet #FF0000 i CSS-en for ti minutter siden.»",
+            "«Jeg må hoppe videre til et annet møte.» (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Du setter den lille gummianda midt på bordet. De tre utviklerne stirrer på anda i ti sekunder i total stillhet.\n«...Den har rett,» hvisker den ene. «Ingen ser forskjell på en LCD-skjerm fra 2014 uansett. Møtet er hevet! Ta denne boksen fra kjølebagen vår som takk.»",
+          "options": [
+            "Gummianda slår til igjen. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Et kollektivt sukk av lettelse går gjennom rommet. Alle tre lukker laptopene sine umiddelbart.\n«Genialt! Da slipper vi å ta en beslutning i dag! Vi oppretter en Jira-epic og tar det opp igjen etter sommerferien. Her – ta denne løse siden vi fant bak whiteboarden!»",
+          "options": [
+            "Synergi i praksis. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Det blir dørgende stille i rommet. En av utviklerne blinker sakte, pakker sammen sekken sin og nikker anerkjennende.\n«Endelig noen med committilgang som bare gjør jobben. Da går vi og tar helg.»",
+          "options": [
+            "God helg! (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Utviklerne sitter nå rolig og drikker kaffe mens de scroller på mobilen.\n«Takk for at du reddet oss fra den tre timer lange fargediskusjonen, {name}. Møtet er hevet!»",
+          "options": [
+            "Bare hyggelig! (Avslutt samtalen)"
+          ]
+        }
+      ]
+    },
     "ai_evangelist": {
       "name": "Sofie (Principal AI & Disruption Evangelist)",
       "description": "En hyperenergisk partner fra McKinsley & Co i skreddersydd kremhvit dressjakke, gullinnfattede briller og en iPad som projiserer 3D-ordskyer ut i luften. Hun snakker i et tempo som får tredobbel espresso til å virke beroligende.",
@@ -11763,6 +11917,11 @@
             "Har du noen overlevelsestips for nettverkskaoset her?",
             "Har du noe utstyr til salgs?",
             "Du løfter høyrearmen og lar ham se den grå Nintendo Power Gloven.",
+            "[Selvlært] Jeg har ingen formell utdanning, men lærte meg C ved å dekompilere gamle drivere i kjelleren.",
+            "[Drift & Support] Jeg har sittet på førstelinje i fire år og forklart mellomledere hvordan man slår på skjermen.",
+            "[Student] Jeg er egentlig bare her på sommerjobb for å skrive ferdig masteroppgaven om distribuerte systemer.",
+            "[Sjefens nevø] Onkelen min sitter i styret i 7. etasje, så dette løser seg vel med en kjapp synergi-synk?",
+            "[Vibe-koder] Jeg kan ikke kode, men jeg bad en språkmodell skrive hele deploy-scriptet mitt i natt!",
             "Beklager forstyrrelsen. (Avslutt samtalen)"
           ]
         },
@@ -11800,6 +11959,26 @@
             "Takk, Guru. (Få en hvit monster)",
             "Har du noe annet utstyr til salgs?"
           ]
+        },
+        {
+          "npcText": "Brannmur-Guruen stopper midt i en slurk Hvit Monster og nikker sakte med ekte respekt.\n«Endelig noen som vet hva en peker er uten å spørre en chatbot. Her – ta denne gamle grep-manualen. Den reddet meg under den store logg-flommen i 2014.»",
+          "options": [ "Takk, Guru! (Tilbake)" ]
+        },
+        {
+          "npcText": "Guruen legger en tung, sliten hånd på skulderen din og sukker dypt.\n«Førstelinje... Du har sett mørket i menneskesjelen, {name}. Ta denne boksen med trykkluft – den blåser bort både støv og dumme spørsmål.»",
+          "options": [ "Den kommer godt med. (Tilbake)" ]
+        },
+        {
+          "npcText": "Guruen ler en tørr, hul latter som høres ut som en gammel harddisk som spinner opp.\n«Sommerjobb?! Jeg kom hit på sommerjobb i 2011, {name}! Ingen slipper ut herfra før produksjon er stabil. Drikk denne, du kommer til å trenge mana til eksamen.»",
+          "options": [ "...Det var betryggende. (Tilbake)" ]
+        },
+        {
+          "npcText": "Guruen stirrer dødt på deg i fem lange sekunder uten å blunke.\n«Synergi-synk. Selvfølgelig. Ta disse øreproppene før resten av IT-avdelingen hører deg si det ordet høyt – for din egen sikkerhets skyld.»",
+          "options": [ "Takk for rådet! (Tilbake)" ]
+        },
+        {
+          "npcText": "Guruen tar seg til brystet som om han nettopp fikk et fysisk stikk i hjertet.\n«Du... du promptet et deploy-script rett mot prod uten å lese diffen?! Her – ta denne `git revert`-siden umiddelbart. Du kommer til å trenge den før lunsj!»",
+          "options": [ "Notert! (Tilbake)" ]
         }
       ]
     }

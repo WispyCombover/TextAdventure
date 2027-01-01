@@ -128,6 +128,21 @@ bool startNewSession(
     syncHud(p, nullptr, inventory);
     p.chooseBackground();
 
+        if (p.hasFlag("bg_selftaught")) {
+        inventory.push_back(std::make_shared<item>(getItem("liten gummiand")));
+    } else if (p.hasFlag("bg_support")) {
+        inventory.push_back(std::make_shared<item>(getItem("gaffateip")));
+    } else if (p.hasFlag("bg_student")) {
+        inventory.push_back(std::make_shared<item>(getItem("hvit monster")));
+    } else if (p.hasFlag("bg_nepotism")) {
+        p.dataBalanceKB += 1500;
+        std::cout << ui::YELLOW << Loc::str("ui.player.bg_nepotism_bonus",
+            "[LØNNSKONTORET]: En 'strategisk signeringsbonus' på +1 500 kB ble automatisk overført til din konto.")
+            << ui::RESET << "\n";
+    } else if (p.hasFlag("bg_vibecoder")) {
+        inventory.push_back(std::make_shared<item>(getItem("post-it-blokk")));
+    }
+
     printRoomDescription(currentRoom, Loc::str("ui.prompt.session_init",
         "[SYSTEM] Sesjon initialisert. Skriv 'hjelp' for kommandoer (eller 'panikk' for å gråte stille)."));
     syncHud(p, currentRoom, inventory);

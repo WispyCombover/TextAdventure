@@ -28,6 +28,7 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         { "mindfulness_instructor", createMindfulnessInstructor },
         { "per_from_ops",           createPerFromOps },
         { "ai_evangelist",          createAiEvangelist },
+        { "bikeshed_developers",    createBikeshedDevelopers },
 
     };
     auto it = registry.find(id);
@@ -39,6 +40,87 @@ std::unique_ptr<NPC> createNpcById(const std::string& id) {
         return npc;
     }
     return nullptr;
+}
+
+// ====== BIKESHED-KOMITEEN (1. ETASJE – THE BIKESHED) ======
+std::unique_ptr<NPC> createBikeshedDevelopers() {
+    auto devs = std::make_unique<NPC>();
+    devs->id = "bikeshed_developers";
+    devs->name = "Bikeshed-komiteen (Tre kranglende utviklere)";
+    devs->aliases = { "utviklere", "folk", "komiteen", "devs", "developers", "bikeshed" };
+    devs->description =
+        "Tre seniorutviklere som har låst seg fast i en tre timer lang krangel foran whiteboarden "
+        "om hvorvidt logg-knappen skal være #FF0000 eller #EE0000. De ser ut til å ha glemt både "
+        "lunsj, produksjonsfeil og eksistensen av resten av bygget.";
+    devs->isMerchant = false;
+    devs->startNodeForState = { 0, 4 };
+
+    // Node 0: Start
+    devs->dialogueTree.push_back({
+        "Alle tre snur seg mot deg samtidig med blodskutte øyne og tusjflekker på fingrene.\n"
+        "«Bra du kom, {name}! Du må avgjøre dette en gang for alle: Skal logg-knappen være #FF0000 "
+        "(klassisk alarmrød) eller #EE0000 (mer dempet, enterprise-vennlig rød)? Vi har allerede brukt "
+        "14 story points på denne diskusjonen!»",
+        {
+            { .playerText = "«Jeg har en gummiand her. La oss spørre den om hvilken rødfarge som er best.»",
+              .nextNodeIndex = 1,
+              .giveItemName = "hvit monster",
+              .requiresItem = "liten gummiand",
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 30,
+              .setsFlags = { "bikeshed_resolved" }, },
+            { .playerText = "«Vi setter ned en tverrfaglig arbeidsgruppe som tar dette offline til Q3!»",
+              .nextNodeIndex = 2,
+              .giveItemName = "løs side (git blame)",
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 25,
+              .setsFlags = { "bikeshed_resolved" }, },
+            { .playerText = "«Ingen bryr seg. Jeg hardkodet #FF0000 i CSS-en for ti minutter siden.»",
+              .nextNodeIndex = 3,
+              .requiresState = 0,
+              .setsState = 1,
+              .xpReward = 30,
+              .setsFlags = { "bikeshed_resolved" }, },
+            { .playerText = "«Jeg må hoppe videre til et annet møte.» (Avslutt samtalen)",
+              .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 1: Gummiand-løsningen
+    devs->dialogueTree.push_back({
+        "Du setter den lille gummianda midt på bordet. De tre utviklerne stirrer på anda i ti "
+        "sekunder i total stillhet.\n"
+        "«...Den har rett,» hvisker den ene. «Ingen ser forskjell på en LCD-skjerm fra 2014 uansett. "
+        "Møtet er hevet! Ta denne boksen fra kjølebagen vår som takk.»",
+        { { .playerText = "Gummianda slår til igjen. (Avslutt samtalen)", .nextNodeIndex = -1 } }
+    });
+
+    // Node 2: Byråkrati-løsningen
+    devs->dialogueTree.push_back({
+        "Et kollektivt sukk av lettelse går gjennom rommet. Alle tre lukker laptopene sine umiddelbart.\n"
+        "«Genialt! Da slipper vi å ta en beslutning i dag! Vi oppretter en Jira-epic og tar det opp "
+        "igjen etter sommerferien. Her – ta denne løse siden vi fant bak whiteboarden!»",
+        { { .playerText = "Synergi i praksis. (Avslutt samtalen)", .nextNodeIndex = -1 } }
+    });
+
+    // Node 3: Pragmatisk løsning
+    devs->dialogueTree.push_back({
+        "Det blir dørgende stille i rommet. En av utviklerne blinker sakte, pakker sammen sekken "
+        "sin og nikker anerkjennende.\n"
+        "«Endelig noen med committilgang som bare gjør jobben. Da går vi og tar helg.»",
+        { { .playerText = "God helg! (Avslutt samtalen)", .nextNodeIndex = -1 } }
+    });
+
+    // Node 4: Etter at møtet er løst (questState 1)
+    devs->dialogueTree.push_back({
+        "Utviklerne sitter nå rolig og drikker kaffe mens de scroller på mobilen.\n"
+        "«Takk for at du reddet oss fra den tre timer lange fargediskusjonen, {name}. Møtet er hevet!»",
+        { { .playerText = "Bare hyggelig! (Avslutt samtalen)", .nextNodeIndex = -1 } }
+    });
+
+    return devs;
 }
 
 // ====== SOFIE (AI-EVANGELIST – 6. ETASJE KONSULENT-BURET) ======
@@ -2620,6 +2702,41 @@ std::unique_ptr<NPC> createFirewallGuru() {
               .nextNodeIndex = 5,
               .requiresItem = "nintendo power glove",
               .forbidsFlag = "guru_powerglove_rewarded" },
+            { .playerText = "[Selvlært] Jeg har ingen formell utdanning, men lærte meg C ved å dekompilere gamle drivere i kjelleren.",
+              .nextNodeIndex = 6,
+              .giveItemName = "løs side (grep)",
+              .xpReward = 15,
+              .requiresFlag = "bg_selftaught",
+              .forbidsFlag = "guru_bg_rewarded",
+              .setsFlags = { "guru_bg_rewarded" }, },
+            { .playerText = "[Drift & Support] Jeg har sittet på førstelinje i fire år og forklart mellomledere hvordan man slår på skjermen.",
+              .nextNodeIndex = 7,
+              .giveItemName = "boks med trykkluft",
+              .xpReward = 15,
+              .requiresFlag = "bg_support",
+              .forbidsFlag = "guru_bg_rewarded",
+              .setsFlags = { "guru_bg_rewarded" }, },
+            { .playerText = "[Student] Jeg er egentlig bare her på sommerjobb for å skrive ferdig masteroppgaven om distribuerte systemer.",
+              .nextNodeIndex = 8,
+              .giveItemName = "lilla monster (ultra violet)",
+              .xpReward = 15,
+              .requiresFlag = "bg_student",
+              .forbidsFlag = "guru_bg_rewarded",
+              .setsFlags = { "guru_bg_rewarded" }, },
+            { .playerText = "[Sjefens nevø] Onkelen min sitter i styret i 7. etasje, så dette løser seg vel med en kjapp synergi-synk?",
+              .nextNodeIndex = 9,
+              .giveItemName = "ørepropper i skum",
+              .xpReward = 15,
+              .requiresFlag = "bg_nepotism",
+              .forbidsFlag = "guru_bg_rewarded",
+              .setsFlags = { "guru_bg_rewarded" }, },
+            { .playerText = "[Vibe-koder] Jeg kan ikke kode, men jeg bad en språkmodell skrive hele deploy-scriptet mitt i natt!",
+              .nextNodeIndex = 10,
+              .giveItemName = "løs side (git revert)",
+              .xpReward = 15,
+              .requiresFlag = "bg_vibecoder",
+              .forbidsFlag = "guru_bg_rewarded",
+              .setsFlags = { "guru_bg_rewarded" }, },
             { .playerText = "Beklager forstyrrelsen. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -2670,6 +2787,45 @@ std::unique_ptr<NPC> createFirewallGuru() {
             { .playerText = "Takk, Guru. (Få en hvit monster)", .nextNodeIndex = 0, .giveItemName = "hvit monster", .setsFlags = { "guru_powerglove_rewarded" } },
             { .playerText = "Har du noe annet utstyr til salgs?", .nextNodeIndex = 3, .opensShop = true }
         }
+    });
+        // Node 6: Selvlært koder
+    guru->dialogueTree.push_back({
+        "Brannmur-Guruen stopper midt i en slurk Hvit Monster og nikker sakte med ekte respekt.\n"
+        "«Endelig noen som vet hva en peker er uten å spørre en chatbot. Her – ta denne gamle grep-manualen. "
+        "Den reddet meg under den store logg-flommen i 2014.»",
+        { { .playerText = "Takk, Guru! (Tilbake)", .nextNodeIndex = 0 } }
+    });
+
+    // Node 7: Drift og support
+    guru->dialogueTree.push_back({
+        "Guruen legger en tung, sliten hånd på skulderen din og sukker dypt.\n"
+        "«Førstelinje... Du har sett mørket i menneskesjelen, {name}. Ta denne boksen med trykkluft – "
+        "den blåser bort både støv og dumme spørsmål.»",
+        { { .playerText = "Den kommer godt med. (Tilbake)", .nextNodeIndex = 0 } }
+    });
+
+    // Node 8: Informatikkstudent
+    guru->dialogueTree.push_back({
+        "Guruen ler en tørr, hul latter som høres ut som en gammel harddisk som spinner opp.\n"
+        "«Sommerjobb?! Jeg kom hit på sommerjobb i 2011, {name}! Ingen slipper ut herfra før produksjon er stabil. "
+        "Drikk denne, du kommer til å trenge mana til eksamen.»",
+        { { .playerText = "...Det var betryggende. (Tilbake)", .nextNodeIndex = 0 } }
+    });
+
+    // Node 9: Sjefens nevø
+    guru->dialogueTree.push_back({
+        "Guruen stirrer dødt på deg i fem lange sekunder uten å blunke.\n"
+        "«Synergi-synk. Selvfølgelig. Ta disse øreproppene før resten av IT-avdelingen hører deg si det ordet høyt – "
+        "for din egen sikkerhets skyld.»",
+        { { .playerText = "Takk for rådet! (Tilbake)", .nextNodeIndex = 0 } }
+    });
+
+    // Node 10: Vibe-koder
+    guru->dialogueTree.push_back({
+        "Guruen tar seg til brystet som om han nettopp fikk et fysisk stikk i hjertet.\n"
+        "«Du... du promptet et deploy-script rett mot prod uten å lese diffen?! Her – ta denne `git revert`-siden "
+        "umiddelbart. Du kommer til å trenge den før lunsj!»",
+        { { .playerText = "Notert! (Tilbake)", .nextNodeIndex = 0 } }
     });
 
     // Legg til varer i butikken

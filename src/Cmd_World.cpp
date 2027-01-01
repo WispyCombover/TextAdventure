@@ -13,6 +13,8 @@
 #include <limits>
 #include <iterator>
 #include <string>
+#include <sstream>
+#include <cstdint>
 
 namespace {
 
@@ -370,6 +372,30 @@ void handleMove(const std::string& direction, player& p, Room*& currentRoom, con
 {
     std::string cleanDir = toLowerNorwegian(trimCopy(direction));
 
+    // 1. Null-pointer dereference!
+    if (cleanDir == "0x0" || cleanDir == "0x00000000" || cleanDir == "nullptr" || cleanDir == "null") {
+        std::cout << ui::RED << ui::BOLD
+                  << Loc::str("ui.world.nullptr_crash",
+                      "[SEGMENTATION FAULT (CORE DUMPED)]: Du forsøkte å dereferere 0x00000000! "
+                      "Virkeligheten vrenger seg et brøkdels sekund før kjernen ruller deg tilbake (-2 HP).")
+                  << ui::RESET << "\n";
+        p.playerHP = std::max(1, p.playerHP - 2);
+        return;
+    }
+
+    // 2. Gå direkte til en minneadresse (0x...) hvis et naborom har den adressen!
+    if (cleanDir.rfind("0x", 0) == 0) {
+        for (const auto& [dirName, exit] : currentRoom->exits) {
+            if (exit.hidden || !exit.destination) continue;
+            std::ostringstream addrStream;
+            addrStream << "0x" << std::hex << reinterpret_cast<uintptr_t>(exit.destination);
+            if (toLowerNorwegian(addrStream.str()) == cleanDir) {
+                cleanDir = dirName; // Rut om til vanlig dørbevegelse (så låser/bosser respekteres!)
+                break;
+            }
+        }
+    }
+
     if (currentRoom->exits.count(cleanDir))
     {
         Room::Exit& exit = currentRoom->exits[cleanDir];
@@ -391,7 +417,16 @@ void handleMove(const std::string& direction, player& p, Room*& currentRoom, con
             }
             if (exit.door->isLocked)
             {
-                std::cout << Loc::str("ui.world.door_locked", "Døren er låst.") << "\n";
+                if (isNumericCode(exit.door->keyName)) {
+                    std::cout << Loc::str("ui.world.door_locked_keypad",
+                        "Døren er låst med et kodepanel (bruk 'tast <kode>').") << "\n";
+                } else if (!exit.door->keyName.empty()) {
+                    std::cout << Loc::str("ui.world.door_locked_key",
+                        "Døren er låst med kortleser eller nøkkellås (bruk 'lås opp <retning>').") << "\n";
+                } else {
+                    std::cout << Loc::str("ui.world.door_locked",
+                        "Døren er låst.") << "\n";
+                }
                 return;
             }
             if (!exit.door->isOpen)
@@ -583,6 +618,19 @@ void handleLook(const std::string& targetName, Room* currentRoom, const std::vec
     if (cleanTarget.empty()) {
         printRoomDescription(currentRoom);
         return;
+    }
+
+    // Lar 'se 0x...' / 'look 0x...' slå opp naborom basert på minneadresse
+    if (cleanTarget.rfind("0x", 0) == 0) {
+        for (const auto& [dirName, exit] : currentRoom->exits) {
+            if (exit.hidden || !exit.destination) continue;
+            std::ostringstream addrStream;
+            addrStream << "0x" << std::hex << reinterpret_cast<uintptr_t>(exit.destination);
+            if (toLowerNorwegian(addrStream.str()) == cleanTarget) {
+                cleanTarget = dirName;
+                break;
+            }
+        }
     }
 
     for (const auto& npc : currentRoom->npcs) {

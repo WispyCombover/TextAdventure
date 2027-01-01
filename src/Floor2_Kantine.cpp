@@ -578,7 +578,25 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                         { {"oppvaskmaskin", "steamer", "maskin"},
                         "Oppvaskmaskinen står åpen og er endelig ferdig med syklusen sin." }
                     }
-                }
+                },
+                {
+                    .id = "bg_student_waffle_scavenge",
+                    .nouns = { "vaffeljern", "jern", "vaffel", "vaffelrøre", "waffle", "waffle iron" },
+                    .requiresFlag = "bg_student",
+                    .solutions = {
+                        {
+                            .verbs = { "stek", "lag", "skrap", "spis", "ta", "hent", "bake", "cook", "take" },
+                            .successText =
+                                "Med årelang erfaring fra studentkantina på Blindern/Gløshaugen skraper du sammen "
+                                "restene av vaffelrøren og brygger et konsentrert nødbrygg på restkaffen ved siden av.\n"
+                                "Gratis kalorier og koffein slår aldri feil!"
+                        }
+                    },
+                    .alreadySolvedText = "Vaffeljernet er skrapt helt rent for studenternæring.",
+                    .solvedText = "[STUDENTBONUS] Du sikret deg et 'radioaktivt kontorbrygg'!",
+                    .rewardItems = { "radioaktivt kontorbrygg" },
+                    .rewardXp = 20
+                },
             }
 
         },
