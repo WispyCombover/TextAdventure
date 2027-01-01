@@ -535,6 +535,61 @@ castResult castSpell(
         return castResult::NoSpellbook;
     }
 
+    // Hvis spilleren skriver/klikker 'cast' uten formelnavn: vis interaktiv valgmeny!
+    if (trimCopy(spellName).empty()) {
+        std::vector<const spell*> known;
+        for (const auto& sp : spellList()) {
+            if (isSpellKnown(p, sp)) {
+                known.push_back(&sp);
+            }
+        }
+
+        if (known.empty()) {
+            std::cout << Loc::str("spells.all_pages_blank", "Alle sider er tomme.") << "\n";
+            return castResult::NotFound;
+        }
+
+        std::cout << "\n" << ui::CYAN << ui::BOLD
+                  << Loc::fmt("spells.select_header", "=== VELG FORMEL (MANA: {mp}/{max}) ===",
+                              {{"mp", std::to_string(p.playerMana)}, {"max", std::to_string(p.playerMaxMana)}})
+                  << ui::RESET << "\n";
+
+        std::vector<std::string> quickNums = { "0" };
+        for (size_t i = 0; i < known.size(); ++i) {
+            bool unlocked = (p.playerLvl >= known[i]->level);
+            bool canAfford = (p.playerMana >= known[i]->manaCost);
+            std::cout << "  " << ui::YELLOW << "[" << (i + 1) << "]" << ui::RESET << " "
+                      << ((unlocked && canAfford) ? "" : ui::GRAY) << known[i]->name
+                      << " [" << known[i]->manaCost << " MP]"
+                      << (!unlocked ? " (Lvl " + std::to_string(known[i]->level) + ")" : "")
+                      << ui::RESET << "\n";
+            if (i < 9) quickNums.push_back(std::to_string(i + 1));
+        }
+        std::cout << "  " << ui::GRAY << "[0] " << Loc::str("ui.commands.cancel", "Avbryt") << ui::RESET << "\n> ";
+
+        const auto prevActions = term::getQuickActions();
+        term::setQuickActions(quickNums);
+        std::string rawChoice;
+        bool ok = term::readLine(rawChoice);
+        term::setQuickActions(prevActions);
+
+        if (!ok) return castResult::NotFound;
+        rawChoice = trimCopy(rawChoice);
+        if (rawChoice == "0" || rawChoice.empty()) {
+            return castResult::NotFound;
+        }
+
+        try {
+            size_t idx = std::stoul(rawChoice);
+            if (idx >= 1 && idx <= known.size()) {
+                return castSpell(p, known[idx - 1]->name, target, currentRoom, inventory, allRooms);
+            }
+        } catch (...) {}
+
+        std::cout << ui::RED << Loc::str("ui.commands.invalid_choice", "Ugyldig valg.") << ui::RESET << "\n";
+        return castResult::NotFound;
+    }
+
     const spell* s = resolveKnownSpell(p, spellName);
     if (!s) {
         std::cout << Loc::fmt("spells.not_found",

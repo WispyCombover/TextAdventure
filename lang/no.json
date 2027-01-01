@@ -673,7 +673,12 @@
                 "charging": "{monster} lader opp et spesialangrep!",
                 "weaknesses": "svakheter: {list}",
                 "trigger": "trigger: \"{phrase}\""
-            }
+            },
+            "act_drink": "Drikk",
+            "act_throw": "Kast",
+            "act_equip": "Bytt våpen til",
+            "no_usable_items": "Du har ingen brukbare gjenstander for kamp i sekken.",
+            "item_menu_header": "=== VELG GJENSTAND I KAMP ===",
         },
         "interact": {
             "locked_default": "Du kan ikke bruke denne enda.",
@@ -2213,6 +2218,7 @@
       "all_pages_blank": "Alle sider er tomme.",
       "missing_pages": "{count} sider er tomme, eller limt sammen av kaffe. Løse sider må finnes og leses (les <side>).",
       "usage_hint": "Bruk: cast <trylleformel>",
+      "select_header": "=== VELG FORMEL (MANA: {mp}/{max}) ===",
       "no_spellbook_cast": "Du står og gestikulerer, men uten trylleformelbok vet du ikke hva du skal si.",
       "not_found": "bash: {spell}: command not found. (Skriv 'cast' for å se formlene dine.)",
       "level_too_low": "Boken åpner seg på feil side. '{spell}' krever level {level}.",

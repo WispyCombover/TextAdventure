@@ -24,7 +24,7 @@ struct CombatQuickbarGuard {
         if (Loc::currentLanguage() == Language::English) {
             term::setQuickActions({ "attack", "cast", "item", "flee" });
         } else {
-            term::setQuickActions({ "angrip", "magi", "sekk", "flykt" });
+            term::setQuickActions({ "angrip", "cast", "item", "flykt" });
         }
     }
 
@@ -365,6 +365,8 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         }
 
         std::string arg;
+        bool doThrow = false;
+        std::string throwArg;
 
         // TRIGGER-PHRASES
         if (m->phraseTrigger.has_value() && !m->phraseTrigger->triggered &&
@@ -415,144 +417,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                       << Loc::str("ui.combat.say_no_effect",
                           "'Ord har makt på dette kontoret, men akkurat de ordene hadde null effekt.'") << "\n";
         }
-        // THROWABLES
         else if (startsWithCmd(combatInput, { "kast", "throw" }, arg)) {
-            if (arg.empty()) {
-                std::cout << "\n" << Loc::str("ui.combat.throw_what", "Hva vil du kaste? (Bruk: 'kast <gjenstand>')") << "\n";
-                continue;
-            }
-
-            auto idxOpt = resolveInventoryItem(arg, inventory,
-                Loc::str("ui.combat.throw_prompt", "Hva vil du kaste?"));
-            if (!idxOpt) {
-                continue;
-            }
-
-            auto it = inventory.begin() + *idxOpt;
-            std::shared_ptr<item> thrownItem = *it;
-
-            if (!thrownItem->throwable) {
-                std::cout << "\n" << Loc::fmt("ui.combat.cannot_throw",
-                    "Du kan ikke kaste en {item}. Det gir ingen mening!",
-                    { {"item", thrownItem->name} }) << "\n";
-                continue;
-            }
-
-            std::cout << "\n" << Loc::fmt("ui.combat.throw_attempt",
-                "Du sikter og kaster din {item} hardt mot {monster}!",
-                { {"item", thrownItem->name}, {"monster", m->name} }) << "\n";
-
-            AttackRoll toss = rollToHit(playerThrowAttackBonus(p), m->monsterAC);
-
-            if (toss.hit) {
-                if (toss.crit) {
-                    std::cout << Loc::str("ui.combat.throw_crit", "CRITICAL HIT! Et perfekt kast!") << "\n";
-                }
-
-                int totalDamage = rollPlayerThrowDamage(p, *thrownItem, *m, toss.crit);
-
-                if (!thrownItem->throwHitText.empty()) {
-                    std::cout << thrownItem->throwHitText << "\n";
-                } else {
-                    std::cout << Loc::fmt("ui.combat.throw_hit",
-                        "Du treffer {monster} med {item} for {dmg} {type}-skade!",
-                        {
-                            {"monster", m->name},
-                            {"item", thrownItem->name},
-                            {"dmg", std::to_string(totalDamage)},
-                            {"type", thrownItem->damageType}
-                        }) << "\n";
-                }
-
-                bool triggersExtra = (thrownItem->extraDiceCount > 0) && (!thrownItem->isContainer || thrownItem->isFilled);
-
-                if (triggersExtra) {
-                    if (!thrownItem->throwFilledText.empty()) {
-                        std::cout << thrownItem->throwFilledText << "\n";
-                    }
-                    if (thrownItem->throwAcReduction > 0) {
-                        m->monsterAC = std::max(0, m->monsterAC - thrownItem->throwAcReduction);
-                        if (!thrownItem->throwAcReductionText.empty()) {
-                            std::cout << Loc::fmt("ui.combat.throw_ac_reduced",
-                                "{monster} mister {ac} AC! (Ny AC: {new_ac}).",
-                                {
-                                    {"monster", m->name},
-                                    {"ac", std::to_string(thrownItem->throwAcReduction)},
-                                    {"new_ac", std::to_string(m->monsterAC)}
-                                }) << "\n";
-                        }
-                    }
-                } else if (thrownItem->isContainer && !thrownItem->isFilled) {
-                    if (!thrownItem->throwEmptyText.empty()) {
-                        std::cout << thrownItem->throwEmptyText << "\n";
-                    } else {
-                        std::cout << Loc::fmt("ui.combat.throw_empty",
-                            "{item} var tom og treffer med et tørt 'KLONK'!",
-                            { {"item", thrownItem->name} }) << "\n";
-                    }
-                }
-
-                m->hp -= totalDamage;
-                std::cout << Loc::fmt("ui.combat.throw_total_dmg",
-                    "Totalt gjorde kastet {dmg} skade på {monster}.",
-                    { {"dmg", std::to_string(totalDamage)}, {"monster", m->name} }) << "\n";
-                applyItemDot(monsterDots, *thrownItem, m->name);
-
-            } else {
-                std::cout << "\n" << Loc::fmt("ui.combat.throw_miss",
-                    "Du bommet grovt! {item} seilte forbi monsteret.",
-                    { {"item", thrownItem->name} }) << "\n";
-
-                if (thrownItem->isExplosiveCup && thrownItem->isFilled && isDoubleEspresso(thrownItem->contents)) {
-                    int splashDmg = std::max(1, rollPlayerThrowDamage(p, *thrownItem, *m, false) / 2);
-                    m->hp -= splashDmg;
-                    std::cout << "\n" << Loc::fmt("ui.combat.explosive_cup_splash",
-                        "KABOOM!! Koppen treffer veggen rett bak {monster} og detonerer likevel! Trykkbølgen gjør {dmg} skade!",
-                        { {"monster", m->name}, {"dmg", std::to_string(splashDmg)} }) << "\n";
-                }
-            }
-
-            if (p.equippedWeapon == thrownItem) {
-                p.equippedWeapon = nullptr;
-            }
-
-            if (thrownItem->destroyOnThrow && rollDice(100) <= thrownItem->breakChancePercent) {
-                std::cout << "\n" << Loc::fmt("ui.combat.throw_destroyed",
-                    "KRAASJ! Din {item} ble ødelagt i sammenstøtet!",
-                    { {"item", thrownItem->name} }) << "\n";
-
-                if (thrownItem->spawnsHazardOnThrow) {
-                    currentRoom->addHazard(
-                        thrownItem->hazardName,
-                        thrownItem->hazardDiceCount,
-                        thrownItem->hazardDiceSides,
-                        thrownItem->hazardDamageType,
-                        thrownItem->hazardCharges
-                    );
-                    std::cout << Loc::fmt("ui.combat.throw_spawns_hazard",
-                        "Rester etter {item} sprer seg og danner {hazard} på gulvet!",
-                        { {"item", thrownItem->name}, {"hazard", thrownItem->hazardName} }) << "\n";
-                }
-                inventory.erase(it);
-            } else {
-                if (thrownItem->isContainer && thrownItem->isFilled) {
-                    emptyContainer(*thrownItem);
-                }
-                std::cout << Loc::fmt("ui.combat.throw_landed",
-                    "{item} landet på gulvet i rommet.",
-                    { {"item", thrownItem->name} }) << "\n";
-                currentRoom->items.push_back(*thrownItem);
-                inventory.erase(it);
-            }
-
-            if (m->hp <= 0) {
-                recordMonsterEntry(p.defeatedMonsters, *m);
-                std::cout << Loc::fmt("ui.combat.defeated_throw",
-                    "Du beseiret {monster} med et velrettet kast! Veien videre er klar.",
-                    { {"monster", m->name} }) << "\n";
-                onMonsterDefeated(m, p, currentRoom);
-                return true;
-            }
+            doThrow = true;
+            throwArg = arg;
         }
         // DRIKKE
         else if (startsWithCmd(combatInput, { "drikk", "drink" }, arg)) {
@@ -586,10 +453,6 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         }
         // SPELLCASTING
         else if (startsWithCmd(combatInput, { "cast" }, arg)) {
-            if (arg.empty()) {
-                listSpells(p, inventory);
-                continue;
-            }
             castResult r = castSpell(p, arg, m, currentRoom, inventory);
 
             if (toLowerNorwegian(arg).find("duck") != std::string::npos && r == castResult::Cast) {
@@ -618,6 +481,82 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     { {"monster", m->name} }) << "\n";
                 onMonsterDefeated(m, p, currentRoom);
                 return true;
+            }
+        }
+        // ITEM-MENY (når spilleren klikker 'item' eller skriver 'item' i kamp)
+        else if (matchesCmd(combatInput, { "item", "items", "gjenstand" })) {
+            struct CombatItemEntry {
+                size_t invIndex;
+                std::string actionLabel;
+                bool isThrowable;
+                bool isDrinkable;
+            };
+
+            std::vector<CombatItemEntry> usable;
+            for (size_t i = 0; i < inventory.size(); ++i) {
+                const auto& it = inventory[i];
+                if (!it) continue;
+                std::string t = toLowerNorwegian(it->type);
+                bool drinkable = (t == "consumable" || t == "potion" || (getItemId(*it) == "item_coffee_mug" && it->isFilled));
+                bool throwable = it->throwable;
+                bool isWeapon  = (t == "weapon" || t == "våpen") && (p.equippedWeapon != it);
+
+                if (drinkable) {
+                    usable.push_back({ i, Loc::str("ui.combat.act_drink", "Drikk"), false, true });
+                } else if (throwable) {
+                    usable.push_back({ i, Loc::str("ui.combat.act_throw", "Kast"), true, false });
+                } else if (isWeapon) {
+                    usable.push_back({ i, Loc::str("ui.combat.act_equip", "Bytt våpen til"), false, false });
+                }
+            }
+
+            if (usable.empty()) {
+                std::cout << Loc::str("ui.combat.no_usable_items",
+                    "Du har ingen brukbare gjenstander for kamp i sekken.") << "\n";
+                continue;
+            }
+
+            std::cout << "\n" << ui::CYAN << ui::BOLD
+                      << Loc::str("ui.combat.item_menu_header", "=== VELG GJENSTAND I KAMP ===")
+                      << ui::RESET << "\n";
+
+            std::vector<std::string> quickNums = { "0" };
+            for (size_t i = 0; i < usable.size(); ++i) {
+                std::cout << "  " << ui::YELLOW << "[" << (i + 1) << "]" << ui::RESET << " "
+                          << usable[i].actionLabel << ": " << inventory[usable[i].invIndex]->name << "\n";
+                if (i < 9) quickNums.push_back(std::to_string(i + 1));
+            }
+            std::cout << "  " << ui::GRAY << "[0] " << Loc::str("ui.commands.cancel", "Avbryt") << ui::RESET << "\n> ";
+
+            const auto prevActions = term::getQuickActions();
+            term::setQuickActions(quickNums);
+            std::string rawChoice;
+            bool ok = term::readLine(rawChoice);
+            term::setQuickActions(prevActions);
+
+            if (!ok) return false;
+            rawChoice = trimCopy(rawChoice);
+            if (rawChoice == "0" || rawChoice.empty()) continue;
+
+            size_t pick = 0;
+            try { pick = std::stoul(rawChoice); } catch (...) { pick = 0; }
+            if (pick < 1 || pick > usable.size()) {
+                std::cout << ui::RED << Loc::str("ui.commands.invalid_choice", "Ugyldig valg.") << ui::RESET << "\n";
+                continue;
+            }
+
+            const auto& chosen = usable[pick - 1];
+            const std::string chosenName = inventory[chosen.invIndex]->name;
+
+            if (chosen.isDrinkable) {
+                if (!drinkItem(p, inventory, chosenName)) continue;
+            } else if (chosen.isThrowable) {
+                doThrow = true;
+                throwArg = chosenName;
+            } else {
+                p.equippedWeapon = inventory[chosen.invIndex];
+                std::cout << Loc::fmt("ui.combat.weapon_switched",
+                    "Du byttet våpen til: {item}!", { {"item", chosenName} }) << "\n";
             }
         }
         else if (matchesCmd(combatInput, { "bok", "spellbook", "spells", "magi" })) {
@@ -767,6 +706,146 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         else {
             std::cout << "\n" << Loc::str("ui.combat.hesitate",
                 "Du nøler, og det koster deg dyrt...") << "\n";
+        }
+
+        // THROWABLES (fra 'kast <gjenstand>' eller 'item'-menyen)
+        if (doThrow) {
+            if (throwArg.empty()) {
+                std::cout << "\n" << Loc::str("ui.combat.throw_what", "Hva vil du kaste? (Bruk: 'kast <gjenstand>')") << "\n";
+                continue;
+            }
+
+            auto idxOpt = resolveInventoryItem(throwArg, inventory,
+                Loc::str("ui.combat.throw_prompt", "Hva vil du kaste?"));
+            if (!idxOpt) {
+                continue;
+            }
+
+            auto it = inventory.begin() + *idxOpt;
+            std::shared_ptr<item> thrownItem = *it;
+
+            if (!thrownItem->throwable) {
+                std::cout << "\n" << Loc::fmt("ui.combat.cannot_throw",
+                    "Du kan ikke kaste en {item}. Det gir ingen mening!",
+                    { {"item", thrownItem->name} }) << "\n";
+                continue;
+            }
+
+            std::cout << "\n" << Loc::fmt("ui.combat.throw_attempt",
+                "Du sikter og kaster din {item} hardt mot {monster}!",
+                { {"item", thrownItem->name}, {"monster", m->name} }) << "\n";
+
+            AttackRoll toss = rollToHit(playerThrowAttackBonus(p), m->monsterAC);
+
+            if (toss.hit) {
+                if (toss.crit) {
+                    std::cout << Loc::str("ui.combat.throw_crit", "CRITICAL HIT! Et perfekt kast!") << "\n";
+                }
+
+                int totalDamage = rollPlayerThrowDamage(p, *thrownItem, *m, toss.crit);
+
+                if (!thrownItem->throwHitText.empty()) {
+                    std::cout << thrownItem->throwHitText << "\n";
+                } else {
+                    std::cout << Loc::fmt("ui.combat.throw_hit",
+                        "Du treffer {monster} med {item} for {dmg} {type}-skade!",
+                        {
+                            {"monster", m->name},
+                            {"item", thrownItem->name},
+                            {"dmg", std::to_string(totalDamage)},
+                            {"type", thrownItem->damageType}
+                        }) << "\n";
+                }
+
+                bool triggersExtra = (thrownItem->extraDiceCount > 0) && (!thrownItem->isContainer || thrownItem->isFilled);
+
+                if (triggersExtra) {
+                    if (!thrownItem->throwFilledText.empty()) {
+                        std::cout << thrownItem->throwFilledText << "\n";
+                    }
+                    if (thrownItem->throwAcReduction > 0) {
+                        m->monsterAC = std::max(0, m->monsterAC - thrownItem->throwAcReduction);
+                        if (!thrownItem->throwAcReductionText.empty()) {
+                            std::cout << Loc::fmt("ui.combat.throw_ac_reduced",
+                                "{monster} mister {ac} AC! (Ny AC: {new_ac}).",
+                                {
+                                    {"monster", m->name},
+                                    {"ac", std::to_string(thrownItem->throwAcReduction)},
+                                    {"new_ac", std::to_string(m->monsterAC)}
+                                }) << "\n";
+                        }
+                    }
+                } else if (thrownItem->isContainer && !thrownItem->isFilled) {
+                    if (!thrownItem->throwEmptyText.empty()) {
+                        std::cout << thrownItem->throwEmptyText << "\n";
+                    } else {
+                        std::cout << Loc::fmt("ui.combat.throw_empty",
+                            "{item} var tom og treffer med et tørt 'KLONK'!",
+                            { {"item", thrownItem->name} }) << "\n";
+                    }
+                }
+
+                m->hp -= totalDamage;
+                std::cout << Loc::fmt("ui.combat.throw_total_dmg",
+                    "Totalt gjorde kastet {dmg} skade på {monster}.",
+                    { {"dmg", std::to_string(totalDamage)}, {"monster", m->name} }) << "\n";
+                applyItemDot(monsterDots, *thrownItem, m->name);
+
+            } else {
+                std::cout << "\n" << Loc::fmt("ui.combat.throw_miss",
+                    "Du bommet grovt! {item} seilte forbi monsteret.",
+                    { {"item", thrownItem->name} }) << "\n";
+
+                if (thrownItem->isExplosiveCup && thrownItem->isFilled && isDoubleEspresso(thrownItem->contents)) {
+                    int splashDmg = std::max(1, rollPlayerThrowDamage(p, *thrownItem, *m, false) / 2);
+                    m->hp -= splashDmg;
+                    std::cout << "\n" << Loc::fmt("ui.combat.explosive_cup_splash",
+                        "KABOOM!! Koppen treffer veggen rett bak {monster} og detonerer likevel! Trykkbølgen gjør {dmg} skade!",
+                        { {"monster", m->name}, {"dmg", std::to_string(splashDmg)} }) << "\n";
+                }
+            }
+
+            if (p.equippedWeapon == thrownItem) {
+                p.equippedWeapon = nullptr;
+            }
+
+            if (thrownItem->destroyOnThrow && rollDice(100) <= thrownItem->breakChancePercent) {
+                std::cout << "\n" << Loc::fmt("ui.combat.throw_destroyed",
+                    "KRAASJ! Din {item} ble ødelagt i sammenstøtet!",
+                    { {"item", thrownItem->name} }) << "\n";
+
+                if (thrownItem->spawnsHazardOnThrow) {
+                    currentRoom->addHazard(
+                        thrownItem->hazardName,
+                        thrownItem->hazardDiceCount,
+                        thrownItem->hazardDiceSides,
+                        thrownItem->hazardDamageType,
+                        thrownItem->hazardCharges
+                    );
+                    std::cout << Loc::fmt("ui.combat.throw_spawns_hazard",
+                        "Rester etter {item} sprer seg og danner {hazard} på gulvet!",
+                        { {"item", thrownItem->name}, {"hazard", thrownItem->hazardName} }) << "\n";
+                }
+                inventory.erase(it);
+            } else {
+                if (thrownItem->isContainer && thrownItem->isFilled) {
+                    emptyContainer(*thrownItem);
+                }
+                std::cout << Loc::fmt("ui.combat.throw_landed",
+                    "{item} landet på gulvet i rommet.",
+                    { {"item", thrownItem->name} }) << "\n";
+                currentRoom->items.push_back(*thrownItem);
+                inventory.erase(it);
+            }
+
+            if (m->hp <= 0) {
+                recordMonsterEntry(p.defeatedMonsters, *m);
+                std::cout << Loc::fmt("ui.combat.defeated_throw",
+                    "Du beseiret {monster} med et velrettet kast! Veien videre er klar.",
+                    { {"monster", m->name} }) << "\n";
+                onMonsterDefeated(m, p, currentRoom);
+                return true;
+            }
         }
 
         if (p.playerHP <= 0) {

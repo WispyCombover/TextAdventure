@@ -43,10 +43,6 @@ CmdResult cmdLoad(CommandContext& c) {
 }
 
 CmdResult cmdCast(CommandContext& c) {
-    if (c.argsLower.empty()) {
-        listSpells(c.p, c.inventory);
-        return CmdResult::Continue;
-    }
     castResult r = castSpell(c.p, c.args, nullptr, c.currentRoom, c.inventory, &c.allRooms);
     if (r == castResult::Escaped) {
         c.currentRoom = c.p.lastRoom;

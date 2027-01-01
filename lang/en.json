@@ -673,7 +673,12 @@
                 "charging": "{monster} is charging up a special attack!",
                 "weaknesses": "weaknesses: {list}",
                 "trigger": "trigger: \"{phrase}\""
-            }
+            },
+            "act_drink": "Drink",
+            "act_throw": "Throw",
+            "act_equip": "Switch weapon to",
+            "no_usable_items": "You have no combat-usable items in your backpack.",
+            "item_menu_header": "=== SELECT COMBAT ITEM ===",
         },
     "interact": {
           "locked_default": "You cannot use this yet.",
@@ -2309,6 +2314,7 @@
       "all_pages_blank": "All pages are blank.",
       "missing_pages": "{count} pages are blank, or glued together with coffee. Loose pages must be found and read (read <page>).",
       "usage_hint": "Usage: cast <spell>",
+      "select_header": "=== SELECT SPELL (MANA: {mp}/{max}) ===",
       "no_spellbook_cast": "You stand there gesturing wildly, but without a spellbook you have no idea what to say.",
       "not_found": "bash: {spell}: command not found. (Type 'cast' to view your spells.)",
       "level_too_low": "The book flips open to the wrong page. '{spell}' requires level {level}.",
