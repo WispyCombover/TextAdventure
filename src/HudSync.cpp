@@ -217,7 +217,18 @@ void syncHud(const player& p,
     for (const auto& it : inventory) {
         if (!it) continue;
         // Utstyrt våpen og rustning vises allerede under Weapon / status, så vi sparer plass her
-        if (isItemEquipped(p, it)) continue;
+        bool equipped = isItemEquipped(p, it);
+        if (!equipped && p.equippedWeapon && p.equippedWeapon->name == it->name) equipped = true;
+        if (!equipped) {
+            for (const auto& [slot, armourPiece] : p.equippedArmour) {
+                if (armourPiece && armourPiece->name == it->name) {
+                    equipped = true;
+                    break;
+                }
+            }
+        }
+        if (equipped) continue;
+
 
         int prio = 5;
         std::string tag = "[*] ";

@@ -46,7 +46,10 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             .exits = {
                 { "kaffekoppens krypt", "spawn", "spawn", "Fra denne siden kan du se dørskiltet som viser navnet på møterommet samt romnummeret. Dette rommet heter 'Kaffekoppens Krypt' og har nummer: ", true },
                 { "rubber duck sanctum", "rubber_duck_sanctum", "duck", "Fra denne siden kan du se dørskiltet med navnet på møterommet: 'Rubber Duck Sanctum' samt romnummeret. Dette rommet har nummer: ", true },
-                { "sala segfault", "sala_segfault", "sala", "Fra denne siden kan du se dørskiltet med navnet på møterommet: 'Sala Segfault' samt romnummeret. Dette rommet har nummer: ", true },
+                { "sala segfault", "sala_segfault", "sala",
+                  "Fra denne siden kan du se dørskiltet med navnet på møterommet: 'Sala Segfault' samt romnummeret. "
+                  "Det glitrer urovekkende blått gjennom frostglasset, og fra innsiden høres en lav, statisk fresing "
+                  "som får hårene på armene til å reise seg. Dette rommet har nummer: ", true },
                 { "vest", "corridor_west", "", "Når du ser mot vest kan du se døren inn til møterommet 'RUBBER DUCK SANCTUM', forbi døren fortsetter korridoren net til hjørnet med døren inn til REKVISITA. Veien fortsetter nordover derfra og inn i kontorlandskapet." },
                 { "øst", "corridor_east", "", "Mot øst kan du se korridoren lede forbi møterommet 'SALA SEGFAULT' og ned til kaffekroken der også kopirommet ligger." }
             },

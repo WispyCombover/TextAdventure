@@ -332,8 +332,8 @@ const std::vector<Command>& commandTable() {
             [done](Ctx& c) { handleUse(c.argsLower, c.p, c.currentRoom, c.inventory); return done; },
             nullptr, "", ""),
 
-        makeCmd("ta", {"ta", "take"}, ArgsMode::Required, "Hva vil du ta?",
-            [done](Ctx& c) { handleTake(c.args, c.currentRoom, c.inventory); return done; },
+                makeCmd("ta", {"ta", "take"}, ArgsMode::Required, "Hva vil du ta?",
+            [done](Ctx& c) { handleTake(c.args, c.currentRoom, c.inventory, c.p); return done; },
             kItems, "ta <ting>", "Plukk opp en gjenstand fra rommet."),
 
         makeCmd("utstyr", {"utstyr", "status", "stats", "gear", "profil"}, ArgsMode::None, nullptr,

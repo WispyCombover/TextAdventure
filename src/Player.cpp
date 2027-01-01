@@ -393,41 +393,55 @@ std::string player::getSpecializationName() const {
 }
 
 void player::printStats() const {
-    auto formatMod = [](int mod) {
-        return (mod >= 0 ? "+" : "") + std::to_string(mod);
+    auto formatModColored = [](int mod) {
+        std::string col = (mod > 0) ? ui::GREEN : (mod < 0 ? ui::RED : ui::GRAY);
+        std::string sign = (mod >= 0) ? "+" : "";
+        return col + sign + std::to_string(mod) + ui::RESET;
     };
 
-    std::cout << "\n=== " << name << " (Level " << playerLvl << ") ===\n";
-    std::cout << Loc::str("ui.player.stats_bg", "Bakgrunn:       ") << getBackgroundName() << "\n";
-    std::cout << Loc::str("ui.player.stats_spec", "Spesialisering: ") << getSpecializationName() << "\n";
-    std::cout << "HP: " << playerHP << "/" << playerMaxHP
-              << " | Mana: " << playerMana << "/" << playerMaxMana
-              << " | XP: " << playerXP << "/" << xpToNextLevel
-              << " | Total AC: " << getTotalAC() << "\n";
-    std::cout << "------------------------------------------\n";
-    std::cout << "STR: " << str   << " (" << formatMod(getModifier(str))   << ")  |  "
-              << "DEX: " << dex   << " (" << formatMod(getModifier(dex))   << ")\n";
-    std::cout << "CON: " << con   << " (" << formatMod(getModifier(con))   << ")  |  "
-              << "INT: " << intel << " (" << formatMod(getModifier(intel)) << ")\n";
-    std::cout << "------------------------------------------\n";
-    std::cout << Loc::str("ui.player.stats_weapon", "Våpen: ")
-              << (equippedWeapon ? equippedWeapon->name : Loc::str("ui.player.stats_fists", "Ingen (knyttnever)")) << "\n";
+    std::cout << "\n" << ui::CYAN << ui::BOLD
+              << "=== " << name << " (Level " << playerLvl << ") ==="
+              << ui::RESET << "\n";
+    std::cout << ui::GRAY << Loc::str("ui.player.stats_bg", "Bakgrunn:       ") << ui::RESET
+              << ui::YELLOW << getBackgroundName() << ui::RESET << "\n";
+    std::cout << ui::GRAY << Loc::str("ui.player.stats_spec", "Spesialisering: ") << ui::RESET
+              << ui::YELLOW << getSpecializationName() << ui::RESET << "\n";
+
+    std::cout << ui::GREEN << "HP: " << playerHP << "/" << playerMaxHP << ui::RESET
+              << " | " << ui::CYAN << "Mana: " << playerMana << "/" << playerMaxMana << ui::RESET
+              << " | " << ui::MAGENTA << "XP: " << playerXP << "/" << xpToNextLevel << ui::RESET
+              << " | " << ui::YELLOW << ui::BOLD << "Total AC: " << getTotalAC() << ui::RESET << "\n";
+
+    std::cout << ui::GRAY << "------------------------------------------" << ui::RESET << "\n";
+    std::cout << ui::BOLD << "STR: " << ui::RESET << str   << " (" << formatModColored(getModifier(str))   << ")  |  "
+              << ui::BOLD << "DEX: " << ui::RESET << dex   << " (" << formatModColored(getModifier(dex))   << ")\n";
+    std::cout << ui::BOLD << "CON: " << ui::RESET << con   << " (" << formatModColored(getModifier(con))   << ")  |  "
+              << ui::BOLD << "INT: " << ui::RESET << intel << " (" << formatModColored(getModifier(intel)) << ")\n";
+    std::cout << ui::GRAY << "------------------------------------------" << ui::RESET << "\n";
+
+    std::cout << ui::GRAY << Loc::str("ui.player.stats_weapon", "Våpen: ") << ui::RESET;
+    if (equippedWeapon) {
+        std::cout << ui::RED << equippedWeapon->name << ui::RESET << "\n";
+    } else {
+        std::cout << ui::GRAY << Loc::str("ui.player.stats_fists", "Ingen (knyttnever)") << ui::RESET << "\n";
+    }
 
     for (int slot = 1; slot <= 5; ++slot) {
-        std::cout << getSlotName(slot) << ": ";
+        std::cout << ui::GRAY << getSlotName(slot) << ": " << ui::RESET;
         auto it = equippedArmour.find(slot);
         if (it != equippedArmour.end() && it->second != nullptr) {
-            std::cout << it->second->name << " (+" << it->second->acBonus << " AC)\n";
+            std::cout << ui::CYAN << it->second->name << ui::RESET
+                      << ui::GREEN << " (+" << it->second->acBonus << " AC)" << ui::RESET << "\n";
         } else {
-            std::cout << Loc::str("ui.player.stats_empty_slot", "Tom") << "\n";
+            std::cout << ui::GRAY << Loc::str("ui.player.stats_empty_slot", "Tom") << ui::RESET << "\n";
         }
     }
 
     if (!activeEffects.empty()) {
-        std::cout << Loc::str("ui.player.stats_effects", "Aktive effekter: ");
+        std::cout << ui::GRAY << Loc::str("ui.player.stats_effects", "Aktive effekter: ") << ui::RESET;
         for (const auto& eff : activeEffects) {
-            std::cout << "[" << eff.name << " (" << eff.turnsRemaining << " "
-                      << Loc::str("ui.player.stats_turns", "runder") << ")] ";
+            std::cout << ui::YELLOW << "[" << eff.name << " (" << eff.turnsRemaining << " "
+                      << Loc::str("ui.player.stats_turns", "runder") << ")] " << ui::RESET;
         }
         std::cout << "\n";
     }
@@ -441,7 +455,7 @@ void player::printStats() const {
         std::cout << ui::YELLOW << Loc::str("ui.player.stats_godmode", "Status: [GOD-MODE AKTIV]") << ui::RESET << "\n";
     }
 
-    std::cout << "==========================================\n";
+    std::cout << ui::CYAN << "==========================================" << ui::RESET << "\n";
 }
 
 void player::respec() {

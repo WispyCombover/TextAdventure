@@ -5,6 +5,7 @@
 #include "Monster.h"
 #include "Terminal.h"
 #include "Localization.h"
+#include "HudSync.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
@@ -75,8 +76,10 @@ static long long resolveItemKB(const item& it) {
     return 0LL;
 }
 
-void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory) {
+void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory, Room* currentRoom) {
     while (true) {
+        syncHud(p, currentRoom, inventory);
+
         std::cout << "\n" << ui::CYAN << ui::BOLD
                   << Loc::fmt("ui.shop.buy_header", "--- {npc}s Butikk ---", {{"npc", npc.name}})
                   << ui::RESET << "\n";
@@ -150,8 +153,10 @@ void buyFromMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& in
     }
 }
 
-void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory) {
+void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory, Room* currentRoom) {
     while (true) {
+        syncHud(p, currentRoom, inventory);
+
         std::cout << "\n" << Loc::fmt("ui.shop.sell_header", "--- Selg til {npc} ---", {{"npc", npc.name}}) << "\n";
         std::cout << Loc::str("ui.shop.balance", "Din saldo: ") << formatDataCurrency(p.dataBalanceKB) << "\n\n";
 
@@ -243,7 +248,7 @@ void sellToMerchant(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inv
     }
 }
 
-void handleShop(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory) {
+void handleShop(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& inventory, Room* currentRoom) {
     if (p.wearsPatagoniaVest()) {
         std::cout << ui::YELLOW << "\n[" << npc.name << "]: «"
                   << Loc::str("ui.shop.vest_warning",
@@ -271,9 +276,9 @@ void handleShop(NPC& npc, player& p, std::vector<std::shared_ptr<item>>& invento
             std::cout << Loc::str("ui.shop.left", "Du forlater butikken.") << "\n";
             break;
         } else if (choice == 1) {
-            buyFromMerchant(npc, p, inventory);
+            buyFromMerchant(npc, p, inventory, currentRoom);
         } else if (choice == 2) {
-            sellToMerchant(npc, p, inventory);
+            sellToMerchant(npc, p, inventory, currentRoom);
         } else {
             std::cout << Loc::str("ui.commands.invalid_choice", "Ugyldig valg.") << "\n";
         }
@@ -443,7 +448,7 @@ void handleTalk(const std::string& targetName, Room* currentRoom, player& p,
                                       foundNPC->dialogueTree[chosenOption.nextNodeIndex].npcText,
                                       p.name);
                 }
-                handleShop(*foundNPC, p, inventory);
+                handleShop(*foundNPC, p, inventory, currentRoom);
                 break;
             }
 

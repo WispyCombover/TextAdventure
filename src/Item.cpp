@@ -242,6 +242,7 @@ namespace {
             .throwEmptyText = "Koppen var tom og treffer med et tørt 'KLONK'!",
             .throwAcReduction = 2,
             .throwAcReductionText = "Gulvet blir såpeglatt av kaffesølet!",
+            .destroyOnThrow = true,
             .hazardName = "caltrops",
             .hazardDiceCount = 1,
             .hazardDiceSides = 4,

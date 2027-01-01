@@ -37,7 +37,7 @@ void handleCode(const std::string& codeInput, Room* currentRoom);
 
 // --- Cmd_Items.cpp ---
 bool isItemEquipped(const player& p, const std::shared_ptr<item>& it);
-void handleTake(const std::string& itemName, Room* currentRoom, ItemList& inventory);
+void handleTake(const std::string& itemName, Room* currentRoom, std::vector<std::shared_ptr<item>>& inventory, const player& p);
 void handleUse(const std::string& itemName, player& p, Room* currentRoom, ItemList& inventory);
 void handleFill(const std::string& targetName, Room* currentRoom, ItemList& inventory);
 void handleCraft(const std::string& targetInput, Room* currentRoom, player& p, ItemList& inventory);

@@ -251,6 +251,7 @@
             }
         },
         "items": {
+            "max_two_cups": "Selv med HMS-dispensasjon tillater brannforskriftene maks to kaffekopper per ansatt.",
             "craft_what": "Hva vil du kombinere? (Bruk f.eks. 'kombiner lefse med smultring')",
             "craft_syntax": "Skriv hva du vil kombinere med formen: 'kombiner <ting 1> med <ting 2>'.",
             "craft_which_first": "Hvilken første gjenstand mener du?",
@@ -3308,7 +3309,7 @@
         },
         {
           "direction": "sala segfault",
-          "inspectText": "Fra denne siden kan du se dørskiltet med navnet på møterommet: 'Sala Segfault' samt romnummeret. Dette rommet har nummer: "
+          "inspectText": "Fra denne siden kan du se dørskiltet med navnet på møterommet: 'Sala Segfault' samt romnummeret. Det glitrer urovekkende blått gjennom frostglasset, og fra innsiden høres en lav, statisk fresing som får hårene på armene til å reise seg. Dette rommet har nummer: "
         },
         {
           "direction": "vest",
@@ -3354,6 +3355,7 @@
     },
     "sala_segfault": {
       "name": "Sala Segfault",
+      "description_defeated": "Møterommet ser ut til å ha krasjet midt i en kvartalspresentasjon. Stoler ligger veltet, dokumenter flyr rundt som konfetti, og prosjektoren på veggen viser en blendende blåskjerm. Midt i rommet er det nå bare en svidd flekk der den løse pekeren kortsluttet. Utgangen er tilbake gjennom DØR.",
       "description": "I det du åpner døren, møtes du av et kaotisk syn. Møterommet ser ut til å ha krasjet midt i en kvartalspresentasjon. Stoler ligger veltet, dokumenter flyr rundt som konfetti, og prosjektoren på veggen viser en blendende blåskjerm. Midt i rommet svever en glitrende, ustabil anomali av rå minnedata og løse pekere som freser illevarslende. Utgangen er tilbake gjennom DØR.",
       "scenery": [
         {
@@ -7537,6 +7539,7 @@
     },
     "f5_deadline_hall": {
       "name": "Kvartalsavslutnings-salen",
+      "description_defeated": "Du står i den store, halvsirkelformede salen under den gigantiske nedtellingsklokken som fortsatt blinker 'Q4 LEVERANSE: T-MINUS 00:00:01'. Midt i salen ligger restene av The Deadline Monster spredt rundt alteret av uleste e-poster, mens den tykke, glødende grønne fiberkabelen fortsetter oppover gjennom taket mot 6. etasje. Mot VEST ligger Regnskapslandskapet, mot ØST ligger Kontraktsgalleriet, og mot NORD vokter porten trappen til 6. etasje.",
       "description": "Du trår inn i en stor, halvsirkelformet sal dominert av en gigantisk digital nedtellingsklokke på bakveggen som blinker rødt: 'Q4 LEVERANSE: T-MINUS 00:00:01 – FORSINKET'. Gulvet er strødd med krøllete timelister, tomme energidrikkbokser og knuste kaffekopper. Midt i salen ruver THE DEADLINE MONSTER over et alter av uleste e-poster! Fra taket henger en tykk, glødende grønn fiberkabel som går rett inn i ryggen på uhyret og forsvinner oppover mot 6. etasje. Mot VEST ligger Regnskapslandskapet og Controlling-fløyen, mot ØST ligger Kontraktsgalleriet og Juridisk avdeling, og mot NORD vokter en gitterport trappen opp til 6. etasje.",
       "scenery": [
         {
@@ -7709,6 +7712,7 @@
     },
     "f5_controlling_wing": {
       "name": "Controlling & Budsjettstyring",
+      "description_defeated": "Et kjølig kontorlandskap der veggene er tapetsert med lameller av utskrevne Excel-ark i skriftstørrelse 4. De tre ultrabrede skjermene midt i rommet viser nå bare en frossen 'Microsoft Excel svarer ikke'-dialog etter at regneark-lichen krasjet. Mot NORD leder en dør inn til Revisjonsarkivet, mens Regnskapslandskapet ligger mot ØST.",
       "description": "Et kjølig kontorlandskap der veggene er tapetsert med lameller av utskrevne Excel-ark i skriftstørrelse 4. Luften lukter av tørr tusj, blekk og ekstrem innstramming. Midt i rommet sitter en mumifisert controller smeltet sammen med tre ultrabrede skjermer fulle av blinkende VLOOKUP-feil. Mot NORD leder en dør inn til Revisjonsarkivet, mens Regnskapslandskapet ligger tilbake mot ØST.",
       "scenery": [
         {
@@ -7876,6 +7880,7 @@
     },
     "f5_legal_wing": {
       "name": "Juridisk Avdeling & Compliance",
+      "description_defeated": "Et tungt, mørkt rom med bokhyller fra gulv til tak fulle av Norges Lover og EU-direktiver. Gulvet er strødd med strimlede konsulentfakturaer uten PO-nummer etter oppgjøret med fakturaspøkelset. Mot NORD ligger Arkivhvelvet bak en tung hvelvdør, mens Kontraktsgalleriet er tilbake mot VEST.",
       "description": "Et tungt, mørkt rom med bokhyller fra gulv til tak fulle av Norges Lover, EU-direktiver og støvete taushetserklæringer. Midt på gulvet svever et nålestripet gjenferd innhyllet i kilometervis med konsulentfakturaer. Mot NORD ligger Arkivhvelvet for signerte fullmakter bak en tung hvelvdør med kombinasjonslås, mens Kontraktsgalleriet er tilbake mot VEST.",
       "scenery": [
         {
@@ -8255,6 +8260,7 @@
     },
     "f6_vision_room": {
       "name": "Visjons-verkstedet & PowerPoint-alteret",
+      "description_defeated": "Et mørklagt auditorium der en gigantisk 8K-projektor lyser opp veggen med lysbilde 412 av 900. Rundt talerstolen ligger hundrevis av krøllete PowerPoint-lysbilder strødd utover gulvet etter at revisoren forsvant i en sky av manglende dokumentasjon. Utgangen er tilbake mot SØR.",
       "description": "Et mørklagt auditorium der en gigantisk 8K-projektor lyser opp veggen med lysbilde 412 av 900: 'LEVERAGING AI BLOCKCHAIN SYNERGY IN THE CLOUD'. Rundt et sirkulært glasstablå sitter tomme designer-stoler, og ved talerstolen svever en uhyggelig skikkelse dekket av endeløse PowerPoint-utskrifter. Utgangen er tilbake mot SØR.",
       "scenery": [
         {
@@ -8600,6 +8606,7 @@
     },
     "f7_process_hall": {
       "name": "Prosess-hallen & Compliance-labyrinten",
+      "description_defeated": "En blendende hvit sal der de selvskrivende ISO-9001-flytskjemaene på veggene har frosset i en uendelig feilmelding. Passasjen forbi den blinkende overvåkingskonsollen mot NORD står nå åpen inn mot Legacy-broen. Glassatriet ligger tilbake mot ØST.",
       "description": "En blendende hvit sal der veggene består av selvskrivende ISO-9001-flytskjemaer og godkjenningsmatriser som endrer seg mens du ser på dem. Ved en blinkende overvåkingskonsoll ved passasjen mot NORD vokter en skinnende, mangekantet skikkelse av ren byråkratisk logikk over inngangen til Legacy-broen. Glassatriet ligger tilbake mot ØST.",
       "scenery": [
         {
@@ -8845,6 +8852,7 @@
     },
     "f7_mimir_core_sanctum": {
       "name": "Mimir Core v7.0 - Kjernesalen",
+      "description_defeated": "Du står i den katedralhøye kjernesalen under kuppeltaket av mørkt glass. Midt i rommet roterer MIMIR CORE v7.0 nå rolig og lavmælt i sikker hvilemodus, mens tusenvis av holografiske møteinnkallelser har sluknet. Bak kjernen mot NORD står døren åpen ut mot Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.",
       "description": "Du står i en katedralhøy, sirkulær sal under et kuppeltak av mørkt glass. Midt i rommet svever MIMIR CORE v7.0 – en kolossal, roterende kjerne av lysende optiske prismer, serverblader og tusenvis av grønne fiberkabler som henger ned som røttene til et enormt tre. Rundt kjernen virvler holografiske kalenderinvitasjoner, røde KPI-piler og endeløse Jira-tickets som en elektrisk storm! Bak kjernen mot NORD ligger utgangen til Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.",
       "scenery": [
         {
@@ -11210,6 +11218,7 @@
             "Forresten – en praktikant ved navn Sindre i arkivet fikk nylig fast stilling fra 2009...",
             "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
             "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
+            "Kan jeg søke om HMS-dispensasjon fra § 1 for å bære to kaffekopper samtidig?",
             "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)"
           ]
         },
@@ -11242,6 +11251,7 @@
           "options": [
             "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
             "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
+            "Jeg skal ta en titt på den terminalen først.",
             "Vi snakkes. (Avslutt samtalen)"
           ]
         },
@@ -11257,6 +11267,12 @@
           "options": [
             "Alt for bunnlinjen, Bente. (Motta svart hull-brygg og gå tilbake)",
             "Takk for brygget! (Motta svart hull-brygg og avslutt)"
+          ]
+        },
+        {
+          "npcText": "Bente blinker overrasket, blar raskt i HMS-håndboken og drar frem et rosa skjema i tre eksemplarer.\n«Søknad om utvidet termisk bærekvote (§ 1.2)? Det er sjelden noen følger riktig tjenestevei for slikt, {name}! Siden du tar HMS-reglementet på såpass stort alvor, innvilger jeg herved personlig dispensasjon: Du har nå lov til å bære inntil TO kaffekopper samtidig! Bare husk å bruke begge hendene i trappen!»",
+          "options": [
+            "Tusen takk for smidig saksbehandling, Bente! (Tilbake)"
           ]
         }
       ]

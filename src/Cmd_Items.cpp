@@ -514,7 +514,7 @@ void handleCraft(const std::string& targetInput, Room* currentRoom, player& p, s
     }
 }
 
-void handleTake(const std::string& itemName, Room* currentRoom, std::vector<std::shared_ptr<item>>& inventory)
+void handleTake(const std::string& itemName, Room* currentRoom, std::vector<std::shared_ptr<item>>& inventory, const player& p)
 {
     std::string cleanInput = toLowerNorwegian(trimCopy(itemName));
 
@@ -540,9 +540,17 @@ void handleTake(const std::string& itemName, Room* currentRoom, std::vector<std:
         }
     }
 
-    if (wantsCup && hasItemWithId(inventory, "item_coffee_mug")) {
-        mimir::say(Loc::str("ui.items.max_one_cup",
-            "HMS-reglementet tillater maks én kaffekopp per ansatt."));
+    size_t maxCups = p.hasFlag("hse_cup_waiver") ? 2 : 1;
+    size_t currentCups = std::count_if(inventory.begin(), inventory.end(), [](const auto& it) {
+        return it && getItemId(*it) == "item_coffee_mug";
+    });
+
+    if (wantsCup && currentCups >= maxCups) {
+        mimir::say(p.hasFlag("hse_cup_waiver")
+            ? Loc::str("ui.items.max_two_cups",
+                "Selv med HMS-dispensasjon tillater brannforskriftene maks to kaffekopper per ansatt.")
+            : Loc::str("ui.items.max_one_cup",
+                "HMS-reglementet tillater maks én kaffekopp per ansatt."));
         return;
     }
 

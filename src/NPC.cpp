@@ -1360,6 +1360,11 @@ std::unique_ptr<NPC> createHrRep() {
               .forbidsFlag = "bente_sindre_resolved",
               .setsFlags = { "bente_sindre_resolved" }
                },
+            { .playerText = "Kan jeg søke om HMS-dispensasjon fra § 1 for å bære to kaffekopper samtidig?",
+              .nextNodeIndex = 8,
+              .xpReward = 15,
+              .forbidsFlag = "hse_cup_waiver",
+              .setsFlags = { "hse_cup_waiver" } },
             { .playerText = "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)",
               .nextNodeIndex = -1 }
         }
@@ -1428,6 +1433,11 @@ std::unique_ptr<NPC> createHrRep() {
               .forbidsFlag = "bente_sindre_resolved",
               .setsFlags = { "bente_sindre_resolved" }
                },
+            { .playerText = "Kan jeg søke om HMS-dispensasjon fra § 1 for å bære to kaffekopper samtidig?",
+              .nextNodeIndex = 8,
+              .xpReward = 15,
+              .forbidsFlag = "hse_cup_waiver",
+              .setsFlags = { "hse_cup_waiver" } },
             { .playerText = "Vi snakkes. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });
@@ -1462,6 +1472,17 @@ std::unique_ptr<NPC> createHrRep() {
             { .playerText = "Takk for brygget! (Motta svart hull-brygg og avslutt)",
               .nextNodeIndex = -1,
               .giveItemName = "svart hull-brygg" }
+        }
+    });
+
+    // Node 8: HMS-dispensasjon for 2 kaffekopper
+    hr->dialogueTree.push_back({
+        "Bente blinker overrasket, blar raskt i HMS-håndboken og drar frem et rosa skjema i tre eksemplarer.\n"
+        "«Søknad om utvidet termisk bærekvote (§ 1.2)? Det er sjelden noen følger riktig tjenestevei for slikt, {name}! "
+        "Siden du tar HMS-reglementet på såpass stort alvor, innvilger jeg herved personlig dispensasjon: "
+        "Du har nå lov til å bære inntil TO kaffekopper samtidig! Bare husk å bruke begge hendene i trappen!»",
+        {
+            { .playerText = "Tusen takk for smidig saksbehandling, Bente! (Tilbake)", .nextNodeIndex = 0 }
         }
     });
 
