@@ -216,7 +216,8 @@ namespace {
                     .lootTable = {
                         { getItem("hvit monster"), 65 },
                         { getItem("støydempende headsett"), 15 },
-                        { getItem("løs side (ping)"), 30 }
+                        { getItem("løs side (ping)"), 30 },
+                        { getItem("iskaffe"), 45 }
                     },
                     .phraseTrigger = PhraseTrigger{
                         .phrase = "vi tar det offline",
@@ -259,7 +260,8 @@ namespace {
                     .lootTable = {
                         { getItem("ørepropper i skum"), 55 },
                         { getItem("støydempende headsett"), 15 },
-                        { getItem("rød monster"), 45 }
+                        { getItem("rød monster"), 45 },
+                        { getItem("iskaffe"), 45 }
                     },
                     .phraseTrigger = PhraseTrigger{
                         .phrase = "du er ikke mutet",
@@ -952,7 +954,8 @@ namespace {
                         { getItem("vpn-dongle"), 25},
                         { getItem("bobleplast"), 40},
                         { getItem("boks med trykkluft"), 45 },
-                        { getItem("løs side (kill -9)"), 25 }
+                        { getItem("løs side (kill -9)"), 25 },
+                        { getItem("radioaktivt kontorbrygg"), 40 }
                     },
                     .dc = 14
                 },
@@ -1108,6 +1111,7 @@ namespace {
                     .fieldNote = "Hans sanne navn er Robert'); DROP TABLE Students;--. Foreldrene angret aldri.",
                     .lootTable = {
                         { getItem("løs side (ctrl+z)"), 100 },
+                        { getItem("item_page_drop_db"), 100 },
                         { getItem("brannmur-kappe (enterprise firewall)"), 100 }
                     },
                     .specialMove = bossAbility{
@@ -1293,7 +1297,8 @@ namespace {
                     .lootTable = {
                         { getItem("diskett"), 60 },
                         { getItem("boks med trykkluft"), 45 },
-                        { getItem("løs side (sudo)"), 25 }
+                        { getItem("løs side (sudo)"), 25 },
+                        { getItem("nokia 3310 (98% batteri)"), 15 }
                     },
                     .phraseTrigger = PhraseTrigger{
                         .phrase = "iso 8601",
@@ -1337,7 +1342,8 @@ namespace {
                     .lootTable = {
                         { getItem("blålysbriller"), 50 },
                         { getItem("lilla monster (ultra violet)"), 65 },
-                        { getItem("løs side (ctrl+z)"), 35 }
+                        { getItem("løs side (ctrl+z)"), 35 },
+                        { getItem("radioaktivt kontorbrygg"), 40 }
                     },
                     .phraseTrigger = PhraseTrigger{
                         .phrase = "sikkermodus",
@@ -1681,7 +1687,7 @@ namespace {
                     )",
                     .fieldNote = "Byggets apex-predator. Livnærer seg på koffein, overtid og knuste drømmer.",
                     .lootTable = {
-                        { getItem("produksjonsnøklene"), 100 },
+                        //{ getItem("produksjonsnøklene"), 100 },
                         { getItem("gammel smultring"), 5 },
                         { getItem("gullbelagt kopi luwak-espresso"), 100 },
                         { getItem("svart hull-brygg"), 100 }

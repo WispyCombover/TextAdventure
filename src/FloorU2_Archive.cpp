@@ -58,7 +58,7 @@ const std::vector<RoomBlueprint>& getFloorU2Rooms() {
                 { {"ringpermer", "hyller"}, "Hyllene er fulle av permer merket 'Diverse 1997–2003'. Ingenting her er til noen hjelp." },
                 { {"dokumenter", "bunke", "gamle dokumenter"}, "Blant stabelen av de gamle dokumentene finner du noen gulnede sammenstiftede notater merket 'STRENGT KONFIDENSIELT (1999)'.", "mimir sikkerhetsrevisjon" }
             },
-            .monsterChancePercent = 60,
+            .monsterChancePercent = 50,
             .monsterPool = {
                 {2, "The Paper Jam"},
                 {3, "Stale Backup Tape"},

@@ -92,7 +92,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
         {
             .id = "corridor_west",
             .name = "Korridoren mot vest",
-            .description = "Du kommet til et hjørne som går videre mot NORD og inn i kontorlandskapet. Rett foran deg er der en dør in til REKVISITA. På veggen ved siden av døren sert du en et kodepanel.",
+            .description = "Du har kommet til et hjørne som går videre mot NORD og inn i kontorlandskapet. Rett foran deg er der en dør in til REKVISITA. På veggen ved siden av døren ser du et kodepanel.",
             .discoveryXP = 5,
             .exits = {
                 { "øst", "corridor", "", "Du ser tilbake mot møterommet der det hele startet. Det virker så lenge siden nå." },
@@ -116,7 +116,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
             },
             .items = { "kopipapir", "gaffateip" },
             .scenery = {
-                { {"kabler"}, "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'." },
+                { {"kabler"}, "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'. Inniblant kablene ligger en uåpnet pakke med svarte kabelstrips.", "kabelstrips" },
                 { {"post-it"}, "Tårn på tårn med gule og rosa lapper. Den ultimate formen for agil prosjektstyring. Med litt rensevæske kunne disse blitt skikkelig brannfarlige." },
                 { {"gaffateip"}, "En rull med sølvgrå industriteip.", "gaffateip"},
                 { {"stifter", "stifteboks", "hylle"}, "En åpen pappkartong full av små esker med 10 mm stålstifter til postmottakets stiftepistoler." }

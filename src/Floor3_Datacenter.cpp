@@ -235,6 +235,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .exits = {
                 { "sør", "crac_corridor" }
             },
+            .items = { "kabelstrips" },
             .scenery = {
                 { {"kabelbunt", "kabelbuntene"},
                   "En enorm, sammenfiltret bunt kabler som ser ut som hodet til Medusa. I midten stikker det ut en blank, nesten ny patchkabel som beveger seg svakt av seg selv. Den biter, men den er i god stand.",
@@ -485,7 +486,7 @@ const std::vector<RoomBlueprint>& getFloor3Rooms() {
             .exits = {
                 { "vest", "noc" }
             },
-            .items = { "løs side (iptables -j drop)", "grønn monster" },
+            .items = { "løs side (iptables -j drop)", "grønn monster", "løs side (drop database prod;)" },
             .scenery = {
                 { {"skap", "prod", "databaser"}, "Hvert skap er merket med et navn som en gang var forskjellig fra de andre: PROD, PROD-REPLIKA, PROD-REPLIKA-2, TEST, TEST-ENDELIG, FRAMTIDENS-PROD. Alle peker på den samme databasen. På prod-skapet henger en gammel perm merket 'endringslogg'." },
                 { {"utskrifter", "gulv", "papir"}, "Utskrifter av SQL-spørringer med røde streker over. Én av dem er signert 'Bobby'. Under navnet står det: 'Jeg trodde input var rent.'" },

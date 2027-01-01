@@ -572,7 +572,8 @@
             "coffee_mana": "Koffeinet setter fart på spørringene dine (+{mana} Mana)!",
             "cannot_drink": "Du kan ikke drikke {item}."
         },
-                "combat": {
+        "combat": {
+            "deadline_no_keys": "Vent litt... De ligger ikke her. Deadlinemonsteret svelget bare en halvspist timeliste og en tom nøkkelring! Loggene viser at produksjonsnøklene ble revokert og lastet opp til Mimir Core v7.0 i 7. etasje kl. 09:00 i morges. Du må skaffe signert fullmakt fra Juridisk i østfløyen for å komme deg videre oppover.",
             "encounter_banner": "!!! SKREKK OG GRU !!!",
             "encounter_intro": "Du møter på en {monster}!",
             "field_note_prefix": "[FELTNOTAT]: ",
@@ -1930,6 +1931,14 @@
       "name": "løs side (ping)",
       "description": "Et ark med to små datamaskiner som vinker til hverandre over en stiplet linje. Noen har skrevet «svarer ikke?» i margen og strøket det ut tre ganger."
     },
+    "item_page_drop_db": {
+      "name": "løs side (drop database prod;)",
+      "description": "Et forkullet ark med rød varselramme. Midt på siden står det med fete typer: 'DROP DATABASE PROD;' – uten WHERE-klausul og uten backup. Papiret lukter svidd silisium og 1 500 kB i AWS-gebyrer."
+    },
+    "item_page_sudo_bang_bang": {
+      "name": "løs side (sudo !!)",
+      "description": "En gullkantet side fra kjerne-manualen fra 1971, signert av selveste root. De to utropstegnene vibrerer av ren, ufiltrert systemautoritet. Kan kun påkalles én gang før kjernen låser kvoten."
+    },
     "item_page_ls_la": {
       "name": "løs side (ls -la)",
       "description": "En filliste skrevet ut på papir, så lang at den har rullet seg sammen av seg selv. Nederst står det: «Ingenting er skjult for den som spør pent.»"
@@ -2838,7 +2847,7 @@
       "insightText": "Du har avdekket den mørke sannheten bak byggets båndbreddeøkonomi.",
       "paragraphs": [
         "Merknad fra tekniker (2012):\nAutomaten er nå bygget om til å ta betalt i kilobyte (kB) i stedet for mynt, etter ønske fra IT-ledelsen. Båndbredden som samles inn rutes direkte til styrerommet i 5. etasje for å strømme kvartalsrapporter i 4K.",
-        "Uforklarlige avvik i varelageret:\n* 14.08.2017: En boks 'Hvit Monster' satt seg fast i spiral B3. Tre juniorutviklere forsøkte å vippe automaten 45 grader fremover. Resultat: To forstuede håndledd, ett HMS-avvik, og boksen henger der fortsatt.\n* 03.11.2021: Noen har koblet kjøleelementet i serie med kaffetrakteren i 1. etasje. Når automaten går i 'TILT'-modus, øker koffeinkonsentrasjonen i hele bygget med 14 %.\n* 29.02.2024: En ukjent person i Patagonia-vest låste opp det skjulte servicelageret bak spiralen og la inn en eske med militærgradert espresso og ulovlige USB-enheter merket 'FOR KRISEBRUK VED REVISJON'.",
+        "Uforklarlige avvik i varelageret:\n* 14.08.2017: En boks 'Hvit Monster' satt seg fast i spiral B3. Tre juniorutviklere forsøkte å vippe automaten 45 grader fremover. Resultat: To forstuede håndledd, ett HMS-avvik, og boksen henger der fortsatt.\n* 03.11.2021: Noen har koblet kjøleelementet i serie med kaffetrakteren i 1. etasje. Når automaten går i 'TILT'-modus, øker koffeinkonsentrasjonen i hele bygget med 14 %.\n* 29.02.2024: En ukjent person i Patagonia-vest låste opp det skjulte servicelageret bak spiralen og la inn en eske med militærgradert espresso og ulovlige USB-enheter merket 'FOR KRISEBRUK VED REVISJON'. \n* 19.09.2025: HMS har etterlyst en spesialprodusert, blytung keramikkopp merket 'TRYKKBEHOLDER – KUN FOR GODKJENT DRIFTSPERSONELL'. Koppen er testet for å tåle ekstremt overtrykk, men dersom noen fyller den med konsentrert dobbel espresso uten å lette på trykket først, fungerer den i praksis som en termisk splintergranat.",
         "Konklusjon:\nAutomaten har utviklet mild bevissthet og nekter å gi vekslepenger til folk som ikke fører timer."
       ]
     },
@@ -3346,7 +3355,7 @@
     },
     "corridor_west": {
       "name": "Korridoren mot vest",
-      "description": "Du kommet til et hjørne som går videre mot NORD og inn i kontorlandskapet. Rett foran deg er der en dør in til REKVISITA. På veggen ved siden av døren sert du en et kodepanel.",
+      "description": "Du har kommet til et hjørne som går videre mot NORD og inn i kontorlandskapet. Rett foran deg er der en dør in til REKVISITA. På veggen ved siden av døren ser du et kodepanel.",
       "scenery": [
         {
           "aliases": [
@@ -3388,7 +3397,7 @@
           "aliases": [
             "kabler"
           ],
-          "description": "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'."
+          "description": "En floke av PS/2-adaptere, SCART-kabler og mystiske strømforsyninger som ingen tør å kaste 'i tilfelle vi får bruk for dem'. Inniblant kablene ligger en uåpnet pakke med svarte kabelstrips."
         },
         {
           "aliases": [
@@ -4663,7 +4672,7 @@
             "kaffemaskin",
             "espressomaskin"
           ],
-          "description": "En skinnende sveitsisk kaffemaskin med touchskjerm. Den ber om 'Rengjør dryppskål', men leverer varene likevel."
+          "description": "En skinnende sveitsisk kaffemaskin med touchskjerm. Den ber om 'Rengjør dryppskål', men leverer varene likevel. På siden henger et gulnet HMS-klistremerke: 'ADVARSEL: Ikke brygg dobbel espresso i trykkbeholder-kopper.'"
         },
         {
           "aliases": [
@@ -4781,7 +4790,7 @@
             "benk",
             "kjøkkenbenk"
           ],
-          "description": "På benken ligger et knust eple og en lapp: 'De tok med seg resten av fruktkurven inn i møteromsavdelingen. Sa de trengte det til et rituale for lavthengende frukter.'"
+          "description": "På benken ligger et knust eple, en lunken boks iskaffe og en lapp: 'De tok med seg resten av fruktkurven inn i møteromsavdelingen. Sa de trengte det til et rituale for lavthengende frukter.'"
         },
         {
           "aliases": [
@@ -8586,7 +8595,7 @@
             "hendel",
             "vest"
           ],
-          "lockedText": "Den vestlige sikkerhetsbolten er fortsatt låst! Du må kutte kalender-API-et i vestfløyen først.",
+          "lockedText": "Begge sikkerhetsboltene må være åpne! Du må kutte kalender-API-et i vestfløyen først.",
           "alreadySolvedText": "Den vestlige sikkerhetsbolten er allerede trukket tilbake.",
           "solvedText": "[BOLT 1/2 ÅPNET] Vestlig bolt er ute av inngrep.",
           "solutions": [
@@ -11025,7 +11034,7 @@
       "description": "En blek utvikler med voldsomme poser under øynene. Han vugger mekanisk fra hæl til tå for å holde blodsirkulasjonen i gang ved ståbordet.",
       "dialogue": [
         {
-          "npcText": "*Trond gnir seg i de blodsprengte øynene og pröver å fokusere blikket på deg.*",
+          "npcText": "*Trond gnir seg i de blodsprengte øynene og prøver å fokusere blikket på deg.*",
           "options": [
             "Hvor lenge har dere stått her inne?! (Snakk om møtet)",
             "Hva skjedde med de andre på teamet?",

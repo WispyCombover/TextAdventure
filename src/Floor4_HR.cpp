@@ -214,6 +214,12 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "Et abstrakt maleri i pastellfarger. Under står det: 'Kjøpt inn for 45 000 kr fra trivselsbudsjettet i stedet for julebord'." },
                 { {"glassmonter", "monter", "historie"}, "Et gullinnrammet styrevedtak fra 2003: 'VEDTAK OM MODERNISERING: Den utdaterte betegnelsen EDB-avdelingen legges ned med umiddelbar virkning og erstattes av IT-støtte. Samtidig omdøpes Personalavdelingen til Human Resources (og senere People & Culture). Budsjettet for nye servere overføres til teambuilding og verdiprosesser.' Prosjekt Optimal Fremtid – full automatisering av selskapsledelsen innen Q4."}
             },
+            .monsterChancePercent = 35,
+            .monsterPool = {
+                {3, "final_v3_ENDELIG(2).docx"},
+                {3, "Stale Backup Tape"},
+                {3, "The Dark Mode Purist"}
+            },
             .interactables = {
                 {
                     .id = "hr_secret_wing_terminal",
@@ -286,6 +292,12 @@ const std::vector<RoomBlueprint>& getFloor4Rooms() {
                   "En liten digital møteromsoversikt på veggen: '403: Opptatt (Evig idémyldring) // 404: Midlertidig stengt pga. dårlig stemning'." },
                 { {"stol", "sittegruppe", "sofa"},
                   "En ukomfortabel designbenk uten ryggstøtte, plassert her for å 'fremme korte og effektive pauser'." }
+            },
+            .monsterChancePercent = 45,
+            .monsterPool = {
+                {3, "final_v3_ENDELIG(2).docx"},
+                {3, "Stale Backup Tape"},
+                {3, "The Dark Mode Purist"}
             }
         },
 

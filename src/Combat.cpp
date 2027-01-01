@@ -10,6 +10,7 @@
 #include "SteamIntegration.h"
 #include "Localization.h"
 #include "HudSync.h"
+#include "Mimir.h"
 #include <iostream>
 #include <algorithm>
 #include <cctype>
@@ -87,12 +88,19 @@ void updateRoomAfterBossDefeat(Room* room) {
             "dokumenter flyr rundt som konfetti, og prosjektoren på veggen viser en blendende blåskjerm. "
             "Midt i rommet er det nå bare en svidd flekk der den løse pekeren kortsluttet. Utgangen er tilbake gjennom DØR.");
     }
+    else if (room->id == "hr_secret_wing") {
+        room->npcs.clear(); // Kari forsvinner etter å ha blitt beseiret!
+    }
     else if (room->id == "f5_deadline_hall") {
         room->description = Loc::str("rooms.f5_deadline_hall.description_defeated",
             "Du står i den store, halvsirkelformede salen under den gigantiske nedtellingsklokken som fortsatt blinker "
             "'Q4 LEVERANSE: T-MINUS 00:00:01'. Midt i salen ligger restene av The Deadline Monster spredt rundt alteret "
             "av uleste e-poster, mens den tykke, glødende grønne fiberkabelen fortsetter oppover gjennom taket mot 6. etasje. "
             "Mot VEST ligger Regnskapslandskapet, mot ØST ligger Kontraktsgalleriet, og mot NORD vokter porten trappen til 6. etasje.");
+        mimir::say(Loc::str("combat.deadline_no_keys",
+            "Vent litt... De ligger ikke her. Deadlinemonsteret svelget bare en halvspist timeliste og en tom nøkkelring! "
+            "Loggene viser at produksjonsnøklene ble revokert og lastet opp til Mimir Core v7.0 i 7. etasje kl. 09:00 i morges. "
+            "Du må skaffe signert fullmakt fra Juridisk i østfløyen for å komme deg videre oppover."));
     }
     else if (room->id == "f5_controlling_wing") {
         room->description = Loc::str("rooms.f5_controlling_wing.description_defeated",
@@ -124,9 +132,6 @@ void updateRoomAfterBossDefeat(Room* room) {
             "nå rolig og lavmælt i sikker hvilemodus, mens tusenvis av holografiske møteinnkallelser har sluknet. "
             "Bak kjernen mot NORD står døren åpen ut mot Utrullingsterrassen. Kjerneslusen er tilbake mot SØR.");
         room->safeZone = true;
-    }
-    else if (room->id == "hr_secret_wing") {
-        room->npcs.clear(); // Kari forsvinner etter å ha blitt beseiret!
     }
 }
 

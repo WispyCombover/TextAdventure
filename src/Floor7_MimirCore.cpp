@@ -99,7 +99,7 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
             .exits = {
                 { "vest", "f7_glass_atrium", "f7_reflection_door" }
             },
-            .items = { "svart hull-brygg", "gullbelagt kopi luwak-espresso", "koffein-singularitet (ultra nitro)" },
+            .items = { "svart hull-brygg", "gullbelagt kopi luwak-espresso", "koffein-singularitet (ultra nitro)", "item_page_sudo_bang_bang" },
             .scenery = {
                 { {"styrebord", "bord", "ipad"},
                   "Alle iPad-ene rundt bordet viser samme melding: 'Vennligst vent – din strategi er viktig for oss (Estimert ventetid: 412 år)'." },
@@ -237,7 +237,7 @@ const std::vector<RoomBlueprint>& getFloor7Rooms() {
                     .id = "f7_airlock_engage_west",
                     .nouns = { "port", "sluse", "bolter", "hendel", "vest" },
                     .requiresFlag = "f7_calendar_disconnected",
-                    .lockedText = "Den vestlige sikkerhetsbolten er fortsatt låst! Du må kutte kalender-API-et i vestfløyen først.",
+                    .lockedText = "Begge sikkerhetsboltene må være åpne! Du må kutte kalender-API-et i vestfløyen først.",
                     .solutions = {
                         {
                             .verbs = { "åpne", "trekk", "aktiver", "bruk", "vri", "lås opp" },

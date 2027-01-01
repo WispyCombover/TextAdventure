@@ -533,9 +533,10 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .items = { "isopropanol-rens" },
             .scenery = {
                 { {"benk", "kjøkkenbenk"},
-                "På benken ligger et knust eple og en lapp: 'De tok med seg resten av "
+                "På benken ligger et knust eple, en lunken boks iskaffe og en lapp: 'De tok med seg resten av "
                 "fruktkurven inn i møteromsavdelingen. Sa de trengte det til et rituale "
-                "for lavthengende frukter.'" },
+                "for lavthengende frukter.'",
+                "iskaffe" },
                 { {"kaffekvern", "kvern"},
                 "En svær kaffekvern. I oppsamleren ligger det et tykt lag med tjæreaktig kaffegrut.",
                 "kaffegrut fra bunnen" },

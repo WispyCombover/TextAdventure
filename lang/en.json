@@ -572,7 +572,8 @@
             "coffee_mana": "The caffeine supercharges your queries (+{mana} Mana)!",
             "cannot_drink": "You cannot drink {item}."
         },
-                "combat": {
+        "combat": {
+            "deadline_no_keys": "Hold on... They aren't here. The Deadline Monster only swallowed a half-eaten timesheet and an empty keyring! Logs show the production keys were revoked and uploaded to Mimir Core v7.0 on the 7th floor at 09:00 this morning. You'll need signed authorization from Legal in the east wing to head further upstairs.",
             "encounter_banner": "!!! HORROR AND DREAD !!!",
             "encounter_intro": "You encounter a {monster}!",
             "field_note_prefix": "[FIELD NOTE]: ",
@@ -2022,6 +2023,14 @@
       "name": "loose page (grep)",
       "description": "A torn sheet from an old manual, covered in margin notes in three different handwritings."
     },
+    "item_page_drop_db": {
+      "name": "loose page (drop database prod;)",
+      "description": "A charred sheet with a red warning border. Printed in bold across the center: 'DROP DATABASE PROD;' – no WHERE clause and no backup. The paper smells of scorched silicon and 1,500 kB in AWS recovery fees."
+    },
+    "item_page_sudo_bang_bang": {
+      "name": "loose page (sudo !!)",
+      "description": "A gold-rimmed page from the 1971 kernel manual, signed by root itself. The two exclamation marks hum with raw, unfiltered system authority. Can only be invoked once before the kernel locks the quota."
+    },
     "item_page_ping": {
       "name": "loose page (ping)",
       "description": "A sheet showing two little computers waving at each other across a dotted line. Someone wrote 'not responding?' in the margin and crossed it out three times."
@@ -2934,7 +2943,7 @@
       "insightText": "You have uncovered the dark truth behind the building's bandwidth economy.",
       "paragraphs": [
         "Technician Note (2012):\nPer IT leadership's request, this machine has been retrofitted to accept kilobytes (kB) instead of coins. Collected bandwidth is routed directly to the 5th-floor boardroom to stream quarterly reports in 4K.",
-        "Unexplained Inventory Anomalies:\n* 2017-08-14: A can of 'White Monster' jammed in spiral B3. Three junior devs attempted to tilt the machine 45 degrees forward. Result: two sprained wrists, one HSE incident report, and the can is still dangling there.\n* 2021-11-03: Someone wired the cooling compressor in series with the 1st-floor coffee maker. Whenever the machine enters 'TILT' mode, ambient caffeine concentration across the building rises by 14%.\n* 2024-02-29: An unidentified individual in a Patagonia vest unlocked the hidden service bay behind the coils and stashed a crate of military-grade espresso and illicit USB devices labeled 'FOR AUDIT EMERGENCIES ONLY'.",
+        "Unexplained Inventory Anomalies:\n* 2017-08-14: A can of 'White Monster' jammed in spiral B3. Three junior devs attempted to tilt the machine 45 degrees forward. Result: two sprained wrists, one HSE incident report, and the can is still dangling there.\n* 2021-11-03: Someone wired the cooling compressor in series with the 1st-floor coffee maker. Whenever the machine enters 'TILT' mode, ambient caffeine concentration across the building rises by 14%.\n* 2024-02-29: An unidentified individual in a Patagonia vest unlocked the hidden service bay behind the coils and stashed a crate of military-grade espresso and illicit USB devices labeled 'FOR AUDIT EMERGENCIES ONLY'. \n* 2025-09-19: HSE has issued a recall for a custom-engineered, lead-heavy ceramic mug labeled 'PRESSURIZED VESSEL - AUTHORIZED OPS PERSONNEL ONLY'. The mug is rated for extreme internal pressure, though filling it with concentrated double espresso without venting it first effectively turns it into a thermal fragmentation grenade.",
         "Conclusion:\nThe vending machine has developed mild sentience and refuses to dispense change to anyone who hasn't logged their billable hours."
       ]
     },
@@ -3360,7 +3369,7 @@
           "aliases": [
             "cables"
           ],
-          "description": "A rat's nest of PS/2 adapters, SCART cables, and mysterious power bricks that nobody dares throw away 'just in case we need them'."
+          "description": "A tangle of PS/2 adapters, SCART cables, and mysterious power supplies that no one dares throw away 'just in case we need them.' Tucked among the cables is an unopened pack of black zip ties."
         },
         {
           "aliases": [
@@ -4633,7 +4642,7 @@
             "coffee machine",
             "espresso machine"
           ],
-          "description": "A gleaming Swiss espresso machine with a touchscreen. It asks you to 'Clean drip tray', yet delivers the goods anyway."
+          "description": "A gleaming Swiss espresso machine with a touchscreen. It asks you to 'Clean drip tray', yet delivers the goods anyway. Stuck to the side is a yellowed HSE sticker: 'WARNING: Do not brew double espresso into pressurized vessel mugs.'"
         },
         {
           "aliases": [
@@ -4752,7 +4761,7 @@
             "counter",
             "kitchen counter"
           ],
-          "description": "On the counter lies a crushed apple and a note: 'They took the rest of the fruit basket into the meeting room wing. Said they needed it for a low-hanging fruit ritual.'"
+          "description": "On the counter lies a crushed apple, a lukewarm can of iced coffee, and a note: 'They took the rest of the fruit basket into the meeting room wing. Said they needed it for a low-hanging fruit ritual.'"
         },
         {
           "aliases": [
@@ -8555,7 +8564,7 @@
             "lever",
             "west"
           ],
-          "lockedText": "The western locking bolt is still engaged! You must sever the Calendar API in the west wing first.",
+          "lockedText": "Both locking bolts must be disengaged! You must sever the Calendar API in the west wing first.",
           "alreadySolvedText": "The western locking bolt is already retracted.",
           "solvedText": "[BOLT 1/2 OPENED] Western bolt disengaged.",
           "solutions": [

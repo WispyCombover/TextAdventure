@@ -81,7 +81,11 @@ int playerThrowAttackBonus(const player& p) {
 }
 
 int monsterAttackBonus(const monster& m) {
-    return m.level;
+    int bonus = m.level * 2;
+    if (m.isUniqueBoss) {
+        bonus += 2;
+    }
+    return bonus;
 }
 
 int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {

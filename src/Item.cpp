@@ -1525,6 +1525,24 @@ namespace {
             .teachesSpell = "grep"
         },
         {
+            .id = "item_page_drop_db",
+            .name = "løs side (drop database prod;)",
+            .description = "Et forkullet ark med rød varselramme. Midt på siden står det med fete typer: 'DROP DATABASE PROD;' – uten WHERE-klausul og uten backup. Papiret lukter svidd silisium og 1 500 kB i AWS-gebyrer.",
+            .value = 15,
+            .currency = "MB",
+            .type = "spellpage",
+            .teachesSpell = "drop database prod;"
+        },
+        {
+            .id = "item_page_sudo_bang_bang",
+            .name = "løs side (sudo !!)",
+            .description = "En gullkantet side fra kjerne-manualen fra 1971, signert av selveste root. De to utropstegnene vibrerer av ren, ufiltrert systemautoritet. Kan kun påkalles én gang før kjernen låser kvoten.",
+            .value = 25,
+            .currency = "MB",
+            .type = "spellpage",
+            .teachesSpell = "sudo !!"
+        },
+        {
             .id = "item_page_ping",
             .name = "løs side (ping)",
             .description = "Et ark med to små datamaskiner som vinker til hverandre over en stiplet linje. Noen har skrevet «svarer ikke?» i margen og strøket det ut tre ganger.",
