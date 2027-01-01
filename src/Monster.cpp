@@ -875,34 +875,30 @@ namespace {
                         .statusMagnitude = -2 // Gir -2 på angrep
                     },
                     .dc = 13
-                }
-            }},
-
-            // ================= LEVEL 4 =================
-            { 4, {
+                },
                 {
                     .name = "The Retention Policy",
                     .description = "En kolossal minotaur vevd sammen av gulnede A4-ark, stifter og uoppsigelige arkivforskrifter.",
-                    .level = 4,
-                    .hp = 55,
-                    .maxHp = 55,
-                    .attackDamage = 2,
+                    .level = 3,
+                    .hp = 42,
+                    .maxHp = 42,
+                    .attackDamage = 1,
                     .damageDiceCount = 2,
-                    .damageDiceSides = 8,
-                    .xpReward = 55,
+                    .damageDiceSides = 6,
+                    .xpReward = 45,
                     .monsterAC = 15,
                     .weaknesses = {"fire", "acid"},
                     .attackMessage = "Begraver deg under ti års lovpålagt dokumentasjon som ingen har lov til å kaste!",
                     .isUniqueBoss = true, // Boss i papirarkivet
-                    .minDataReward = 4096,
-                    .maxDataReward = 6144,
+                    .minDataReward = 3072,
+                    .maxDataReward = 5120,
                     .asciiArt = R"(
                        \   /
                       ( O_O )  [ARKIVLOVEN §14]
                       /|###|\  "MÅ OPPBEVARES I 10 ÅR"
                        /   \
                     )",
-                    .fieldNote = "Vokter over millioner av gulnede bilag ingen har lest siden finanskrisen.",
+                    .fieldNote = "Vokter over millioner av gulnede bilag ingen har lest siden finanskrisen. Hater alt som ikke er printet på syrefritt papir.",
                     .lootTable = {
                         { getItem("the mythical man-month"), 100 },
                         { getItem("løs side (locate)"), 100 }
@@ -911,13 +907,13 @@ namespace {
                         .name = "Arkivloven §14: Tvungen oppbevaring",
                         .message = "The Retention Policy brøler og velter tre stålreoler med gulnede ringpermer fra 2012 rett over deg i en kvelende sky av arkivstøv!",
                         .cooldown = 3,
-                        .currentCooldown = 0,
-                        .damageDiceCount = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
                         .damageDiceSides = 6,
                         .bonusDamage = 2,
                         .damageType = "bludgeoning",
                         .saveStat = "con",
-                        .saveDC = 14,
+                        .saveDC = 13,
                         .saveSuccessText = "Du holder pusten og stemmer imot skredet med skulderen!",
                         .saveFailText = "Du blir delvis begravet under ti års regnskapsbilag og hoster støv!",
                         .statusType = StatusType::buriedInPaper,
@@ -925,8 +921,26 @@ namespace {
                         .statusTurns = 2,
                         .statusMagnitude = -2 // Gir -2 angrep og -2 AC
                     },
-                    .dc = 16
-                },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "makuleres etter 10 år",
+                        .message = "Du slår opp i Arkivloven § 14 og leser høyt med liten skrift: «...kan makuleres etter 10 år!»\n"
+                                   "Minotauren stivner i sjokk idet tusenvis av bilag fra 2012 plutselig går ut på dato og smuldrer opp (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                           [ARKIVLOVEN §14 // UNNTAK]
+                           2012 + 10 ÅR = UTLØPT!
+                             \  ( O_O )  /  "HVA?! DET STO MED LITEN SKRIFT?!"
+                        )",
+                        .mimirComment = "Utmerket lovforståelse. Halve arkivet gikk nettopp over i rettslig glemsel.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 50
+                    },
+                    .dc = 14
+                }
+            }},
+
+            // ================= LEVEL 4 =================
+            { 4, {
                 {
                     .name = "The Zombie Cronjob",
                     .description = "En råtnende bakgrunnsprosess som våkner hvert femte minutt for å kjøre et skript ingen lenger husker hva gjør.",

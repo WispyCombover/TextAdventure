@@ -101,6 +101,12 @@
         }
     },
   "ui": {
+    "gameover": {
+      "load": "Last inn lagret sesjon",
+      "restart": "Start ny arbeidsdag (fra begynnelsen)",
+      "quit": "Avslutt spillet",
+      "prompt": "Ditt valg (1-3): > "
+    },
     "inventory": {
       "empty": "Sekken din er tom.",
       "header": "=== INNHOLD I RYGGSEKKEN ===",
@@ -10314,13 +10320,18 @@
       "name": "The Retention Policy",
       "description": "En kolossal minotaur vevd sammen av gulnede A4-ark, stifter og uoppsigelige arkivforskrifter.",
       "attackMessage": "Begraver deg under ti års lovpålagt dokumentasjon som ingen har lov til å kaste!",
-      "fieldNote": "Vokter over millioner av gulnede bilag ingen har lest siden finanskrisen.",
+      "fieldNote": "Vokter over millioner av gulnede bilag ingen har lest siden finanskrisen. Hater alt som ikke er printet på syrefritt papir.",
       "specialMove": {
         "name": "Arkivloven §14: Tvungen oppbevaring",
         "message": "The Retention Policy brøler og velter tre stålreoler med gulnede ringpermer fra 2012 rett over deg i en kvelende sky av arkivstøv!",
         "saveSuccessText": "Du holder pusten og stemmer imot skredet med skulderen!",
         "saveFailText": "Du blir delvis begravet under ti års regnskapsbilag og hoster støv!",
         "statusName": "Begravet i bilag"
+      },
+      "phraseTrigger": {
+        "phrase": "makuleres etter 10 år",
+        "message": "Du slår opp i Arkivloven § 14 og leser høyt med liten skrift: «...kan makuleres etter 10 år!»\nMinotauren stivner i sjokk idet tusenvis av bilag fra 2012 plutselig går ut på dato og smuldrer opp (-4 AC, mister denne runden)!",
+        "mimirComment": "Utmerket lovforståelse. Halve arkivet gikk nettopp over i rettslig glemsel."
       }
     },
     "the_zombie_cronjob": {

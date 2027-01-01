@@ -246,7 +246,7 @@ const std::vector<RoomBlueprint>& getFloorU2Rooms() {
                   "være revet ut av en gammel manual!",
                   "løs side (sudo make me a sandwich)" }
             },
-            .fixedMonsterLevel = 4,
+            .fixedMonsterLevel = 3,
             .fixedMonsterName = "The Retention Policy"
         }
     };
