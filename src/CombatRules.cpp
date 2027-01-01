@@ -106,12 +106,16 @@ int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
     }
 
     const item& w = *p.equippedWeapon;
-    int primaryDmg = rollAnimatedSum("Våpenskade", w.damageDiceCount, w.damageDiceSides, crit, flatBonus);
+    int primaryDmg = rollAnimatedSum(
+        Loc::str("ui.combat.weapon_damage_label", "Våpenskade"),
+        w.damageDiceCount, w.damageDiceSides, crit, flatBonus);
     int totalDamage = applyDamageModifiers(primaryDmg, w.damageType, m);
 
     if (w.extraDiceCount > 0) {
         if (!w.isContainer || w.isFilled) {
-            int extraDmg = rollAnimatedSum("Ekstraskade (" + w.extraDamageType + ")", w.extraDiceCount, w.extraDiceSides, crit, 0);
+            int extraDmg = rollAnimatedSum(
+                Loc::fmt("ui.combat.extra_damage_label", "Ekstraskade ({type})", {{"type", w.extraDamageType}}),
+                w.extraDiceCount, w.extraDiceSides, crit, 0);
             totalDamage += applyDamageModifiers(extraDmg, w.extraDamageType, m);
         }
     }
@@ -129,7 +133,9 @@ int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster
     int diceSides = (thrownItem.damageDiceSides > 0) ? thrownItem.damageDiceSides : 4;
     std::string dmgType = thrownItem.damageType.empty() ? "bludgeoning" : thrownItem.damageType;
 
-        int baseDmg = rollAnimatedSum("Kasteskade", diceCount, diceSides, crit, flatBonus);
+    int baseDmg = rollAnimatedSum(
+        Loc::str("ui.combat.throw_damage_label", "Kasteskade"),
+        diceCount, diceSides, crit, flatBonus);
     int totalDamage = applyDamageModifiers(std::max(1, baseDmg), dmgType, m);
 
     if (thrownItem.extraDiceCount > 0) {
@@ -144,7 +150,9 @@ int rollPlayerThrowDamage(const player& p, const item& thrownItem, const monster
 }
 
 int rollMonsterDamage(const monster& m, bool crit) {
-    int rolled = rollAnimatedSum(m.name + " skade", m.damageDiceCount, m.damageDiceSides, crit, m.attackDamage);
+    int rolled = rollAnimatedSum(
+        Loc::fmt("ui.combat.monster_damage_label", "{monster} skade", {{"monster", m.name}}),
+        m.damageDiceCount, m.damageDiceSides, crit, m.attackDamage);
     return std::max(0, rolled);
 }
 

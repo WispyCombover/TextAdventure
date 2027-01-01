@@ -786,7 +786,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "Dør merket 'Reply All Apocalypse' ({ADDR}).", true },
                 { "synergi",              "synergy_sanctum",      "synergy_cult_door",
                   "En anonym dør gjemt bak en plakat. Noen har risset inn et "
-                  "uendelighetssymbol i dørkarmen." }
+                  "uendelighetssymbol i dørkarmen.", true }
             },
             .scenery = {
                 { {"plakat", "vegg"},
@@ -801,16 +801,16 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .interactables = {
                 {
                     .id = "synergy_door_puzzle",
-                    .nouns = { "dør", "plakat", "synergi", "skyvevindu" },
+                    .nouns = { "dør", "door", "plakat", "poster", "synergi", "synergy", "skyvevindu", "hatch" },
                     .solutions = {
                         {
-                            .verbs = { "synergi" },
+                            .verbs = { "synergi", "synergy", "si", "say", "hvisk", "whisper", "bank", "knock" },
                             .successText = "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\n"
                                             "Skyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\n"
                                             "Låsen klikker opp!"
                         },
                         {
-                            .verbs = { "spark", "bryt", "slå", "tving" },
+                            .verbs = { "spark", "bryt", "slå", "tving", "kick", "break", "smash", "force" },
                             .stat = "str",
                             .dc = 15,
                             .failDamage = 2,

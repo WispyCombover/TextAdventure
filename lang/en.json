@@ -582,6 +582,9 @@
             "cannot_drink": "You cannot drink {item}."
         },
         "combat": {
+            "weapon_damage_label": "Weapon damage",
+            "throw_damage_label": "Throw damage",
+            "monster_damage_label": "{monster} damage",
             "deadline_no_keys": "Hold on... They aren't here. The Deadline Monster only swallowed a half-eaten timesheet and an empty keyring! Logs show the production keys were revoked and uploaded to Mimir Core v7.0 on the 7th floor at 09:00 this morning. You'll need signed authorization from Legal in the east wing to head further upstairs.",
             "encounter_banner": "!!! HORROR AND DREAD !!!",
             "encounter_intro": "You encounter a {monster}!",
@@ -5188,31 +5191,46 @@
         "synergy_door_puzzle": {
           "nouns": [
             "door",
+            "dør",
             "poster",
+            "plakat",
             "synergy",
-            "peephole"
+            "synergi",
+            "hatch",
+            "skyvevindu"
           ],
-          "alreadySolvedText": "The door into the Synergy Circle already stands unlocked.",
-          "solvedText": "The path into 'synergy' is now open!",
           "solutions": [
             {
               "verbs": [
-                "synergy"
+                "synergy",
+                "synergi",
+                "say",
+                "si",
+                "whisper",
+                "hvisk",
+                "knock",
+                "bank"
               ],
-              "successText": "You knock three times on the hidden door behind the poster and whisper: 'Synergy.'\nThe sliding peephole clicks open. A pair of overly enthusiastic eyes squints out: 'Welcome into the fold, partner!'\nThe deadbolt slides open!"
+              "successText": "You knock three times on the hidden door behind the poster and whisper: 'Synergy.'\nThe sliding hatch opens. A pair of overly enthusiastic eyes peers out: 'Welcome into the warmth, partner!'\nThe lock clicks open!"
             },
             {
               "verbs": [
                 "kick",
-                "pry",
+                "break",
                 "smash",
-                "force"
+                "force",
+                "spark",
+                "bryt",
+                "slå",
+                "tving"
               ],
               "startText": "You take a running start and kick the hidden door behind the poster (STR check: {roll} vs {dc})...",
-              "successText": "CRACK! The latch gives way and the door flies open with a bang!",
-              "failText": "The door doesn't budge, and you get a paper cut from an ergonomics poster on your foot (-2 HP)."
+              "successText": "CRACK! The lock gives way and the door flies open with a bang!",
+              "failText": "The door doesn't budge, and you get a splinter from an ergonomics poster in your foot (-2 HP)."
             }
-          ]
+          ],
+          "alreadySolvedText": "The door to the Synergy Circle is already unlocked.",
+          "solvedText": "The path toward 'synergy' is now open!"
         }
       }
     },

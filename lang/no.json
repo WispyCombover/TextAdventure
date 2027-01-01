@@ -582,6 +582,9 @@
             "cannot_drink": "Du kan ikke drikke {item}."
         },
         "combat": {
+            "weapon_damage_label": "Våpenskade",
+            "throw_damage_label": "Kasteskade",
+            "monster_damage_label": "{monster} skade",
             "deadline_no_keys": "Vent litt... De ligger ikke her. Deadlinemonsteret svelget bare en halvspist timeliste og en tom nøkkelring! Loggene viser at produksjonsnøklene ble revokert og lastet opp til Mimir Core v7.0 i 7. etasje kl. 09:00 i morges. Du må skaffe signert fullmakt fra Juridisk i østfløyen for å komme deg videre oppover.",
             "encounter_banner": "!!! SKREKK OG GRU !!!",
             "encounter_intro": "Du møter på en {monster}!",
@@ -5216,19 +5219,28 @@
         }
       ],
       "interactables": {
-        "synergy_door_puzzle": {
+                "synergy_door_puzzle": {
           "nouns": [
             "dør",
+            "door",
             "plakat",
+            "poster",
             "synergi",
-            "skyvevindu"
+            "synergy",
+            "skyvevindu",
+            "hatch"
           ],
-          "alreadySolvedText": "Døren inn til Synergi-sirkelen står allerede ulåst.",
-          "solvedText": "Veien inn mot 'synergi' er nå åpen!",
           "solutions": [
             {
               "verbs": [
-                "synergi"
+                "synergi",
+                "synergy",
+                "si",
+                "say",
+                "hvisk",
+                "whisper",
+                "bank",
+                "knock"
               ],
               "successText": "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\nSkyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\nLåsen klikker opp!"
             },
@@ -5237,13 +5249,19 @@
                 "spark",
                 "bryt",
                 "slå",
-                "tving"
+                "tving",
+                "kick",
+                "break",
+                "smash",
+                "force"
               ],
               "startText": "Du tar sats og sparker til den skjulte døren bak plakaten (STR-sjekk: {roll} vs {dc})...",
               "successText": "KRAK! Låsen gir etter og døren flyr opp med et brak!",
               "failText": "Døren rikker seg ikke, og du får en flis av en ergonomi-plakat i foten (-2 HP)."
             }
-          ]
+          ],
+          "alreadySolvedText": "Døren inn til Synergi-sirkelen står allerede ulåst.",
+          "solvedText": "Veien inn mot 'synergi' er nå åpen!"
         }
       }
     },

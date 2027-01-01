@@ -37,6 +37,16 @@ struct CombatQuickbarGuard {
     }
 };
 
+struct CombatHudGuard {
+    const player& p;
+    Room*& currentRoom;
+    const std::vector<std::shared_ptr<item>>& inventory;
+
+    ~CombatHudGuard() {
+        syncHud(p, currentRoom, inventory);
+    }
+};
+
 std::string monsterKey(const monster& m) {
     return makeSlug(m.name);
 }
@@ -297,6 +307,7 @@ static void printTacticalSummary(
 bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<item>>& inventory) {
     syncHud(p, currentRoom, inventory);
     CombatQuickbarGuard quickbarGuard;
+    CombatHudGuard hudGuard{ p, currentRoom, inventory };
     p.clearFlag("combat_timestop_1");
     p.clearFlag("combat_timestop_2");
     monster* m = currentRoom->occupant.get();
@@ -320,6 +331,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     const int baseMonsterAttackDamage = m->attackDamage;
 
     while (m->hp > 0 && p.playerHP > 0) {
+        syncHud(p, currentRoom, inventory);
         bool monsterStunnedThisTurn = false;
         if (p.hasFlag("combat_timestop_2")) {
             p.clearFlag("combat_timestop_2");
@@ -1115,6 +1127,7 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 monsterDemoralizedTurns
             );
         }
+        syncHud(p, currentRoom, inventory);
     }
     return true;
 }
