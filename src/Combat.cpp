@@ -154,6 +154,9 @@ static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
         triggerEasterEgg(p, "white_toyota");
         p.setFlag("white_toyota_towed");
     }
+    if (m->id == "arch_facilitator") {
+        p.setFlag("synergy_sanctum_cleared");
+    }
     p.gainXp(m->xpReward);
 
     updateRoomAfterBossDefeat(currentRoom);

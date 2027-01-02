@@ -5387,7 +5387,7 @@
         }
       ],
       "interactables": {
-                "synergy_door_puzzle": {
+        "synergy_door_puzzle": {
           "nouns": [
             "dør",
             "plakat",
@@ -5396,18 +5396,18 @@
             "door",
             "poster"
           ],
-          "noSolutionText": "Du banker på den anonyme døren. Et lite skyvevindu glir opp, og en ivrig stemme hvisker: 'Kodeordet for å komme inn i varmen?' (Skriv f.eks. 'si synergi' eller 'synergi').",
+          "noSolutionText": "Du banker på den anonyme døren. Et lite skyvevindu glir opp, og en ivrig stemme hvisker: 'Kodeordet for å komme inn i varmen?' (Skriv 'si <kodeord>' for å svare).",
           "alreadySolvedText": "Døren inn til Synergi-sirkelen står allerede ulåst.",
           "solvedText": "Veien inn mot 'synergi' er nå åpen!",
           "solutions": [
             {
               "verbs": [
-                "synergi",
                 "synergy",
-                "si",
-                "hvisk",
-                "say",
-                "whisper"
+                "synergi",
+                "say synergy",
+                "whisper synergy",
+                "si synergi",
+                "hvisk synergi"
               ],
               "successText": "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\nSkyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\nLåsen klikker opp!"
             },
@@ -5782,7 +5782,51 @@
         {
           "direction": "dør"
         }
-      ]
+      ],
+      "interactables": {
+          "synergy_manifest_altar": {
+            "nouns": [
+              "bok",
+              "hellig bok",
+              "manifest",
+              "synergiens manifest",
+              "alter",
+              "book",
+              "manifesto",
+              "altar"
+            ],
+            "noSolutionText": "Erke-Fasilitatoren smekker deg over fingrene med den røde laserpekeren! 'HALT! Kun sertifiserte Synergi-Partnere får røre Manifestet!' (Snakk med ham først, eller prøv å 'stjel manifest'!).",
+            "alreadySolvedText": "Puten midt på espresso-alteret er nå tom.",
+            "solvedText": "[FUNNET] Du sikret deg 'Synergiens Manifest'!",
+            "solutions": [
+              {
+                "verbs": [
+                  "ta",
+                  "plukk",
+                  "hent",
+                  "stjel",
+                  "take",
+                  "grab",
+                  "pick",
+                  "steal"
+                ],
+                "successText": "Med Erke-Fasilitatoren ute av bildet løfter du forsiktig 'Synergiens Manifest' fra puten på alteret."
+              },
+              {
+                "verbs": [
+                  "stjel",
+                  "napp",
+                  "list",
+                  "steal",
+                  "snatch"
+                ],
+                "startText": "Du prøver å nappe til deg den hellige boken mens Erke-Fasilitatoren er opptatt med 3D-grafen (DEX-sjekk: {roll} vs {dc})...",
+                "successText": "Lynraskt bytter du ut boken med en bunke post-it-lapper uten at noen i Sirkelen merker det!",
+                "failText": "Erke-Fasilitatoren snapper deg på fersken! 'KJETTER! Han prøver å stjele kjerneleveransen vår! VI TAR DETTE OFFLINE!'"
+              }
+            ]
+          }
+        }
     },
     "elevator_f3": {
       "name": "Personheis - 3. etasje",

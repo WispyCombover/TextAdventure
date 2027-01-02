@@ -564,7 +564,9 @@ void syncHud(const player& p,
             if (!listedTargets.insert(lowNoun).second) continue;
 
             std::string actVerb = isEn ? "use " : "bruk ";
-            if (!it.solutions.empty() && !it.solutions.front().verbs.empty()) {
+            if (it.id == "synergy_door_puzzle") {
+                actVerb = isEn ? "knock " : "bank ";
+            } else if (!it.solutions.empty() && !it.solutions.front().verbs.empty()) {
                 const std::string& firstVerb = it.solutions.front().verbs.front();
                 if (firstVerb.find(' ') != std::string::npos) {
                     actVerb = isEn ? "look " : "se ";

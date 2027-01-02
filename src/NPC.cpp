@@ -1847,7 +1847,8 @@ std::unique_ptr<NPC> createSynergyLeader() {
               .setsState = 1,
               .xpReward = 50,
               .requiresVest = true,
-              .forbidsFlag = "synergy_door_kicked" },
+              .forbidsFlag = "synergy_door_kicked",
+              .setsFlags = { "synergy_sanctum_cleared" } },
             { .playerText = "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)",
               .nextNodeIndex = 1,
               .forbidsFlag = "synergy_door_kicked" },
@@ -1857,7 +1858,8 @@ std::unique_ptr<NPC> createSynergyLeader() {
               .requiresItem = "liten gummiand",
               .setsState = 1,
               .xpReward = 50,
-              .forbidsFlag = "synergy_door_kicked" },
+              .forbidsFlag = "synergy_door_kicked",
+              .setsFlags = { "synergy_sanctum_cleared" } },
             { .playerText = "Kutt ut det tullet der. Gi meg adgangskortet til 3. etasje før jeg refaktorerer deg! (Angrip)",
               .nextNodeIndex = 7 },
             { .playerText = "Jeg gikk visst feil. (Trekk deg rolig tilbake)",
@@ -1903,7 +1905,8 @@ std::unique_ptr<NPC> createSynergyLeader() {
               .requiresItem = "organisasjonskart",
               .takesItem = "organisasjonskart",
               .setsState = 1,
-              .xpReward = 40 },
+              .xpReward = 40,
+              .setsFlags = { "synergy_sanctum_cleared" } },
             { .playerText = "Jeg har dessverre ingenting å ofre akkurat nå. (Kom tilbake senere)", .nextNodeIndex = -1 }
         }
     });

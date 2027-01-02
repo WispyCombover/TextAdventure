@@ -5355,7 +5355,7 @@
         }
       ],
       "interactables": {
-                "synergy_door_puzzle": {
+        "synergy_door_puzzle": {
           "nouns": [
             "door",
             "poster",
@@ -5364,7 +5364,7 @@
             "dør",
             "plakat"
           ],
-          "noSolutionText": "You knock on the anonymous door. A small sliding hatch opens, and an overly enthusiastic voice whispers: 'The sacred password to enter the warmth?' (Type e.g. 'say synergy' or 'synergy').",
+          "noSolutionText": "You knock on the anonymous door. A small sliding hatch opens, and an overly enthusiastic voice whispers: 'The sacred password to enter the warmth?' (Type 'say <password>' to answer).",
           "alreadySolvedText": "The door into the Synergy Circle is already unlocked.",
           "solvedText": "The path toward 'synergy' is now open!",
           "solutions": [
@@ -5372,10 +5372,10 @@
               "verbs": [
                 "synergy",
                 "synergi",
-                "say",
-                "whisper",
-                "si",
-                "hvisk"
+                "say synergy",
+                "whisper synergy",
+                "si synergi",
+                "hvisk synergi"
               ],
               "successText": "You knock three times on the hidden door behind the poster and whisper: 'Synergy.'\nThe sliding hatch opens. A pair of overly enthusiastic eyes peers out: 'Welcome into the warmth, partner!'\nThe lock clicks open!"
             },
@@ -5744,7 +5744,52 @@
         {
           "direction": "door"
         }
-      ]
+      ],
+      "interactables": {
+          "synergy_manifest_altar": {
+            "nouns": [
+              "manifesto",
+              "the synergy manifesto",
+              "book",
+              "sacred tome",
+              "tome",
+              "altar",
+              "bok",
+              "manifest"
+            ],
+            "noSolutionText": "The Arch-Facilitator slaps your fingers with his red laser pointer! 'HALT! Only certified Synergy Partners may touch the Manifesto!' (Talk to him first, or try 'steal manifesto'!).",
+            "alreadySolvedText": "The cushion in the middle of the espresso altar is now empty.",
+            "solvedText": "[FOUND] You secured 'the synergy manifesto'!",
+            "solutions": [
+              {
+                "verbs": [
+                  "take",
+                  "grab",
+                  "pick",
+                  "steal",
+                  "ta",
+                  "plukk",
+                  "hent",
+                  "stjel"
+                ],
+                "successText": "With the Arch-Facilitator no longer standing in your way, you carefully lift 'the synergy manifesto' from the altar cushion."
+              },
+              {
+                "verbs": [
+                  "steal",
+                  "snatch",
+                  "swipe",
+                  "stjel",
+                  "napp",
+                  "list"
+                ],
+                "startText": "You try to snatch the sacred tome while the Arch-Facilitator is distracted by the 3D chart (DEX check: {roll} vs {dc})...",
+                "successText": "Lightning-fast, you swap the tome with a stack of sticky notes without anyone in the Circle noticing!",
+                "failText": "The Arch-Facilitator catches you red-handed! 'HERETIC! He's trying to steal our core deliverable! WE ARE TAKING THIS OFFLINE!'"
+              }
+            ]
+          }
+        }
     },
     "elevator_f3": {
       "name": "Passenger Elevator - 3rd Floor",
