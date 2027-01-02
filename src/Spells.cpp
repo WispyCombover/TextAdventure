@@ -638,7 +638,11 @@ castResult castSpell(
     }
 
     const bool sudoWasActive = p.sudoActive;
-    const int cost = (sudoWasActive && s->special != spellSpecial::Sudo) ? 0 : s->manaCost;
+    int baseCost = s->manaCost;
+    if (p.hasFlag("perk_root_cache") && baseCost > 1) {
+        baseCost -= 1;
+    }
+    const int cost = (sudoWasActive && s->special != spellSpecial::Sudo) ? 0 : baseCost;
 
     if (p.playerMana < cost) {
         std::cout << s->fizzleMessage << " (Mana: " << p.playerMana << "/" << p.playerMaxMana << ")\n";

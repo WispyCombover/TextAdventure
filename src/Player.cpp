@@ -42,6 +42,9 @@ int player::getTotalAC() const {
     if (spec == Specialization::Frontend) {
         total += 1;
     }
+    if (hasFlag("perk_ergonomic_stance")) {
+        total += 2;
+    }
     total += acFromEffects();
     return total;
 }
@@ -287,6 +290,92 @@ void player::chooseSpecialization() {
     restoreDefaultQuickActions();
 }
 
+void player::chooseSeniorPerk() {
+#ifndef USE_RAYLIB_GUI
+    if (std::cin.rdbuf()->in_avail() > 0) {
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+#endif
+
+    term::setQuickActions({ "1", "2", "3" });
+
+    std::cout << "\n" << ui::CYAN << ui::BOLD
+              << "====================================================================\n"
+              << "   " << Loc::str("ui.player.perk_header", "DU HAR NÅDD LEVEL 6! VELG EN SENIOR-PERK") << "\n"
+              << "====================================================================\n"
+              << ui::RESET << "\n";
+
+    std::cout << "  " << ui::CYAN << Loc::str("ui.player.perk1_title", "[1] DOUBLE COMMIT") << ui::RESET
+              << "        " << ui::YELLOW << "+1 angrep | +2 våpenskade" << ui::RESET << "\n"
+              << "      " << Loc::str("ui.player.perk1_desc", "Du pusher alltid to ganger for sikkerhets skyld.") << "\n\n"
+              << "  " << ui::CYAN << Loc::str("ui.player.perk2_title", "[2] ROOT CACHE") << ui::RESET
+              << "           " << ui::YELLOW << "+15 Maks Mana | -1 MP på alle formler" << ui::RESET << "\n"
+              << "      " << Loc::str("ui.player.perk2_desc", "Du har lagret hele man-siden i hurtigminnet.") << "\n\n"
+              << "  " << ui::CYAN << Loc::str("ui.player.perk3_title", "[3] ERGONOMISK STILLING") << ui::RESET
+              << "  " << ui::YELLOW << "+2 AC | +10 Maks HP" << ui::RESET << "\n"
+              << "      " << Loc::str("ui.player.perk3_desc", "Du har endelig stilt inn korsryggstøtten på kontorstolen.") << "\n\n";
+
+    int invalidTries = 0;
+
+    while (true) {
+        std::cout << "\n" << Loc::str("ui.player.choose_perk_prompt", "Velg Senior-perk (1-3): > ");
+        std::string choice;
+
+        if (!term::readLine(choice)) {
+            std::cin.clear();
+            setFlag("perk_caffeine_overload");
+            playerMaxHP += 8;
+            playerHP = std::min(playerMaxHP, playerHP + 8);
+            playerMaxMana += 8;
+            playerMana = std::min(playerMaxMana, playerMana + 8);
+            std::cout << "\n" << Loc::str("ui.player.perk_caffeine_msg",
+                "[MIMIR]: 'Input-strøm brutt under vurdering. Systemet antar du sovnet på F5-tasten og injiserer nødkoffein (+8 Maks HP, +8 Maks Mana).'") << "\n";
+            break;
+        }
+
+        choice = trimCopy(choice);
+
+        if (choice == "1") {
+            setFlag("perk_double_commit");
+            std::cout << "\n" << Loc::str("ui.player.perk_double_msg",
+                "[MIMIR]: 'Senior-perk aktivert: Double Commit (+1 angrep, +2 våpenskade)!'") << "\n";
+            break;
+        } else if (choice == "2") {
+            setFlag("perk_root_cache");
+            playerMaxMana += 15;
+            playerMana = std::min(playerMaxMana, playerMana + 15);
+            std::cout << "\n" << Loc::str("ui.player.perk_cache_msg",
+                "[MIMIR]: 'Senior-perk aktivert: Root Cache (+15 Maks Mana, -1 MP på formler)!'") << "\n";
+            break;
+        } else if (choice == "3") {
+            setFlag("perk_ergonomic_stance");
+            playerMaxHP += 10;
+            playerHP = std::min(playerMaxHP, playerHP + 10);
+            std::cout << "\n" << Loc::str("ui.player.perk_ergo_msg",
+                "[MIMIR]: 'Senior-perk aktivert: Ergonomisk Stilling (+2 AC, +10 Maks HP)!'") << "\n";
+            break;
+        }
+
+        invalidTries++;
+        if (invalidTries >= 3) {
+            setFlag("perk_middle_manager");
+            dataBalanceKB += 500;
+            std::cout << "\n" << Loc::str("ui.player.perk_manager_msg",
+                "[MIMIR]: 'Tre ugyldige forsøk på seniornivå. HR konkluderer med at du er klar for personalansvar: Mellomleder-syndromet (+500 kB bonus, -1 våpenskade)!'") << "\n";
+            break;
+        }
+
+        std::cout << "\n" << Loc::str("ui.player.invalid_1_3",
+            "[MIMIR]: 'Ugyldig valg. Tast 1, 2 eller 3.'") << "\n";
+    }
+
+    term::setQuickActions({ "" });
+    std::cout << "\n" << Loc::str("ui.player.press_enter_continue", "Trykk ENTER for å fortsette...");
+    std::string dummy;
+    term::readLine(dummy);
+    restoreDefaultQuickActions();
+}
+
 void player::gainXp(int amount) {
     playerXP += amount;
     std::cout << "\n" << Loc::fmt("ui.player.gained_xp", "[XP] Du fikk {xp} XP!",
@@ -308,6 +397,9 @@ void player::gainXp(int amount) {
     }
     if (playerLvl >= 3 && spec == Specialization::None) {
         chooseSpecialization();
+    }
+    if (playerLvl >= 6 && !hasChosenSeniorPerk()) {
+        chooseSeniorPerk();
     }
     if (leveledUp) {
         mimir::react(mimir::Event::LevelUp, *this);
@@ -406,6 +498,16 @@ void player::printStats() const {
               << ui::YELLOW << getBackgroundName() << ui::RESET << "\n";
     std::cout << ui::GRAY << Loc::str("ui.player.stats_spec", "Spesialisering: ") << ui::RESET
               << ui::YELLOW << getSpecializationName() << ui::RESET << "\n";
+    std::string perkName = Loc::str("ui.player.perk_none", "Ingen (Låses opp på lvl 6)");
+        if (hasFlag("perk_double_commit"))         perkName = Loc::str("ui.player.perk_name_double", "Double Commit (+1 angrep, +2 skade)");
+        else if (hasFlag("perk_root_cache"))       perkName = Loc::str("ui.player.perk_name_cache", "Root Cache (+15 Mana, -1 MP kostnad)");
+        else if (hasFlag("perk_ergonomic_stance")) perkName = Loc::str("ui.player.perk_name_ergo", "Ergonomisk Stilling (+2 AC, +10 HP)");
+        else if (hasFlag("perk_middle_manager"))   perkName = Loc::str("ui.player.perk_name_manager", "Mellomleder-syndromet (-1 skade)");
+        else if (hasFlag("perk_caffeine_overload"))perkName = Loc::str("ui.player.perk_name_caffeine", "Koffein-overdose (+8 HP/Mana)");
+
+        std::cout << ui::GRAY << Loc::str("ui.player.stats_perk", "Senior-perk:    ") << ui::RESET
+                << ui::YELLOW << perkName << ui::RESET << "\n";
+
 
     std::cout << ui::GREEN << "HP: " << playerHP << "/" << playerMaxHP << ui::RESET
               << " | " << ui::CYAN << "Mana: " << playerMana << "/" << playerMaxMana << ui::RESET

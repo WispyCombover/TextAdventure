@@ -121,6 +121,14 @@ struct player {
     void chooseBackground();
     void chooseSpecialization();
 
+    void chooseSeniorPerk();
+    bool hasChosenSeniorPerk() const {
+        return hasFlag("perk_double_commit") ||
+               hasFlag("perk_root_cache") ||
+               hasFlag("perk_ergonomic_stance") ||
+               hasFlag("perk_middle_manager") ||
+               hasFlag("perk_caffeine_overload");
+    }
 
     int getModifier(int statValue) const {
         const int d = statValue - 10;

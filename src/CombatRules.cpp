@@ -63,9 +63,11 @@ int playerMeleeAttackBonus(const player& p) {
     if (p.equippedWeapon && p.equippedWeapon->isRanged) {
         return playerThrowAttackBonus(p);
     }
-    return p.playerLvl
+    int bonus = p.playerLvl
         + p.attackFromEffects()
         + p.getModifier(p.str);
+    if (p.hasFlag("perk_double_commit")) bonus += 1;
+    return bonus;
 }
 
 int playerThrowAttackBonus(const player& p) {
@@ -77,6 +79,7 @@ int playerThrowAttackBonus(const player& p) {
     if (p.spec == Specialization::Frontend) {
         bonus += 2;
     }
+    if (p.hasFlag("perk_double_commit")) bonus += 1;
     return bonus;
 }
 
@@ -104,6 +107,9 @@ int rollPlayerMeleeDamage(const player& p, const monster& m, bool crit) {
     if (!p.equippedWeapon) {
         return applyDamageModifiers(flatBonus, "bludgeoning", m);
     }
+
+    if (p.hasFlag("perk_double_commit")) flatBonus += 2;
+    if (p.hasFlag("perk_middle_manager")) flatBonus = std::max(0, flatBonus - 1);
 
     const item& w = *p.equippedWeapon;
     int primaryDmg = rollAnimatedSum(
