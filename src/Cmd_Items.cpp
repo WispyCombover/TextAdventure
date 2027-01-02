@@ -28,6 +28,39 @@ static std::string getSlotName(int slot) {
     }
 }
 
+static std::string recipeLocKey(const std::string& resultItem, const std::string& field) {
+    std::string lower = toLowerNorwegian(trimCopy(resultItem));
+    std::string slug;
+    bool prevUnderscore = false;
+
+    for (size_t i = 0; i < lower.size(); ) {
+        unsigned char c = static_cast<unsigned char>(lower[i]);
+        if (c == 0xC3 && i + 1 < lower.size()) {
+            unsigned char c2 = static_cast<unsigned char>(lower[i + 1]);
+            std::string rep;
+            if (c2 == 0xA6 || c2 == 0x86) rep = "ae";
+            else if (c2 == 0xB8 || c2 == 0x98) rep = "oe";
+            else if (c2 == 0xA5 || c2 == 0x85) rep = "aa";
+            if (!rep.empty()) {
+                slug += rep;
+                prevUnderscore = false;
+                i += 2;
+                continue;
+            }
+        }
+        if (std::isalnum(c)) {
+            slug += static_cast<char>(std::tolower(c));
+            prevUnderscore = false;
+        } else if (!slug.empty() && !prevUnderscore) {
+            slug += '_';
+            prevUnderscore = true;
+        }
+        ++i;
+    }
+    while (!slug.empty() && slug.back() == '_') slug.pop_back();
+    return "recipes." + slug + "." + field;
+}
+
 struct LoreBook {
     std::string itemId;
     std::string flagName;
@@ -479,7 +512,9 @@ void handleCraft(const std::string& targetInput, Room* currentRoom, player& p, s
         std::string reqScenery = toLowerNorwegian(recipe->requiredScenery);
         if (!currentRoom || currentRoom->scenery.count(reqScenery) == 0)
         {
-            std::string station = recipe->stationName.empty() ? recipe->requiredScenery : recipe->stationName;
+            std::string station = Loc::str(
+                recipeLocKey(recipe->resultItem, "stationName"),
+                recipe->stationName.empty() ? recipe->requiredScenery : recipe->stationName);
             item preview = getItem(recipe->resultItem);
             std::cout << ui::YELLOW << Loc::fmt("ui.items.craft_missing_station",
                 "Du vet hvordan du skal lage {item}, men du mangler riktig arbeidsstasjon her! (Krever: {station})",
@@ -503,7 +538,7 @@ void handleCraft(const std::string& targetInput, Room* currentRoom, player& p, s
     inventory.push_back(std::make_shared<item>(crafted));
 
     std::cout << "\n";
-    printWrapped(recipe->craftText);
+    printWrapped(Loc::str(recipeLocKey(recipe->resultItem, "craftText"), recipe->craftText));
     std::cout << Loc::fmt("ui.items.added_to_inv", "[Lagt til i sekken: {item}]", { {"item", crafted.name} }) << "\n";
 
     const std::string recipeKey = toLowerNorwegian(recipe->resultItem);
@@ -920,41 +955,45 @@ void listRecipes(const player& p) {
         { {"discovered", std::string(ui::YELLOW) + std::to_string(discovered)},
           {"total", std::to_string(allRecipes.size()) + ui::RESET} }) << "\n\n";
 
-    std::vector<std::string> categories;
-    for (const auto& r : allRecipes) {
-        if (std::find(categories.begin(), categories.end(), r.category) == categories.end()) {
-            categories.push_back(r.category);
-        }
-    }
+      std::vector<std::string> categories;
+  for (const auto& r : allRecipes) {
+      std::string locCat = Loc::str(recipeLocKey(r.resultItem, "category"), r.category);
+      if (std::find(categories.begin(), categories.end(), locCat) == categories.end()) {
+          categories.push_back(locCat);
+      }
+  }
 
-    for (const auto& cat : categories) {
-        std::cout << ui::CYAN << ui::BOLD << "=== " << cat << " ===" << ui::RESET << "\n";
-        for (const auto& r : allRecipes) {
-            if (r.category != cat) continue;
+  for (const auto& cat : categories) {
+      std::cout << ui::CYAN << ui::BOLD << "=== " << cat << " ===" << ui::RESET << "\n";
+      for (const auto& r : allRecipes) {
+          std::string locCat = Loc::str(recipeLocKey(r.resultItem, "category"), r.category);
+          if (locCat != cat) continue;
 
-            bool isKnown = p.knownRecipes.count(toLowerNorwegian(r.resultItem)) > 0;
-            if (isKnown) {
-                item resItem = getItem(r.resultItem);
-                item ing1Item = getItem(r.ingredient1);
-                item ing2Item = getItem(r.ingredient2);
-                std::cout << "  " << ui::GREEN << "[X] " << ui::BOLD << toUpperNorwegian(resItem.name) << ui::RESET << "\n";
-                std::cout << "      " << Loc::str("ui.items.recipe_label", "Oppskrift:") << " "
-                          << ui::YELLOW << ing1Item.name << ui::RESET
-                          << " + " << ui::YELLOW << ing2Item.name << ui::RESET << "\n";
-                if (!r.stationName.empty()) {
-                    std::cout << "      " << Loc::str("ui.items.station_label", "Stasjon:") << "   "
-                              << ui::MAGENTA << r.stationName << ui::RESET << "\n";
-                }
-            } else {
-                std::cout << "  " << ui::GRAY << "[ ] ???";
-                if (!r.hint.empty()) {
-                    std::cout << "  (" << Loc::str("ui.items.hint_label", "Hint:") << " " << r.hint << ")";
-                }
-                std::cout << ui::RESET << "\n";
-            }
-        }
-        std::cout << "\n";
-    }
+          bool isKnown = p.knownRecipes.count(toLowerNorwegian(r.resultItem)) > 0;
+          if (isKnown) {
+              item resItem = getItem(r.resultItem);
+              item ing1Item = getItem(r.ingredient1);
+              item ing2Item = getItem(r.ingredient2);
+              std::cout << "  " << ui::GREEN << "[X] " << ui::BOLD << toUpperNorwegian(resItem.name) << ui::RESET << "\n";
+              std::cout << "      " << Loc::str("ui.items.recipe_label", "Oppskrift:") << " "
+                        << ui::YELLOW << ing1Item.name << ui::RESET
+                        << " + " << ui::YELLOW << ing2Item.name << ui::RESET << "\n";
+              std::string locStation = Loc::str(recipeLocKey(r.resultItem, "stationName"), r.stationName);
+              if (!locStation.empty()) {
+                  std::cout << "      " << Loc::str("ui.items.station_label", "Stasjon:") << "   "
+                            << ui::MAGENTA << locStation << ui::RESET << "\n";
+              }
+          } else {
+              std::cout << "  " << ui::GRAY << "[ ] ???";
+              std::string locHint = Loc::str(recipeLocKey(r.resultItem, "hint"), r.hint);
+              if (!locHint.empty()) {
+                  std::cout << "  (" << Loc::str("ui.items.hint_label", "Hint:") << " " << locHint << ")";
+              }
+              std::cout << ui::RESET << "\n";
+          }
+      }
+      std::cout << "\n";
+  }
 
     std::cout << Loc::str("ui.items.craft_usage_hint", "Bruk: ")
               << ui::YELLOW << Loc::str("ui.items.craft_usage_cmd", "kombiner <ting 1> med <ting 2>")

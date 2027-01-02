@@ -101,6 +101,8 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
         { 1, -1 }, { 1, 1 }, { -1, 1 }, { -1, -1 }
     };
 
+        const std::string startFloor = detectFloorLabel(startRoom->id);
+
     while (!q.empty() && nodes.size() < 32) {
         QueueEntry cur = q.front();
         q.pop();
@@ -122,15 +124,27 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
             node.isLocked = dirIt->second.isLocked;
         }
 
-        std::set<const Room*> seenNeighbors;
-
+        // Samle utganger og sorter slik at kompassretninger plasseres FØR navngitte dører
+        struct NeighborExit {
+            std::string dir;
+            const Room::Exit* exit;
+            bool isCompass;
+        };
+        std::vector<NeighborExit> sortedExits;
         for (const auto& [dir, exit] : r->exits) {
             if (exit.hidden || !exit.destination) continue;
-            if (r->id.rfind("stairwell_", 0) == 0 && exit.destination->id.rfind("stairwell_", 0) == 0) {
-                continue;
-            }
+            if (detectFloorLabel(exit.destination->id) != startFloor) continue;
+            auto [dx, dy] = directionToOffset(dir);
+            sortedExits.push_back({ dir, &exit, (dx != 0 || dy != 0) });
+        }
+        std::stable_sort(sortedExits.begin(), sortedExits.end(), [](const NeighborExit& a, const NeighborExit& b) {
+            return a.isCompass > b.isCompass;
+        });
 
-            const Room* dest = exit.destination;
+        std::set<const Room*> seenNeighbors;
+
+        for (const auto& ne : sortedExits) {
+            const Room* dest = ne.exit->destination;
             if (!seenNeighbors.insert(dest).second) continue;
 
             if (!r->visited && !dest->visited) continue;
@@ -143,7 +157,7 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
                 nx = existingIt->second.first;
                 ny = existingIt->second.second;
             } else {
-                auto [dx, dy] = directionToOffset(dir);
+                auto [dx, dy] = directionToOffset(ne.dir);
                 if (dx != 0 || dy != 0) {
                     int tryX = cur.x + dx;
                     int tryY = cur.y + dy;
@@ -173,7 +187,7 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
                 }
             }
 
-            bool isLocked = (exit.door && exit.door->isLocked);
+            bool isLocked = (ne.exit->door && ne.exit->door->isLocked);
             node.edges.push_back({ nx - cur.x, ny - cur.y, isLocked });
         }
 
