@@ -381,10 +381,10 @@ const std::vector<LoreBook>& getLoreBooks() {
                 "* «1994: Styringsgruppen ansatte 14 nye prosjektledere for å få ferdig Mimir før jul. Jeg sa det. – O.»\n"
                 "* «2004: De koblet Mimir til Outlook-kalenderen for å 'effektivisere ressursallokeringen'. Jeg sa det. – O.»\n"
                 "* «2016: Sky-konsulentene mente ni kvinner kan bære frem et barn på én måned. Jeg sa det. – O.»",
-                "Bakerst i boken ligger et falmet bokmerke stemplet 'EDB-SENTRALEN U3 – KUN FOR SYSTEMARKITEKT'."
-            },
-            .insightText = "Du har lest Odds margnotater fra 1994 til 2016 – boken er klar til å leveres nede i U3.",
-            .xpReward = 15
+                "Bakerst i boken ligger et falmet bokmerke stemplet 'EDB-SENTRALEN - KUN FOR SYSTEMARKITEKT'."
+        },
+        .insightText = "Du har lest Odds margnotater fra 1994 til 2016 - boken er klar til å leveres tilbake til Odd i 1. etasje (The Hotfix Hotel).",
+        .xpReward = 15
         }
     };
     return books;

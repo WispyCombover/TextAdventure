@@ -2792,11 +2792,11 @@
       "header": "THE MYTHICAL MAN-MONTH (FØRSTE UTGAVE, 1975)",
       "subtitle": "Ryggen er teipet med sølvgrå gaffateip, og mellom side 16 og 17 sitter en inntørket kaffeflekk fra 1994.",
       "paragraphs": [
-        "Kapittel 2: The Mythical Man-Month (side 16–17)\n«Adding manpower to a late software project makes it later.»\nFred Brooks' lov står understreket med tykk, blå kulepenn tre ganger.",
-        "Håndskrevne margnotater i skjelvende skrift:\n* «1994: Styringsgruppen ansatte 14 nye prosjektledere for å få ferdig Mimir før jul. Jeg sa det. – O.»\n* «2004: De koblet Mimir til Outlook-kalenderen for å 'effektivisere ressursallokeringen'. Jeg sa det. – O.»\n* «2016: Sky-konsulentene mente ni kvinner kan bære frem et barn på én måned. Jeg sa det. – O.»",
-        "Bakerst i boken ligger et falmet bokmerke stemplet 'EDB-SENTRALEN U3 – KUN FOR SYSTEMARKITEKT'."
+        "Kapittel 2: The Mythical Man-Month (side 16-17)\n«Adding manpower to a late software project makes it later.»\nFred Brooks' lov står understreket med tykk, blå kulepenn tre ganger.",
+        "Håndskrevne margnotater i skjelvende skrift:\n* «1994: Styringsgruppen ansatte 14 nye prosjektledere for å få ferdig Mimir før jul. Jeg sa det. - O.»\n* «2004: De koblet Mimir til Outlook-kalenderen for å 'effektivisere ressursallokeringen'. Jeg sa det. - O.»\n* «2016: Sky-konsulentene mente ni kvinner kan bære frem et barn på én måned. Jeg sa det. - O.»",
+        "Bakerst i boken ligger et falmet bokmerke stemplet 'EDB-SENTRALEN - KUN FOR SYSTEMARKITEKT'."
       ],
-      "insightText": "Du har lest Odds margnotater fra 1994 til 2016 – boken er klar til å leveres nede i U3."
+      "insightText": "Du har lest Odds margnotater fra 1994 til 2016 - boken er klar til å leveres tilbake til Odd i 1. etasje (The Hotfix Hotel)."
     },
     "read_synergy_manifest": {
       "header": "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET)",
@@ -3943,6 +3943,42 @@
         }
       ],
       "interactables": {
+        "player_desk_drawer_default": {
+          "nouns": [
+            "skuff",
+            "skuffen",
+            "skrivebordsskuff",
+            "elektronisk lås",
+            "lås",
+            "rfid-brikke",
+            "rfid",
+            "brikke",
+            "drawer",
+            "desk drawer",
+            "lock"
+          ],
+          "solutions": [
+            {
+              "verbs": [
+                "åpne",
+                "bruk",
+                "skann",
+                "lås opp",
+                "pipe",
+                "blip",
+                "open",
+                "use",
+                "scan",
+                "unlock"
+              ],
+              "successText": "BEEP! Lyset på skuffen skifter fra rødt til grønt, og låsen klikker opp."
+            }
+          ],
+          "noSolutionText": "Skuffen er låst med en elektronisk RFID-leser. Du trenger din personlige RFID-brikke for å åpne den.",
+          "alreadySolvedText": "Skrivebordsskuffen din står allerede ulåst og tom.",
+          "solvedText": "Du trekker ut skuffen. Oppi ligger et lite kriselager du hadde glemt.",
+          "rewardText": "[FUNNET] Du fant et 'svart hull-brygg' og en 'boks med trykkluft'!"
+        },
         "player_desk_drawer_selftaught": {
           "nouns": [
             "skuff",

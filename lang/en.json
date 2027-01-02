@@ -2890,11 +2890,11 @@
       "header": "THE MYTHICAL MAN-MONTH (FIRST EDITION, 1975)",
       "subtitle": "The spine is held together with silver duct tape, and between pages 16 and 17 sits a dried coffee stain from 1994.",
       "paragraphs": [
-        "Chapter 2: The Mythical Man-Month (pages 16–17)\n\"Adding manpower to a late software project makes it later.\"\nFred Brooks's Law is underlined three times in thick blue ballpoint pen.",
-        "Handwritten margin notes in shaky script:\n* \"1994: The steering committee hired 14 new project managers to finish Mimir before Christmas. I told you so. – O.\"\n* \"2004: They hooked Mimir up to the Outlook calendar to 'streamline resource allocation'. I told you so. – O.\"\n* \"2016: The cloud consultants claimed nine women can deliver a baby in one month. I told you so. – O.\"",
-        "Tucked into the back cover is a faded bookmark stamped 'EDP CENTRAL U3 – SYSTEM ARCHITECT ONLY'."
+        "Chapter 2: The Mythical Man-Month (pages 16-17)\n\"Adding manpower to a late software project makes it later.\"\nFred Brooks's Law is underlined three times in thick blue ballpoint pen.",
+        "Handwritten margin notes in shaky script:\n* \"1994: The steering committee hired 14 new project managers to finish Mimir before Christmas. I told you so. - O.\"\n* \"2004: They hooked Mimir up to the Outlook calendar to 'streamline resource allocation'. I told you so. - O.\"\n* \"2016: The cloud consultants claimed nine women can deliver a baby in one month. I told you so. - O.\"",
+        "Tucked into the back cover is a faded bookmark stamped 'EDP CENTRAL - SYSTEM ARCHITECT ONLY'."
       ],
-      "insightText": "You've read Odd's margin notes from 1994 to 2016 — the book is ready to be delivered down in U3."
+      "insightText": "You've read Odd's margin notes from 1994 to 2016 - the book is ready to be returned to Odd on the 1st floor (The Hotfix Hotel)."
     },
     "read_synergy_manifest": {
       "header": "THE SYNERGY MANIFESTO (v4.2_FINAL_BOARD_APPROVED)",
@@ -3923,6 +3923,40 @@
         }
       ],
       "interactables": {
+        "player_desk_drawer_default": {
+          "nouns": [
+            "drawer",
+            "desk drawer",
+            "lock",
+            "electronic lock",
+            "rfid",
+            "tag",
+            "skuff",
+            "lås",
+            "rfid-brikke"
+          ],
+          "solutions": [
+            {
+              "verbs": [
+                "open",
+                "use",
+                "scan",
+                "unlock",
+                "beep",
+                "blip",
+                "åpne",
+                "bruk",
+                "skann",
+                "lås opp"
+              ],
+              "successText": "BEEP! The light on the drawer turns from red to green, and the lock clicks open."
+            }
+          ],
+          "noSolutionText": "The drawer is locked with an electronic RFID reader. You need your personal RFID tag to open it.",
+          "alreadySolvedText": "Your desk drawer is already unlocked and empty.",
+          "solvedText": "You pull open the drawer. Inside lies a small emergency stash you had forgotten about.",
+          "rewardText": "[FOUND] You found a 'black hole brew' and a 'can of compressed air'!"
+        },
         "player_desk_drawer_selftaught": {
           "nouns": [
             "drawer",
