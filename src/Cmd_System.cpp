@@ -246,3 +246,63 @@ CmdResult cmdMimir(CommandContext& c) {
     mimir::hint(c.p, c.currentRoom, c.inventory);
     return CmdResult::Continue;
 }
+
+CmdResult cmdNotes(CommandContext& c) {
+    struct ClueEntry {
+        std::string flag;
+        std::string locKey;
+        std::string fallbackText;
+    };
+
+    static const std::vector<ClueEntry> kClues = {
+        { "read_mimir_audit",            "ui.notes.mimir_audit",
+          "Mimir-revisjon (1999): Debug-bakdøren ('godmode') krever sitatet fra Conan the Barbarian ('What is best in life?')." },
+        { "read_postmortem_2016",        "ui.notes.postmortem_2016",
+          "Post-Mortem #404: Løse pekere rømte inn i Sala Segfault under en fredagsdeploy kl. 15:58." },
+        { "found_room_404",              "ui.notes.room_404",
+          "Møteromsjungelen (2. etg): En uallokert dørkarm merket '404' er avdekket mellom møterommene." },
+        { "synergy_door_unlocked",       "ui.notes.synergy_door",
+          "Møteromsjungelen Vest (2. etg): Passordet 'synergi' åpner den skjulte døren bak ergonomi-plakaten." },
+        { "know_white_toyota",           "ui.notes.white_toyota",
+          "Reply All Apocalypse (2. etg): En eierløs hvit Toyota Corolla (1998) står på Plass 42 bak europallene i varemottaket (U1)." },
+        { "read_endless_standup_log",    "ui.notes.endless_standup",
+          "The Endless Standup (2. etg): Stoppeklokken kan stanses ved å oppsummere møtet, knuse skjermen eller bruke 'talking stick'." },
+        { "read_hms_circular",           "ui.notes.hms_circular",
+          "HMS-rundskriv #14: Maks 1 kaffekopp per ansatt (med mindre du får dispensasjon fra Bente i 4. etasje)." },
+        { "read_bobby_tables_log",       "ui.notes.bobby_tables",
+          "DB-Incident #2007-11: Bobby Tables i 3. etasje er ekstremt sårbar mot input-sanitering og regex." },
+        { "read_hms_u3",                 "ui.notes.hms_u3",
+          "HMS-instruks U3: Monolitten i dypet tåler verken varme eller høy lyd, men slagvåpen preller av." },
+        { "read_floppy_1999",            "ui.notes.floppy_1999",
+          "Pers diskett (1999): Ledelsen koblet Mimir til kalenderen mot utviklernes advarsler." },
+        { "read_prod_backup_2019",       "ui.notes.prod_backup",
+          "Bjørns USB-backup (2019): Hovednøkkelen ('ROOT') er låst inn i det Faraday-skjermede hvelvet bak Stormaskinhallen." },
+        { "read_board_minutes_2025",     "ui.notes.board_minutes",
+          "Styreprotokoll (2025): Styreleder Bjarne sitter på kryptonøkkelen i 7. etasje, men er låst inne i Sektor Øst." },
+        { "read_mimir_v7_changelog",     "ui.notes.mimir_v7",
+          "Mimir Kernel-logg: En fysisk koaksialkabel fra U3 i Sektor Vest (7. etg) kan tvinge Mimir Core tilbake til v0.1 hvis kalenderen kobles fra." }
+    };
+
+    ui::printSectionHeader(Loc::str("ui.notes.header", "FELTNOTATER & LEDETRÅDER"));
+    printWrapped(Loc::str("ui.notes.intro",
+        "Automatiske stikkord fra ledetråder og dokumenter du har undersøkt underveis:"));
+    std::cout << "\n";
+
+    int foundCount = 0;
+    for (const auto& clue : kClues) {
+        if (c.p.hasFlag(clue.flag)) {
+            foundCount++;
+            std::cout << "  " << ui::CYAN << "*" << ui::RESET << " "
+                      << wordWrap(Loc::str(clue.locKey, clue.fallbackText), 74, "    ").substr(4)
+                      << "\n\n";
+        }
+    }
+
+    if (foundCount == 0) {
+        std::cout << ui::GRAY << Loc::str("ui.notes.empty",
+            "Du har ikke notert noen ledetråder ennå. Undersøk omgivelser, e-poster og dokumenter underveis!")
+            << "\n\n" << ui::RESET;
+    }
+
+    return CmdResult::Continue;
+}

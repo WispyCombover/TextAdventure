@@ -379,8 +379,8 @@ void player::chooseSeniorPerk() {
 
 void player::gainXp(int amount) {
     playerXP += amount;
-    std::cout << "\n" << Loc::fmt("ui.player.gained_xp", "[XP] Du fikk {xp} XP!",
-        { {"xp", std::to_string(amount)} }) << "\n";
+    std::cout << "\n" << ui::MAGENTA << ui::BOLD << Loc::fmt("ui.player.gained_xp", "[XP] Du fikk {xp} XP!",
+    { {"xp", std::to_string(amount)} }) << ui::RESET << "\n";
 
     bool leveledUp = false;
 
@@ -389,9 +389,9 @@ void player::gainXp(int amount) {
         applyLevelUp();
         leveledUp = true;
 
-        std::cout << "\n" << Loc::fmt("ui.player.level_up",
+        std::cout << "\n" << ui::GREEN << ui::BOLD << Loc::fmt("ui.player.level_up",
             "LEVEL UP! Du er nå på level {lvl}!",
-            { {"lvl", std::to_string(playerLvl)} }) << "\n";
+            { {"lvl", std::to_string(playerLvl)} }) << ui::RESET << "\n";
         std::cout << Loc::fmt("ui.player.level_up_stats",
             "HP økte til {hp}, og din base damage er nå {dmg}.",
             { {"hp", std::to_string(playerMaxHP)}, {"dmg", std::to_string(playerBaseDamage)} }) << "\n";

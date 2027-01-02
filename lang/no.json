@@ -102,6 +102,24 @@
         }
     },
   "ui": {
+    "notes": {
+      "header": "FELTNOTATER & LEDETRÅDER",
+      "intro": "Automatiske stikkord fra ledetråder, e-poster og hemmeligheter du har avdekket underveis:",
+      "empty": "Du har ikke notert noen ledetråder ennå. Undersøk omgivelser, e-poster og dokumenter underveis!",
+      "mimir_audit": "Mimir-revisjon (1999): Debug-bakdøren ('godmode') krever sitatet fra Conan the Barbarian ('What is best in life?').",
+      "postmortem_2016": "Post-Mortem #404: Løse pekere rømte inn i Sala Segfault under en fredagsdeploy kl. 15:58.",
+      "room_404": "Møteromsjungelen (2. etg): En uallokert dørkarm merket '404' er avdekket mellom møterommene.",
+      "synergy_door": "Møteromsjungelen Vest (2. etg): Passordet 'synergi' åpner den skjulte døren bak ergonomi-plakaten.",
+      "white_toyota": "Reply All Apocalypse (2. etg): En eierløs hvit Toyota Corolla (1998) står på Plass 42 bak europallene i varemottaket (U1).",
+      "endless_standup": "The Endless Standup (2. etg): Stoppeklokken kan stanses ved å oppsummere møtet, knuse skjermen eller bruke 'talking stick'.",
+      "hms_circular": "HMS-rundskriv #14: Maks 1 kaffekopp per ansatt (med mindre du får dispensasjon fra Bente i 4. etasje).",
+      "bobby_tables": "DB-Incident #2007-11: Bobby Tables i 3. etasje er ekstremt sårbar mot input-sanitering og regex.",
+      "hms_u3": "HMS-instruks U3: Monolitten i dypet tåler verken varme eller høy lyd, men slagvåpen preller av.",
+      "floppy_1999": "Pers diskett (1999): Ledelsen koblet Mimir til kalenderen mot utviklernes advarsler.",
+      "prod_backup": "Bjørns USB-backup (2019): Hovednøkkelen ('ROOT') er låst inn i det Faraday-skjermede hvelvet bak Stormaskinhallen.",
+      "board_minutes": "Styreprotokoll (2025): Styreleder Bjarne sitter på kryptonøkkelen i 7. etasje, men er låst inne i Sektor Øst.",
+      "mimir_v7": "Mimir Kernel-logg: En fysisk koaksialkabel fra U3 i Sektor Vest (7. etg) kan tvinge Mimir Core tilbake til v0.1 hvis kalenderen kobles fra."
+    },
     "gameover": {
       "load": "Last inn lagret sesjon",
       "restart": "Start ny arbeidsdag (fra begynnelsen)",
@@ -907,6 +925,16 @@
       "self_segfault": "Du segner om på kontorgulvet. Mimir logger deg ut og noterer 'selvpåført segfault' i hendelsesloggen."
     },
     "commands_help": {
+      "notater": {
+        "names": [
+          "notater",
+          "notes",
+          "ledetråder",
+          "clues"
+        ],
+        "usage": "notater",
+        "description": "Se oppdagede ledetråder og viktige hint fra gjennomspillingen."
+      },
       "gaa": {
         "names": [
           "gå",

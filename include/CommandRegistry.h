@@ -49,3 +49,5 @@ CmdResult cmdRest(CommandContext& c);
 CmdResult cmdLogin(CommandContext& c);
 CmdResult cmdHelp(CommandContext& c);
 CmdResult cmdMimir(CommandContext& c);
+CmdResult cmdNotes(CommandContext& c);
+

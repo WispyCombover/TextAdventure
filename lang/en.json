@@ -102,6 +102,24 @@
         }
     },
   "ui": {
+    "notes": {
+      "header": "FIELD NOTES & CLUES",
+      "intro": "Automatically logged key clues from documents, emails, and secrets you've uncovered:",
+      "empty": "You haven't logged any clues yet. Examine your surroundings, emails, and documents as you explore!",
+      "mimir_audit": "Mimir Audit (1999): The debug backdoor ('godmode') requires the Conan the Barbarian quote ('What is best in life?').",
+      "postmortem_2016": "Post-Mortem #404: Rogue pointers escaped into Sala Segfault during a Friday 15:58 deploy.",
+      "room_404": "Meeting Room Jungle (2nd floor): An unallocated doorframe labeled '404' was uncovered between the meeting rooms.",
+      "synergy_door": "Meeting Room Jungle West (2nd floor): The password 'synergy' unlocks the hidden door behind the ergonomics poster.",
+      "white_toyota": "Reply All Apocalypse (2nd floor): An unclaimed white 1998 Toyota Corolla is parked in Spot 42 behind the wooden pallets in the Loading Bay (B1).",
+      "endless_standup": "The Endless Standup (2nd floor): The stopwatch can be stopped by summarizing the meeting, smashing the display, or using the 'talking stick'.",
+      "hms_circular": "HSE Circular #14: Max 1 coffee mug per employee (unless you get a personal waiver from Bente on the 4th floor).",
+      "bobby_tables": "DB Incident #2007-11: Bobby Tables on the 3rd floor is extremely vulnerable to input sanitization and regex.",
+      "hms_u3": "HSE Manual B3: The Monolith in the depths is weak to fire and sonic damage, while bludgeoning bounces right off.",
+      "floppy_1999": "Per's Floppy Disk (1999): Management hooked Mimir up to the calendar against the developers' warnings.",
+      "prod_backup": "Bjørn's USB Backup (2019): The master key ('ROOT') is locked inside the Faraday-shielded vault behind the Mainframe Hall.",
+      "board_minutes": "Board Minutes (2025): Chairman Bjarne holds the encryption key on the 7th floor, locked inside Sector East.",
+      "mimir_v7": "Mimir Kernel Log: A physical coaxial cable from B3 in Sector West (7th floor) can force Mimir Core back to v0.1 if the calendar link is severed."
+    },
     "gameover": {
       "load": "Load saved session",
       "restart": "Start a new workday (from the beginning)",
@@ -909,6 +927,15 @@
       "self_segfault": "You collapse onto the office carpet. Mimir logs you out and notes 'self-inflicted segfault' in the incident log."
     },
     "commands_help": {
+      "notater": {
+        "names": [
+          "notes",
+          "clues",
+          "notater"
+        ],
+        "usage": "notes",
+        "description": "View discovered clues and key hints from your playthrough."
+      },
       "gaa": {
         "names": [
           "go",

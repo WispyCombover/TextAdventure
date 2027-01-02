@@ -803,10 +803,11 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             .interactables = {
                 {
                     .id = "synergy_door_puzzle",
-                    .nouns = { "dør", "door", "plakat", "poster", "synergi", "synergy", "skyvevindu", "hatch" },
+                    .nouns = { "dør", "door", "plakat", "poster", "skyvevindu", "hatch" },
+                    .commands = { "synergi", "synergy" },
                     .solutions = {
                         {
-                            .verbs = { "synergi", "synergy", "si", "say", "hvisk", "whisper", "bank", "knock" },
+                            .verbs = { "synergi", "synergy", "si", "say", "hvisk", "whisper", "bank", "knock", "lås opp", "unlock" },
                             .successText = "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\n"
                                             "Skyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\n"
                                             "Låsen klikker opp!"

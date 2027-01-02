@@ -386,6 +386,9 @@ const std::vector<Command>& commandTable() {
             [done](Ctx& c) { printBestiary(c.p); return done; },
             kSocial, "loggbok", "Se monstrene du har møtt."),
 
+        makeCmd("notater", {"notater", "notes", "ledetråder", "clues"}, ArgsMode::None, nullptr, cmdNotes,
+            kSocial, "notater / notes", "Se oppdagede ledetråder og viktige hint fra gjennomspillingen."),
+
         makeCmd("logg_inn", {"logg inn", "sjekk pc", "bruk pc"}, ArgsMode::Optional, nullptr, cmdLogin,
             nullptr, "", ""),
 
