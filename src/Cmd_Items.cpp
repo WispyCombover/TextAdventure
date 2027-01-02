@@ -367,6 +367,24 @@ const std::vector<LoreBook>& getLoreBooks() {
             },
             .insightText = "Du har hele historikken fra 1999 til 2026 – og vet hvordan du kan tvinge Mimir Core i kne.",
             .xpReward = 35
+        },
+        {
+            .itemId = "item_mythical_man_month",
+            .flagName = "read_mythical_man_month",
+            .header = "THE MYTHICAL MAN-MONTH (FØRSTE UTGAVE, 1975)",
+            .subtitle = "Ryggen er teipet med sølvgrå gaffateip, og mellom side 16 og 17 sitter en inntørket kaffeflekk fra 1994.",
+            .paragraphs = {
+                "Kapittel 2: The Mythical Man-Month (side 16–17)\n"
+                "«Adding manpower to a late software project makes it later.»\n"
+                "Fred Brooks' lov står understreket med tykk, blå kulepenn tre ganger.",
+                "Håndskrevne margnotater i skjelvende skrift:\n"
+                "* «1994: Styringsgruppen ansatte 14 nye prosjektledere for å få ferdig Mimir før jul. Jeg sa det. – O.»\n"
+                "* «2004: De koblet Mimir til Outlook-kalenderen for å 'effektivisere ressursallokeringen'. Jeg sa det. – O.»\n"
+                "* «2016: Sky-konsulentene mente ni kvinner kan bære frem et barn på én måned. Jeg sa det. – O.»",
+                "Bakerst i boken ligger et falmet bokmerke stemplet 'EDB-SENTRALEN U3 – KUN FOR SYSTEMARKITEKT'."
+            },
+            .insightText = "Du har lest Odds margnotater fra 1994 til 2016 – boken er klar til å leveres nede i U3.",
+            .xpReward = 15
         }
     };
     return books;
@@ -735,7 +753,7 @@ void handleUse(const std::string& itemName, player& p, Room* currentRoom, std::v
     {
         readSpellPage(p, inventory, selectedItem->name);
     }
-    else if (lowerType == "book")
+    else if (lowerType == "book" || itemId == "item_mythical_man_month")
     {
         handleRead(itemId, p, inventory);
     }
@@ -883,6 +901,12 @@ void handleRead(const std::string& itemName, player& p, std::vector<std::shared_
     if (itemId == "item_usb_prod_backup_2019") {
         std::cout << Loc::str("ui.items.read_usb_fail",
             "Du myser intenst på den lille metallpluggen, men dessverre mangler du innebygd USB-port i øyeeplet. Du må koble den til PC-en din.") << "\n";
+        return;
+    }
+
+    if (itemId == "item_floppy_disk") {
+        std::cout << Loc::str("ui.items.read_floppy_fail",
+            "Du holder disketten opp mot taklyset, men magnetiske sektorer er dessverre ikke lesbare med det blotte øye. Du trenger en diskettstasjon og PC-en din.") << "\n";
         return;
     }
 

@@ -257,6 +257,7 @@
             }
         },
         "items": {
+            "read_floppy_fail": "Du holder disketten opp mot taklyset, men magnetiske sektorer er dessverre ikke lesbare med det blotte øye. Du trenger en diskettstasjon og PC-en din.",
             "max_two_cups": "Selv med HMS-dispensasjon tillater brannforskriftene maks to kaffekopper per ansatt.",
             "craft_what": "Hva vil du kombinere? (Bruk f.eks. 'kombiner lefse med smultring')",
             "craft_syntax": "Skriv hva du vil kombinere med formen: 'kombiner <ting 1> med <ting 2>'.",
@@ -2787,6 +2788,16 @@
     }
   },
   "lore_books": {
+    "read_mythical_man_month": {
+      "header": "THE MYTHICAL MAN-MONTH (FØRSTE UTGAVE, 1975)",
+      "subtitle": "Ryggen er teipet med sølvgrå gaffateip, og mellom side 16 og 17 sitter en inntørket kaffeflekk fra 1994.",
+      "paragraphs": [
+        "Kapittel 2: The Mythical Man-Month (side 16–17)\n«Adding manpower to a late software project makes it later.»\nFred Brooks' lov står understreket med tykk, blå kulepenn tre ganger.",
+        "Håndskrevne margnotater i skjelvende skrift:\n* «1994: Styringsgruppen ansatte 14 nye prosjektledere for å få ferdig Mimir før jul. Jeg sa det. – O.»\n* «2004: De koblet Mimir til Outlook-kalenderen for å 'effektivisere ressursallokeringen'. Jeg sa det. – O.»\n* «2016: Sky-konsulentene mente ni kvinner kan bære frem et barn på én måned. Jeg sa det. – O.»",
+        "Bakerst i boken ligger et falmet bokmerke stemplet 'EDB-SENTRALEN U3 – KUN FOR SYSTEMARKITEKT'."
+      ],
+      "insightText": "Du har lest Odds margnotater fra 1994 til 2016 – boken er klar til å leveres nede i U3."
+    },
     "read_synergy_manifest": {
       "header": "SYNERGIENS MANIFEST (v4.2_FINAL_STYREBEHANDLET)",
       "subtitle": "Innbundet i resirkulert kork og lukter svakt av tørrtusj, røkelse og utgått eplejuice.",

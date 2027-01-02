@@ -257,6 +257,7 @@
             }
         },
         "items": {
+            "read_floppy_fail": "You hold the floppy disk up to the ceiling light, but magnetic sectors unfortunately aren't readable to the naked eye. You need a floppy drive and your PC.",
             "max_two_cups": "Even with an HSE waiver, fire safety regulations allow at most two coffee mugs per employee.",
             "craft_what": "What do you want to combine? (Use e.g. 'craft lefse with donut')",
             "craft_syntax": "Specify what you want to combine using: 'craft <item 1> with <item 2>'.",
@@ -2885,6 +2886,16 @@
     }
   },
   "lore_books": {
+    "read_mythical_man_month": {
+      "header": "THE MYTHICAL MAN-MONTH (FIRST EDITION, 1975)",
+      "subtitle": "The spine is held together with silver duct tape, and between pages 16 and 17 sits a dried coffee stain from 1994.",
+      "paragraphs": [
+        "Chapter 2: The Mythical Man-Month (pages 16–17)\n\"Adding manpower to a late software project makes it later.\"\nFred Brooks's Law is underlined three times in thick blue ballpoint pen.",
+        "Handwritten margin notes in shaky script:\n* \"1994: The steering committee hired 14 new project managers to finish Mimir before Christmas. I told you so. – O.\"\n* \"2004: They hooked Mimir up to the Outlook calendar to 'streamline resource allocation'. I told you so. – O.\"\n* \"2016: The cloud consultants claimed nine women can deliver a baby in one month. I told you so. – O.\"",
+        "Tucked into the back cover is a faded bookmark stamped 'EDP CENTRAL U3 – SYSTEM ARCHITECT ONLY'."
+      ],
+      "insightText": "You've read Odd's margin notes from 1994 to 2016 — the book is ready to be delivered down in U3."
+    },
     "read_synergy_manifest": {
       "header": "THE SYNERGY MANIFESTO (v4.2_FINAL_BOARD_APPROVED)",
       "subtitle": "Bound in recycled cork, smelling faintly of dry-erase markers, incense, and expired apple juice.",

@@ -375,7 +375,7 @@ void syncHud(const player& p,
         }
 
         bool isReadable = (itemType == "spellpage" || itemType == "book" ||
-                           itemId == "item_floppy_disk" || itemId == "item_usb_prod_backup_2019");
+                         itemId == "item_mythical_man_month");
         bool unread = isItemUnread(p, *it);
 
         bool merged = false;

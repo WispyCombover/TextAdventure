@@ -51,7 +51,8 @@ bool isItemUnread(const player& p, const item& it) {
         { "item_floppy_disk",                 "read_floppy_1999" },
         { "item_book_q4_board_minutes",       "read_board_minutes_2025" },
         { "item_book_consultant_report_2026", "read_consultant_report_2026" },
-        { "item_book_mimir_v7_patchnotes",    "read_mimir_v7_changelog" }
+        { "item_book_mimir_v7_patchnotes",    "read_mimir_v7_changelog" },
+        { "item_mythical_man_month", "read_mythical_man_month" },
     };
 
     auto flagIt = bookFlags.find(id);
