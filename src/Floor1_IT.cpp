@@ -368,7 +368,7 @@ const std::vector<RoomBlueprint>& getFloor1Rooms() {
         {
             .id = "open_office_three",
             .name = "Kontorlandskapet - gruppe 3",
-            .description = "Her sitter frontend-gjengen. Pultene er mistenkelig ryddige, og belysningen er justert til en behagelig, estetisk korrekt fargetemperatur. På en tavle henger det utallige fargeprøver og en opphetet diskusjon om padding på 4px versus 6px. I et hjørne har noen bygget et alter til Steve Jobs. Korridoren ligger mot NORD, mens landskapet fortsetter mot SØR.",
+            .description = "Her sitter frontend-gjengen. Pultene er mistenkelig ryddige, og belysningen er justert til en behagelig, estetisk korrekt fargetemperatur. På en tavle henger det utallige fargeprøver og en opphetet diskusjon om padding på 4px versus 6px. I et hjørne har noen bygget et alter til Steve Jobs. Korridoren ligger mot NORD, mens landskapet fortsetter mot SØR, og mot VEST kan du se døren inn til IT-support.",
             .discoveryXP = 5,
             .exits = {
                 { "nord", "northern_corridor_two" },

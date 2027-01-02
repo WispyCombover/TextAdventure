@@ -88,31 +88,180 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
         }
     }
 
+    const std::string startFloor = detectFloorLabel(startRoom->id);
     std::unordered_map<const Room*, std::pair<int, int>> coords;
-    std::set<std::pair<int, int>> occupied;
-    std::queue<QueueEntry> q;
 
-    coords[startRoom] = { 0, 0 };
-    occupied.insert({ 0, 0 });
-    q.push({ startRoom, 0, 0 });
+    // Skreddersydd rutenett for 1. etasje slik at den asymmetriske rundgangen
+    // (3 steg opp i vest vs 4 steg ned i øst + alle møterom) tegnes 100 % uten overlapp
+    static const std::unordered_map<std::string, std::pair<int, int>> kFloor1Layout = {
+        // Søndre korridor + møterom
+        { "supply_room",           { -4,  0 } },
+        { "corridor_west",         { -2,  0 } },
+        { "rubber_duck_sanctum",   { -1, -1 } },
+        { "spawn",                 {  0,  1 } },
+        { "corridor",              {  0,  0 } },
+        { "sala_segfault",         {  1, -1 } },
+        { "corridor_east",         {  2,  0 } },
+        { "copy_room_one",         {  2, -2 } },
+        { "the_bikeshed",          {  2,  2 } },
 
-    static const std::pair<int, int> kFallbackDirs[] = {
-        { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 },
-        { 1, -1 }, { 1, 1 }, { -1, 1 }, { -1, -1 }
+        // Vestre kontorlandskap
+        { "open_office_one",       { -2, -2 } },
+        { "open_office_two",       { -2, -4 } },
+
+        // Nordre korridor + møterom & heis
+        { "restrooms_it",          { -4, -6 } },
+        { "northern_corridor_one", { -2, -6 } },
+        { "northern_corridor_mid", {  0, -6 } },
+        { "elevator_f1",           {  0, -4 } },
+        { "the_hotfix_hotel",      { -1, -7 } },
+        { "service_unavailable",   {  1, -7 } },
+        { "northern_corridor_two", {  4, -6 } },
+
+        // Østre kontorlandskap + IT-support + Trappegang
+        { "it_support",            {  2, -4 } },
+        { "open_office_three",     {  4, -4 } },
+        { "open_office_four",      {  4, -2 } },
+        { "stairwell_f1",          {  4,  0 } }
     };
 
-        const std::string startFloor = detectFloorLabel(startRoom->id);
+    if (startFloor == Loc::str("ui.hud.floors.f1", "1. ETASJE // IT-AVDELINGEN")) {
+        std::queue<const Room*> q1;
+        std::set<const Room*> seen1;
+        q1.push(startRoom);
+        seen1.insert(startRoom);
 
-    while (!q.empty() && nodes.size() < 32) {
-        QueueEntry cur = q.front();
-        q.pop();
+        while (!q1.empty()) {
+            const Room* r = q1.front();
+            q1.pop();
 
-        const Room* r = cur.room;
+            auto layoutIt = kFloor1Layout.find(r->id);
+            if (layoutIt != kFloor1Layout.end()) {
+                coords[r] = layoutIt->second;
+            }
+
+            if (!r->visited) continue;
+
+            for (const auto& [dir, exit] : r->exits) {
+                if (exit.hidden || !exit.destination) continue;
+                const Room* dest = exit.destination;
+                if (detectFloorLabel(dest->id) != startFloor) continue;
+                if (seen1.insert(dest).second) {
+                    q1.push(dest);
+                }
+            }
+        }
+    } else {
+        // Velg et fast anker-rom på etasjen (helst et som har kompassutganger)
+        static std::unordered_map<std::string, const Room*> floorAnchors;
+        const Room* anchorRoom = startRoom;
+        auto anchorIt = floorAnchors.find(startFloor);
+        if (anchorIt != floorAnchors.end() && anchorIt->second != nullptr) {
+            anchorRoom = anchorIt->second;
+        } else {
+            // Hvis startRoom bare har dør-utgang (f.eks. spawn), bruk naborommet med kompassutganger som anker
+            bool hasCompass = false;
+            for (const auto& [dir, exit] : startRoom->exits) {
+                auto [dx, dy] = directionToOffset(dir);
+                if (dx != 0 || dy != 0) { hasCompass = true; break; }
+            }
+            if (!hasCompass) {
+                for (const auto& [dir, exit] : startRoom->exits) {
+                    if (exit.destination && detectFloorLabel(exit.destination->id) == startFloor) {
+                        anchorRoom = exit.destination;
+                        break;
+                    }
+                }
+            }
+            floorAnchors[startFloor] = anchorRoom;
+        }
+
+        std::set<std::pair<int, int>> occupied;
+
+        coords[anchorRoom] = { 0, 0 };
+        occupied.insert({ 0, 0 });
+
+        static const std::pair<int, int> kFallbackDirs[] = {
+            { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 },
+            { 0, -1 }, { 0, 1 }, { 1, 0 }, { -1, 0 }
+        };
+
+        // Pass 0: Legg ut alle kompass-forbindelser med steglengde 2 (gir romslig rutenett)
+        // Pass 1: Plasser navngitte dører (møterom, toalett, rekvisita) på ledige sideruter
+        for (int pass = 0; pass < 2; ++pass) {
+            std::queue<QueueEntry> passQ;
+            std::set<const Room*> visitedInPass;
+
+            passQ.push({ anchorRoom, 0, 0 });
+            visitedInPass.insert(anchorRoom);
+
+            while (!passQ.empty() && coords.size() < 45) {
+                QueueEntry cur = passQ.front();
+                passQ.pop();
+                const Room* r = cur.room;
+
+                for (const auto& [dir, exit] : r->exits) {
+                    if (exit.hidden || !exit.destination) continue;
+                    const Room* dest = exit.destination;
+                    if (detectFloorLabel(dest->id) != startFloor) continue;
+                    if (!r->visited && !dest->visited) continue;
+
+                    auto [dx, dy] = directionToOffset(dir);
+                    bool isCompass = (dx != 0 || dy != 0);
+
+                    if (pass == 0 && !isCompass) continue;
+
+                    if (coords.find(dest) == coords.end()) {
+                        int nx = cur.x;
+                        int ny = cur.y;
+
+                        if (isCompass) {
+                            int step = 2;
+                            int tryX = cur.x + dx * step;
+                            int tryY = cur.y + dy * step;
+                            while (occupied.count({ tryX, tryY })) {
+                                tryX += dx;
+                                tryY += dy;
+                            }
+                            nx = tryX;
+                            ny = tryY;
+                        } else {
+                            for (const auto& [fdx, fdy] : kFallbackDirs) {
+                                if (!occupied.count({ cur.x + fdx, cur.y + fdy })) {
+                                    nx = cur.x + fdx;
+                                    ny = cur.y + fdy;
+                                    break;
+                                }
+                            }
+                        }
+
+                        coords[dest] = { nx, ny };
+                        occupied.insert({ nx, ny });
+                    }
+
+                    if (dest->visited && visitedInPass.insert(dest).second) {
+                        auto [dx2, dy2] = coords[dest];
+                        passQ.push({ dest, dx2, dy2 });
+                    }
+                }
+            }
+        }
+    }
+    // Sentrer alltid kameraet rundt rommet spilleren står i akkurat nå (startRoom -> 0,0)
+    int offsetX = 0;
+    int offsetY = 0;
+    auto curIt = coords.find(startRoom);
+    if (curIt != coords.end()) {
+        offsetX = curIt->second.first;
+        offsetY = curIt->second.second;
+    }
+
+    for (const auto& [r, pos] : coords) {
         term::MinimapNode node;
         node.id = r->id;
         node.label = r->name;
-        node.gridX = cur.x;
-        node.gridY = cur.y;
+        node.gridX = pos.first - offsetX;
+        node.gridY = pos.second - offsetY;
         node.isCurrent = (r == startRoom);
         node.hasMonster = (r->occupant != nullptr && r->occupant->hp > 0);
         node.hasNpc = !r->npcs.empty();
@@ -124,71 +273,21 @@ std::vector<term::MinimapNode> buildFloorMinimap(const Room* startRoom) {
             node.isLocked = dirIt->second.isLocked;
         }
 
-        // Samle utganger og sorter slik at kompassretninger plasseres FØR navngitte dører
-        struct NeighborExit {
-            std::string dir;
-            const Room::Exit* exit;
-            bool isCompass;
-        };
-        std::vector<NeighborExit> sortedExits;
+        std::set<const Room*> seenNeighbors;
         for (const auto& [dir, exit] : r->exits) {
             if (exit.hidden || !exit.destination) continue;
-            if (detectFloorLabel(exit.destination->id) != startFloor) continue;
-            auto [dx, dy] = directionToOffset(dir);
-            sortedExits.push_back({ dir, &exit, (dx != 0 || dy != 0) });
-        }
-        std::stable_sort(sortedExits.begin(), sortedExits.end(), [](const NeighborExit& a, const NeighborExit& b) {
-            return a.isCompass > b.isCompass;
-        });
-
-        std::set<const Room*> seenNeighbors;
-
-        for (const auto& ne : sortedExits) {
-            const Room* dest = ne.exit->destination;
+            const Room* dest = exit.destination;
             if (!seenNeighbors.insert(dest).second) continue;
 
-            if (!r->visited && !dest->visited) continue;
+            auto destPosIt = coords.find(dest);
+            if (destPosIt == coords.end()) continue;
 
-            int nx = cur.x;
-            int ny = cur.y;
-
-            auto existingIt = coords.find(dest);
-            if (existingIt != coords.end()) {
-                nx = existingIt->second.first;
-                ny = existingIt->second.second;
-            } else {
-                auto [dx, dy] = directionToOffset(ne.dir);
-                if (dx != 0 || dy != 0) {
-                    int tryX = cur.x + dx;
-                    int tryY = cur.y + dy;
-                    if (occupied.count({ tryX, tryY })) {
-                        tryX += dx;
-                        tryY += dy;
-                    }
-                    if (!occupied.count({ tryX, tryY })) {
-                        nx = tryX;
-                        ny = tryY;
-                    }
-                }
-                if (nx == cur.x && ny == cur.y) {
-                    for (const auto& [fdx, fdy] : kFallbackDirs) {
-                        if (!occupied.count({ cur.x + fdx, cur.y + fdy })) {
-                            nx = cur.x + fdx;
-                            ny = cur.y + fdy;
-                            break;
-                        }
-                    }
-                }
-
-                coords[dest] = { nx, ny };
-                occupied.insert({ nx, ny });
-                if (dest->visited) {
-                    q.push({ dest, nx, ny });
-                }
-            }
-
-            bool isLocked = (ne.exit->door && ne.exit->door->isLocked);
-            node.edges.push_back({ nx - cur.x, ny - cur.y, isLocked });
+            bool isLocked = (exit.door && exit.door->isLocked);
+            node.edges.push_back({
+                destPosIt->second.first - pos.first,
+                destPosIt->second.second - pos.second,
+                isLocked
+            });
         }
 
         nodes.push_back(std::move(node));

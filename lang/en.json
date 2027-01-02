@@ -3808,7 +3808,7 @@
     },
     "open_office_three": {
       "name": "Open-Plan Office - Pod 3",
-      "description": "This is where the frontend crew sits. The desks are suspiciously tidy, and the lighting is calibrated to a soothing, aesthetically accurate color temperature. Pinned to a board are countless color swatches and a heated debate over 4px versus 6px padding. In one corner, someone has erected a shrine to Steve Jobs. The corridor lies NORTH, while the office continues SOUTH.",
+      "description": "This is where the frontend crew sits. The desks are suspiciously tidy, and the lighting is calibrated to a soothing, aesthetically accurate color temperature. Pinned to a board are countless color swatches and a heated debate over 4px versus 6px padding. In one corner, someone has erected a shrine to Steve Jobs. The corridor lies NORTH, while the office continues SOUTH, and to the WEST you can see the door leading to IT-support.",
       "scenery": [
         {
           "aliases": [

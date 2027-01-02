@@ -233,22 +233,26 @@ static void printTacticalSummary(
     int monsterDazzledTurns,
     int monsterDemoralizedTurns
 ) {
-    std::vector<std::string> notes;
+    struct TacticalNote {
+        std::string text;
+        std::string color;
+    };
+    std::vector<TacticalNote> notes;
 
     if (m.hp > 0) {
         if (m.hp <= m.maxHp / 4) {
-            notes.push_back(Loc::fmt("ui.combat.tactical.monster_critical",
-                "{monster} er kritisk skadet", { {"monster", m.name} }));
+            notes.push_back({ Loc::fmt("ui.combat.tactical.monster_critical",
+                "{monster} er kritisk skadet", { {"monster", m.name} }), ui::GREEN });
         } else if (m.hp <= m.maxHp / 2) {
-            notes.push_back(Loc::fmt("ui.combat.tactical.monster_bloodied",
-                "{monster} er blodig (<50% HP)", { {"monster", m.name} }));
+            notes.push_back({ Loc::fmt("ui.combat.tactical.monster_bloodied",
+                "{monster} er blodig (<50% HP)", { {"monster", m.name} }), ui::YELLOW });
         }
     }
 
     if (p.playerHP <= p.playerMaxHP / 4) {
-        notes.push_back(Loc::fmt("ui.combat.tactical.player_critical",
+        notes.push_back({ Loc::fmt("ui.combat.tactical.player_critical",
             "du er kritisk skadet ({hp}/{max} HP)",
-            { {"hp", std::to_string(p.playerHP)}, {"max", std::to_string(p.playerMaxHP)} }));
+            { {"hp", std::to_string(p.playerHP)}, {"max", std::to_string(p.playerMaxHP)} }), ui::RED + ui::BOLD });
     }
 
     bool playerHasAdvantage = !monsterDots.empty()
@@ -262,19 +266,19 @@ static void printTacticalSummary(
                             || !p.activeDots.empty();
 
     if (playerHasAdvantage && !playerDisadvantaged) {
-        notes.push_back(Loc::str("ui.combat.tactical.advantage", "du har overtaket"));
+        notes.push_back({ Loc::str("ui.combat.tactical.advantage", "du har overtaket"), ui::GREEN });
     } else if (playerDisadvantaged && !playerHasAdvantage) {
-        notes.push_back(Loc::str("ui.combat.tactical.disadvantage", "du er på defensiven"));
+        notes.push_back({ Loc::str("ui.combat.tactical.disadvantage", "du er på defensiven"), ui::RED });
     }
 
     if (!room.hazards.empty()) {
-        notes.push_back(Loc::fmt("ui.combat.tactical.hazard",
-            "gulvet er farlig ({hazard})", { {"hazard", room.hazards.front().name} }));
+        notes.push_back({ Loc::fmt("ui.combat.tactical.hazard",
+            "gulvet er farlig ({hazard})", { {"hazard", room.hazards.front().name} }), ui::YELLOW });
     }
 
     if (m.specialMove.has_value() && m.specialMove->currentCooldown <= 0) {
-        notes.push_back(Loc::fmt("ui.combat.tactical.charging",
-            "{monster} lader opp et spesialangrep!", { {"monster", m.name} }));
+        notes.push_back({ Loc::fmt("ui.combat.tactical.charging",
+            "{monster} lader opp et spesialangrep!", { {"monster", m.name} }), ui::RED + ui::BOLD });
     }
 
     if (hasMonsterEntry(p.defeatedMonsters, m) && !m.weaknesses.empty()) {
@@ -283,23 +287,26 @@ static void printTacticalSummary(
             weakList += m.weaknesses[i];
             if (i + 1 < m.weaknesses.size()) weakList += ", ";
         }
-        notes.push_back(Loc::fmt("ui.combat.tactical.weaknesses",
-            "svakheter: {list}", { {"list", weakList} }));
+        notes.push_back({ Loc::fmt("ui.combat.tactical.weaknesses",
+            "svakheter: {list}", { {"list", weakList} }), ui::YELLOW });
     }
 
     if (hasMonsterEntry(p.discoveredTriggers, m) && m.phraseTrigger.has_value() && !m.phraseTrigger->triggered) {
-        notes.push_back(Loc::fmt("ui.combat.tactical.trigger",
-            "trigger: \"{phrase}\"", { {"phrase", m.phraseTrigger->phrase} }));
+        notes.push_back({ Loc::fmt("ui.combat.tactical.trigger",
+            "trigger: \"{phrase}\"", { {"phrase", m.phraseTrigger->phrase} }), ui::MAGENTA });
     }
 
     if (!notes.empty()) {
-        std::cout << ui::CYAN << Loc::str("ui.combat.tactical.header", "[TAKTISK OVERSIKT]: ") << ui::RESET;
+        std::cout << ui::CYAN << ui::BOLD
+                  << Loc::str("ui.combat.tactical.header", "[TAKTISK OVERSIKT]: ")
+                  << ui::RESET;
         for (size_t i = 0; i < notes.size(); ++i) {
-            std::string entry = notes[i];
+            std::string entry = notes[i].text;
             if (i == 0 && !entry.empty()) {
                 entry[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(entry[0])));
             }
-            std::cout << entry << (i + 1 < notes.size() ? " | " : "\n");
+            std::cout << notes[i].color << entry << ui::RESET
+                      << (i + 1 < notes.size() ? " | " : "\n");
         }
     }
 }
@@ -812,16 +819,16 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 applyItemDot(monsterDots, *thrownItem, m->name);
 
             } else {
-                std::cout << "\n" << Loc::fmt("ui.combat.throw_miss",
+                std::cout << "\n" << ui::GRAY << Loc::fmt("ui.combat.throw_miss",
                     "Du bommet grovt! {item} seilte forbi monsteret.",
-                    { {"item", thrownItem->name} }) << "\n";
+                    { {"item", thrownItem->name} }) << ui::RESET << "\n";
 
                 if (thrownItem->isExplosiveCup && thrownItem->isFilled && isDoubleEspresso(thrownItem->contents)) {
                     int splashDmg = std::max(1, rollPlayerThrowDamage(p, *thrownItem, *m, false) / 2);
                     m->hp -= splashDmg;
-                    std::cout << "\n" << Loc::fmt("ui.combat.explosive_cup_splash",
+                    std::cout << "\n" << ui::YELLOW << ui::BOLD << Loc::fmt("ui.combat.explosive_cup_splash",
                         "KABOOM!! Koppen treffer veggen rett bak {monster} og detonerer likevel! Trykkbølgen gjør {dmg} skade!",
-                        { {"monster", m->name}, {"dmg", std::to_string(splashDmg)} }) << "\n";
+                        { {"monster", m->name}, {"dmg", std::to_string(splashDmg)} }) << ui::RESET << "\n";
                 }
             }
 
@@ -829,10 +836,10 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 p.equippedWeapon = nullptr;
             }
 
-            if (thrownItem->destroyOnThrow && rollDice(100) <= thrownItem->breakChancePercent) {
-                std::cout << "\n" << Loc::fmt("ui.combat.throw_destroyed",
+                        if (thrownItem->destroyOnThrow && rollDice(100) <= thrownItem->breakChancePercent) {
+                std::cout << "\n" << ui::YELLOW << ui::BOLD << Loc::fmt("ui.combat.throw_destroyed",
                     "KRAASJ! Din {item} ble ødelagt i sammenstøtet!",
-                    { {"item", thrownItem->name} }) << "\n";
+                    { {"item", thrownItem->name} }) << ui::RESET << "\n";
 
                 if (thrownItem->spawnsHazardOnThrow) {
                     currentRoom->addHazard(
@@ -842,9 +849,9 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                         thrownItem->hazardDamageType,
                         thrownItem->hazardCharges
                     );
-                    std::cout << Loc::fmt("ui.combat.throw_spawns_hazard",
+                    std::cout << ui::YELLOW << Loc::fmt("ui.combat.throw_spawns_hazard",
                         "Rester etter {item} sprer seg og danner {hazard} på gulvet!",
-                        { {"item", thrownItem->name}, {"hazard", thrownItem->hazardName} }) << "\n";
+                        { {"item", thrownItem->name}, {"hazard", thrownItem->hazardName} }) << ui::RESET << "\n";
                 }
                 inventory.erase(it);
             } else {
@@ -885,14 +892,14 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 hazardDmg = applyDamageModifiers(hazardDmg, hazIt->damageType, *m);
                 m->hp -= hazardDmg;
 
-                std::cout << "\n" << Loc::fmt("ui.combat.hazard_hit",
+                std::cout << "\n" << ui::GREEN << Loc::fmt("ui.combat.hazard_hit",
                     "AU! {monster} tråkker rett på {hazard} og tar {dmg} {type}-skade!",
                     {
                         {"monster", m->name},
                         {"hazard", hazIt->name},
                         {"dmg", std::to_string(hazardDmg)},
                         {"type", hazIt->damageType}
-                    }) << "\n";
+                    }) << ui::RESET << "\n";
 
                 hazIt->charges--;
                 if (hazIt->charges <= 0) {
