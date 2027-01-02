@@ -624,6 +624,7 @@
             "cannot_drink": "Du kan ikke drikke {item}."
         },
         "combat": {
+            "turn_unit": "runde",
             "weapon_damage_label": "Våpenskade",
             "throw_damage_label": "Kasteskade",
             "monster_damage_label": "{monster} skade",
@@ -787,6 +788,7 @@
             }
         },
     "player": {
+      "stats_turn": "runde",
       "perk_header": "DU HAR NÅDD LEVEL 6! VELG EN SENIOR-PERK",
       "perk1_title": "[1] DOUBLE COMMIT",
       "perk1_desc": "Du pusher alltid to ganger for sikkerhets skyld.",
@@ -4535,13 +4537,13 @@
       "name": "Trappegangen - 2. etasje",
       "description": "Luften i trappegangen skifter karakter her. Den kalde betonglukten fra IT-avdelingen er byttet ut med en tung eim av stekt vaffel, brent kaffe og stresset småprat. En bred glassdør mot NORD leder inn til transitkorridoren i 2. etasje. Skriv 'trapp' eller 'etasje' for å bytte etasje.",
       "scenery": [
-        {
+                {
           "aliases": [
             "oversikt",
             "skilt",
             "etasjer"
           ],
-          "description": "Etasjeoversikt:\n  7. etasje: Styret/The Process/Mimir Core\n  6. etasje: Ledelse\n  5. etasje: Økonomi, Controlling & Juridisk\n  4. etasje: HR og bedriftshelse\n  3. etasje: Datasenter (Adgangskort nivå 5)\n  2. etasje: Kantina & Møterommene (Du er her)\n  1. etasje: IT-avdelingen\n  U1: Postmottaket\n  U2: Papirarkivet\n  U3: The Legacy Basement (Ståldør-nøkkel)"
+          "description": "Etasjeoversikt:\n  5. etasje: Økonomi, Controlling & Juridisk\n  4. etasje: HR og bedriftshelse\n  3. etasje: Datasenter\n  2. etasje: Kantina & Møterommene (Du er her)\n  1. etasje: IT-avdelingen\n  U1: Postmottaket\n  U2: Papirarkivet\n  U3: The Legacy Basement"
         }
       ],
       "exits": [
@@ -5744,6 +5746,7 @@
     "synergy_sanctum": {
       "name": "Synergi-sirkelens Indre Helligdom",
       "description": "Rommet er mørklagt, kun opplyst av det kalde blå lyset fra en prosjektor som viser en evig, roterende 3D-graf uten tall på aksene. Midt i rommet står fem skikkelser i identiske, mørkeblå fleecevester i ring rundt et alter bygget av tomme espresso-kapsler og en gullforgylt flipover. Lederen snur seg sakte mot deg. Øynene hans er tomme, men smilet er blendende og innøvd. 'Velkommen til vår safe space,' sier han med en stemme som høres ut som en lydbok på 1.25x hastighet. 'Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?' Midt på alteret ligger en hellig bok. Utgangen er tilbake gjennom DØR.",
+      "description_defeated": "Rommet er nå stille, kun opplyst av det kalde blå lyset fra projektoren som viser en roterende 3D-graf uten tall på aksene. De fire mellomlederne har rømt i panikk, og alteret av tomme espresso-kapsler og flipoveren står forlatt. Midt på alteret hviler den hellige boken på en pute. Utgangen er tilbake gjennom DØR.",
       "scenery": [
         {
           "aliases": [
@@ -5784,49 +5787,60 @@
         }
       ],
       "interactables": {
-          "synergy_manifest_altar": {
-            "nouns": [
-              "bok",
-              "hellig bok",
-              "manifest",
-              "synergiens manifest",
-              "alter",
-              "book",
-              "manifesto",
-              "altar"
-            ],
-            "noSolutionText": "Erke-Fasilitatoren smekker deg over fingrene med den røde laserpekeren! 'HALT! Kun sertifiserte Synergi-Partnere får røre Manifestet!' (Snakk med ham først, eller prøv å 'stjel manifest'!).",
-            "alreadySolvedText": "Puten midt på espresso-alteret er nå tom.",
-            "solvedText": "[FUNNET] Du sikret deg 'Synergiens Manifest'!",
-            "solutions": [
-              {
-                "verbs": [
-                  "ta",
-                  "plukk",
-                  "hent",
-                  "stjel",
-                  "take",
-                  "grab",
-                  "pick",
-                  "steal"
-                ],
-                "successText": "Med Erke-Fasilitatoren ute av bildet løfter du forsiktig 'Synergiens Manifest' fra puten på alteret."
-              },
-              {
-                "verbs": [
-                  "stjel",
-                  "napp",
-                  "list",
-                  "steal",
-                  "snatch"
-                ],
-                "startText": "Du prøver å nappe til deg den hellige boken mens Erke-Fasilitatoren er opptatt med 3D-grafen (DEX-sjekk: {roll} vs {dc})...",
-                "successText": "Lynraskt bytter du ut boken med en bunke post-it-lapper uten at noen i Sirkelen merker det!",
-                "failText": "Erke-Fasilitatoren snapper deg på fersken! 'KJETTER! Han prøver å stjele kjerneleveransen vår! VI TAR DETTE OFFLINE!'"
-              }
-            ]
-          }
+        "synergy_manifest_altar": {
+          "nouns": [
+            "manifest",
+            "synergiens manifest",
+            "bok",
+            "hellig bok",
+            "alter",
+            "manifesto",
+            "book",
+            "altar"
+          ],
+          "noSolutionText": "Erke-Fasilitatoren smekker deg over fingrene med den røde laserpekeren! 'HALT! Kun sertifiserte Synergi-Partnere får røre Manifestet!' (Snakk med ham først, eller prøv å 'stjel manifest'!).",
+          "alreadySolvedText": "Puten midt på espresso-alteret er nå tom.",
+          "solvedText": "[FUNNET] Du sikret deg 'Synergiens Manifest'!",
+          "solutions": [
+            {
+              "verbs": [
+                "ta",
+                "plukk",
+                "hent",
+                "stjel",
+                "take",
+                "grab",
+                "pick",
+                "steal"
+              ],
+              "successText": "Med Erke-Fasilitatoren ute av bildet løfter du forsiktig 'Synergiens Manifest' fra puten på alteret."
+            },
+            {
+              "verbs": [
+                "stjel",
+                "napp",
+                "list",
+                "steal",
+                "snatch"
+              ],
+              "startText": "Du prøver å nappe til deg den hellige boken mens Erke-Fasilitatoren er opptatt med 3D-grafen (DEX-sjekk: {roll} vs {dc})...",
+              "successText": "Lynraskt bytter du ut boken med en bunke post-it-lapper uten at noen i Sirkelen merker det!",
+              "failText": "Erke-Fasilitatoren snapper deg på fersken! 'KJETTER! Han prøver å stjele kjerneleveransen vår! VI TAR DETTE OFFLINE!'"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "bok",
+                "hellig bok",
+                "manifest",
+                "synergiens manifest"
+              ],
+              "description": "Puten midt på espresso-alteret er nå tom – bortsett fra et par sammenkrøllede post-it-lapper."
+            }
+          ]
         }
+      }
     },
     "elevator_f3": {
       "name": "Personheis - 3. etasje",
@@ -11296,7 +11310,7 @@
         }
       ]
     },
-    "desperate_controller": {
+        "desperate_controller": {
       "name": "Torstein (Senior Controller, Kostnadssted 404)",
       "description": "En utslitt tallknuser i krøllete hvit skjorte, slips på halv tolv og en grønn regnskapsfører-skjerm på pannen. Han har barrikadert seg bak en festning av permer og tviholder på en kalkulator.",
       "vestReaction": "Torstein kaster seg bak ringpermene med et kvalt hyl når han ser Patagonia-vesten og gullkortet ditt.\n«IKKE SIGNER NOE! Jeg godkjenner ikke én eneste konsulentfaktura uten tre anbud og et gyldig PO-nummer!»",
@@ -11308,9 +11322,9 @@
             "Hvordan kommer jeg meg forbi Juridisk og opp til 6. etasje?",
             "Har du noen tips mot regneark-monstre og konsulentfakturaer?",
             "[Utbetalingsbilag] Jeg har et godkjent utbetalingsbilag her – trenger du dokumentasjon? (gi utbetalingsbilag)",
+            "Hold hodet lavt, Torstein. (Avslutt samtalen)",
             "Forresten... det var visst jeg som skrudde av den lønnsserveren nede i møterom 503.",
-            "Jeg fikset forresten den løpske while(true)-løkken på lønnsserveren i møterom 503.",
-            "Hold hodet lavt, Torstein. (Avslutt samtalen)"
+            "Jeg fikset forresten den løpske while(true)-løkken på lønnsserveren i møterom 503."
           ]
         },
         {
@@ -11725,11 +11739,11 @@
         {
           "npcText": "Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.\n«Velkommen til vår safe space, {name}. Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
           "options": [
+            "[Innsparket dør] «Ingen safe space i dag. Jeg sparket inn døren for å hente adgangskortet!»",
             "[Patagonia-vest] Jeg kommer direkte fra styret i 7. etasje for å inspisere synergi-KPI-ene deres.",
             "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)",
             "[Gummiand] Kan du forklare denne 'verdiskapingen' til anda mi? (vis liten gummiand)",
             "Kutt ut det tullet der. Gi meg adgangskortet til 3. etasje før jeg refaktorerer deg! (Angrip)",
-            "[Innsparket dør] «Ingen safe space i dag. Jeg sparket inn døren for å hente adgangskortet!»",
             "Jeg gikk visst feil. (Trekk deg rolig tilbake)"
           ]
         },
@@ -11867,8 +11881,8 @@
         }
       ]
     },
-    "mailroom_clerk": {
-      "name": "Post-Per",
+        "mailroom_clerk": {
+      "name": "Post-Pål",
       "dialogue": [
         {
           "npcText": "Stempel, signatur, gjenpart... Åh, hei! Ikke tråkk på den bunken med uavhentede hentelapper! Har du sett noe til en stor, rekommandert pakke fra Varemottaket? En eller annen digital gremlin stakk av med den rett foran nesa mi, og den inneholder nøkkelen ned til U3!",

@@ -99,6 +99,13 @@ void updateRoomAfterBossDefeat(Room* room) {
             "dokumenter flyr rundt som konfetti, og prosjektoren på veggen viser en blendende blåskjerm. "
             "Midt i rommet er det nå bare en svidd flekk der den løse pekeren kortsluttet. Utgangen er tilbake gjennom DØR.");
     }
+    else if (room->id == "synergy_sanctum") {
+        room->description = Loc::str("rooms.synergy_sanctum.description_defeated",
+            "Rommet er nå stille, kun opplyst av det kalde blå lyset fra projektoren som viser en "
+            "roterende 3D-graf uten tall på aksene. De fire mellomlederne har rømt i panikk, "
+            "og alteret av tomme espresso-kapsler og flipoveren står forlatt. "
+            "Midt på alteret hviler den hellige boken på en pute. Utgangen er tilbake gjennom DØR.");
+    }
     else if (room->id == "hr_secret_wing") {
         room->npcs.clear(); // Kari forsvinner etter å ha blitt beseiret!
     }
@@ -154,7 +161,8 @@ static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
         triggerEasterEgg(p, "white_toyota");
         p.setFlag("white_toyota_towed");
     }
-    if (m->id == "arch_facilitator") {
+    if (m->id == "arch_facilitator" || m->id == "erke_fasilitatoren" ||
+        (currentRoom && currentRoom->id == "synergy_sanctum")) {
         p.setFlag("synergy_sanctum_cleared");
     }
     p.gainXp(m->xpReward);
@@ -305,17 +313,23 @@ static void printTacticalSummary(
     }
 
     if (!notes.empty()) {
-        std::cout << ui::CYAN << ui::BOLD
-                  << Loc::str("ui.combat.tactical.header", "[TAKTISK OVERSIKT]: ")
-                  << ui::RESET;
+        std::string header = Loc::str("ui.combat.tactical.header", "[TAKTISK OVERSIKT]: ");
+        std::string fullLine = header;
         for (size_t i = 0; i < notes.size(); ++i) {
             std::string entry = notes[i].text;
             if (i == 0 && !entry.empty()) {
                 entry[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(entry[0])));
             }
-            std::cout << notes[i].color << entry << ui::RESET
-                      << (i + 1 < notes.size() ? " | " : "\n");
+            fullLine += entry + (i + 1 < notes.size() ? " | " : "");
         }
+
+        std::string wrapped = wordWrap(fullLine, 76);
+        if (wrapped.rfind(header, 0) == 0) {
+            wrapped.replace(0, header.size(), ui::CYAN + ui::BOLD + header + ui::RESET + ui::YELLOW);
+        } else {
+            wrapped = ui::YELLOW + wrapped;
+        }
+        std::cout << wrapped << ui::RESET << "\n";
     }
 }
 
@@ -1096,12 +1110,15 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                 }
             }
         }
+        p.tickEffects();
 
         if (!p.activeEffects.empty()) {
             std::cout << Loc::str("ui.combat.active_effects", "Aktive effekter: ");
             for (const auto& eff : p.activeEffects) {
-                std::cout << "[" << eff.name << " (" << eff.turnsRemaining << " "
-                          << Loc::str("ui.combat.turns_unit", "runder") << ")] ";
+                std::string unit = (eff.turnsRemaining == 1)
+                    ? Loc::str("ui.combat.turn_unit", "runde")
+                    : Loc::str("ui.combat.turns_unit", "runder");
+                std::cout << "[" << eff.name << " (" << eff.turnsRemaining << " " << unit << ")] ";
             }
             std::cout << "\n";
         }
@@ -1149,7 +1166,6 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
                     { {"monster", m->name} }) << "\n" << ui::RESET;
             }
         }
-        p.tickEffects();
 
         if (m->hp > 0 && p.playerHP > 0) {
             printTacticalSummary(

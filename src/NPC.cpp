@@ -1898,7 +1898,8 @@ std::unique_ptr<NPC> createSynergyLeader() {
               .requiresItem = "post-it-blokk",
               .takesItem = "post-it-blokk",
               .setsState = 1,
-              .xpReward = 40 },
+              .xpReward = 40,
+              .setsFlags = { "synergy_sanctum_cleared" } },
             { .playerText = "Jeg har dette organisasjonskartet der alle rapporterer til seg selv! (gi organisasjonskart)",
               .nextNodeIndex = 4,
               .giveItemName = "adgangskort nivå 5",
@@ -2261,11 +2262,15 @@ std::unique_ptr<NPC> createPraktikant() {
         }
     });
 
-    // Node 4: termosen
+        // Node 4: termosen
     intern->dialogueTree.push_back({
         "Han blir stille, så trekker han en militærgrønn termos frem fra under pulten. Den tilhører Odd, ham med genseren. Han glemte den her i 2011. Ta den, {name}. ... Du, du kjenner ham? Kan du ta med søknaden min opp til ham? Jeg gav den til ham i 2009. Han lovet å ta seg av den.",
         {
-            { .playerText = "Gi meg søknaden, så skal jeg levere den.", .nextNodeIndex = 6, .giveItemName = "sindres søknad", .forbidsFlag = "sindre_gave_thermos", .setsFlags = { "sindre_gave_thermos" } },
+            { .playerText = "Gi meg søknaden, så skal jeg levere den.",
+              .nextNodeIndex = 6,
+              .giveItemName = "sindres søknad",
+              .forbidsFlag = "sindre_gave_application",
+              .setsFlags = { "sindre_gave_application" } },
             { .playerText = "Det skal jeg si fra om. (Avslutt samtalen)", .nextNodeIndex = -1 }
         }
     });

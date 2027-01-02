@@ -1097,44 +1097,39 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
             },
             .npcFactories = { createSynergyLeader },
             .interactables = {
-                    {
-                        .id = "synergy_manifest_altar",
-                        .nouns = { "bok", "hellig bok", "manifest", "synergiens manifest", "alter", "book", "manifesto", "altar" },
-                        .requiresFlag = "synergy_sanctum_cleared",
-                        .lockedText = "Erke-Fasilitatoren smekker deg over fingrene med den røde laserpekeren! 'HALT! Kun sertifiserte Synergi-Partnere får røre Manifestet!' (Snakk med ham først, eller prøv å 'steal manifesto'!).",
-                        .solutions = {
-                            {
-                                .verbs = { "ta", "plukk", "hent", "stjel", "take", "grab", "pick", "steal" },
-                                .successText = "Med Erke-Fasilitatoren ute av bildet løfter du forsiktig 'Synergiens Manifest' fra puten på alteret."
-                            }
+                {
+                    .id = "synergy_manifest_altar",
+                    .nouns = { "manifest", "synergiens manifest", "bok", "hellig bok", "alter", "manifesto", "book", "altar" },
+                    .solutions = {
+                        // 1. Lovlig vei (kun tilgjengelig når synergy_sanctum_cleared er satt)
+                        {
+                            .verbs = { "ta", "plukk", "hent", "stjel", "take", "grab", "pick", "steal" },
+                            .successText = "Med Erke-Fasilitatoren ute av bildet løfter du forsiktig 'Synergiens Manifest' fra puten på alteret.",
+                            .requiresFlag = "synergy_sanctum_cleared"
                         },
-                        .alreadySolvedText = "Puten midt på espresso-alteret er nå tom.",
-                        .solvedText = "[FUNNET] Du sikret deg 'Synergiens Manifest'!",
-                        .rewardItems = { "synergiens manifest" },
-                        .rewardXp = 15
+                        // 2. Stjel i skjul (DEX-sjekk hvis lederen fortsatt er der)
+                        {
+                            .verbs = { "stjel", "napp", "list", "steal", "snatch" },
+                            .stat = "dex",
+                            .dc = 14,
+                            .startText = "Du prøver å nappe til deg den hellige boken mens Erke-Fasilitatoren er opptatt med 3D-grafen (DEX-sjekk: {roll} vs {dc})...",
+                            .successText = "Lynraskt bytter du ut boken med en bunke post-it-lapper uten at noen i Sirkelen merker det!",
+                            .failText = "Erke-Fasilitatoren snapper deg på fersken! 'KJETTER! Han prøver å stjele kjerneleveransen vår! VI TAR DETTE OFFLINE!'",
+                            .failSpawnMonsterName = "Erke-Fasilitatoren",
+                            .failSpawnMonsterLevel = 3
+                        }
                     },
-                    {
-                        .id = "synergy_manifest_steal",
-                        .nouns = { "bok", "hellig bok", "manifest", "synergiens manifest", "alter", "book", "manifesto", "altar" },
-                        .solutions = {
-                            {
-                                .verbs = { "stjel", "napp", "list", "steal", "snatch" },
-                                .stat = "dex",
-                                .dc = 14,
-                                .startText = "Du prøver å nappe til deg den hellige boken mens Erke-Fasilitatoren er opptatt med 3D-grafen (DEX-sjekk: {roll} vs {dc})...",
-                                .successText = "Lynraskt bytter du ut boken med en bunke post-it-lapper uten at noen i Sirkelen merker det!",
-                                .failText = "Erke-Fasilitatoren snapper deg på fersken! 'KJETTER! Han prøver å stjele kjerneleveransen vår! VI TAR DETTE OFFLINE!'",
-                                .failSpawnMonsterName = "Erke-Fasilitatoren",
-                                .failSpawnMonsterLevel = 3
-                            }
-                        },
-                        .alreadySolvedText = "Puten midt på espresso-alteret er nå tom.",
-                        .solvedText = "[FUNNET] Du sikret deg 'Synergiens Manifest'!",
-                        .rewardItems = { "synergiens manifest" },
-                        .rewardXp = 15,
-                        .setsFlags = { "solved:synergy_manifest_altar" }
+                    .noSolutionText = "Erke-Fasilitatoren smekker deg over fingrene med den røde laserpekeren! 'HALT! Kun sertifiserte Synergi-Partnere får røre Manifestet!' (Snakk med ham først, eller prøv å 'steal manifesto'!).",
+                    .alreadySolvedText = "Puten midt på espresso-alteret er nå tom.",
+                    .solvedText = "[FUNNET] Du sikret deg 'Synergiens Manifest'!",
+                    .rewardItems = { "synergiens manifest" },
+                    .rewardXp = 15,
+                    .sceneryAfter = {
+                        { {"bok", "hellig bok", "manifest", "synergiens manifest"},
+                        "Puten midt på espresso-alteret er nå tom – bortsett fra et par sammenkrøllede post-it-lapper." }
                     }
                 }
+            }
         }
     };
     return rooms;

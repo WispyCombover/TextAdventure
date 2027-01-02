@@ -29,6 +29,8 @@ struct InteractSolution {
     std::string failSpawnMonsterName = "";
     int failSpawnMonsterLevel = 0;
     std::vector<std::string> setsFlags;
+    std::string requiresFlag = "";
+    std::string forbidsFlag = "";
 };
 
 // Endrer en scenery-beskrivelse når puzzlet er løst

@@ -624,6 +624,7 @@
             "cannot_drink": "You cannot drink {item}."
         },
         "combat": {
+            "turn_unit": "turn",
             "weapon_damage_label": "Weapon damage",
             "throw_damage_label": "Throw damage",
             "monster_damage_label": "{monster} damage",
@@ -787,6 +788,7 @@
           }
     },
     "player": {
+      "stats_turn": "turn",
       "perk_header": "YOU REACHED LEVEL 6! CHOOSE A SENIOR PERK",
       "perk1_title": "[1] DOUBLE COMMIT",
       "perk1_desc": "You always push twice just to be safe.",
@@ -4512,13 +4514,13 @@
       "name": "Stairwell - 2nd Floor",
       "description": "The air in the stairwell changes character here. The cold concrete smell of the IT department gives way to a heavy aroma of burnt waffles, scorched coffee, and stressed small talk. A wide glass door to the NORTH leads into the 2nd-floor transit corridor. Type 'stairs' or 'floor' to change floors.",
       "scenery": [
-        {
+          {
           "aliases": [
             "directory",
             "sign",
             "floors"
           ],
-          "description": "Floor Directory:\n  7th Floor: The Board / The Process / Mimir Core\n  6th Floor: Executive Management\n  5th Floor: Finance, Controlling & Legal\n  4th Floor: HR & Occupational Health\n  3rd Floor: Data Center (Level 5 Keycard)\n  2nd Floor: Canteen & Meeting Rooms (You are here)\n  1st Floor: IT Department\n  B1: The Mailroom\n  B2: The Paper Archive\n  B3: The Legacy Basement (Steel Door Key)"
+          "description": "Floor Directory:\n  5th Floor: Finance, Controlling & Legal\n  4th Floor: HR & Occupational Health\n  3rd Floor: Data Center\n  2nd Floor: Canteen & Meeting Rooms (You are here)\n  1st Floor: IT Department\n  B1: The Mailroom\n  B2: The Paper Archive\n  B3: The Legacy Basement"
         }
       ],
       "exits": [
@@ -5705,6 +5707,7 @@
     "synergy_sanctum": {
       "name": "Inner Sanctum of the Synergy Circle",
       "description": "The room is darkened, lit only by the cold blue glow of a projector displaying an endlessly rotating 3D chart with zero numbers on its axes. In the center of the room stand five figures in identical navy-blue fleece vests forming a circle around an altar built from empty espresso pods and a gold-plated flipchart. Their leader turns slowly toward you. His eyes are vacant, yet his smile is blinding and rehearsed. 'Welcome to our safe space,' he says in a voice sounding like an audiobook played at 1.25x speed. 'Have you come to be onboarded into the Circle, or are you carrying... blockers?' Resting atop the altar is a sacred tome. The exit is back through the DOOR.",
+      "description_defeated": "The room is quiet now, lit only by the cold blue glow of the projector displaying a rotating 3D chart with zero numbers on its axes. The four middle managers have fled in panic, leaving the altar of empty espresso pods and the gold-plated flipchart abandoned. Resting atop the altar cushion is a sacred tome. The exit is back through the DOOR.",
       "scenery": [
         {
           "aliases": [
@@ -5746,50 +5749,61 @@
         }
       ],
       "interactables": {
-          "synergy_manifest_altar": {
-            "nouns": [
-              "manifesto",
-              "the synergy manifesto",
-              "book",
-              "sacred tome",
-              "tome",
-              "altar",
-              "bok",
-              "manifest"
-            ],
-            "noSolutionText": "The Arch-Facilitator slaps your fingers with his red laser pointer! 'HALT! Only certified Synergy Partners may touch the Manifesto!' (Talk to him first, or try 'steal manifesto'!).",
-            "alreadySolvedText": "The cushion in the middle of the espresso altar is now empty.",
-            "solvedText": "[FOUND] You secured 'the synergy manifesto'!",
-            "solutions": [
-              {
-                "verbs": [
-                  "take",
-                  "grab",
-                  "pick",
-                  "steal",
-                  "ta",
-                  "plukk",
-                  "hent",
-                  "stjel"
-                ],
-                "successText": "With the Arch-Facilitator no longer standing in your way, you carefully lift 'the synergy manifesto' from the altar cushion."
-              },
-              {
-                "verbs": [
-                  "steal",
-                  "snatch",
-                  "swipe",
-                  "stjel",
-                  "napp",
-                  "list"
-                ],
-                "startText": "You try to snatch the sacred tome while the Arch-Facilitator is distracted by the 3D chart (DEX check: {roll} vs {dc})...",
-                "successText": "Lightning-fast, you swap the tome with a stack of sticky notes without anyone in the Circle noticing!",
-                "failText": "The Arch-Facilitator catches you red-handed! 'HERETIC! He's trying to steal our core deliverable! WE ARE TAKING THIS OFFLINE!'"
-              }
-            ]
-          }
+        "synergy_manifest_altar": {
+          "nouns": [
+            "manifesto",
+            "the synergy manifesto",
+            "book",
+            "sacred tome",
+            "tome",
+            "altar",
+            "manifest",
+            "bok"
+          ],
+          "noSolutionText": "The Arch-Facilitator slaps your fingers with his red laser pointer! 'HALT! Only certified Synergy Partners may touch the Manifesto!' (Talk to him first, or try 'steal manifesto'!).",
+          "alreadySolvedText": "The cushion in the middle of the espresso altar is now empty.",
+          "solvedText": "[FOUND] You secured 'the synergy manifesto'!",
+          "solutions": [
+            {
+              "verbs": [
+                "take",
+                "grab",
+                "pick",
+                "steal",
+                "ta",
+                "plukk",
+                "hent",
+                "stjel"
+              ],
+              "successText": "With the Arch-Facilitator no longer standing in your way, you carefully lift 'the synergy manifesto' from the altar cushion."
+            },
+            {
+              "verbs": [
+                "steal",
+                "snatch",
+                "swipe",
+                "stjel",
+                "napp",
+                "list"
+              ],
+              "startText": "You try to snatch the sacred tome while the Arch-Facilitator is distracted by the 3D chart (DEX check: {roll} vs {dc})...",
+              "successText": "Lightning-fast, you swap the tome with a stack of sticky notes without anyone in the Circle noticing!",
+              "failText": "The Arch-Facilitator catches you red-handed! 'HERETIC! He's trying to steal our core deliverable! WE ARE TAKING THIS OFFLINE!'"
+            }
+          ],
+          "sceneryAfter": [
+            {
+              "aliases": [
+                "book",
+                "sacred book",
+                "manifesto",
+                "the synergy manifesto"
+              ],
+              "description": "The cushion in the middle of the espresso altar is now empty, save for a couple of crumpled sticky notes."
+            }
+          ]
         }
+      }
     },
     "elevator_f3": {
       "name": "Passenger Elevator - 3rd Floor",
@@ -10876,7 +10890,7 @@
         }
       ]
     },
-    "ai_evangelist": {
+        "ai_evangelist": {
       "name": "Sofie (Principal AI & Disruption Evangelist)",
       "description": "A hyper-energetic partner from McKinsley & Co in a tailored cream blazer, gold-rimmed glasses, and an iPad projecting 3D word clouds into mid-air. She speaks at a pace that makes a triple espresso feel like a sedative.",
       "vestReaction": "Sofie claps her hands excitedly and points at your Patagonia vest with a gold-plated stylus.\n\"OMG, finally a true thought leader in the room! Are you here to scale our agentic synergy pipeline toward the 7th floor? The CEO code is 4200 as usual – ping me on LinkedIn!\"",
@@ -10887,12 +10901,12 @@
             "What exactly are you doing here in the Consultant Pen?",
             "Is it your fault that Mimir Core locked the board inside the 7th floor?",
             "Do you know the code to the CEO's office or what's lurking in the Vision Workshop?",
-            "[Final Report] I found this glossy 14.8-million-kroner report... (give final report: project optimal future)",
+            "[Final Report] I found this glossy $1.48-million report... (give final report: project optimal future)",
             "I unfortunately have to hop onto another vertical. (End conversation)"
           ]
         },
         {
-          "npcText": "Sofie draws an invisible triangle in the air and nods intensely.\n\"We've developed a holistic three-phase framework: Phase 1: Connect everything to AI. Phase 2: Remove all developers who ask critical questions about security and uptime. Phase 3: Bill 3,450 kroner per hour per started quarter while the model hallucinates strategic quarterly targets!\"",
+          "npcText": "Sofie draws an invisible triangle in the air and nods intensely.\n\"We've developed a holistic three-phase framework: Phase 1: Connect everything to AI. Phase 2: Remove all developers who ask critical questions about security and uptime. Phase 3: Bill $345 per hour per started quarter while the model hallucinates strategic quarterly targets!\"",
           "options": [
             "And how did Phase 3 turn out?",
             "(Back)"
@@ -10912,7 +10926,7 @@
           ]
         },
         {
-          "npcText": "Sofie snatches the 300-page glossy report and clutches it to her chest with tears in her eyes.\n\"Oh, look at that kerning! Look at those 3D pie charts with no numbers on the axes! It was worth every single krone of your ops budget! Here – take these AR Strategy Glasses we ordered for the board retreat. They filter out all negative reality!\"",
+          "npcText": "Sofie snatches the 300-page glossy report and clutches it to her chest with tears in her eyes.\n\"Oh, look at that kerning! Look at those 3D pie charts with no numbers on the axes! It was worth every single cent of your ops budget! Here – take these AR Strategy Glasses we ordered for the board retreat. They filter out all negative reality!\"",
           "options": [
             "Thanks for the glasses, Sofie! (Back)"
           ]
@@ -11260,7 +11274,7 @@
         }
       ]
     },
-    "desperate_controller": {
+        "desperate_controller": {
       "name": "Torstein (Senior Controller, Cost Center 404)",
       "description": "An exhausted number-cruncher in a rumpled white shirt, askew tie, and a green accountant visor strapped to his forehead. He has barricaded himself behind a fortress of ring binders, clutching a calculator.",
       "vestReaction": "Torstein dives behind his wall of ring binders with a stifled shriek at the sight of your Patagonia vest and gold card.\n'DO NOT SIGN ANYTHING! I am not approving a single consulting invoice without three competitive bids and a valid PO number!'",
@@ -11272,9 +11286,9 @@
             "How do I get past Legal and up to the 6th floor?",
             "Do you have any tips against spreadsheet monsters and consultant invoices?",
             "[Payout Voucher] I have an approved payout voucher here – need documentation? (give payout voucher)",
+            "Keep your head down, Torstein. (End conversation)",
             "By the way... I think I was the one who turned off that payroll server down in room 503.",
-            "I fixed that runaway while(true) loop on the payroll server in room 503, by the way.",
-            "Keep your head down, Torstein. (End conversation)"
+            "I fixed that runaway while(true) loop on the payroll server in room 503, by the way."
           ]
         },
         {
@@ -11689,11 +11703,11 @@
         {
           "npcText": "The Arch-Facilitator turns slowly from the flipchart altar. The other figures in the room stop chanting and stare at you.\n'Welcome to our safe space, {name}. You found your way through the meeting room jungle. Have you come to be onboarded into the Circle, or are you carrying... blockers?'",
           "options": [
+            "[Kicked-in door] \"No safe space today. I kicked the door down to take the keycard!\"",
             "[Patagonia vest] I come directly from the board on the 7th floor to inspect your synergy KPIs.",
             "I wish to be onboarded and maximize my value creation! (Infiltrate the cult)",
             "[Rubber duck] Can you explain this 'value creation' to my duck? (show small rubber duck)",
             "Cut the nonsense. Hand over the 3rd-floor keycard before I refactor you! (Attack)",
-            "[Kicked-in door] \"No safe space today. I kicked the door down to take the keycard!\"",
             "I think I took a wrong turn. (Back away calmly)"
           ]
         },
@@ -11831,8 +11845,8 @@
         }
       ]
     },
-    "mailroom_clerk": {
-      "name": "Mailroom Per",
+        "mailroom_clerk": {
+      "name": "Mailroom Pål",
       "dialogue": [
         {
           "npcText": "Stamp, signature, carbon copy... Oh, hey! Mind that stack of unclaimed delivery slips! Have you seen a large registered parcel from the Loading Bay? Some digital gremlin swiped it right from under my nose, and it holds the key down to B3!",

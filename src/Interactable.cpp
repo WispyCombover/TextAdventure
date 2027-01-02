@@ -90,8 +90,9 @@ namespace {
         });
     }
 
-    const InteractSolution* pickSolution(const Interactable& it, const std::string& lowerInput, std::vector<std::shared_ptr<item>>& inventory) {
+    const InteractSolution* pickSolution(const Interactable& it, const std::string& lowerInput, std::vector<std::shared_ptr<item>>& inventory, const player& p) {
         for (const auto& s : it.solutions) {
+            if (!s.requiresFlag.empty() && !p.hasFlag(s.requiresFlag)) continue; // <-- NY SJEKK
             if (s.maxItemCount > 0 && !s.giveItem.empty()) {
                 const std::string wantedId = resolveTargetItemId(s.giveItem);
                 const std::string wantedRaw = toLowerNorwegian(s.giveItem);
@@ -167,7 +168,7 @@ namespace {
             return;
         }
 
-        const InteractSolution* sol = pickSolution(it, lowerInput, inventory);
+        const InteractSolution* sol = pickSolution(it, lowerInput, inventory, p);
         if (!sol) {
             std::cout << (it.noSolutionText.empty()
                 ? Loc::str("ui.interact.no_solution_default", "Du vet ikke helt hvordan du skal gripe dette an.")

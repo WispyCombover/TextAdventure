@@ -543,8 +543,11 @@ void player::printStats() const {
     if (!activeEffects.empty()) {
         std::cout << ui::GRAY << Loc::str("ui.player.stats_effects", "Aktive effekter: ") << ui::RESET;
         for (const auto& eff : activeEffects) {
+            std::string unit = (eff.turnsRemaining == 1)
+                ? Loc::str("ui.player.stats_turn", "runde")
+                : Loc::str("ui.player.stats_turns", "runder");
             std::cout << ui::YELLOW << "[" << eff.name << " (" << eff.turnsRemaining << " "
-                      << Loc::str("ui.player.stats_turns", "runder") << ")] " << ui::RESET;
+                      << unit << ")] " << ui::RESET;
         }
         std::cout << "\n";
     }
