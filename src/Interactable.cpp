@@ -217,7 +217,12 @@ namespace {
             if (itemIt != inventory.end()) inventory.erase(itemIt);
         }
         if (!sol->successText.empty()) {
-            std::cout << colorizeBrackets(sol->successText) << "\n";
+            std::string formatted = colorizeBrackets(sol->successText);
+            if (!it.spawnMonsterName.empty()) {
+                std::cout << ui::YELLOW << formatted << ui::RESET << "\n";
+            } else {
+                std::cout << formatted << "\n";
+            }
         }
 
         if (sol->costKB > 0) {
@@ -239,11 +244,42 @@ namespace {
         }
 
         if (!sol->giveItem.empty()) {
-            item spawned = getItem(sol->giveItem);
-            inventory.push_back(std::make_shared<item>(spawned));
-            std::cout << Loc::fmt(sol->costKB > 0 ? "ui.interact.vending_got" : "ui.interact.received_item",
-                sol->costKB > 0 ? "[AUTOMAT] Du fikk: {item}" : "[MOTTATT] Du fikk: {item}",
-                {{"item", spawned.name}}) << "\n";
+            bool filledExistingCup = false;
+            if (toLowerNorwegian(sol->giveItem) == "dobbel espresso" && !room.liquidSource.empty()) {
+                for (auto& invItem : inventory) {
+                    if (invItem && getItemId(*invItem) == "item_coffee_mug" && !invItem->isFilled) {
+                        fillContainer(*invItem, room.liquidSource);
+                        std::string msg = room.fillText.empty()
+                            ? Loc::str("ui.items.filled_default", "Du fyller {item}.")
+                            : room.fillText;
+                        replaceAll(msg, "{item}", invItem->name);
+                        std::cout << msg << "\n";
+                        filledExistingCup = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!filledExistingCup) {
+                if (toLowerNorwegian(sol->giveItem) == "dobbel espresso") {
+                    size_t maxEspresso = p.hasFlag("hse_cup_waiver") ? 3 : 2;
+                    size_t currentEspresso = std::count_if(inventory.begin(), inventory.end(), [](const auto& it) {
+                        return it && getItemId(*it) == "item_double_espresso";
+                    });
+                    if (currentEspresso >= maxEspresso) {
+                        std::cout << ui::YELLOW << Loc::fmt("ui.items.max_double_espresso",
+                            "Du har allerede {max} løse doble espressoer balansert mellom fingrene. HMS-reglementet nekter deg å bære flere uten søl!",
+                            {{"max", std::to_string(maxEspresso)}}) << "\n" << ui::RESET;
+                        return;
+                    }
+                }
+
+                item spawned = getItem(sol->giveItem);
+                inventory.push_back(std::make_shared<item>(spawned));
+                std::cout << Loc::fmt(sol->costKB > 0 ? "ui.interact.vending_got" : "ui.interact.received_item",
+                    sol->costKB > 0 ? "[AUTOMAT] Du fikk: {item}" : "[MOTTATT] Du fikk: {item}",
+                    {{"item", spawned.name}}) << "\n";
+            }
         }
 
         for (const auto& f : sol->setsFlags) {

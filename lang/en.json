@@ -257,6 +257,7 @@
             }
         },
         "items": {
+            "max_double_espresso": "You already have {max} loose double espressos balanced between your fingers. HSE regulations forbid carrying any more without spilling!",
             "read_floppy_fail": "You hold the floppy disk up to the ceiling light, but magnetic sectors unfortunately aren't readable to the naked eye. You need a floppy drive and your PC.",
             "max_two_cups": "Even with an HSE waiver, fire safety regulations allow at most two coffee mugs per employee.",
             "craft_what": "What do you want to combine? (Use e.g. 'craft lefse with donut')",

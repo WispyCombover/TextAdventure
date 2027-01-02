@@ -320,11 +320,16 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
     monster* m = currentRoom->occupant.get();
     if (!m) return true;
 
-    std::cout << "\n" << Loc::str("ui.combat.encounter_banner", "!!! SKREKK OG GRU !!!") << "\n";
-    std::cout << Loc::fmt("ui.combat.encounter_intro",
-        "Du møter på en {monster}!", { {"monster", m->name} }) << "\n";
-    std::cout << m->description << " (HP: " << m->hp << "/" << m->maxHp << ")\n";
-    std::cout << "---------------------------------------\n";
+    std::cout << "\n" << ui::RED << ui::BOLD
+              << Loc::str("ui.combat.encounter_banner", "!!! SKREKK OG GRU !!!")
+              << ui::RESET << "\n";
+    std::cout << ui::YELLOW << Loc::fmt("ui.combat.encounter_intro",
+        "Du møter på en {monster}!",
+        { {"monster", std::string(ui::RED) + ui::BOLD + m->name + ui::RESET + ui::YELLOW} })
+        << ui::RESET << "\n";
+    std::cout << m->description << " " << ui::GREEN
+              << "(HP: " << m->hp << "/" << m->maxHp << ")" << ui::RESET << "\n";
+    std::cout << ui::GRAY << "---------------------------------------" << ui::RESET << "\n";
     recordMonsterEntry(p.seenMonsters, *m);
     if (hasMonsterEntry(p.defeatedMonsters, *m) && !m->fieldNote.empty()) {
         std::cout << ui::MAGENTA << Loc::str("ui.combat.field_note_prefix", "[FELTNOTAT]: ")
@@ -354,8 +359,14 @@ bool handleCombat(player& p, Room*& currentRoom, std::vector<std::shared_ptr<ite
         if (hasDrinkable(inventory)) prompt += Loc::str("ui.combat.prompt_drink", " / drikk <gjenstand>");
         if (canReload(inventory))    prompt += Loc::str("ui.combat.prompt_reload", " / lad");
         if (hasSpellbook(inventory)) prompt += Loc::str("ui.combat.prompt_magic", " / cast <formel> / bok");
-        prompt += "]\n> ";
-        std::cout << prompt;
+        prompt += "]";
+
+        size_t bracketPos = prompt.find('[');
+        if (bracketPos != std::string::npos) {
+            prompt.insert(bracketPos, ui::CYAN);
+            prompt += ui::RESET;
+        }
+        std::cout << prompt << "\n> ";
 
         std::string combatInput;
         if (!term::readLine(combatInput)) {

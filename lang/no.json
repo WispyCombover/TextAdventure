@@ -257,6 +257,7 @@
             }
         },
         "items": {
+            "max_double_espresso": "Du har allerede {max} løse doble espressoer balansert mellom fingrene. HMS-reglementet nekter deg å bære flere uten søl!",
             "read_floppy_fail": "Du holder disketten opp mot taklyset, men magnetiske sektorer er dessverre ikke lesbare med det blotte øye. Du trenger en diskettstasjon og PC-en din.",
             "max_two_cups": "Selv med HMS-dispensasjon tillater brannforskriftene maks to kaffekopper per ansatt.",
             "craft_what": "Hva vil du kombinere? (Bruk f.eks. 'kombiner lefse med smultring')",
@@ -11338,7 +11339,7 @@
           "options": [
             "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
             "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
-            "Jeg skal ta en titt på den terminalen først.",
+            "Kan jeg søke om HMS-dispensasjon fra § 1 for å bære to kaffekopper samtidig?",
             "Vi snakkes. (Avslutt samtalen)"
           ]
         },
