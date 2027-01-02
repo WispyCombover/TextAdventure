@@ -741,6 +741,9 @@
             "bookshelf_header": "A small steel shelf above your workstation. Here you have archived:"
         },
       "hud": {
+          "filled_espresso": " (espresso)",
+          "filled_coffee": " (coffee)",
+          "filled_water": " (water)",
           "unread_tag": " [UNREAD]",
           "employee_default": "EMPLOYEE",
           "weapon_prefix": "Weapon: ",

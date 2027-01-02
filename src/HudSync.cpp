@@ -315,12 +315,27 @@ void syncHud(const player& p,
 
     const bool isEn = (Loc::currentLanguage() == Language::English);
 
-        struct InvGroup {
+    auto formatFilledTag = [](const item& it) -> std::string {
+        if (!it.isFilled) return "";
+        std::string c = toLowerNorwegian(trimCopy(it.contents));
+        if (c == "dobbel espresso" || c == "double espresso") {
+            return Loc::str("ui.hud.filled_espresso", " (espresso)");
+        }
+        if (c == "kaffe" || c == "coffee") {
+            return Loc::str("ui.hud.filled_coffee", " (kaffe)");
+        }
+        if (c == "vann" || c == "water") {
+            return Loc::str("ui.hud.filled_water", " (vann)");
+        }
+        return Loc::str("ui.hud.full_tag", " (full)");
+    };
+
+    struct InvGroup {
         int priority = 5;
         std::string name;
         std::string tag;
         term::Color col = term::Color::Default;
-        bool isFilled = false;
+        std::string filledTag;
         bool isReadable = false;
         bool isUnread = false;
         int count = 1;
@@ -375,12 +390,13 @@ void syncHud(const player& p,
         }
 
         bool isReadable = (itemType == "spellpage" || itemType == "book" ||
-                         itemId == "item_mythical_man_month");
+                           itemId == "item_mythical_man_month");
         bool unread = isItemUnread(p, *it);
+        std::string fTag = formatFilledTag(*it);
 
         bool merged = false;
         for (auto& grp : groupedInv) {
-            if (grp.name == it->name && grp.isFilled == it->isFilled &&
+            if (grp.name == it->name && grp.filledTag == fTag &&
                 grp.isUnread == unread && grp.tag == tag) {
                 grp.count++;
                 merged = true;
@@ -388,7 +404,7 @@ void syncHud(const player& p,
             }
         }
         if (!merged) {
-            groupedInv.push_back({ prio, it->name, tag, col, it->isFilled, isReadable, unread, 1 });
+            groupedInv.push_back({ prio, it->name, tag, col, std::move(fTag), isReadable, unread, 1 });
         }
     }
 
@@ -399,8 +415,7 @@ void syncHud(const player& p,
     });
 
     for (const auto& grp : groupedInv) {
-        std::string label = grp.tag + grp.name;
-        if (grp.isFilled) label += Loc::str("ui.hud.full_tag", " (full)");
+        std::string label = grp.tag + grp.name + grp.filledTag;
         if (grp.count > 1) label += " (x" + std::to_string(grp.count) + ")";
         if (grp.isUnread) label += Loc::str("ui.hud.unread_tag", " [ULEST]");
 

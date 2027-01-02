@@ -26,10 +26,25 @@ CmdResult cmdInventory(CommandContext& c) {
         return CmdResult::Continue;
     }
 
+    auto formatFilledTag = [](const item& it) -> std::string {
+        if (!it.isFilled) return "";
+        std::string c = toLowerNorwegian(trimCopy(it.contents));
+        if (c == "dobbel espresso" || c == "double espresso") {
+            return Loc::str("ui.hud.filled_espresso", " (espresso)");
+        }
+        if (c == "kaffe" || c == "coffee") {
+            return Loc::str("ui.hud.filled_coffee", " (kaffe)");
+        }
+        if (c == "vann" || c == "water") {
+            return Loc::str("ui.hud.filled_water", " (vann)");
+        }
+        return Loc::str("ui.hud.full_tag", " (full)");
+    };
+
     struct InvEntry {
         int category = 5;
         std::string name;
-        bool isFilled = false;
+        std::string filledTag;
         bool isEquipped = false;
         bool isUnread = false;
         int count = 1;
@@ -59,10 +74,11 @@ CmdResult cmdInventory(CommandContext& c) {
 
         bool equipped = isItemEquipped(c.p, it);
         bool unread   = isItemUnread(c.p, *it);
+        std::string fTag = formatFilledTag(*it);
 
         bool merged = false;
         for (auto& g : grouped) {
-            if (g.name == it->name && g.isFilled == it->isFilled &&
+            if (g.name == it->name && g.filledTag == fTag &&
                 g.isEquipped == equipped && g.isUnread == unread && g.category == cat) {
                 g.count++;
                 merged = true;
@@ -70,7 +86,7 @@ CmdResult cmdInventory(CommandContext& c) {
             }
         }
         if (!merged) {
-            grouped.push_back({ cat, it->name, it->isFilled, equipped, unread, 1 });
+            grouped.push_back({ cat, it->name, std::move(fTag), equipped, unread, 1 });
         }
     }
 
@@ -106,8 +122,7 @@ CmdResult cmdInventory(CommandContext& c) {
                       << "[" << catNames[currentCat] << "]" << ui::RESET << "\n";
         }
 
-        std::cout << "  - " << entry.name;
-        if (entry.isFilled) std::cout << Loc::str("ui.hud.full_tag", " (full)");
+        std::cout << "  - " << entry.name << entry.filledTag;
         if (entry.count > 1) std::cout << " (x" << entry.count << ")";
         if (entry.isUnread) {
             std::string unreadTag = trimCopy(Loc::str("ui.hud.unread_tag", "[ULEST]"));

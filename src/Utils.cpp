@@ -480,17 +480,27 @@ std::string wordWrap(const std::string& text, size_t width, const std::string& i
     std::string paragraph;
     std::string result;
     bool firstParagraph = true;
+    bool prevWasEmpty = false;
+    size_t prevLen = 0;
 
-    //Bevarer eksisterende linjeskift
     while (std::getline(paragraphs, paragraph)) {
         if (!firstParagraph) {
             result += "\n";
+            // Legg til ekstra luft mellom teksttunge avsnitt, uten å lage doble blanklinjer
+            if (!paragraph.empty() && !prevWasEmpty && (prevLen > 120 || utf8Length(paragraph) > 120)) {
+                result += "\n";
+            }
         }
         firstParagraph = false;
 
         if (paragraph.empty()) {
+            prevWasEmpty = true;
+            prevLen = 0;
             continue;
         }
+
+        prevWasEmpty = false;
+        prevLen = utf8Length(paragraph);
 
         std::istringstream words(paragraph);
         std::string word;
@@ -516,7 +526,7 @@ std::string wordWrap(const std::string& text, size_t width, const std::string& i
         }
         result += currentLine;
     }
-    //Dersom originaltekst slutter med '\n' - behold det
+
     if (!text.empty() && text.back() == '\n') {
         result += "\n";
     }

@@ -741,6 +741,9 @@
             "bookshelf_header": "En liten stålhylle over arbeidsstasjonen din. Her har du arkivert:"
         },
         "hud": {
+            "filled_espresso": " (espresso)",
+            "filled_coffee": " (kaffe)",
+            "filled_water": " (vann)",
             "unread_tag": " [ULEST]",
             "employee_default": "ANSATT",
             "weapon_prefix": "Våpen: ",
