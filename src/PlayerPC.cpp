@@ -183,7 +183,13 @@ const std::vector<Email>& getEmails() {
           "VARSEL: Løpsk prosess avsluttet i møterom 503",
           "SYSTEMLOGG: En ukjent bruker har injisert en gyldig utgangsbetingelse (`break;`) i lønnsserverens "
           "bakgrunnsprosess. Strømforbruket i 1. etasje har falt med 43 %, og lønnskjøringen går nå tre ganger raskere.\n\n"
-          "// Mimir Kernel", "payroll_loop_fixed" }
+          "// Mimir Kernel", "payroll_loop_fixed" },
+        { "mail_hr_vending_tilt", "Bente <people@bedriften.no>",
+          "HMS-VARSEL #402: Ureglementert risting av vareautomat (2. etasje)",
+          "Hei,\n\nVåre integrerte gyrosensorer i automat #VEND-F2-B har rapportert et TILT-utslag knyttet til ditt "
+          "adgangskort.\n\nVi minner om HMS-rundskriv #14 § 3: Perkussivt vedlikehold på automater kan føre til "
+          "koffeinlekkasje og er å regne som brudd på trivselsreglementet. Avviket er loggført.\n\nVennlig hilsen,\nPeople & Culture",
+          "vending_tilt_triggered" },
     };
     return emails;
 }

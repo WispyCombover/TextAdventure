@@ -3037,6 +3037,11 @@
     }
   },
   "pc_emails": {
+    "mail_hr_vending_tilt": {
+      "sender": "Bente <people@bedriften.no>",
+      "subject": "HMS-VARSEL #402: Ureglementert risting av vareautomat (2. etasje)",
+      "body": "Hei,\n\nVåre integrerte gyrosensorer i automat #VEND-F2-B har rapportert et TILT-utslag knyttet til ditt adgangskort.\n\nVi minner om HMS-rundskriv #14 § 3: Perkussivt vedlikehold på automater kan føre til koffeinlekkasje og er å regne som brudd på trivselsreglementet. Avviket er loggført.\n\nVennlig hilsen,\nPeople & Culture"
+    },
     "mail_payroll_shutdown": {
       "sender": "Økonomi & Lønn <lonn@bedriften.no>",
       "subject": "KRITISK AVVIK: Lønnskjøringen i Norden har stoppet (Rom 503)",
@@ -11280,6 +11285,7 @@
             "Jeg har behandlet lønnskravet til Sindre (#4092) inne på SAP-terminalen i møterom 404.",
             "Jeg ryddet opp i et foreldet lønnsavvik på 48 500 kB inne på møterom 404.",
             "Kan jeg søke om HMS-dispensasjon fra § 1 for å bære to kaffekopper samtidig?",
+            "Eh... angående det TILT-varselet fra vareautomaten i 2. etasje...",
             "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)"
           ]
         },
@@ -11334,6 +11340,12 @@
           "npcText": "Bente blinker overrasket, blar raskt i HMS-håndboken og drar frem et rosa skjema i tre eksemplarer.\n«Søknad om utvidet termisk bærekvote (§ 1.2)? Det er sjelden noen følger riktig tjenestevei for slikt, {name}! Siden du tar HMS-reglementet på såpass stort alvor, innvilger jeg herved personlig dispensasjon: Du har nå lov til å bære inntil TO kaffekopper samtidig! Bare husk å bruke begge hendene i trappen!»",
           "options": [
             "Tusen takk for smidig saksbehandling, Bente! (Tilbake)"
+          ]
+        },
+        {
+          "npcText": "Bente klikker opp et blinking-varsel på skjermen sin og sukker tungt gjennom nesen.\n«HMS-rundskriv #14, paragraf 3, {name}: 'Perkussivt vedlikehold på vareautomater er strengt forbudt.' Heldigvis registrerte sensoren bare 38 graders helning, så jeg lar det gå som en 'uformell tilbakemelding' i personalmappen din denne gangen. Men slutt å riste på kontorinventaret!»",
+          "options": [
+            "Notert, Bente. Skal ikke gjenta seg. (Tilbake)"
           ]
         }
       ]

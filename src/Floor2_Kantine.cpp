@@ -74,6 +74,7 @@ void restockVendingMachines(Room* room) {
     shakeMachine.nouns = machineNouns;
     shakeMachine.alreadySolvedText = Loc::str("ui.vending.shake_already_solved",
         "Automaten står nå skjevt og blinker 'TILT – HMS-VARSEL SENDT TIL HR'. Det er ingenting mer å riste løs her.");
+    shakeMachine.setsFlags = { "vending_tilt_triggered" };
 
     InteractSolution shakeSol;
     shakeSol.verbs = { "rist", "spark", "slå", "deng", "dytt", "velt", "bank", "shake", "kick", "hit", "bash", "push" };

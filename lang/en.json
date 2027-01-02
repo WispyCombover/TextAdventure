@@ -1504,6 +1504,11 @@
     }
   },
   "pc_emails": {
+    "mail_hr_vending_tilt": {
+      "sender": "Bente <people@bedriften.no>",
+      "subject": "HSE ALERT #402: Unauthorized shaking of vending machine (2nd floor)",
+      "body": "Hi,\n\nOur integrated gyro sensors in machine #VEND-F2-B have reported a TILT event linked to your access keycard.\n\nWe remind you of HSE Circular #14 § 3: Percussive maintenance on vending machines may cause caffeine leaks and is considered a breach of workplace well-being regulations. The incident has been logged.\n\nBest regards,\nPeople & Culture"
+    },
     "mail_payroll_shutdown": {
       "sender": "Finance & Payroll <payroll@company.com>",
       "subject": "CRITICAL INCIDENT: Nordic payroll run has halted (Room 503)",
@@ -11255,6 +11260,7 @@
             "I processed Sindre's (#4092) back-pay claim on the SAP terminal in Meeting Room 404.",
             "I cleared out an obsolete payroll discrepancy of 48,500 kB inside Meeting Room 404.",
             "May I apply for an HSE § 1 waiver to carry two coffee mugs at the same time?",
+            "Uh... about that TILT alert from the vending machine on the 2nd floor...",
             "I'll go take a look at that terminal first. (End conversation)"
           ]
         },
@@ -11309,6 +11315,12 @@
           "npcText": "Bente blinks in surprise, flips quickly through the HSE handbook, and pulls out a pink triplicate form.\n\"Application for extended thermal carrying quota (§ 1.2)? It's rare to see someone follow proper channels for this, {name}! Since you take HSE regulations so seriously, I hereby grant you a personal waiver: you are now authorized to carry up to TWO coffee mugs at once! Just remember to use both hands on the stairs!\"",
           "options": [
             "Thank you for the smooth case handling, Bente! (Back)"
+          ]
+        },
+        {
+          "npcText": "Bente pulls up a blinking alert on her monitor and sighs heavily through her nose.\n\"HSE Circular #14, section 3, {name}: 'Percussive maintenance on vending machines is strictly prohibited.' Fortunately, the sensor only registered a 38-degree tilt, so I'll let it slide as an 'informal feedback note' in your personnel file this time. Now stop shaking the office equipment!\"",
+          "options": [
+            "Noted, Bente. Won't happen again. (Back)"
           ]
         }
       ]

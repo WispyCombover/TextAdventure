@@ -1365,6 +1365,12 @@ std::unique_ptr<NPC> createHrRep() {
               .xpReward = 15,
               .forbidsFlag = "hse_cup_waiver",
               .setsFlags = { "hse_cup_waiver" } },
+            { .playerText = "Eh... angående det TILT-varselet fra vareautomaten i 2. etasje...",
+              .nextNodeIndex = 9,
+              .xpReward = 15,
+              .requiresFlag = "vending_tilt_triggered",
+              .forbidsFlag = "bente_vending_resolved",
+              .setsFlags = { "bente_vending_resolved" } },
             { .playerText = "Jeg skal ta en titt på den terminalen først. (Avslutt samtalen)",
               .nextNodeIndex = -1 }
         }
@@ -1483,6 +1489,17 @@ std::unique_ptr<NPC> createHrRep() {
         "Du har nå lov til å bære inntil TO kaffekopper samtidig! Bare husk å bruke begge hendene i trappen!»",
         {
             { .playerText = "Tusen takk for smidig saksbehandling, Bente! (Tilbake)", .nextNodeIndex = 0 }
+        }
+    });
+
+    // Node 9: Reaksjon på risting av vareautomat (HMS-rundskriv § 3)
+    hr->dialogueTree.push_back({
+        "Bente klikker opp et blinking-varsel på skjermen sin og sukker tungt gjennom nesen.\n"
+        "«HMS-rundskriv #14, paragraf 3, {name}: 'Perkussivt vedlikehold på vareautomater er strengt forbudt.' "
+        "Heldigvis registrerte sensoren bare 38 graders helning, så jeg lar det gå som en 'uformell tilbakemelding' "
+        "i personalmappen din denne gangen. Men slutt å riste på kontorinventaret!»",
+        {
+            { .playerText = "Notert, Bente. Skal ikke gjenta seg. (Tilbake)", .nextNodeIndex = 0 }
         }
     });
 

@@ -2053,8 +2053,11 @@ void inspectItem(const item& it) {
     }
 
     if (it.isQuestItem) {
-        std::cout << "  * " << Loc::str("ui.inspect.quest_status", "Status:    Viktig gjenstand (kan ikke kastes/selges)") << "\n";
+        std::cout << "\n  * " << Loc::str("ui.inspect.quest_status", "Status:    Viktig gjenstand (kan ikke kastes/selges)") << "\n";
     } else if (it.value > 0) {
+        if (it.type != "consumable" && it.type != "weapon" && it.type != "armour" && it.type != "shield") {
+            std::cout << "\n";
+        }
         std::cout << "  * " << Loc::fmt("ui.inspect.market_value", "Markedsverdi:  {val} {curr}",
             {{"val", std::to_string(it.value)}, {"curr", it.currency}}) << "\n";
     }
