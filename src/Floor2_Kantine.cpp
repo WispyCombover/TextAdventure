@@ -786,9 +786,12 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "Dør merket 'Reply All Apocalypse' ({ADDR}).", true },
                 { "reply all apocalypse", "reply_all",            "reply_all_door",
                   "Dør merket 'Reply All Apocalypse' ({ADDR}).", true },
-                { "synergi",              "synergy_sanctum",      "synergy_cult_door",
-                  "En anonym dør gjemt bak en plakat. Noen har risset inn et "
-                  "uendelighetssymbol i dørkarmen.", true }
+                { .direction = "synergi",
+                  .targetRoomId = "synergy_sanctum",
+                  .doorId = "synergy_cult_door",
+                  .inspectText = "En anonym dør gjemt bak en plakat. Noen har risset inn et uendelighetssymbol i dørkarmen.",
+                  .appendTargetAddress = true,
+                  .hidden = true }
             },
             .scenery = {
                 { {"plakat", "vegg"},
@@ -807,7 +810,7 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                     .commands = { "synergi", "synergy" },
                     .solutions = {
                         {
-                            .verbs = { "synergi", "synergy", "si", "say", "hvisk", "whisper", "bank", "knock", "lås opp", "unlock" },
+                            .verbs = { "synergi", "synergy", "si", "say", "hvisk", "whisper" },
                             .successText = "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\n"
                                             "Skyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\n"
                                             "Låsen klikker opp!"
@@ -819,13 +822,15 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                             .failDamage = 2,
                             .startText = "Du tar sats og sparker til den skjulte døren bak plakaten (STR-sjekk: {roll} vs {dc})...",
                             .successText = "KRAK! Låsen gir etter og døren flyr opp med et brak!",
-                            .failText = "Døren rikker seg ikke, og du får en flis av en ergonomi-plakat i foten (-2 HP)."
+                            .failText = "Døren rikker seg ikke, og du får en flis av en ergonomi-plakat i foten (-2 HP).",
+                            .setsFlags = { "synergy_door_kicked" }
                         }
                     },
+                    .noSolutionText = "Du banker på den anonyme døren. Et lite skyvevindu glir opp, og en ivrig stemme hvisker: 'Kodeordet for å komme inn i varmen?' (Skriv f.eks. 'say synergy' eller 'synergy').",
                     .alreadySolvedText = "Døren inn til Synergi-sirkelen står allerede ulåst.",
                     .solvedText = "Veien inn mot 'synergi' er nå åpen!",
                     .rewardXp = 15,
-                    .setsFlags = { "synergy_door_unlocked", "unlock_door:synergy_cult_door" }
+                    .setsFlags = { "synergy_door_unlocked", "unlock_door:synergy_cult_door", "unhide_exit:meeting_corridor_west:synergi" }
                 }
             },
         },

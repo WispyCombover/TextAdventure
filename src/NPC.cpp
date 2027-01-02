@@ -1833,28 +1833,36 @@ std::unique_ptr<NPC> createSynergyLeader() {
     leader->isMerchant = false;
     leader->startNodeForState = { 0, 6 };  // 0 = ikke innviet, 6 = innviet/ferdig
 
-    // Node 0: Første møte
+        // Node 0: Første møte
     leader->dialogueTree.push_back({
         "Erke-Fasilitatoren snur seg sakte fra flipover-alteret. De andre skikkelsene i rommet slutter å messe og stirrer på deg.\n"
         "«Velkommen til vår safe space, {name}. Du fant veien gjennom møteromsjungelen. Har du kommet for å onboardes i Sirkelen, eller bærer du på... blokkere?»",
         {
+            { .playerText = "[Innsparket dør] «Ingen safe space i dag. Jeg sparket inn døren for å hente adgangskortet!»",
+              .nextNodeIndex = 9,
+              .requiresFlag = "synergy_door_kicked" },
             { .playerText = "[Patagonia-vest] Jeg kommer direkte fra styret i 7. etasje for å inspisere synergi-KPI-ene deres.",
               .nextNodeIndex = 8,
               .giveItemName = "adgangskort nivå 5",
               .setsState = 1,
               .xpReward = 50,
-              .requiresVest = true },
+              .requiresVest = true,
+              .forbidsFlag = "synergy_door_kicked" },
             { .playerText = "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)",
-              .nextNodeIndex = 1 },
+              .nextNodeIndex = 1,
+              .forbidsFlag = "synergy_door_kicked" },
             { .playerText = "[Gummiand] Kan du forklare denne 'verdiskapingen' til anda mi? (vis liten gummiand)",
               .nextNodeIndex = 5,
               .giveItemName = "adgangskort nivå 5",
               .requiresItem = "liten gummiand",
               .setsState = 1,
-              .xpReward = 50 },
+              .xpReward = 50,
+              .forbidsFlag = "synergy_door_kicked" },
             { .playerText = "Kutt ut det tullet der. Gi meg adgangskortet til 3. etasje før jeg refaktorerer deg! (Angrip)",
-              .nextNodeIndex = 7 },  // Trigger kamp!
-            { .playerText = "Jeg gikk visst feil. (Trekk deg rolig tilbake)", .nextNodeIndex = -1 }
+              .nextNodeIndex = 7 },
+            { .playerText = "Jeg gikk visst feil. (Trekk deg rolig tilbake)",
+              .nextNodeIndex = -1,
+              .forbidsFlag = "synergy_door_kicked" }
         }
     });
 
@@ -1944,6 +1952,20 @@ std::unique_ptr<NPC> createSynergyLeader() {
         "«Fra styret?! En ære! Vi er 110 % aligned med den strategiske retningen og leverer maksimal synergi på alle vertikaler! Her er adgangskortet til 3. etasje – rapporten ligger klar på skyen!»",
         {
             { .playerText = "Fortsett det gode arbeidet. (Avslutt samtalen)", .nextNodeIndex = -1 }
+        }
+    });
+
+    // Node 9: Døren ble sparket inn -> Ingen fredelig løsning!
+    leader->dialogueTree.push_back({
+        "Erke-Fasilitatoren stirrer vantro på den knuste dørkarmen som henger på ett hengsel, og ansiktet hans blir knallrødt av raseri.\n"
+        "«DU... DU SPARKET INN DØREN TIL VÅR SAFE SPACE?! Uten kalenderinvitasjon?! Det der er et grovt brudd på vår psykologiske trygghet! "
+        "Sirkelen – VI TAR DETTE OFFLINE!»\n"
+        "De fire andre kultistene løper hylende ut forbi dørvraket, mens Erke-Fasilitatoren hever laserpekeren til angrep!",
+        {
+            { .playerText = "(Gjør deg klar til kamp!)",
+              .nextNodeIndex = -1,
+              .spawnMonsterName = "Erke-Fasilitatoren",
+              .spawnMonsterLevel = 3 }
         }
     });
 

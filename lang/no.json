@@ -5383,32 +5383,31 @@
         },
         {
           "direction": "synergi",
-          "inspectText": "En anonym dør gjemt bak en plakat. Noen har risset inn et uendelighetssymbol i dørkarmen."
+          "inspectText": "En anonym dør gjemt bak en plakat. Noen har risset inn et uendelighetssymbol i dørkarmen ({ADDR})."
         }
       ],
       "interactables": {
                 "synergy_door_puzzle": {
           "nouns": [
             "dør",
-            "door",
             "plakat",
-            "poster",
-            "synergi",
-            "synergy",
             "skyvevindu",
-            "hatch"
+            "luke",
+            "door",
+            "poster"
           ],
+          "noSolutionText": "Du banker på den anonyme døren. Et lite skyvevindu glir opp, og en ivrig stemme hvisker: 'Kodeordet for å komme inn i varmen?' (Skriv f.eks. 'si synergi' eller 'synergi').",
+          "alreadySolvedText": "Døren inn til Synergi-sirkelen står allerede ulåst.",
+          "solvedText": "Veien inn mot 'synergi' er nå åpen!",
           "solutions": [
             {
               "verbs": [
                 "synergi",
                 "synergy",
                 "si",
-                "say",
                 "hvisk",
-                "whisper",
-                "bank",
-                "knock"
+                "say",
+                "whisper"
               ],
               "successText": "Du banker tre ganger på den skjulte døren bak plakaten og hvisker: 'Synergi.'\nSkyveluken glir opp. Et par entusiastiske øyne myser ut: 'Velkommen inn i varmen, partner!'\nLåsen klikker opp!"
             },
@@ -5427,9 +5426,7 @@
               "successText": "KRAK! Låsen gir etter og døren flyr opp med et brak!",
               "failText": "Døren rikker seg ikke, og du får en flis av en ergonomi-plakat i foten (-2 HP)."
             }
-          ],
-          "alreadySolvedText": "Døren inn til Synergi-sirkelen står allerede ulåst.",
-          "solvedText": "Veien inn mot 'synergi' er nå åpen!"
+          ]
         }
       }
     },
@@ -11688,6 +11685,7 @@
             "Jeg ønsker å bli onboardet og maksimere min verdiskaping! (Infiltrer kulten)",
             "[Gummiand] Kan du forklare denne 'verdiskapingen' til anda mi? (vis liten gummiand)",
             "Kutt ut det tullet der. Gi meg adgangskortet til 3. etasje før jeg refaktorerer deg! (Angrip)",
+            "[Innsparket dør] «Ingen safe space i dag. Jeg sparket inn døren for å hente adgangskortet!»",
             "Jeg gikk visst feil. (Trekk deg rolig tilbake)"
           ]
         },
@@ -11743,6 +11741,12 @@
           "npcText": "Erke-Fasilitatoren stivner i ærefrykt og gjør en stram honnør med den røde laserpekeren. De fire mellomlederne i ringen retter seg øyeblikkelig opp i ryggen.\n«Fra styret?! En ære! Vi er 110 % aligned med den strategiske retningen og leverer maksimal synergi på alle vertikaler! Her er adgangskortet til 3. etasje – rapporten ligger klar på skyen!»",
           "options": [
             "Fortsett det gode arbeidet. (Avslutt samtalen)"
+          ]
+        },
+        {
+          "npcText": "Erke-Fasilitatoren stirrer vantro på den knuste dørkarmen som henger på ett hengsel, og ansiktet hans blir knallrødt av raseri.\n«DU... DU SPARKET INN DØREN TIL VÅR SAFE SPACE?! Uten kalenderinvitasjon?! Det der er et grovt brudd på vår psykologiske trygghet! Sirkelen – VI TAR DETTE OFFLINE!»\nDe fire andre kultistene løper hylende ut forbi dørvraket, mens Erke-Fasilitatoren hever laserpekeren til angrep!",
+          "options": [
+            "(Gjør deg klar til kamp!)"
           ]
         }
       ]

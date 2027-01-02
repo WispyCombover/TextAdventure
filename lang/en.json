@@ -5351,32 +5351,31 @@
         },
         {
           "direction": "synergy",
-          "inspectText": "An anonymous door concealed behind a poster. Someone has scratched an infinity symbol into the doorframe."
+          "inspectText": "An anonymous door concealed behind a poster. Someone has scratched an infinity symbol into the doorframe ({ADDR})."
         }
       ],
       "interactables": {
-        "synergy_door_puzzle": {
+                "synergy_door_puzzle": {
           "nouns": [
             "door",
-            "dør",
             "poster",
-            "plakat",
-            "synergy",
-            "synergi",
+            "sliding hatch",
             "hatch",
-            "skyvevindu"
+            "dør",
+            "plakat"
           ],
+          "noSolutionText": "You knock on the anonymous door. A small sliding hatch opens, and an overly enthusiastic voice whispers: 'The sacred password to enter the warmth?' (Type e.g. 'say synergy' or 'synergy').",
+          "alreadySolvedText": "The door into the Synergy Circle is already unlocked.",
+          "solvedText": "The path toward 'synergy' is now open!",
           "solutions": [
             {
               "verbs": [
                 "synergy",
                 "synergi",
                 "say",
-                "si",
                 "whisper",
-                "hvisk",
-                "knock",
-                "bank"
+                "si",
+                "hvisk"
               ],
               "successText": "You knock three times on the hidden door behind the poster and whisper: 'Synergy.'\nThe sliding hatch opens. A pair of overly enthusiastic eyes peers out: 'Welcome into the warmth, partner!'\nThe lock clicks open!"
             },
@@ -5395,9 +5394,7 @@
               "successText": "CRACK! The lock gives way and the door flies open with a bang!",
               "failText": "The door doesn't budge, and you get a splinter from an ergonomics poster in your foot (-2 HP)."
             }
-          ],
-          "alreadySolvedText": "The door to the Synergy Circle is already unlocked.",
-          "solvedText": "The path toward 'synergy' is now open!"
+          ]
         }
       }
     },
@@ -11651,6 +11648,7 @@
             "I wish to be onboarded and maximize my value creation! (Infiltrate the cult)",
             "[Rubber duck] Can you explain this 'value creation' to my duck? (show small rubber duck)",
             "Cut the nonsense. Hand over the 3rd-floor keycard before I refactor you! (Attack)",
+            "[Kicked-in door] \"No safe space today. I kicked the door down to take the keycard!\"",
             "I think I took a wrong turn. (Back away calmly)"
           ]
         },
@@ -11706,6 +11704,12 @@
           "npcText": "The Arch-Facilitator freezes in awe and snaps a crisp salute with his red laser pointer. The four middle managers in the circle instantly straighten their spines.\n'From the board?! An honor! We are 110% aligned with the strategic direction and delivering maximum synergy across all verticals! Here is the keycard to the 3rd floor-the report is already live in the cloud!'",
           "options": [
             "Keep up the good work. (End conversation)"
+          ]
+        },
+        {
+          "npcText": "The Arch-Facilitator stares in disbelief at the shattered doorframe hanging by a single hinge, his face turning bright red with fury.\n\"YOU... YOU KICKED DOWN THE DOOR TO OUR SAFE SPACE?! Without a calendar invite?! That is a severe violation of our psychological safety! Circle – WE ARE TAKING THIS OFFLINE!\"\nThe four other cultists flee screaming past the wreckage, while the Arch-Facilitator raises his laser pointer to attack!",
+          "options": [
+            "(Prepare for battle!)"
           ]
         }
       ]
