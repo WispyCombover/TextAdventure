@@ -186,6 +186,19 @@ const std::vector<spell> baseSpellDatabase = {
         .castMessage = "Du tvinger gjennom 'sudo renice -n -20'. Kjernen setter alt annet på vent – du eier nå 100 % av CPU-syklusene!",
         .fizzleMessage = "renice: failed to set priority: Permission denied. (Ikke nok mana.)"
     },
+    {
+        .name = "git cherry-pick",
+        .description = "Plukker ut den ene bra linjen fra fiendens rotete kodebase: gjør 2d6 skade og stjeler 1d6 HP + 1d4 Mana tilbake til deg selv!",
+        .level = 3,
+        .manaCost = 4,
+        .damageDiceCount = 2,
+        .damageDiceSides = 6,
+        .damageType = "psychic",
+        .needsTarget = true,
+        .special = spellSpecial::CherryPick,
+        .castMessage = "Du kjører `git cherry-pick` på fiendens beste commit og trekker ut ren, fungerende logikk!",
+        .fizzleMessage = "error: bad revision. (Ikke nok mana.)"
+    },
 
     // ====== LEVEL 4 ======
     {
@@ -931,6 +944,22 @@ castResult castSpell(
             std::cout << Loc::fmt("spells.sudowish_msg",
                 "All skade og alle feilmeldinger rulles tilbake! Du har FULL HP ({hp}/{maxHp}), +4 AC, +4 angrep og +4 skade i 3 runder!",
                 {{"hp", std::to_string(p.playerHP)}, {"maxHp", std::to_string(p.playerMaxHP)}}) << "\n";
+            break;
+        }
+
+        case spellSpecial::CherryPick: {
+            int stolenHp = rollDice(6) + 1;
+            int stolenMp = rollDice(4);
+            p.playerHP = std::min(p.playerMaxHP, p.playerHP + stolenHp);
+            p.playerMana = std::min(p.playerMaxMana, p.playerMana + stolenMp);
+            std::cout << ui::GREEN << Loc::fmt("spells.cherrypick_drain",
+                "Du absorberer +{hp} HP og +{mp} Mana fra den plukkede committen! (HP: {curHp}/{maxHp})",
+                {
+                    {"hp", std::to_string(stolenHp)},
+                    {"mp", std::to_string(stolenMp)},
+                    {"curHp", std::to_string(p.playerHP)},
+                    {"maxHp", std::to_string(p.playerMaxHP)}
+                }) << ui::RESET << "\n";
             break;
         }
 

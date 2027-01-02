@@ -11,6 +11,7 @@
 #include "Localization.h"
 #include "HudSync.h"
 #include "Mimir.h"
+#include "EasterEggs.h"
 #include <iostream>
 #include <algorithm>
 #include <cctype>
@@ -148,6 +149,10 @@ void updateRoomAfterBossDefeat(Room* room) {
 static void onMonsterDefeated(monster* m, player& p, Room* currentRoom) {
     if (m->isUniqueBoss) {
         steam::unlockAchievement("boss_" + monsterKey(*m));
+    }
+    if (m->id == "unclaimed_white_toyota") {
+        triggerEasterEgg(p, "white_toyota");
+        p.setFlag("white_toyota_towed");
     }
     p.gainXp(m->xpReward);
 

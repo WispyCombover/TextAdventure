@@ -5,7 +5,8 @@ const std::vector<DoorBlueprint>& getFloorU1Doors() {
     static const std::vector<DoorBlueprint> doors = {
         { .id = "u1_main" },
         { .id = "u1_cage", .locked = true, .keyName = "7331" },
-        { .id = "u1_depot_door" }
+        { .id = "u1_depot_door" },
+        { .id = "u1_garage_door", .locked = true, .keyName = "Toyota" }
     };
     return doors;
 }
@@ -78,16 +79,37 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
             .discoveryXP = 10,
             .exits = {
                 { "vest", "mailroom_hub" },
-                { "nord", "u1_coffee_depot", "u1_depot_door", "En tung skyvedør i stål merket 'KARANTENELAGER – TILBAKEHOLDT AV HR & INN-KJØP'." }
+                { "nord", "u1_coffee_depot", "u1_depot_door", "En tung skyvedør i stål merket 'KARANTENELAGER – TILBAKEHOLDT AV HR & INN-KJØP'." },
+                { "øst", "u1_basement_garage", "u1_garage_door", "En tung ståldør bak europallene merket 'P-KJELLER // KUN FOR FEILPARKERING'." }
             },
             .items = { "rekommandert pakke" },
             .scenery = {
+                { {"kjøreport", "port", "bakgård", "garasje", "europaller"},
+                  "En tung rulleport ut mot bakgården. Bak en stabel med skjeve europaller øst i rommet skimter du en tung ståldør på gløtt mot garasjeanlegget." },
                 { {"pallejekk"}, "En gul pallejekk med ett flatt hjul. Den ser ut som et effektivt, men svært upraktisk nærkampvåpen." },
                 { {"bobleplast"}, "En halvfull rull med bobleplast. Det kribler i fingrene etter å smelle et par bobler. Tykk nok til å fore en jakke eller hettegenser med!", "bobleplast" },
                 { {"skyvedør", "dør", "varselstriper"}, "På døren mot nord henger et laminert vedtak: 'Alt importgods som bryter med kaffekvoten i HMS-rundskriv #14 oppbevares her til neste budsjettår.'" }
             },
             .fixedMonsterLevel = 3,
-            .fixedMonsterName = "Packet Loss Gremlin"
+            .fixedMonsterName = "Packet Loss Gremlin",
+            .interactables = {
+                {
+                    .id = "u1_garage_passage",
+                    .nouns = { "kjøreport", "port", "garasje", "bakgård", "europaller", "passasje" },
+                    .requiresFlag = "know_white_toyota",
+                    .lockedText = "En rulleport ut mot bakgården. Du har egentlig ingen grunn til å gå ut i garasjen nå.",
+                    .solutions = {
+                        {
+                            .verbs = { "undersøk", "inspiser", "flytt", "skyv", "åpne", "sjekk", "se" },
+                            .successText = "Du husker de tusenvis av 'SV: SV: SV:'-e-postene fra 2. etasje og skyver til side europallene langs østveggen!\n"
+                                           "Bak dem åpenbarer det seg en åpen ståldør merket 'P-KJELLER // KUN FOR FEILPARKERING'!"
+                        }
+                    },
+                    .alreadySolvedText = "Passasjen bak europallene mot ØST inn til kjellergarasjen står allerede åpen.",
+                    .solvedText = "[HEMMELIG ROM OPPDAGET] Du kan nå gå ØST inn i kjellergarasjen!",
+                    .setsFlags = { "unlock_door:u1_garage_door" }
+                }
+            }
         },
         {
             .id = "u1_coffee_depot",
@@ -145,6 +167,23 @@ const std::vector<RoomBlueprint>& getFloorU1Rooms() {
                     }
                 }
             }
+        },
+        {
+            .id = "u1_basement_garage",
+            .name = "Kjellergarasjen - Plass 42",
+            .description = "Et kaldt, ekko-fylt garasjeavlukke under lasterampen, opplyst av ett eneste flimrende lysrør. Parkert på tvers over to plasser merket 'RESERVERT: STYRELEDEREN' står en hvit Toyota Corolla fra 1998 med nødblinken på, rustne hjulbuer og et fjell av 412 gule parkeringsbøter under vindusviskeren. Utgangen tilbake til varemottaket er mot VEST.",
+            .discoveryXP = 25,
+            .exits = {
+                { "vest", "loading_bay" }
+            },
+            .scenery = {
+                { {"toyota", "bil", "corolla", "hvit toyota"},
+                  "En legendarisk hvit Toyota Corolla (1998) med skiltet 'BS 13370'. Under vindusviskeren blafrer 412 gule bøter fra Q-Park, og i baksetet ligger en halvspist pølse i lompe fra 2019." },
+                { {"bøter", "parkeringsbøter", "skilt"},
+                  "På den øverste boten står det med rød blokkskrift: 'ULOVLIG PARKERING PÅ STYRELEDERENS PLASS. FLYTT BILEN UMIDDELBART!'" }
+            },
+            .fixedMonsterLevel = 3,
+            .fixedMonsterName = "The Unclaimed White Toyota"
         },
     };
     return rooms;

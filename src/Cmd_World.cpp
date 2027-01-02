@@ -674,7 +674,16 @@ void handleLook(const std::string& targetName, Room* currentRoom, const std::vec
     if (currentRoom->exits.count(cleanTarget) && !currentRoom->exits[cleanTarget].hidden) {
         const Room::Exit& exit = currentRoom->exits[cleanTarget];
         if (!exit.description.empty()) {
-            printWrapped(exit.description);
+            std::string desc = exit.description;
+            // Fjern duplikat-adresse på slutten hvis {ADDR} allerede er satt inn tidligere i teksten
+            size_t firstAddr = desc.find("0x");
+            if (firstAddr != std::string::npos) {
+                size_t secondAddr = desc.find("0x", firstAddr + 2);
+                if (secondAddr != std::string::npos) {
+                    desc.erase(secondAddr);
+                }
+            }
+            printWrapped(desc);
         }
         if (exit.door) {
             if (exit.door->isLocked) {

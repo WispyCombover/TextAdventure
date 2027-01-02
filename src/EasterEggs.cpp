@@ -57,7 +57,9 @@ const std::vector<EasterEggDef> kEasterEggs = {
     { "namaste_overload", "Namaste Overload",          "Overdriv hilsenen i Kulturfløyen (4. etasje).", 15 },
     { "putt_birdie",      "Hole in One (Q4)",          "Ta et slag på putting-matten på Hjørnekontoret (6. etasje).", 20 },
     { "drink_champagne",  "Alkoholfritt opprør",       "Sprett bonus-sjampanjen i Krisehåndteringsrommet (6. etasje).", 15 },
-    { "coffee_zero",      "Kaffe-vakuum",              "Prøv å bestille en espresso i Glassatriet (7. etasje).", 20 }
+    { "coffee_zero",      "Kaffe-vakuum",              "Prøv å bestille en espresso i Glassatriet (7. etasje).", 20 },
+    { "white_toyota",     "Eieren av den hvite Toyotaen", "Løs mysteriet fra 'SV: SV: SV:'-e-postene i kjellergarasjen (U1).", 25 }
+
 };
 
 namespace {

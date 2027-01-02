@@ -565,6 +565,72 @@ namespace {
                     .dc = 14
                 },
                 {
+                    .id = "unclaimed_white_toyota",
+                    .name = "The Unclaimed White Toyota",
+                    .aliases = { "toyota", "white toyota", "corolla", "hvit toyota" },
+                    .description = "En eierløs, hvit Toyota Corolla fra 1998 som har stått på tomgang i kjellergarasjen i seks år. Frontlyktene gløder illevarslende, og bilhornet uler i et øredøvende crescendo.",
+                    .level = 3,
+                    .hp = 46,
+                    .maxHp = 46,
+                    .attackDamage = 2,
+                    .damageDiceCount = 2,
+                    .damageDiceSides = 6,
+                    .xpReward = 55,
+                    .monsterAC = 15,
+                    .weaknesses = { "lightning", "acid" },
+                    .resistances = { "bludgeoning" },
+                    .attackMessage = "Blender deg med fjernlysene, tuter i 125 dB og rygger mot deg uten ryggekamera!",
+                    .isUniqueBoss = true,
+                    .minDataReward = 3500,
+                    .maxDataReward = 6000,
+                    .asciiArt = R"(
+                          ______
+                         /|_||_\`.__
+                        (   _    _ _\  [BS 13370]
+                        =`-(_)--(_)-'  *BEEEEEP!*
+                    )",
+                    .fieldNote = "Eieren har aldri meldt seg til tross for 4 812 'Reply All'-e-poster. Reagerer panisk på trusler om inntauing og parkeringsbøter.",
+                    .lootTable = {
+                        { getItem("løs side (git cherry-pick)"), 100 },
+                        { getItem("vinterdekk-knebeskyttere"), 100 },
+                        { getItem("svart hull-brygg"), 100 }
+                    },
+                    .specialMove = bossAbility{
+                        .name = "125 dB Bilhorn & Fjernlys-sjokk",
+                        .message = "Toyotaen låser hornet inne og blinker vilt med begge fjernlysene mot deg i den trange betonggarasjen!",
+                        .cooldown = 3,
+                        .currentCooldown = 1,
+                        .damageDiceCount = 2,
+                        .damageDiceSides = 8,
+                        .bonusDamage = 2,
+                        .damageType = "sonic",
+                        .saveStat = "con",
+                        .saveDC = 13,
+                        .saveSuccessText = "Du holder deg for ørene og myser bort fra lyskjeglen!",
+                        .saveFailText = "Ørene dine ringer og du ser bare hvite prikker!",
+                        .statusType = StatusType::dazzled,
+                        .statusName = "Blendet av fjernlys",
+                        .statusTurns = 2,
+                        .statusMagnitude = -2
+                    },
+                    .phraseTrigger = PhraseTrigger{
+                        .phrase = "flytt bilen",
+                        .message = "Du vifter med bunken på 412 gule parkeringsbøter og roper: «FLYTT BILEN!»\n"
+                                   "Toyotaen utstøter et vettskremt *BEEP-BEEP!*, kveler motoren i panikk og mister all trekkraft (-4 AC, mister denne runden)!",
+                        .asciiArt = R"(
+                           [Q-PARK // INNTAUING REKVIRERT]
+                              ______
+                             /|_||_\`.__   *host... hark...*
+                            =`-(x)--(_)-'  [MOTOR KVELT]
+                        )",
+                        .mimirComment = "Parkeringsetaten hilser og takker. Endelig er plass 42 frigjort.",
+                        .effect = TriggerEffect::Stunned,
+                        .acMod = -4,
+                        .xpBonus = 50
+                    },
+                    .dc = 14
+                },
+                {
                     .name = "The Dark Mode Purist",
                     .description = "En hettekledd skyggeskikkelse som sitter krøket over tre helsvarte skjermer. Han freser som en vampyr ved synet av hvit bakgrunnsfarge og bruker #000000 på absolutt alt.",
                     .level = 3,

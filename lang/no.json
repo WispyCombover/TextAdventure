@@ -13,6 +13,7 @@
             "local_section": "STEDBUNDNE HEMMELIGHETER"
         },
         "defs": {
+            "white_toyota": { "title": "Eieren av den hvite Toyotaen", "hint": "Løs mysteriet fra 'SV: SV: SV:'-e-postene i kjellergarasjen (U1)." },
             "panikk": { "title": "Don't Panic!", "hint": "Hva gjør man når alt går galt på kontoret?" },
             "xyzzy": { "title": "Colossal Cave-veteran", "hint": "Et berømt magisk ord fra 1976." },
             "42": { "title": "Svaret på alt", "hint": "Selv om ingen husker selve spørsmålet." },
@@ -1481,6 +1482,8 @@
     ]
   },
   "items": {
+    "item_page_git_cherry_pick": { "name": "løs side (git cherry-pick)", "description": "En side med en tegning av en kirsebærplukker som kirurgisk løfter én enkelt frisk commit ut av en råtten branch. Perfekt for å stjele fiendens styrke." },
+    "item_snow_tire_greaves": { "name": "vinterdekk-knebeskyttere", "aliases": ["knebeskyttere", "vinterdekk"], "description": "To utslitte Nokian Hakkapeliitta piggdekk fra bagasjerommet på en 1998 Corolla, stroppet fast rundt leggene med gaffateip. Stopper både slag og dårlige unnskyldninger (+2 AC)." },
     "one_cup_limit": "[MIMIR]: 'HMS-reglementet tillater maks én kaffekopp per ansatt.'",
     "item_coffee_mug": {
       "name": "kaffekopp",
@@ -2259,6 +2262,8 @@
     }
   },
   "spells": {
+      "git_cherry_pick": { "name": "git cherry-pick", "description": "Plukker ut den ene bra linjen fra fiendens rotete kodebase: gjør 2d6 skade og stjeler 1d6 HP + 1d4 Mana tilbake til deg selv!", "castMessage": "Du kjører git cherry-pick på fiendens beste commit og trekker ut ren, fungerende logikk!", "fizzleMessage": "error: bad revision. (Ikke nok mana.)" },
+      "cherrypick_drain": "Du absorberer +{hp} HP og +{mp} Mana fra den plukkede committen! (HP: {curHp}/{maxHp})",
       "ssh_no_hosts": "ssh: Ingen kjente trygge verter funnet i ~/.ssh/known_hosts ennå. Utforsk flere trygge soner først!",
       "ssh_header": "=== SSH // VELG DESTINASJON (KNOWN_HOSTS) ===",
       "ssh_connected": "Connection to {host} established. Pakkene dine rutes gjennom byggets stamnett...",
@@ -3118,7 +3123,16 @@
     }
   },
   "rooms": {
-        "stairwell_u4": {
+    "u1_basement_garage": {
+      "name": "Kjellergarasjen - Plass 42",
+      "description": "Et kaldt, ekko-fylt garasjeavlukke under lasterampen, opplyst av ett eneste flimrende lysrør. Parkert på tvers over to plasser merket 'RESERVERT: STYRELEDEREN' står en hvit Toyota Corolla fra 1998 med nødblinken på, rustne hjulbuer og et fjell av 412 gule parkeringsbøter under vindusviskeren. Utgangen tilbake til varemottaket er mot VEST.",
+      "scenery": [
+        { "aliases": [ "toyota", "bil", "corolla", "hvit toyota" ], "description": "En legendarisk hvit Toyota Corolla (1998) med skiltet 'BS 13370'. Under vindusviskeren blafrer 412 gule bøter fra Q-Park, og i baksetet ligger en halvspist pølse i lompe fra 2019." },
+        { "aliases": [ "bøter", "parkeringsbøter", "skilt" ], "description": "På den øverste boten står det med rød blokkskrift: 'ULOVLIG PARKERING PÅ STYRELEDERENS PLASS. FLYTT BILEN UMIDDELBART!'" }
+      ],
+      "exits": [ { "direction": "vest" } ]
+    },
+    "stairwell_u4": {
       "name": "Trappegangen - U4 (Den glemte bunnen)",
       "description": "Trappen fra den skjulte U4-døren i testlaben ender her i et lavloftet betongkammer som ikke står oppført på noen branninstruks. Foran deg står en tung ståldør med et gulnet messingskilt: 'U4 – EDB-SENTRALEN (1988)'. Luften lukter svakt av varm elektronikk, loddetinn og... oregano? Skriv 'inn' for å gå inn i sentralen, eller 'opp' / 'trapp' for å gå oppover.",
       "exits": [
@@ -5613,6 +5627,39 @@
         }
       ],
       "interactables": {
+        "reply_all_emails_clue": {
+          "nouns": [
+            "eposter",
+            "vegg",
+            "vegger",
+            "utskrifter",
+            "mail",
+            "emails",
+            "wall",
+            "walls",
+            "printouts"
+          ],
+          "solutions": [
+            {
+              "verbs": [
+                "les",
+                "undersøk",
+                "studer",
+                "inspiser",
+                "sjekk",
+                "se",
+                "read",
+                "examine",
+                "inspect",
+                "check",
+                "look"
+              ],
+              "successText": "Du myser på de tusenvis av utskriftene. Aller nederst i bunken ligger den aller første e-posten fra vaktmesteren:\n'OBS: En eierløs, hvit Toyota Corolla (1998) står feilparkert på Plass 42 bak europallene i varemottaket (U1). Kan eieren vennligst flytte den?'"
+            }
+          ],
+          "alreadySolvedText": "Du har allerede merket deg ledetråden: den hvite Toyotaen står gjemt bak europallene i varemottaket i U1.",
+          "solvedText": "[LEDETRÅD NOTERT] Du vet nå hvor i U1 kjellergarasjen ligger!"
+        },
         "reply_shredder": {
           "nouns": [
             "makuleringsmaskin",
@@ -9153,7 +9200,46 @@
           "direction": "nord",
           "inspectText": "En tung skyvedør i stål merket 'KARANTENELAGER – TILBAKEHOLDT AV HR & INN-KJØP'."
         }
-      ]
+      ],
+      "interactables": {
+        "u1_garage_passage": {
+          "nouns": [
+            "kjøreport",
+            "port",
+            "garasje",
+            "bakgård",
+            "europaller",
+            "passasje",
+            "garage",
+            "pallets",
+            "passage"
+          ],
+          "lockedText": "En rulleport ut mot bakgården. Du har egentlig ingen grunn til å gå ut i garasjen nå.",
+          "alreadySolvedText": "Passasjen bak europallene mot ØST inn til kjellergarasjen står allerede åpen.",
+          "solvedText": "[HEMMELIG ROM OPPDAGET] Du kan nå gå ØST inn i kjellergarasjen!",
+          "solutions": [
+            {
+              "verbs": [
+                "undersøk",
+                "inspiser",
+                "flytt",
+                "skyv",
+                "åpne",
+                "sjekk",
+                "se",
+                "examine",
+                "inspect",
+                "move",
+                "push",
+                "open",
+                "check",
+                "look"
+              ],
+              "successText": "Du husker de tusenvis av 'SV: SV: SV:'-e-postene fra 2. etasje og skyver til side europallene langs østveggen!\nBak dem åpenbarer det seg en åpen ståldør merket 'P-KJELLER // KUN FOR FEILPARKERING'!"
+            }
+          ]
+        }
+      }
     },
     "u1_coffee_depot": {
       "name": "Karantenelageret & Tørrvaredepotet",
@@ -10173,6 +10259,24 @@
     }
   },
   "monsters": {
+    "unclaimed_white_toyota": {
+      "name": "The Unclaimed White Toyota",
+      "description": "En eierløs, hvit Toyota Corolla fra 1998 som har stått på tomgang i kjellergarasjen i seks år. Frontlyktene gløder illevarslende, og bilhornet uler i et øredøvende crescendo.",
+      "attackMessage": "Blender deg med fjernlysene, tuter i 125 dB og rygger mot deg uten ryggekamera!",
+      "fieldNote": "Eieren har aldri meldt seg til tross for 4 812 'Reply All'-e-poster. Reagerer panisk på trusler om inntauing og parkeringsbøter.",
+      "specialMove": {
+        "name": "125 dB Bilhorn & Fjernlys-sjokk",
+        "message": "Toyotaen låser hornet inne og blinker vilt med begge fjernlysene mot deg i den trange betonggarasjen!",
+        "saveSuccessText": "Du holder deg for ørene og myser bort fra lyskjeglen!",
+        "saveFailText": "Ørene dine ringer og du ser bare hvite prikker!",
+        "statusName": "Blendet av fjernlys"
+      },
+      "phraseTrigger": {
+        "phrase": "flytt bilen",
+        "message": "Du vifter med bunken på 412 gule parkeringsbøter og roper: «FLYTT BILEN!»\nToyotaen utstøter et vettskremt *BEEP-BEEP!*, kveler motoren i panikk og mister all trekkraft (-4 AC, mister denne runden)!",
+        "mimirComment": "Parkeringsetaten hilser og takker. Endelig er plass 42 frigjort."
+      }
+    },
     "merge_conflict_wizard": {
       "name": "Merge Conflict Wizard",
       "description": "En skikkelse kledd i hettegenseren til servicedesk. Den mumler uforståelige git-kommandoer.",

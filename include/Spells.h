@@ -23,7 +23,8 @@ enum class spellSpecial {
     KillStop,       //Time Stop (stuns target for 2 turns + restores mana)
     DropDatabase,   //Meteor Swarm (massive damage + strips AC + costs kB)
     SudoWish,       //Wish (once per game full heal, buffs, massive damage, post-combat hangover)
-    Nice            
+    Nice,
+    CherryPick          
 };
 
 

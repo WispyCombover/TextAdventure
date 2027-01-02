@@ -13,6 +13,7 @@
             "local_section": "LOCATION-SPECIFIC SECRETS"
         },
         "defs": {
+            "white_toyota": { "title": "Owner of the White Toyota", "hint": "Solve the mystery from the 'RE: RE: RE:' emails in the basement garage (B1)." },
             "panikk": { "title": "Don't Panic!", "hint": "What do you do when everything goes wrong at the office?" },
             "xyzzy": { "title": "Colossal Cave Veteran", "hint": "A famous magic word from 1976." },
             "42": { "title": "The Answer to Everything", "hint": "Even if nobody remembers the actual question." },
@@ -1585,6 +1586,8 @@
     }
   },
   "items": {
+    "item_page_git_cherry_pick": { "name": "loose page (git cherry-pick)", "description": "A page illustrating a cherry picker surgically lifting one healthy commit out of a rotten branch. Ideal for stealing an enemy's strength." },
+    "item_snow_tire_greaves": { "name": "snow-tire greaves", "aliases": ["greaves", "snow tires", "snow-tire greaves"], "description": "Two worn Nokian studded winter tires pulled from the trunk of a 1998 Corolla, strapped around your shins with duct tape. Stops both blows and bad excuses (+2 AC)." },
     "one_cup_limit": "[MIMIR]: 'HSE regulations permit a maximum of one coffee mug per employee.'",
     "item_coffee_mug": {
       "name": "coffee mug",
@@ -2362,6 +2365,8 @@
     }
   },
   "spells": {
+      "git_cherry_pick": { "name": "git cherry-pick", "description": "Plucks the one good line from your enemy's messy codebase: deals 2d6 damage and siphons 1d6 HP + 1d4 Mana back to you!", "castMessage": "You run git cherry-pick on the enemy's best commit and extract clean, working logic!", "fizzleMessage": "error: bad revision. (Not enough mana.)" },
+      "cherrypick_drain": "You siphon +{hp} HP and +{mp} Mana from the cherry-picked commit! (HP: {curHp}/{maxHp})",
       "ssh_no_hosts": "ssh: No known safe hosts found in ~/.ssh/known_hosts yet. Explore more safe zones first!",
       "ssh_header": "=== SSH // SELECT DESTINATION (KNOWN_HOSTS) ===",
       "ssh_connected": "Connection to {host} established. Your packets are routed through the building's backbone...",
@@ -3086,6 +3091,15 @@
     }
   },
   "rooms": {
+    "u1_basement_garage": {
+      "name": "Basement Garage - Spot 42",
+      "description": "A cold, echoing garage bay beneath the loading dock, lit by a single flickering fluorescent tube. Parked diagonally across two spaces labeled 'RESERVED: CHAIRMAN OF THE BOARD' sits a white 1998 Toyota Corolla with its hazard lights blinking, rusty wheel arches, and a mountain of 412 yellow parking tickets under the wiper blade. The exit back to the loading bay is WEST.",
+      "scenery": [
+        { "aliases": [ "toyota", "car", "corolla", "white toyota" ], "description": "A legendary white 1998 Toyota Corolla with license plate 'BS 13370'. Fluttering beneath the wiper blade are 412 yellow parking tickets, and on the back seat lies a half-eaten hot dog from 2019." },
+        { "aliases": [ "tickets", "parking tickets", "sign" ], "description": "Printed in bold red letters on the top ticket: 'ILLEGAL PARKING IN CHAIRMAN'S SPOT. MOVE THE VEHICLE IMMEDIATELY!'" }
+      ],
+      "exits": [ { "direction": "west" } ]
+    },
     "stairwell_u4": {
       "name": "Stairwell - U4 (The Forgotten Sub-Basement)",
       "description": "The stairs from the hidden U4 door in the test lab end here in a low-ceilinged concrete chamber not listed on any fire safety map. Ahead stands a heavy steel door with a yellowed brass plaque: 'U4 – EDP CENTRAL (1988)'. The air smells faintly of warm electronics, solder, and... oregano? Type 'in' to enter the central, or 'up' / 'stairs' to head back up.",
@@ -5582,6 +5596,33 @@
         }
       ],
       "interactables": {
+        "reply_all_emails_clue": {
+          "nouns": [
+            "emails",
+            "wall",
+            "walls",
+            "printouts",
+            "mail",
+            "eposter",
+            "vegg"
+          ],
+          "solutions": [
+            {
+              "verbs": [
+                "read",
+                "examine",
+                "inspect",
+                "check",
+                "look",
+                "les",
+                "undersøk"
+              ],
+              "successText": "You squint at the thousands of printouts. At the very bottom of the pile lies the original email from the janitor:\n'NOTICE: An unclaimed white 1998 Toyota Corolla is illegally parked in Spot 42 behind the wooden pallets in the Basement Loading Bay (B1). Could the owner please move it?'"
+            }
+          ],
+          "alreadySolvedText": "You already noted the clue: the white Toyota is hidden behind the wooden pallets in the B1 Loading Bay.",
+          "solvedText": "[CLUE NOTED] You now know where in B1 the basement garage is located!"
+        },
         "reply_shredder": {
           "nouns": [
             "shredder",
@@ -9122,7 +9163,41 @@
           "direction": "north",
           "inspectText": "A heavy steel sliding door labeled 'QUARANTINE WAREHOUSE - IMPOUNDED BY HR & PROCUREMENT'."
         }
-      ]
+      ],
+      "interactables": {
+        "u1_garage_passage": {
+          "nouns": [
+            "garage",
+            "garage door",
+            "door",
+            "pallets",
+            "passage",
+            "loading dock",
+            "kjøreport",
+            "europaller"
+          ],
+          "lockedText": "A heavy roll-up door leading out toward the back lot. You don't really have any reason to go into the garage right now.",
+          "alreadySolvedText": "The passage behind the wooden pallets leading EAST into the basement garage is already open.",
+          "solvedText": "[SECRET ROOM DISCOVERED] You can now go EAST into the basement garage!",
+          "solutions": [
+            {
+              "verbs": [
+                "examine",
+                "inspect",
+                "move",
+                "push",
+                "open",
+                "check",
+                "look",
+                "undersøk",
+                "flytt",
+                "åpne"
+              ],
+              "successText": "Remembering the thousands of 'RE: RE: RE:' emails from the 2nd floor, you shove aside the wooden pallets along the east wall!\nBehind them stands an open steel door labeled 'B-GARAGE // ILLEGAL PARKING ONLY'!"
+            }
+          ]
+        }
+      }
     },
     "u1_coffee_depot": {
       "name": "Quarantine Warehouse & Dry Goods Depot",
@@ -10148,6 +10223,24 @@
     }
   },
   "monsters": {
+    "unclaimed_white_toyota": {
+      "name": "The Unclaimed White Toyota",
+      "description": "An unclaimed white 1998 Toyota Corolla that has been idling in the basement garage for six years. Its headlights glow ominously, and its horn blares in a deafening crescendo.",
+      "attackMessage": "Blinds you with its high beams, honks at 125 dB, and reverses toward you without a backup camera!",
+      "fieldNote": "The owner never came forward despite 4,812 'Reply All' emails. Panics at threats of towing and parking tickets.",
+      "specialMove": {
+        "name": "125 dB Horn & High-Beam Shock",
+        "message": "The Toyota jams its horn on and flashes both high beams straight into your eyes inside the narrow concrete garage!",
+        "saveSuccessText": "You cover your ears and squint away from the glare!",
+        "saveFailText": "Your ears ring and your vision fills with white spots!",
+        "statusName": "Blinded by High Beams"
+      },
+      "phraseTrigger": {
+        "phrase": "move the car",
+        "message": "You wave the stack of 412 yellow parking tickets and shout: 'MOVE THE CAR!'\nThe Toyota lets out a terrified *BEEP-BEEP!*, stalls its engine in panic, and loses all traction (-4 AC, loses this turn)!",
+        "mimirComment": "Parking enforcement sends its regards. Spot 42 is finally clear."
+      }
+    },
     "merge_conflict_wizard": {
       "name": "Merge Conflict Wizard",
       "description": "A figure clad in a service desk hoodie, muttering incomprehensible git commands.",

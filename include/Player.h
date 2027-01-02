@@ -26,7 +26,8 @@ enum class StatusType {
     buriedInPaper,         // -2 angrep og -2 AC (The Retention Policy)
     sqlInjected,           // Tar ekstra skade / mister 2 AC (Bobby Tables)
     spaghettiLocked,       // -3 angrep (The Legacy Monolith)
-    crunchPanicked         // -2 på alle angrep og -2 AC (The Deadline Monster)
+    crunchPanicked,         // -2 på alle angrep og -2 AC (The Deadline Monster)
+    dazzled
 };
 
 struct StatusEffect {

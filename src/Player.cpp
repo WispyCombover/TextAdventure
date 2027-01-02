@@ -72,6 +72,7 @@ const StatusProfile* statusProfile(StatusType type) {
         { StatusType::sqlInjected,     { .ac = 2, .damageTaken = 2 } },
         { StatusType::spaghettiLocked, { .attack = 2 } },
         { StatusType::crunchPanicked,  { .attack = 2, .spell = 2, .ac = 2 } },
+        { StatusType::dazzled,         { .attack = 2, .throwAttack = 2 } },
     };
     auto it = table.find(type);
     return it == table.end() ? nullptr : &it->second;

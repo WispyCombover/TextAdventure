@@ -893,6 +893,17 @@ namespace {
             .equipSlot = 3
         },
         {
+            .id = "item_snow_tire_greaves",
+            .name = "vinterdekk-knebeskyttere",
+            .aliases = { "knebeskyttere", "vinterdekk", "snow tire greaves" },
+            .description = "To utslitte Nokian Hakkapeliitta piggdekk fra bagasjerommet på en 1998 Corolla, stroppet fast rundt leggene med gaffateip. Stopper både slag og dårlige unnskyldninger (+2 AC).",
+            .value = 5,
+            .currency = "MB",
+            .type = "armour",
+            .acBonus = 2,
+            .equipSlot = 4
+        },
+        {
             .id = "item_kevlar_laptop_backpack",
             .name = "Kevlar-forsterket laptopsekk", // +2AC
             .description = "Den klassisk sekken alle konsulenter bærer på ryggen. Stopper det meste som kommer bakfra.",
@@ -1524,6 +1535,15 @@ namespace {
             .currency = "kB",
             .type = "spellpage",
             .teachesSpell = "grep"
+        },
+        {
+            .id = "item_page_git_cherry_pick",
+            .name = "løs side (git cherry-pick)",
+            .description = "En side med en tegning av en kirsebærplukker som kirurgisk løfter én enkelt frisk commit ut av en råtten branch. Perfekt for å stjele fiendens styrke.",
+            .value = 5,
+            .currency = "MB",
+            .type = "spellpage",
+            .teachesSpell = "git cherry-pick"
         },
         {
             .id = "item_page_drop_db",

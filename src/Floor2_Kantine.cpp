@@ -666,7 +666,8 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                   "er krysset ut med tusj, men det dukker stadig opp nye under: 'Synkronisering av "
                   "synkronisering', 'Status på status', 'Blokkere for å fjerne blokkere'." }
             },
-            .randomMonsterLevel = 2,
+            .fixedMonsterLevel = 2,
+            .fixedMonsterName = "The Daily Standup Spectre",
             .npcFactories = { createStandupTrond },
             .interactables = {
                 {
@@ -1041,6 +1042,21 @@ const std::vector<RoomBlueprint>& getFloor2Rooms() {
                         { {"makuleringsmaskin", "makulator", "hjørne"},
                         "Makuleringsmaskinen står stille og lukter svidd. Innmatingen er endelig tom." }
                     }
+                },
+                {
+                    .id = "reply_all_emails_clue",
+                    .nouns = { "eposter", "vegg", "vegger", "utskrifter", "mail", "emails", "wall", "walls", "printouts" },
+                    .solutions = {
+                        {
+                            .verbs = { "les", "undersøk", "studer", "inspiser", "sjekk", "se", "read", "examine", "inspect", "check", "look" },
+                            .successText = "Du myser på de tusenvis av utskriftene. Aller nederst i bunken ligger den aller første e-posten fra vaktmesteren:\n"
+                                           "'OBS: En eierløs, hvit Toyota Corolla (1998) står feilparkert på Plass 42 bak europallene i varemottaket (U1). Kan eieren vennligst flytte den?'"
+                        }
+                    },
+                    .alreadySolvedText = "Du har allerede merket deg ledetråden: den hvite Toyotaen står gjemt bak europallene i varemottaket i U1.",
+                    .solvedText = "[LEdetråd NOTERT] Du vet nå hvor i U1 kjellergarasjen ligger!",
+                    .rewardXp = 10,
+                    .setsFlags = { "know_white_toyota" }
                 }
             }
         },
