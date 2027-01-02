@@ -2036,6 +2036,22 @@ void inspectItem(const item& it) {
         }
     }
 
+    else if (it.type == "armour" || it.type == "shield") {
+        std::cout << "\n" << Loc::str("ui.inspect.specs_header", "[Spesifikasjoner]") << "\n";
+        std::cout << "  * " << Loc::fmt("ui.inspect.ac_bonus", "Rustningsbonus: +{ac} AC",
+            {{"ac", std::to_string(it.acBonus)}}) << "\n";
+        std::string slotKey = "ui.slots.unknown";
+        switch (it.equipSlot) {
+            case 1: slotKey = "ui.slots.head"; break;
+            case 2: slotKey = "ui.slots.body"; break;
+            case 3: slotKey = "ui.slots.arms"; break;
+            case 4: slotKey = "ui.slots.legs"; break;
+            case 5: slotKey = "ui.slots.shield"; break;
+        }
+        std::cout << "  * " << Loc::fmt("ui.inspect.equip_slot", "Plassering:     {slot}",
+            {{"slot", Loc::str(slotKey, "Ukjent")}}) << "\n";
+    }
+
     if (it.isQuestItem) {
         std::cout << "  * " << Loc::str("ui.inspect.quest_status", "Status:    Viktig gjenstand (kan ikke kastes/selges)") << "\n";
     } else if (it.value > 0) {

@@ -470,6 +470,8 @@
             "v12": "MYTHIC: A lead-heavy, heat-resistant ceramic mug marked with a radioactive coffee symbol and the text 'PRESSURIZED VESSEL - AUTHORIZED OPS PERSONNEL ONLY'. It vibrates faintly near concentrated caffeine."
         },
         "inspect": {
+            "ac_bonus": "Armor bonus:    +{ac} AC",
+            "equip_slot": "Equip slot:     {slot}",
             "rarity_mythic": " [MYTHIC]",
             "rarity_legendary": " [LEGENDARY]",
             "rarity_rare": " [RARE]",
@@ -6839,6 +6841,7 @@
       }
     },
     "hr_meeting_rooms_wing": {
+      "fillText": "The machine whirs reluctantly and fills {item} with a surprisingly strong decaf herbal espresso (with a secret caffeine override from Shadow-IT).",
       "name": "Meeting Room Wing - Dialogue Zone (East)",
       "description": "A quiet side corridor with dimmed lighting, acoustic wood-slat walls, and an unattended coffee station serving decaf herbal espresso. To the NORTH lies 'MEETING ROOM 401: 1-ON-1 & OPEN-DOOR CULTURE', and to the SOUTH lies 'MEETING ROOM 402: EXIT INTERVIEWS & OFFBOARDING'. Further WEST, the wing continues into an inner section with additional meeting rooms. The main corridor lies back EAST.",
       "scenery": [
@@ -6856,8 +6859,7 @@
             "coffee",
             "machine"
           ],
-          "description": "An espresso machine with every single button taped over except 'Decaf Chamomile Lungo'.",
-          "fillText": "The machine whirs reluctantly and fills {item} with a surprisingly strong decaf herbal espresso (with a secret caffeine override from Shadow-IT)."
+          "description": "An espresso machine with every single button taped over except 'Decaf Chamomile Lungo'."
         }
       ],
       "exits": [

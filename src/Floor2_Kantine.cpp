@@ -119,9 +119,9 @@ void restockVendingMachines(Room* room) {
             allTerms.push_back(toLowerNorwegian(a));
         }
 
+        if (firstExampleAlias.empty()) firstExampleAlias = toLowerNorwegian(resolved.name);
         for (const auto& term : allTerms) {
             if (term.empty()) continue;
-            if (firstExampleAlias.empty()) firstExampleAlias = term;
             sol.verbs.push_back("kjøp " + term);
             sol.verbs.push_back("buy " + term);
             buyMachine.nouns.push_back(term);

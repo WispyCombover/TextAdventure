@@ -708,10 +708,11 @@ void handleLook(const std::string& targetName, Room* currentRoom, const std::vec
     if (match->label == "__CANCELLED__") return;
 
     if (match->kind == MatchTarget::Kind::Inventory) {
-        printItemDetails(*inventory[match->index]);
+        inspectItem(*inventory[match->index]);
     } else if (match->kind == MatchTarget::Kind::RoomItem) {
-        printItemDetails(currentRoom->items[match->index]);
+        inspectItem(currentRoom->items[match->index]);
     } else if (match->kind == MatchTarget::Kind::Scenery) {
+
         const std::string& key = match->sceneryKey;
         printWrapped(currentRoom->scenery.at(key));
 

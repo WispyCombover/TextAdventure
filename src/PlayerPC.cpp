@@ -76,7 +76,7 @@ const std::vector<JiraTicket>& getJiraTickets() {
           "runner_beat_per", "", "", 50, 1337 },
         { "JIRA-201", "Avslutt 'The Endless Standup'",
           "Møtet i 2. etasje har pågått i over 140 timer uten pause. Stopp stoppeklokken før alle omkommer av kaffeunderskudd.",
-          "endless_standup_timer", "", "", 30, 750 },
+          "solved:endless_standup_timer", "", "", 30, 750 },
         { "JIRA-215", "Oppløs Synergi-sirkelen i vestfløyen",
           "En kult av mellomledere har barrikadert seg i møteromsjungelen og planlegger en 'Endelig Pivotering'. Sett en stopper for Erke-Fasilitatoren.",
           "", "", "Erke-Fasilitatoren", 45, 1500 },

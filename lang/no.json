@@ -470,6 +470,8 @@
             "v12": "MYTISK: En blytung, varmebestandig keramikkopp merket med et radioaktivt kaffesymbol og teksten 'TRYKKBEHOLDER – KUN FOR GODKJENT DRIFTSPERSONELL'. Den vibrerer svakt når den kommer i nærheten av konsentrert koffein."
         },
         "inspect": {
+            "ac_bonus": "Rustningsbonus: +{ac} AC",
+            "equip_slot": "Plassering:     {slot}",
             "rarity_mythic": " [MYTISK]",
             "rarity_legendary": " [LEGENDARISK]",
             "rarity_rare": " [SJELDEN]",
@@ -6872,6 +6874,7 @@
       }
     },
     "hr_meeting_rooms_wing": {
+      "fillText": "Maskinen suser motvillig og fyller {item} med en overraskende sterk koffeinfri urte-espresso (med hemmelig koffein-override fra Shadow-IT).",
       "name": "Møteromsfløyen - Dialogsonen (Øst)",
       "description": "En rolig sidegang med dempet belysning, lyddempende spilevegger og en ubetjent kaffestasjon med koffeinfri urte-espresso. Mot NORD ligger 'MØTEROM 401: 1-TIL-1 & TAKHØYDE', og mot SØR ligger 'MØTEROM 402: EXIT-INTERVJU & OFFBOARDING'. Videre mot VEST fortsetter fløyen inn mot en indre seksjon med flere møterom. Hovedkorridoren ligger tilbake mot ØST.",
       "scenery": [
@@ -6889,8 +6892,7 @@
             "kaffe",
             "maskin"
           ],
-          "description": "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'.",
-          "fillText": "Maskinen suser motvillig og fyller {item} med en overraskende sterk koffeinfri urte-espresso (med hemmelig koffein-override fra Shadow-IT)."
+          "description": "En espressomaskin der alle knappene er teipet over unntatt 'Koffeinfri Kamille-Lungo'."
         }
       ],
       "exits": [
